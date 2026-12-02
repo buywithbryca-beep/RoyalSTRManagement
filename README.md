@@ -1,6 +1,6 @@
 # Royal STR — framed editorial company page
 
-The first design, condensed: a black perimeter frame; alternating ivory/white/black panels; high-contrast mixed-weight black-and-gold Outfit lettering with no final period; the supplied softer kitchen hero; three large image-led editorial tiles; compact services, longer-view panel and FAQs; and a working private owner enquiry form.
+The first design, shortened: a black perimeter frame; ivory/white/black panels; mixed-weight black-and-gold Outfit lettering with no final period; the supplied softer kitchen hero; three large image-led story tiles; compact services; and a working private owner enquiry form. At the owner's latest request, the Longer view and FAQ sections and their navigation links are removed. The current ROYAL masthead is not approved; its redesign is paused while the owner gathers premium editorial references. No replacement tabs have been added yet.
 
 Open `index.html` in a modern browser. All photos, fonts, CSS and JavaScript are embedded. The design, navigation and story dialogs work offline; lead submission requires internet access to the existing RoyalSTR Supabase project. The form uses real loading, success and error feedback, retains input after failures and prevents duplicate storage on identical retries.
 

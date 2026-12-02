@@ -22,7 +22,7 @@ for (const width of [320,390,768,1440]) {
     await document.fonts.ready;
   });
   assert.equal(await page.locator('.story-card').count(), 3);
-  assert.equal(await page.locator('.questions details').count(), 3);
+  assert.equal(await page.locator('.long-view,.faq,#questions,a[href="#questions"]').count(), 0);
   assert.equal(await page.locator('h1').count(), 1);
   assert.equal(await page.locator('#experiences').count(), 0);
   assert.equal(await page.locator('#open-menu').isVisible(), width <= 800);
@@ -32,7 +32,7 @@ for (const width of [320,390,768,1440]) {
   const layout = await page.evaluate(() => ({
     width:innerWidth, scroll:document.documentElement.scrollWidth,
     border:getComputedStyle(document.body).borderTopWidth,
-    panels:['.masthead','.principles','.approach','.stories','.long-view','.faq','.contact'].map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor),
+    panels:['.masthead','.principles','.approach','.stories','.contact'].map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor),
     fonts:document.fonts.check('400 16px Outfit') && document.fonts.check('italic 400 16px "Bodoni Moda"'),
     images:[...document.images].map(image => ({width:image.naturalWidth,height:image.naturalHeight,loaded:image.complete})),
     nested:document.querySelectorAll('a a,button a,button button').length,
@@ -64,21 +64,15 @@ for (const width of [320,390,768,1440]) {
   assert.equal(new URL(page.url()).hash,'#contact');
   assert.equal(await page.evaluate(() => document.activeElement.id),'lead-name');
   assert.ok(!await page.locator('#story-dialog').evaluate(dialog => dialog.open));
-  for (const faq of await page.locator('.questions details').all()) {
-    await faq.locator('summary').click();
-    assert.ok(await faq.evaluate(element => element.open));
-    await faq.locator('summary').press('Enter');
-    assert.ok(!await faq.evaluate(element => element.open));
-  }
   if (width <= 800) {
     await page.locator('#open-menu').click();
     assert.ok(await page.locator('#navigation-dialog').evaluate(dialog => dialog.open));
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id),'open-menu');
     await page.locator('#open-menu').click();
-    await page.locator('#navigation-dialog a[href="#questions"]').click();
+    await page.locator('#navigation-dialog a[href="#stories"]').click();
     await page.waitForTimeout(40);
-    assert.equal(new URL(page.url()).hash,'#questions');
+    assert.equal(new URL(page.url()).hash,'#stories');
     assert.ok(!await page.locator('#navigation-dialog').evaluate(dialog => dialog.open));
   }
   await page.locator('#lead-form button[type="submit"]').click();
