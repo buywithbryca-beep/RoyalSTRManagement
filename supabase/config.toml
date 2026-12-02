@@ -1,0 +1,6 @@
+project_id = "royal-str-company-form"
+
+# The public lead endpoint checks the existing publishable key itself.
+# New publishable keys are not user JWTs. No guest/owner function config is changed.
+[functions.royal-str-lead]
+verify_jwt = false

@@ -1,0 +1,22 @@
+{
+  "owner_supplied_photographs": {
+    "soft-kitchen.webp": "12_dsc09272_autoremove_58406828_autoremove_58408195.webp",
+    "townhouse-living.jpg": "1\u20134883StanleySt.Oct252023WebResolution-18copy.jpg",
+    "sofa-detail.webp": "9_dsc05067.webp",
+    "evening-garden.webp": "30_6_prestwick_pl_se_calgary_ab_t2z_4p4_canada_3a810cbb-2e60-494d-859a-08df0410a2ea_001(4).webp"
+  },
+  "fonts": {
+    "Outfit": "https://github.com/Outfitio/Outfit-Fonts",
+    "Bodoni Moda": "https://github.com/indestructible-type/Bodoni",
+    "binaries": "https://github.com/google/fonts",
+    "license": "SIL Open Font License; full notices included in licenses/ and generated HTML"
+  },
+  "design_inspiration_only": [
+    "https://store.showit.com/designs/luna/",
+    "https://lunademo.showit.site/"
+  ],
+  "contact_destination": "https://bnbmanagement.ca/",
+  "no_photo_modifications": true,
+  "runtime_remote_assets": false,
+  "lead_form": "Connected to existing RoyalSTR Supabase project; private royal_str_private.leads table via royal-str-lead Edge Function."
+}
