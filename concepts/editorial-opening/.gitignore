@@ -1,0 +1,11 @@
+node_modules/
+/qa/node_modules
+__pycache__/
+*.pyc
+*.zip
+.env*
+!.env.example
+qa/*.png
+qa/results.json
+qa/test-output.txt
+.DS_Store

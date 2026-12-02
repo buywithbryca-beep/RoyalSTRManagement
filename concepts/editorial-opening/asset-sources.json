@@ -1,0 +1,34 @@
+{
+  "runtime_asset_network_requests": false,
+  "new_backend_provider": false,
+  "assets": [
+    {
+      "file": "assets/soft-kitchen.webp",
+      "source": null,
+      "description": "Existing owner-supplied Royal STR kitchen photo, copied unchanged from the approved standalone page. Original not reopened for visual inspection.",
+      "bytes": 69516,
+      "sha256": "b130d15553fc312baa1e763ca29ba3cbcbb45b7393946042be7f1f537fcf7545"
+    },
+    {
+      "file": "assets/Newsreader-Variable.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf",
+      "description": "Newsreader upright variable font. Production Type. SIL Open Font License 1.1.",
+      "bytes": 451664,
+      "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1"
+    },
+    {
+      "file": "assets/Manrope-Variable.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf",
+      "description": "Manrope variable font. SIL Open Font License 1.1.",
+      "bytes": 164700,
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+    }
+  ],
+  "font_references": [
+    "https://github.com/productiontype/Newsreader",
+    "https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt"
+  ],
+  "layout_references": "Original composition based on approved broad interiors-journal direction; no reference code, logo or photography copied.",
+  "form_source": "Existing root source/index.template.html; enquiry markup and submission handler copied unchanged.",
+  "backend": "Existing approved owner-controlled Supabase project xmyipuurzelvuzymimlq, royal-str-lead function. No deployment or policy changes."
+}
