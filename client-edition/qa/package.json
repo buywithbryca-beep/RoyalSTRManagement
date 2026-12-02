@@ -1,0 +1,7 @@
+{
+  "name": "royal-str-client-edition-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node verify.mjs"},
+  "devDependencies": {"playwright": "1.65.1"}
+}

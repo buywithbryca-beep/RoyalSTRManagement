@@ -1,0 +1,317 @@
+{
+  "font_source": "https://github.com/google/fonts/tree/main/ofl/newsreader",
+  "italic_source": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/Newsreader-Italic%5Bopsz%2Cwght%5D.ttf",
+  "sans_source": "https://github.com/google/fonts/tree/main/ofl/manrope",
+  "licence": "SIL Open Font License 1.1; notices included and embedded.",
+  "new_runtime_provider": false,
+  "runtime_builder_media_dependency": false,
+  "font_files": [
+    {
+      "file": "assets/Newsreader-Variable.ttf",
+      "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1",
+      "embedded": true
+    },
+    {
+      "file": "assets/Manrope-Variable.ttf",
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "embedded": true
+    },
+    {
+      "file": "assets/Newsreader-Italic-Variable.ttf",
+      "sha256": "796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792",
+      "embedded": true
+    }
+  ],
+  "approved_media": [
+    {
+      "original_url": "/manus-storage/public/opportunity-hero_61642e95.mp4",
+      "local": "dist/media/opportunity-hero_61642e95.mp4",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-hero-update/opportunity-hero.mp4",
+      "bytes": 2177065,
+      "sha256": "4ee15a650b07df288880f519bcc619374af2b5062331f65adaa614306f928b7f"
+    },
+    {
+      "original_url": "/manus-storage/public/opportunity-poster_9f7745c6.jpg",
+      "local": "dist/media/opportunity-poster_9f7745c6.jpg",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-hero-update/opportunity-poster.jpg",
+      "bytes": 100217,
+      "sha256": "0188b6388c0b7937884399bc144c0992d2113da8b9feb4e5fb4f6f2f0525e8d0"
+    },
+    {
+      "original_url": "/manus-storage/public/seton-report-1_13563eba.pdf",
+      "local": "dist/media/seton-report-1_13563eba.pdf",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/seton-report-1.pdf",
+      "bytes": 345976,
+      "sha256": "d164676bbff6045d5a27ba826fc76cfca9295fb7a409ce73c2c8e7736aaf5266"
+    },
+    {
+      "original_url": "/manus-storage/public/Seton_AirROI_Original_Report_5c3a9ff4.pdf",
+      "local": "dist/media/Seton_AirROI_Original_Report_5c3a9ff4.pdf",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-reports/Seton_AirROI_Original_Report.pdf",
+      "bytes": 1917212,
+      "sha256": "2ea84858e7478307d2c1f696fd590a93df9016a9021437e3fadff9d3ed58e360"
+    },
+    {
+      "original_url": "/manus-storage/public/source-01_82ffe8a9.webp",
+      "local": "dist/media/source-01_82ffe8a9.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-01.webp",
+      "bytes": 59320,
+      "sha256": "cd552cfe112beda44e160cc22658b1e1b71bd65d2f4c229489220fa35f6cf16f"
+    },
+    {
+      "original_url": "/manus-storage/public/source-02_3e9a5dbb.webp",
+      "local": "dist/media/source-02_3e9a5dbb.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-02.webp",
+      "bytes": 109614,
+      "sha256": "4b2b05e69b7a22235fbafee5c0d89bfbd7815d1a36b59d1ca7bcc07c3af48520"
+    },
+    {
+      "original_url": "/manus-storage/public/source-03_05478856.webp",
+      "local": "dist/media/source-03_05478856.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-03.webp",
+      "bytes": 33112,
+      "sha256": "7049081f1b1ef79c0a4e9b02c9b8c85da3944f804c269141eedef3281f653ac7"
+    },
+    {
+      "original_url": "/manus-storage/public/source-04_451c3baa.webp",
+      "local": "dist/media/source-04_451c3baa.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-04.webp",
+      "bytes": 55072,
+      "sha256": "92a78d34c2229626c640bea10851b8228f2e9b4a17f4919697198ca3a0d3534c"
+    },
+    {
+      "original_url": "/manus-storage/public/source-05_98b19ffc.webp",
+      "local": "dist/media/source-05_98b19ffc.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-05.webp",
+      "bytes": 59514,
+      "sha256": "ce46bcca02ec8041ac6290977149cd277acb279a9cb54e9f394e510c42246688"
+    },
+    {
+      "original_url": "/manus-storage/public/king-bed-south-health-comparable_facaac9f.avif",
+      "local": "dist/media/king-bed-south-health-comparable_facaac9f.avif",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/king-bed-south-health-comparable.avif",
+      "bytes": 63092,
+      "sha256": "2f1c8ed29e0e06584d1af3f525f4be8c0b8deee2b767b91a57750f51e5da7069"
+    },
+    {
+      "original_url": "/manus-storage/public/source-06_3b0e1821.webp",
+      "local": "dist/media/source-06_3b0e1821.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-06.webp",
+      "bytes": 74680,
+      "sha256": "562c757b220c48ccbb764245fe0d1c21b03cee28d01c2e84b3dc69abef53d9e9"
+    },
+    {
+      "original_url": "/manus-storage/public/source-08_6c9d5187.webp",
+      "local": "dist/media/source-08_6c9d5187.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-08.webp",
+      "bytes": 241346,
+      "sha256": "64ae8f9c388fb92c928ec96a60b5adae5524d47a2f26f56d37efc7496d0f6440"
+    },
+    {
+      "original_url": "/manus-storage/public/source-09_ea345d2f.webp",
+      "local": "dist/media/source-09_ea345d2f.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-09.webp",
+      "bytes": 74680,
+      "sha256": "562c757b220c48ccbb764245fe0d1c21b03cee28d01c2e84b3dc69abef53d9e9"
+    },
+    {
+      "original_url": "/manus-storage/public/source-10_85f90618.png",
+      "local": "dist/media/source-10_85f90618.png",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-10.png",
+      "bytes": 81030,
+      "sha256": "dbe6e71d6297cb51208a33e361be3dfbc3a93f6d219b071ad1b2535718e3389f"
+    },
+    {
+      "original_url": "/manus-storage/public/interior-before_87adbc08.png",
+      "local": "dist/media/interior-before_87adbc08.png",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-hero-update/interior-before.png",
+      "bytes": 1556053,
+      "sha256": "70769791450fd2831635e96a056d99ea2debbdced8607a9fc6be95431b520328"
+    },
+    {
+      "original_url": "/manus-storage/public/source-12_cde3440c.webp",
+      "local": "dist/media/source-12_cde3440c.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-12.webp",
+      "bytes": 110208,
+      "sha256": "3f4a5e31c498f377114e37a249d716c2f357f42934cefdea2571558f710f04f1"
+    },
+    {
+      "original_url": "/manus-storage/public/floor-plan-planning-example_7797f08d.jpg",
+      "local": "dist/media/floor-plan-planning-example_7797f08d.jpg",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/floor-plan-planning-example.jpg",
+      "bytes": 137691,
+      "sha256": "72db9f42d226ac7cc1b44267af05ab092e08fe045c6573dddffc8779f2780d9e"
+    },
+    {
+      "original_url": "/manus-storage/public/licence-example_16db412a.png",
+      "local": "dist/media/licence-example_16db412a.png",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/licence-example.png",
+      "bytes": 650376,
+      "sha256": "5d0c52523732bf6f60f2033b0a7e6fe0fe6b0e8b2e534644dc3d388483650203"
+    },
+    {
+      "original_url": "/manus-storage/public/fire-plan-example_62215278.pdf",
+      "local": "dist/media/fire-plan-example_62215278.pdf",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/fire-plan-example.pdf",
+      "bytes": 341950,
+      "sha256": "95af685c2fea93fce3c9e92421dcd0102e33978cf62671bb7e9b95407ca1267f"
+    },
+    {
+      "original_url": "/manus-storage/public/fire-plan-preview_68fc7236.png",
+      "local": "dist/media/fire-plan-preview_68fc7236.png",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/fire-plan-preview.png",
+      "bytes": 272927,
+      "sha256": "f38a2f23beeef5c5638a36dc5513263428ff44f08523bc7e1eb9849a69895615"
+    },
+    {
+      "original_url": "/manus-storage/public/furniture-estimator_be3084ae.webp",
+      "local": "dist/media/furniture-estimator_be3084ae.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-hero-update/furniture-estimator.webp",
+      "bytes": 83762,
+      "sha256": "3e0653d1413875ff257196686249e92c12c546f37ef9dc21a7d49b395797d426"
+    },
+    {
+      "original_url": "/manus-storage/public/design-example_f2168950.jpg",
+      "local": "dist/media/design-example_f2168950.jpg",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/design-example.jpg",
+      "bytes": 953377,
+      "sha256": "1bab9ca7cc1ec977d3f3f6b051926cd9e083096f1f062512f7fbcbe3e499c403"
+    },
+    {
+      "original_url": "/manus-storage/public/outdoor-before_2223494c.jpeg",
+      "local": "dist/media/outdoor-before_2223494c.jpeg",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/outdoor-before.jpeg",
+      "bytes": 243723,
+      "sha256": "9a20daa6d97b910ecdc2c410d25256bbb12eda066f0a727832bf59d45d1043b6"
+    },
+    {
+      "original_url": "/manus-storage/public/outdoor-after_0a8ccc42.png",
+      "local": "dist/media/outdoor-after_0a8ccc42.png",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/outdoor-after.png",
+      "bytes": 3042295,
+      "sha256": "2a2641153e7e4a908d9608e722c4f403c15f743d87db89430fd3c52ada0519ef"
+    },
+    {
+      "original_url": "/manus-storage/public/tiki-example_88de13a1.webp",
+      "local": "dist/media/tiki-example_88de13a1.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/tiki-example.webp",
+      "bytes": 204992,
+      "sha256": "65130c79a3ce0926403334998078979ab9b8fbfa233458f6610bc070eec88f53"
+    },
+    {
+      "original_url": "/manus-storage/public/simulator-example_0e9d6e55.webp",
+      "local": "dist/media/simulator-example_0e9d6e55.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/simulator-example.webp",
+      "bytes": 183254,
+      "sha256": "47efa7fd35feaecab99d4cd8a63b36a2c6e71aac3546ee25a480be90abb10356"
+    },
+    {
+      "original_url": "/manus-storage/public/arcade-example_f0b90c89.jpg",
+      "local": "dist/media/arcade-example_f0b90c89.jpg",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/arcade-example.jpg",
+      "bytes": 952374,
+      "sha256": "518715fa5dba49f873f2b6901d903c1a5a0f57d10c829a266ddc9c063cdd3503"
+    },
+    {
+      "original_url": "/manus-storage/public/balcony-example_7d1e5b78.webp",
+      "local": "dist/media/balcony-example_7d1e5b78.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/balcony-example.webp",
+      "bytes": 196944,
+      "sha256": "079301bacc9035c63cb588c97c99f2b2ca7d1797120315adbe14daa8d38b7032"
+    },
+    {
+      "original_url": "/manus-storage/public/pricing-strategy-replacement_b0b4c2c7.webp",
+      "local": "dist/media/pricing-strategy-replacement_b0b4c2c7.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/pricing-strategy-replacement.webp",
+      "bytes": 77410,
+      "sha256": "83d892d9824c0a1332dc67bfaaefcf8f8328c09220f895cbe295d87a14d68e74"
+    },
+    {
+      "original_url": "/manus-storage/public/listing-recognition-example_74a2abb1.png",
+      "local": "dist/media/listing-recognition-example_74a2abb1.png",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/listing-recognition-example.png",
+      "bytes": 1050215,
+      "sha256": "5648bea09435bb7b6ef3304c30cedb718a0c89b453cddbcfa73f972cbb3f9422"
+    },
+    {
+      "original_url": "/manus-storage/public/guest-feedback-example_a4558b8d.png",
+      "local": "dist/media/guest-feedback-example_a4558b8d.png",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/guest-feedback-example.png",
+      "bytes": 604647,
+      "sha256": "8f113d532f34de5a173978c99e568402a6f32a19b781bf01db11758847ccb31d"
+    },
+    {
+      "original_url": "/manus-storage/public/marlu-sold_32f3acca.webp",
+      "local": "dist/media/marlu-sold_32f3acca.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-services/marlu-sold.webp",
+      "bytes": 59920,
+      "sha256": "426d24a3a2d9a92b369246cafa2c72753ce5ec5d3255af39e8ecc0a9ee883bc4"
+    },
+    {
+      "original_url": "/manus-storage/public/seton-ymca_963f179a.webp",
+      "local": "dist/media/seton-ymca_963f179a.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-revision/seton-ymca.webp",
+      "bytes": 219330,
+      "sha256": "ff58882b0b7e9297bd2af253d0f0c658d8cbf4a812077c8931c5f7b06634ea94"
+    },
+    {
+      "original_url": "/manus-storage/public/seton-pool_82d19d63.jpg",
+      "local": "dist/media/seton-pool_82d19d63.jpg",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-revision/seton-pool.jpg",
+      "bytes": 653943,
+      "sha256": "c058b67f9fe22f4616ca4b5300f15738a94d271226b3aaf105dcc65a1c474c4e"
+    },
+    {
+      "original_url": "/manus-storage/public/source-15_d29a05a2.webp",
+      "local": "dist/media/source-15_d29a05a2.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-15.webp",
+      "bytes": 263828,
+      "sha256": "d4f444290bb45b968f4cd4e0a5f3b3a5c2c815d29a37369d59253a93eebcd1f2"
+    },
+    {
+      "original_url": "/manus-storage/public/source-16_db1be1ea.webp",
+      "local": "dist/media/source-16_db1be1ea.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-16.webp",
+      "bytes": 236596,
+      "sha256": "5f9e6396960d76703347b24fdd2eacd0f8d99ce615f907cda253ad760a99f2e3"
+    },
+    {
+      "original_url": "/manus-storage/public/source-17_6efb1baa.webp",
+      "local": "dist/media/source-17_6efb1baa.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-17.webp",
+      "bytes": 80074,
+      "sha256": "7f7e14ca240f2f672ff57658c603d7228e88261b8749de9fc275edc9ef2147c6"
+    },
+    {
+      "original_url": "/manus-storage/public/source-18_37696c5f.webp",
+      "local": "dist/media/source-18_37696c5f.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-18.webp",
+      "bytes": 101454,
+      "sha256": "cbe94290cc58698cf1356ab2b9b1a202797645a2fd94371d16929617c178b4ba"
+    },
+    {
+      "original_url": "/manus-storage/public/source-19_81ae7b6a.webp",
+      "local": "dist/media/source-19_81ae7b6a.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-19.webp",
+      "bytes": 101420,
+      "sha256": "dd257518c85aa2f22e0c4c90153a0b1e53e0bc6c55a1f5044724d808b942f1ce"
+    },
+    {
+      "original_url": "/manus-storage/public/source-20_d0b3e4fb.webp",
+      "local": "dist/media/source-20_d0b3e4fb.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-20.webp",
+      "bytes": 67452,
+      "sha256": "4c66b4541456c7a239d988ea65384d4f55842fbefd9699cc4c218f07b3423a65"
+    },
+    {
+      "original_url": "/manus-storage/public/source-21_77cf7dda.webp",
+      "local": "dist/media/source-21_77cf7dda.webp",
+      "source": "local original: /home/ubuntu/webdev-static-assets/seton-investor/source-21.webp",
+      "bytes": 75808,
+      "sha256": "94884eb409bdbf8e35eec69a81755ea79621710b2dd9eb3fa9c3112e32d6293b"
+    }
+  ],
+  "portfolio_originals": "Not copied, uploaded or committed. Awaiting owner decision on sanitized client-shareable versions.",
+  "reference_images": "Viewed only as supplied inline in user message; original reference image files not reopened.",
+  "approved_content_source": "Existing /seton-investment-overview and SetonServicesSection.tsx; copies preserved under source/reference-source."
+}
