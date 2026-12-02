@@ -29,7 +29,10 @@ try {
     assert.equal(hero.fit,'contain');assert.ok(Math.abs(hero.w/hero.h-hero.nw/hero.nh)<.01,'Hero must preserve the entire frame');
     const original=await readFile(join(root,'assets/royalstr-magazine-stack-logo.png'));
     assert.equal(createHash('sha256').update(Buffer.from(hero.src.split(',')[1],'base64')).digest('hex'),createHash('sha256').update(original).digest('hex'));
-    if(width<700)assert.equal(await page.locator('.luna-cover-copy').evaluate(e=>getComputedStyle(e).position),'static','Mobile text must not obscure the magazine cover');
+    const compact=await page.locator('.luna-cover').evaluate(e=>{const r=e.getBoundingClientRect();const t=e.querySelector('.luna-cover-title').getBoundingClientRect();return {height:r.height,titleInside:t.top>=r.top&&t.bottom<=r.bottom&&t.right<=r.right,displayFont:getComputedStyle(e.querySelector('.luna-bigmark')).fontFamily,contrastFont:getComputedStyle(e.querySelector('.luna-bigmark em')).fontFamily};});
+    assert.ok(compact.height<=(width<701?270:480),'Hero height must remain compact');assert.ok(compact.titleInside,'Title must be integrated in the hero, not a separate block');
+    assert.ok(compact.displayFont.includes('Barlow Condensed'));assert.ok(compact.contrastFont.includes('Newsreader'));
+    assert.equal(await page.locator('.luna-cover-copy,.luna-nameplate').count(),0,'Repeated left hero headline and separate nameplate must be removed');
    }
    if(name==='services')assert.equal(info.steps,11);
    if(name==='investor') {
@@ -44,7 +47,7 @@ try {
     await page.locator('[data-growth="5"]').click();
     await page.locator('.si-hero').scrollIntoViewIfNeeded();await page.evaluate(()=>scrollTo(0,0));
    }
-   if(width<700) {
+   if(width<700||name==='index') {
     await page.locator('.menu-trigger').click();assert.ok(await page.locator('#navigation-dialog').evaluate(d=>d.open));
     await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.body.classList.contains('modal-open'));
     assert.ok(await page.locator('.menu-trigger').evaluate(b=>b===document.activeElement));

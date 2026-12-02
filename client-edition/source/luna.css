@@ -1,29 +1,30 @@
-/* Homepage only: independent Royal STR interpretation of the Luna reference. */
+/* Homepage only: compact image/title composition, original Royal STR styling. */
+@font-face{font-family:'Barlow Condensed';src:url('@@BARLOW@@') format('truetype');font-weight:600;font-style:normal;font-display:swap}
 .luna-home{background:#111110;color:#fff;padding:10px}
 .luna-home .page{background:#111110}
-.luna-home .masthead{color:#fff;border-color:#55554f;min-height:86px}
+.luna-home .masthead{color:#fff;border:0;min-height:66px}
+.luna-home .masthead-note,.luna-home .masthead .nav-link{display:none}
+.luna-home .masthead .menu-trigger{display:grid;place-items:center;width:44px;height:44px;border:1px solid #68685f;border-radius:50%;padding:0;font-size:9px}
 .luna-home .enquire{border-color:#a7a79d}
 .luna-home .wordmark strong{color:#d6bb86}
 .luna-home .identity-description{border-color:#55554f}
 .luna-main{outline:none}
-.luna-cover{position:relative;margin:0;background:#b8b6af}
-.luna-cover>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
-.luna-cover-copy{position:absolute;inset:0 auto auto 0;width:45%;padding:clamp(28px,4.2vw,68px);color:#151513}
-.luna-cover-copy .eyebrow{font-size:9px;margin-bottom:clamp(24px,3.4vw,54px);letter-spacing:.18em}
-.luna-cover-line{font:450 clamp(42px,5.3vw,82px)/.95 var(--serif);letter-spacing:-.04em;margin:0}
-.luna-cover-line span{display:block;font-family:var(--sans);font-weight:260;font-size:.7em;line-height:1.4;letter-spacing:-.065em}
-.luna-cover-line em{font-weight:450;font-size:1.15em}
-.luna-cover-copy .text-link{margin-top:22px;font-size:10px;max-width:240px;color:#111;border-color:#111}
-.luna-nameplate{padding:0 48px 0;position:relative;z-index:1;background:#111110;color:#fff;border-bottom:1px solid #4d4d47;display:flex;align-items:baseline;justify-content:space-between;gap:20px}
-.luna-bigmark{font-family:var(--serif);font-size:clamp(86px,14.3vw,229px);line-height:.97;letter-spacing:-.065em;white-space:nowrap;margin:0;padding-top:21px}
-.luna-bigmark strong{font-family:var(--sans);font-weight:250;font-size:.73em;letter-spacing:-.085em;color:#d6bb86;margin-left:.08em}
-.luna-nameplate .eyebrow{font-size:8px;max-width:150px;line-height:1.9;text-align:right;font-weight:400;flex:none;margin-bottom:20px;color:#d0d0c8}
-.luna-mission{background:#111110;color:#fff;text-align:center;padding:54px 24px 57px}
-.luna-mission>.eyebrow{font-size:8px;color:#d6bb86;margin-bottom:23px}
-.luna-mission h1{font:450 clamp(42px,4.8vw,74px)/1 var(--serif);letter-spacing:-.04em;margin:0 auto;max-width:1000px}
-.luna-mission h1 .opening-sub{display:block;font-family:var(--sans);font-size:.68em;font-weight:250;line-height:1.45;letter-spacing:-.055em;margin-top:5px}
-.luna-mission h1 em{font-family:var(--serif);font-weight:450;font-size:1.38em;letter-spacing:-.04em;color:#d6bb86}
-.luna-mission>p:not(.eyebrow){max-width:510px;margin:23px auto 0;font-size:12px;line-height:1.9;color:#dbdbd4}
+.luna-cover{position:relative;margin:0;height:clamp(350px,36vw,480px);background:#252522;overflow:hidden;isolation:isolate}
+.luna-cover>img{display:block;width:auto;height:100%;max-width:100%;object-fit:contain;position:absolute;right:0;top:0;z-index:-2}
+.luna-cover::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#252522 0%,rgb(37 37 34 / .9) 21%,rgb(37 37 34 / .16) 48%,transparent 66%);pointer-events:none}
+.luna-cover-label{position:absolute;top:29px;left:48px;font:400 8px/1.8 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#fff;max-width:210px}
+.luna-cover-label span{display:block;color:#d6bb86}
+.luna-cover-title{position:absolute;left:48px;bottom:25px;margin:0;color:#fff;max-width:calc(100% - 96px)}
+.luna-bigmark{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:600;font-size:clamp(85px,10.8vw,160px);line-height:.85;letter-spacing:-.035em;white-space:nowrap;margin:0}
+.luna-bigmark em{font-family:var(--serif);font-weight:450;font-style:italic;font-size:.97em;letter-spacing:-.06em;color:#d6bb86;margin-left:.08em}
+.luna-cover-title>small{display:block;font:400 8px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;margin-top:19px;color:#fff}
+.luna-mission{background:#111110;color:#fff;text-align:center;padding:43px 24px 45px}
+.luna-mission>.eyebrow{font-size:8px;color:#d6bb86;margin-bottom:21px}
+.luna-mission h1{font:600 clamp(39px,4.4vw,64px)/1.04 'Barlow Condensed',Arial,sans-serif;letter-spacing:-.02em;margin:0 auto;max-width:1000px}
+.luna-mission h1 .opening-sub{display:block;font-family:var(--sans);font-size:.64em;font-weight:250;line-height:1.4;letter-spacing:-.055em;margin-top:8px}
+.luna-mission h1 em{font-family:var(--serif);font-weight:450;font-size:1.35em;letter-spacing:-.04em;color:#d6bb86}
+.luna-mission>p:not(.eyebrow){max-width:510px;margin:21px auto 0;font-size:12px;line-height:1.9;color:#dbdbd4}
+.luna-mission .text-link{color:#fff;border-color:#a7a79d;margin-top:14px;font-size:9px}
 .luna-services{background:#fff;color:#151513;display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch}
 .luna-services-copy{padding:54px 48px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .luna-services-copy>.eyebrow{font-size:8px;color:#686860;margin-bottom:23px}
@@ -48,22 +49,21 @@
 .luna-home .closing p{font-size:30px}
 .luna-home .concept-note{color:#bfbfb5}
 .luna-home dialog{color:var(--ink)}
-@media(min-width:1600px){.luna-cover-copy{padding-top:70px}.luna-cover-line{font-size:86px}}
-@media(max-width:1100px) and (min-width:701px){.luna-nameplate{padding-left:32px;padding-right:32px}.luna-nameplate .eyebrow{max-width:115px;font-size:7px}.luna-cover-copy{padding:32px}.luna-cover-copy .eyebrow{font-size:7px;margin-bottom:22px}.luna-cover-line{font-size:5.6vw}.luna-cover-copy .text-link{font-size:8px;gap:12px;margin-top:13px}.luna-services-copy{padding:36px 32px}.luna-services-image{padding:24px 24px 24px 0}.luna-investor,.luna-portfolio{padding-left:32px;padding-right:32px}.luna-investor{gap:32px}.luna-nameplate{gap:12px}}
+@media(max-width:1100px) and (min-width:701px){.luna-cover-label,.luna-cover-title{left:32px}.luna-cover-title{max-width:calc(100% - 64px)}.luna-services-copy{padding:36px 32px}.luna-services-image{padding:24px 24px 24px 0}.luna-investor,.luna-portfolio{padding-left:32px;padding-right:32px}.luna-investor{gap:32px}}
 @media(max-width:700px){
- .luna-home{padding:7px}.luna-home .masthead{min-height:83px}
- .luna-cover-copy{position:static;width:auto;padding:26px 20px 24px;background:#111110;color:#fff}
- .luna-cover-copy .eyebrow{font-size:7px;color:#d6bb86;margin-bottom:18px}
- .luna-cover-line{font-size:43px;line-height:.98}.luna-cover-line span{font-size:.7em;display:inline}.luna-cover-line em{display:block;font-size:1.15em;color:#d6bb86}
- .luna-cover-copy .text-link{color:#fff;border-color:#b9b9ae;margin-top:15px;font-size:9px}
- .luna-nameplate{padding:0 20px;display:block}.luna-bigmark{font-size:17.4vw;line-height:1.08;letter-spacing:-.07em;padding-top:16px}.luna-bigmark strong{font-size:.72em;margin-left:.03em}
- .luna-nameplate .eyebrow{max-width:none;margin:7px 0 16px;text-align:left;font-size:6.7px;letter-spacing:.15em}.luna-nameplate .eyebrow br{display:none}
- .luna-mission{padding:32px 20px 34px}.luna-mission>.eyebrow{font-size:7px;margin-bottom:20px}
- .luna-mission h1{font-size:39px;order:0;line-height:1.02}.luna-mission h1 .opening-sub{font-size:.63em;line-height:1.45;letter-spacing:-.06em;margin-top:9px}.luna-mission h1 em{font-size:1.36em;display:block;line-height:1.1}
- .luna-mission>p:not(.eyebrow){font-size:11px;line-height:1.85;margin-top:18px}
+ .luna-home{padding:7px}.luna-home .masthead{min-height:74px}
+ .luna-cover{height:clamp(215px,68vw,270px);background:#4f4f49}
+ .luna-cover>img{top:0;right:0;width:100%;height:auto;max-height:100%;object-fit:contain}
+ .luna-cover::after{background:linear-gradient(0deg,rgb(17 17 16 / .97),rgb(17 17 16 / .4) 22%,transparent 52%)}
+ .luna-cover-label{left:20px;top:14px;font-size:6px;max-width:125px;color:#151513;letter-spacing:.14em}.luna-cover-label span{color:#3f3523}
+ .luna-cover-title{left:20px;bottom:18px;max-width:calc(100% - 40px)}.luna-bigmark{font-size:20.5vw;line-height:.86;letter-spacing:-.025em}.luna-bigmark em{font-size:.95em;margin-left:.04em}
+ .luna-cover-title>small{font-size:6px;margin-top:12px;letter-spacing:.13em}
+ .luna-mission{padding:29px 20px 32px}.luna-mission>.eyebrow{font-size:7px;margin-bottom:18px}
+ .luna-mission h1{font-size:40px;order:0;line-height:1.02}.luna-mission h1 .opening-sub{font-size:.58em;line-height:1.45;letter-spacing:-.055em;margin-top:9px}.luna-mission h1 em{font-size:1.4em;display:block;line-height:1.1}
+ .luna-mission>p:not(.eyebrow){font-size:11px;line-height:1.85;margin-top:18px}.luna-mission .text-link{font-size:8px;margin-top:10px}
  .luna-services{display:flex;flex-direction:column}.luna-services-copy{padding:31px 20px 27px}.luna-services-copy>.eyebrow{font-size:7px;margin-bottom:18px}.luna-services h2{font-size:39px}.luna-services-copy>p:not(.eyebrow){font-size:11px;margin-top:18px}.luna-services-copy .text-link{font-size:9px}
  .luna-services-image{padding:0 20px 25px}.luna-investor{padding:31px 20px 33px;display:block}.luna-investor .eyebrow{font-size:7px}.luna-investor h2{font-size:36px}.luna-investor-copy p{font-size:11px;margin-top:20px}.luna-investor .text-link{font-size:9px}
  .luna-portfolio{padding:23px 20px;flex-wrap:wrap;gap:15px}.luna-portfolio .eyebrow{font-size:7px}.luna-portfolio strong{font-size:27px}.luna-portfolio small{font-size:8px;margin-left:0}.luna-portfolio .r-arrow{margin-left:auto}.luna-home .closing p{font-size:28px}.luna-home .closing small{font-size:8px}
 }
-@media(max-width:370px){.luna-cover-copy,.luna-nameplate,.luna-mission,.luna-services-copy,.luna-investor,.luna-portfolio{padding-left:16px;padding-right:16px}.luna-cover-line{font-size:37px}.luna-mission h1{font-size:34px}.luna-services h2{font-size:34px}.luna-services-image{padding-left:16px;padding-right:16px}.luna-home .closing p{font-size:25px}}
+@media(max-width:370px){.luna-cover-label,.luna-cover-title{left:16px}.luna-cover-title{max-width:calc(100% - 32px)}.luna-mission,.luna-services-copy,.luna-investor,.luna-portfolio{padding-left:16px;padding-right:16px}.luna-mission h1{font-size:36px}.luna-services h2{font-size:34px}.luna-services-image{padding-left:16px;padding-right:16px}.luna-home .closing p{font-size:25px}}
 @media(prefers-reduced-motion:no-preference){.luna-home .text-link,.luna-portfolio{transition:opacity 160ms var(--ease)}.luna-home .text-link:hover,.luna-portfolio:hover{opacity:.8}.luna-home button:active,.luna-portfolio:active{transform:scale(.98)}}

@@ -20,6 +20,12 @@
       "file": "assets/Newsreader-Italic-Variable.ttf",
       "sha256": "796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792",
       "embedded": true
+    },
+    {
+      "file": "assets/BarlowCondensed-SemiBold.ttf",
+      "sha256": "7b619d14bc2327509a9ef32b0890f709626f7ecc9ff61191c2a4314c5499d2d9",
+      "embedded": true,
+      "page": "index.html only"
     }
   ],
   "approved_media": [
@@ -328,6 +334,8 @@
     "store": "https://store.showit.com/designs/luna/",
     "demo": "https://lunademo.showit.site/",
     "designer": "Velzy Design",
-    "use": "Original visual interpretation; no template code, photographs, proprietary font files or Showit hosting adopted."
-  }
+    "use": "Original visual interpretation; no template code, photographs, proprietary font files or Showit hosting adopted.",
+    "compact_correction": "Shorter image hero; condensed/gold-italic title integrated at its lower edge. Repeated left headline and separate oversized nameplate removed; mixed typography retained."
+  },
+  "display_source": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed"
 }
