@@ -16,7 +16,7 @@ ROOT=Path(__file__).resolve().parent
 SOURCE=ROOT/'source'
 DIST=ROOT/'dist'
 ARROW='<svg class="r-arrow" viewBox="0 0 34 24" aria-hidden="true"><path d="M2 12h28M23 5l7 7-7 7M2 8h6"/></svg>'
-ASSETS={'NEWSREADER':'Newsreader-Variable.ttf','MANROPE':'Manrope-Variable.ttf','NEWSREADER_ITALIC':'Newsreader-Italic-Variable.ttf','HERO':'soft-kitchen.webp'}
+ASSETS={'NEWSREADER':'Newsreader-Variable.ttf','MANROPE':'Manrope-Variable.ttf','NEWSREADER_ITALIC':'Newsreader-Italic-Variable.ttf','HERO':'soft-kitchen.webp','MAGAZINE':'royalstr-magazine-stack-logo.png'}
 
 def text(name):return (SOURCE/name).read_text(encoding='utf-8')
 
@@ -39,14 +39,14 @@ for record in records:
         raise ValueError('Missing or changed canonical media: '+str(p))
 
 home=text('index.template.html')
-base_css=re.search(r'<style>([\s\S]*?)</style>',home).group(1).replace('@@CLIENT_CSS@@','')
+base_css=re.search(r'<style>([\s\S]*?)</style>',home).group(1).replace('@@CLIENT_CSS@@','').replace('\n@@LUNA_CSS@@','')
 css=text('client.css')
 shared_js=text('site.js')
 form_js="(() => {\nconst reduced=matchMedia('(prefers-reduced-motion: reduce)');\n"+text('enquiry-submit.js')+'\n})();'
 licenses='\n\n'.join(p.read_text() for p in sorted((ROOT/'licenses').glob('*.txt')))
 license_comment='<!-- Embedded font licences:\n'+licenses.replace('--','—')+'\n-->'
 
-home=home.replace('@@CLIENT_CSS@@',css).replace('@@ENQUIRY_FORM@@',text('enquiry-form.html')).replace('@@SHARED_JS@@',shared_js).replace('@@HOME_FORM_SCRIPT@@',form_js).replace('@@PUBLIC_CONFIG@@',json.dumps(config).replace('<','\\u003c'))
+home=home.replace('@@CLIENT_CSS@@',css).replace('@@LUNA_CSS@@',text('luna.css')).replace('@@ENQUIRY_FORM@@',text('enquiry-form.html')).replace('@@SHARED_JS@@',shared_js).replace('@@HOME_FORM_SCRIPT@@',form_js).replace('@@PUBLIC_CONFIG@@',json.dumps(config).replace('<','\\u003c'))
 pages={'index.html':home}
 for filename,title,description,body_name,extra_css in [
     ('services.html','What We Do for You | Royal STR','Eleven connected services, from property preparation and considered design to pricing strategy, guest experience and the longer term plan.','services.body.html',text('reference-source/SetonServicesSection.css')),

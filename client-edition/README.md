@@ -4,7 +4,7 @@ A separate, portable four-page Royal STR company site. The existing production p
 
 ## Pages
 
-- `index.html`: the editorial opening, with mixed upright serif, light sans and gold italic typography; a white/black foundation; burnt-orange portfolio accent; bespoke horizontal arrows; and the existing connected enquiry form.
+- `index.html`: the Luna-inspired Royal STR magazine opening, with the owner's original black-and-gold magazine-stack image, oversized serif/sans masthead, mixed gold italic typography, alternating black/white editorial spreads, bespoke horizontal arrows and the existing connected enquiry form. The image is embedded byte-for-byte and shown in its complete 16:9 frame. Mobile copy moves below the image instead of obscuring or cropping the cover. No Showit template code, photographs, proprietary fonts or hosting are used.
 - `services.html`: the approved eleven-step “What we do for you” content and original example media, adapted to Royal STR branding.
 - `investor.html`: the approved **Seton investment example**, with the original two analysis reports, nine comparable listing links, video, disclosures, default-open Seton plan and unchanged 0/5/7% five-year gross-revenue calculations. Report 1's CAD 45,606 projection remains its sole baseline. These are not forecasts for Currie, Radium or another client's property.
 - `portfolio.html`: Currie and Radium property introductions and enquiry links. The new original portfolio PDFs are **not public downloads**. Both contain private payout/account material; Radium also contains guest records and requires revenue reconciliation. Client-shareable derivative PDFs await the owner's explicit decision. No portfolio financial headline has been invented or copied into the site.
@@ -15,7 +15,7 @@ This is a review edition, not a new production publication. Every page has `noin
 
 ## Source and build
 
-Editable templates, page fragments, shared CSS/JS and the content/media manifests are under `source/`. Original approved React/CSS/asset-manifest references and source snapshots are retained for traceability, not used as an additional hidden runtime. Font files and the approved kitchen hero are under `assets/`; font licences are under `licenses/` and embedded in generated HTML. `asset-sources.json` records provenance and font checksums.
+Editable templates, page fragments, shared CSS/JS and the content/media manifests are under `source/`. Homepage-only styles are in `source/luna.css`; the builder keeps them out of secondary pages. The previous opening template is archived at `source/reference-source/Client-opening-before-luna.template.html` and its full built version remains in Git history at `6adf607`. Original approved React/CSS/asset-manifest references and source snapshots are retained for traceability, not used as an additional hidden runtime. Font files, the original supplied magazine stack and the approved kitchen image are under `assets/`; font licences are under `licenses/` and embedded in generated HTML. `asset-sources.json` records provenance and checksums.
 
 Run from `client-edition/`:
 

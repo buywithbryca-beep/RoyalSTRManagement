@@ -4,6 +4,8 @@ This vanilla HTML/CSS/JS edition can deploy independently to **Vercel, Render or
 
 The four-page review is tested. The two newly supplied portfolio original PDFs remain private and are not in this source tree; do not add them unchanged. Obtain approval for client-shareable sanitized derivatives and reconcile Radium's revenue before using financial headlines from it. Existing approved Seton reports are already in the local media tree and remain explicitly Seton-only examples.
 
+The new magazine-stack homepage uses the owner's supplied original image embedded locally and an original Luna-inspired HTML/CSS layout. It does not require Showit, Gamma or another image service at runtime. No new backend, environment variable or hosting dependency was added. Existing services, investor and portfolio page files remain byte-identical to the previous approved edition.
+
 ## Deploy from GitHub
 
 Use `buywithbryca-beep/RoyalSTRManagement`, branch `main`, with **Root Directory `client-edition`**. The prebuilt output is `dist/`. If using the standalone client-edition ZIP instead, extract it and use its `client-edition/` folder as the project root. No package install is required for hosting.

@@ -23,7 +23,14 @@ try {
    assert.equal(info.h1.length,1);assert.equal(info.nested,0);assert.ok(info.noindex.includes('noindex'));assert.deepEqual(info.badHash,[]);
    assert.deepEqual(info.brokenImages,[],`Broken images ${name}/${width}`);
    assert.ok(info.fonts.every(f=>f.status==='loaded'));assert.deepEqual(remote,[],'Unexpected runtime dependency');assert.deepEqual(errors,[]);
-   if(name==='index')assert.equal(info.h1[0],'A beautiful stay is only the beginning.');
+   if(name==='index') {
+    assert.equal(info.h1[0],'A beautiful stay is only the beginning.');
+    const hero=await page.locator('.luna-cover>img').evaluate(i=>({src:i.src,w:i.clientWidth,h:i.clientHeight,nw:i.naturalWidth,nh:i.naturalHeight,fit:getComputedStyle(i).objectFit}));
+    assert.equal(hero.fit,'contain');assert.ok(Math.abs(hero.w/hero.h-hero.nw/hero.nh)<.01,'Hero must preserve the entire frame');
+    const original=await readFile(join(root,'assets/royalstr-magazine-stack-logo.png'));
+    assert.equal(createHash('sha256').update(Buffer.from(hero.src.split(',')[1],'base64')).digest('hex'),createHash('sha256').update(original).digest('hex'));
+    if(width<700)assert.equal(await page.locator('.luna-cover-copy').evaluate(e=>getComputedStyle(e).position),'static','Mobile text must not obscure the magazine cover');
+   }
    if(name==='services')assert.equal(info.steps,11);
    if(name==='investor') {
     assert.equal(info.comps,9);assert.equal(info.steps,0);

@@ -313,5 +313,21 @@
   ],
   "portfolio_originals": "Not copied, uploaded or committed. Awaiting owner decision on sanitized client-shareable versions.",
   "reference_images": "Viewed only as supplied inline in user message; original reference image files not reopened.",
-  "approved_content_source": "Existing /seton-investment-overview and SetonServicesSection.tsx; copies preserved under source/reference-source."
+  "approved_content_source": "Existing /seton-investment-overview and SetonServicesSection.tsx; copies preserved under source/reference-source.",
+  "owner_magazine_hero": {
+    "file": "assets/royalstr-magazine-stack-logo.png",
+    "source": "Owner attachment supplied 2026-12-02; described by owner as Gamma-created magazine stack.",
+    "bytes": 193604,
+    "sha256": "7bd651d559ded37a3d1dd5891ea9cdc17b361e69072b51af6e93133db7f7e824",
+    "original_unchanged": true,
+    "full_frame_desktop_and_mobile": true,
+    "embedded": true,
+    "provider_selected_by_agent": false
+  },
+  "layout_reference": {
+    "store": "https://store.showit.com/designs/luna/",
+    "demo": "https://lunademo.showit.site/",
+    "designer": "Velzy Design",
+    "use": "Original visual interpretation; no template code, photographs, proprietary font files or Showit hosting adopted."
+  }
 }
