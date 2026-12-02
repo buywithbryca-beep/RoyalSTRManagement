@@ -1,0 +1,26 @@
+{
+  "files": [
+    {
+      "filename": "Currie-Investor-Portfolio.pdf",
+      "bytes": 23534230,
+      "sha256": "e81b374c83a29100f53599036ad2fde21433a4c017965440d84dc639da20175d"
+    },
+    {
+      "filename": "Radium-Investor-Portfolio.pdf",
+      "bytes": 12058041,
+      "sha256": "69d9fc3915dc96e3e1c8480c96b367ecf06842a2ae2956bf4c8c295d2b15cc53"
+    },
+    {
+      "filename": "Currie-cover.webp",
+      "bytes": 66738,
+      "sha256": "f1d9ae841e6215da9969c5cbff95f5e00dd686c50466eedaad9ce07aa9d85cdf"
+    },
+    {
+      "filename": "Radium-cover.webp",
+      "bytes": 94720,
+      "sha256": "2d12ab96522e4c6be4191fd180379e84284281045a98924c6d1790ec0d1348db"
+    }
+  ],
+  "privacy": "Investor copies only; private appendices and profile details removed. Originals excluded.",
+  "financials": "Supplied figures preserved; not independently audited."
+}

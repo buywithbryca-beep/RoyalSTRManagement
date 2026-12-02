@@ -1,0 +1,6 @@
+source/
+integration/
+qa/
+__pycache__/
+*.zip
+*.log
