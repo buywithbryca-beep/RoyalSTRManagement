@@ -1,6 +1,6 @@
 # Royal STR portfolio investment page
 
-The new standalone page is served at `https://premiumstays.vip/portfolio-investment`. Its only new inbound link in the existing property application is **Currie + Radium portfolios** in the owner-edition section of `/seton-social`. The hub, Seton investment overview, Arbour investment overview, existing reports, guest guides and paused company edition are unchanged.
+The new standalone page is served at `https://premiumstays.vip/portfolio-investment`. The **Currie + Radium portfolios** entry appears in `/seton-social` desktop navigation, mobile menu, footer and the retained owner-edition section. No inbound links were added to other pages. The hub, Seton investment overview, Arbour investment overview, existing reports, guest guides and paused company edition are unchanged.
 
 ## Source and document copies
 

@@ -1,6 +1,6 @@
 # Currie + Radium investor portfolios
 
-A compact, standalone investor library linked only from the owner-edition section of `https://premiumstays.vip/seton-social`.
+A compact, standalone investor library linked only from `https://premiumstays.vip/seton-social`: desktop navigation, mobile menu, footer and the retained owner-edition section.
 
 - `index.html`: exact managed-production HTML, using the owner's approved Supabase files.
 - `source/index.template.html`: complete editable page source, including all CSS and native links.
@@ -16,3 +16,5 @@ Read `DEPLOYMENT.md` for Vercel, Render, Railway, environment, privacy and suspe
 Both PDFs are investor copies. Currie's private statement appendix and Radium's private guest booking appendix are excluded. Retained screenshot profile details are removed with actual PDF redactions, not visual overlays. The supplied financial figures remain unchanged and are not independently audited or guaranteed. Neither private original is included in this source.
 
 The page is noindex/unlisted, not password protected. Existing investment overviews, property pages, guides, the hub and the paused company design are unchanged.
+
+Navigation-only regression test: after installing the existing optional Playwright test dependency, run `node qa/verify-navigation.mjs http://localhost:3000`. The script checks the exact visible portfolio label and native target in desktop navigation, mobile menu and footer at 320, 390, 761, 1024 and 1440 pixels, while retaining the original owner-edition entry. No PDFs, page design, existing route or provider is changed by this navigation update.

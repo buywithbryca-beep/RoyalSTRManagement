@@ -219,6 +219,7 @@ export default function SetonSocial() {
           <a href="#the-home">The home</a>
           <a href="#neighbourhood">The neighbourhood</a>
           <a href="#gallery">The gallery</a>
+          <a href="/portfolio-investment">Currie + Radium portfolios</a>
         </nav>
         <div className="ss-nav-actions">
           <Link
@@ -861,6 +862,10 @@ export default function SetonSocial() {
               Investor edition
               <ArrowUpRight size={14} />
             </Link>
+            <a href="/portfolio-investment">
+              Currie + Radium portfolios
+              <ArrowUpRight size={14} />
+            </a>
           </div>
         </div>
         <div className="ss-footer-bottom">
@@ -920,6 +925,10 @@ export default function SetonSocial() {
               Investor edition
               <ArrowUpRight size={22} />
             </Link>
+            <a href="/portfolio-investment" onClick={() => setMenuOpen(false)}>
+              Currie + Radium portfolios
+              <ArrowUpRight size={22} />
+            </a>
           </nav>
         </div>
       )}
