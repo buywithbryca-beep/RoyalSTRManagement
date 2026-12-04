@@ -86,10 +86,10 @@ export function PracticeClockDialog({ propertyName, onStart, onCancel }: Props) 
       <span className="dialog-symbol"><ClockIcon size={36} weight="duotone" /></span>
       <p className="eyebrow">LOCAL PRACTICE ONLY</p>
       <h2 id="dialog-title">Ready to try Clock In?</h2>
-      <p>Start a practice timer for {propertyName}. Your device time is saved in this browser tab, not in RoyalSTR attendance. Management will not be notified.</p>
+      <p>Start a practice timer for {propertyName}. Your device time is saved on this device, not in RoyalSTR attendance. Management will not be notified.</p>
       <div className="practice-location">
         <span className="time-label"><MapPinIcon size={18} weight="duotone" />Optional location</span>
-        <p>Only use this to test device permission. Coordinates stay in this tab’s practice data and are not sent to RoyalSTR. Reset clears them. Browser session restoration may retain them after closing a tab.</p>
+        <p>Only use this to test device permission. Coordinates stay in this device’s practice data and are not sent to RoyalSTR. Reset clears them. They remain until practice reset or browser data removal.</p>
         <button className="secondary-button" onClick={requestLocation} disabled={locating}>
           {locating ? "Requesting location…" : location.status === "captured" ? "Update device location" : "Use device location"}
         </button>
@@ -103,7 +103,7 @@ export function PracticeClockDialog({ propertyName, onStart, onCancel }: Props) 
         Start practice clock<ArrowRightIcon size={19} />
       </button>
       <button className="text-button dialog-return" onClick={onCancel}>Cancel and return</button>
-      <p className="dialog-small">Refresh can resume this tab’s practice clock. Closing the tab can discard it. This is not a durable offline save or a work submission.</p>
+      <p className="dialog-small">Reopening this same website resumes the saved device timer. Browser data removal can erase local data. This is not a RoyalSTR attendance record.</p>
     </>
   );
 }

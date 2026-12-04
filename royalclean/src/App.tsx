@@ -28,25 +28,47 @@ import {
 import { practiceService } from "./services/practice";
 import type { PracticeJob } from "./services/practice";
 import { PracticeClockDialog } from "./components/PracticeClockDialog";
-import { createPracticeClock, elapsedSeconds, formatElapsed } from "./services/practiceClock";
+import {
+  createPracticeClock,
+  elapsedSeconds,
+  formatElapsed,
+} from "./services/practiceClock";
 import type { PracticeLocation } from "./services/practiceClock";
 import { PracticeRooms } from "./components/PracticeRooms";
 import { createPracticeRooms } from "./services/practiceRooms";
 import type { PracticeRoomState } from "./services/practiceRooms";
 import { getPracticeRooms } from "./services/practiceRoomConfig";
+import { practicePersistence } from "./services/practicePersistence";
+import { createPracticeTurnover } from "./services/practiceTurnover";
+import type {
+  PracticeTurnoverState,
+  TurnoverResult,
+} from "./services/practiceTurnover";
+import {
+  PracticeWorkflow,
+  confirmedEvidence,
+  outstandingTasks,
+} from "./components/PracticeWorkflow";
+import { PracticeManagement } from "./components/PracticeManagement";
+import { InstallHelp } from "./components/InstallHelp";
+import {
+  getPracticeMediaStatus,
+  hasPendingMedia,
+  listPracticeMedia,
+  PRACTICE_MEDIA_EVENT,
+  setPracticeMediaAccessGuard,
+} from "./services/practiceMedia";
+import type { MediaRecord } from "./services/practiceMedia";
+import type { PracticePhotoMetadata } from "./services/practiceTurnover";
+import { registerPwa, applyPwaUpdate, PWA_UPDATE_EVENT } from "./pwa";
 
 // No backend adapter exists here. Storage access is deferred so browser
 // privacy restrictions are returned as visible failures by the local service.
-const practiceClock = createPracticeClock({
-  getItem: (key) => window.sessionStorage.getItem(key),
-  setItem: (key, value) => window.sessionStorage.setItem(key, value),
-  removeItem: (key) => window.sessionStorage.removeItem(key),
-}, { allowedJobIds: [practiceService.getTodayJob().id] });
-const practiceRooms = createPracticeRooms({
-  getItem: (key) => window.sessionStorage.getItem(key),
-  setItem: (key, value) => window.sessionStorage.setItem(key, value),
-  removeItem: (key) => window.sessionStorage.removeItem(key),
+const practiceClock = createPracticeClock(practicePersistence, {
+  allowedJobIds: [practiceService.getTodayJob().id],
 });
+const practiceRooms = createPracticeRooms(practicePersistence);
+const practiceTurnover = createPracticeTurnover(practicePersistence);
 
 const tabs = [
   { label: "Today", path: "/clean/", icon: HouseIcon },
@@ -87,15 +109,42 @@ const sections = [
   },
 ];
 
-function useRoute(blockNavigation: boolean, blocked: { current: boolean }, discard: { current: (() => boolean) | null }) {
+function useRoute(
+  blockNavigation: boolean,
+  blocked: { current: boolean },
+  discard: { current: (() => boolean) | null },
+  busy: { current: boolean },
+) {
   const [path, setPath] = useState(
     window.location.pathname.replace(/\/$/, "") || "/clean",
   );
   const currentPath = useRef(path);
-  const canLeave = () => !blocked.current || (
-    window.confirm("Some practice room edits could not be saved. Restore the last confirmed room state and discard these edits before leaving?") &&
-    (discard.current?.() ?? false)
-  );
+  const canLeave = () => {
+    if (busy.current) {
+      window.alert(
+        "Your current change is being verified. Keep this view open until it finishes.",
+      );
+      return false;
+    }
+    if (hasPendingMedia()) {
+      window.alert(
+        "A photo or caption change is not saved yet. Retry or explicitly discard it in this view before leaving.",
+      );
+      return false;
+    }
+    if (!blocked.current) return true;
+    if (!discard.current) {
+      window.alert(
+        "Some local edits could not be saved. Use Retry local save before leaving. Your edit is still visible.",
+      );
+      return false;
+    }
+    return (
+      window.confirm(
+        "Some practice room edits could not be saved. Restore the last confirmed room state and discard these edits before leaving?",
+      ) && discard.current()
+    );
+  };
   useEffect(() => {
     if (!blockNavigation) return;
     const protectRefresh = (event: BeforeUnloadEvent) => {
@@ -236,6 +285,33 @@ function UpcomingCard({
 
 export default function App() {
   const job = practiceService.getTodayJob();
+  const [turnoverResult, setTurnoverResult] = useState(() =>
+    practiceTurnover.read(job.id),
+  );
+  const turnover = turnoverResult.ok ? turnoverResult.value : null;
+  const [workflowError, setWorkflowError] = useState("");
+  const [recovering, setRecovering] = useState(false);
+  const retryWorkflow = useRef<
+    (() => TurnoverResult<PracticeTurnoverState>) | null
+  >(null);
+  const [mediaRecords, setMediaRecords] = useState<MediaRecord[]>([]);
+  const [mediaError, setMediaError] = useState("");
+  const [mediaDirty, setMediaDirty] = useState(false);
+  const recoveryRef = useRef(recovering);
+  recoveryRef.current = recovering;
+  const operationBusy = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const updateBusy = useCallback((value: boolean) => {
+    operationBusy.current = value;
+    setBusy(value);
+  }, []);
+  const [online, setOnline] = useState(navigator.onLine);
+  const [manager, setManager] = useState(false);
+  const managerRef = useRef(manager);
+  managerRef.current = manager;
+  const [pwaMessage, setPwaMessage] = useState("");
+  const [pwaUpdate, setPwaUpdate] = useState(false);
+
   const [unsavedRoom, setUnsavedRoom] = useState(false);
   const navigationBlocked = useRef(false);
   const discardBeforeNavigate = useRef<(() => boolean) | null>(null);
@@ -246,19 +322,31 @@ export default function App() {
     navigationBlocked.current = value;
     setUnsavedRoom(value);
   }, []);
-  const { path, navigate } = useRoute(unsavedRoom, navigationBlocked, discardBeforeNavigate);
-  const [roomResult, setRoomResult] = useState(() => practiceRooms.read(job.id));
-  const restorePracticeRoom = useCallback((previous: PracticeRoomState) => {
-    const result = practiceRooms.restore(job.id, previous);
-    if (result.ok) setRoomResult(result);
-    return result;
-  }, [job.id]);
+  const { path, navigate } = useRoute(
+    unsavedRoom || mediaDirty || busy,
+    navigationBlocked,
+    discardBeforeNavigate,
+    operationBusy,
+  );
+  const [roomResult, setRoomResult] = useState(() =>
+    practiceRooms.read(job.id),
+  );
+  const restorePracticeRoom = useCallback(
+    (previous: PracticeRoomState) => {
+      const result = practiceRooms.restore(job.id, previous);
+      if (result.ok) setRoomResult(result);
+      return result;
+    },
+    [job.id],
+  );
   const [now, setNow] = useState(() => new Date());
   const [clockResult, setClockResult] = useState(() => practiceClock.read());
   const session = clockResult.ok ? clockResult.value : null;
-  const [modal, setModal] = useState<"about" | "clock" | "reset" | PracticeJob | null>(
-    null,
-  );
+  const finished = turnover?.finished ?? null;
+  const editable = session !== null && !finished;
+  const [modal, setModal] = useState<
+    "about" | "clock" | "reset" | PracticeJob | null
+  >(null);
   const [jobFilter, setJobFilter] = useState<"upcoming" | "completed">(
     "upcoming",
   );
@@ -270,11 +358,180 @@ export default function App() {
     isJob || path === "/" || path === "/clean"
       ? "Today"
       : tabs.find((t) => t.path === path)?.label || "Today";
-  const section = sections.find((s) => path === `/clean/job/${s.path}` || (s.path === "rooms" && path.startsWith("/clean/job/rooms/")));
-  const roomId = path.startsWith("/clean/job/rooms/") ? path.slice("/clean/job/rooms/".length) : null;
+  const section =
+    sections.find(
+      (s) =>
+        path === `/clean/job/${s.path}` ||
+        (s.path === "rooms" && path.startsWith("/clean/job/rooms/")),
+    ) ||
+    (path === "/clean/job/summary"
+      ? {
+          title: "Cleaning summary",
+          path: "summary",
+          subtitle: "Your finished clean",
+          icon: ClipboardTextIcon,
+        }
+      : undefined);
+  const roomId = path.startsWith("/clean/job/rooms/")
+    ? path.slice("/clean/job/rooms/".length)
+    : null;
   const roomConfig = getPracticeRooms(job.id);
-  const completedRooms = roomResult.ok ? roomConfig.filter((room) => roomResult.value.rooms[room.id].status === "done").length : null;
+  const completedRooms = roomResult.ok
+    ? roomConfig.filter(
+        (room) => roomResult.value.rooms[room.id].status === "done",
+      ).length
+    : null;
   const isToday = path === "/" || path === "/clean";
+  const evidence: PracticePhotoMetadata[] = mediaRecords
+    .filter((item) =>
+      ["room", "inventory", "issue", "purchase"].includes(item.scope),
+    )
+    .map((item) => ({
+      id: item.id,
+      scope: item.scope as PracticePhotoMetadata["scope"],
+      key: item.key,
+    }));
+  const nextTasks =
+    turnover && !finished
+      ? outstandingTasks(
+          job.id,
+          turnover,
+          roomResult.ok ? roomResult.value : null,
+          evidence,
+          session,
+        )
+      : [];
+  const hero = mediaRecords.find((item) => item.scope === "hero");
+  const [heroUrl, setHeroUrl] = useState("");
+  useEffect(() => {
+    if (!hero) {
+      setHeroUrl("");
+      return;
+    }
+    const url = URL.createObjectURL(hero.blob);
+    setHeroUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [hero?.blob]);
+  const onWorkflowResult = useCallback(
+    (
+      result: TurnoverResult<PracticeTurnoverState>,
+      retry?: () => TurnoverResult<PracticeTurnoverState>,
+    ) => {
+      if (result.ok) {
+        setTurnoverResult(result);
+        setWorkflowError("");
+        setRecovering(false);
+        retryWorkflow.current = null;
+        updateUnsavedRoom(false);
+        return true;
+      }
+      setWorkflowError(result.error);
+      if (
+        [
+          "storage_read",
+          "storage_write",
+          "storage_verify",
+          "recovery_required",
+          "recovery_conflict",
+        ].includes(result.code)
+      ) {
+        setRecovering(true);
+        retryWorkflow.current = result.recovery
+          ? () => practiceTurnover.retryPendingWrite(job.id)
+          : (retry ?? (() => practiceTurnover.retryPendingWrite(job.id)));
+        updateUnsavedRoom(true);
+      }
+      return false;
+    },
+    [updateUnsavedRoom, job.id],
+  );
+  useEffect(() => {
+    setPracticeMediaAccessGuard({
+      isJobLocked: (id) => {
+        const saved = practiceTurnover.read(id);
+        const clock = practiceClock.read();
+        return (
+          !saved.ok ||
+          !!saved.value.finished ||
+          (!managerRef.current && (!clock.ok || !clock.value))
+        );
+      },
+      isPracticeManager: () => managerRef.current,
+    });
+    const reloadMedia = () => {
+      setMediaDirty(hasPendingMedia());
+      if (getPracticeMediaStatus(job.id).pending) return;
+      void listPracticeMedia(job.id)
+        .then((records) => {
+          setMediaRecords(records);
+          setMediaError("");
+          if (!recoveryRef.current && !hasPendingMedia()) {
+            const current = practiceTurnover.read(job.id);
+            if (current.ok && !current.value.finished) {
+              const evidence = records
+                .filter((item) =>
+                  ["room", "inventory", "issue", "purchase"].includes(
+                    item.scope,
+                  ),
+                )
+                .map((item) => ({
+                  id: item.id,
+                  scope: item.scope as PracticePhotoMetadata["scope"],
+                  key: item.key,
+                }));
+              onWorkflowResult(
+                practiceTurnover.reconcileMedia(job.id, evidence),
+                () => practiceTurnover.reconcileMedia(job.id, evidence),
+              );
+            }
+          }
+        })
+        .catch((e) =>
+          setMediaError(
+            e instanceof Error ? e.message : "Device photos could not be read.",
+          ),
+        );
+    };
+    reloadMedia();
+    window.addEventListener(PRACTICE_MEDIA_EVENT, reloadMedia);
+    const connection = () => setOnline(navigator.onLine);
+    window.addEventListener("online", connection);
+    window.addEventListener("offline", connection);
+    const update = (event: Event) => {
+      const detail = (event as CustomEvent).detail;
+      setPwaUpdate(!!detail.available);
+      setPwaMessage(detail.error || "");
+    };
+    window.addEventListener(PWA_UPDATE_EVENT, update);
+    // Development source is not a production offline shell. Register only from builds.
+    if (import.meta.env.PROD)
+      void registerPwa({
+        hasUnsavedChanges: () =>
+          navigationBlocked.current || operationBusy.current,
+      });
+    return () => {
+      window.removeEventListener(PRACTICE_MEDIA_EVENT, reloadMedia);
+      window.removeEventListener("online", connection);
+      window.removeEventListener("offline", connection);
+      window.removeEventListener(PWA_UPDATE_EVENT, update);
+    };
+  }, [job.id]);
+  useEffect(() => {
+    if (path === "/clean/management") setManager(true);
+    if (!navigationBlocked.current)
+      setTurnoverResult(practiceTurnover.read(job.id));
+    setClockResult(practiceClock.read());
+  }, [path, job.id]);
+  useEffect(() => {
+    const update = () => {
+      if (navigationBlocked.current) return;
+      setTurnoverResult(practiceTurnover.read(job.id));
+      setClockResult(practiceClock.read());
+      setRoomResult(practiceRooms.read(job.id));
+    };
+    window.addEventListener("storage", update);
+    return () => window.removeEventListener("storage", update);
+  }, [job.id]);
 
   useEffect(() => {
     setRoomResult(practiceRooms.read(job.id));
@@ -288,6 +545,15 @@ export default function App() {
     if (modal && dialog && !dialog.open) dialog.showModal();
     if (!modal && dialog?.open) dialog.close();
   }, [modal]);
+  useEffect(() => {
+    if (
+      finished &&
+      path === "/clean/job/before-you-leave" &&
+      !busy &&
+      !navigationBlocked.current
+    )
+      navigate("/clean/job/summary");
+  }, [finished, path, busy]);
   useEffect(() => {
     document.title = `RoyalClean · ${section?.title || (isJob ? "Your clean" : activeTab)}`;
   }, [activeTab, isJob, section]);
@@ -318,10 +584,7 @@ export default function App() {
           navigate(item.path);
         }}
       >
-        <Icon
-          size={desktop ? 23 : 25}
-          weight="duotone"
-        />
+        <Icon size={desktop ? 23 : 25} weight="duotone" />
         <span>{item.label}</span>
         {desktop && selected && <span className="nav-dot" />}
       </a>
@@ -332,6 +595,10 @@ export default function App() {
     navigate("/clean/job");
   };
   const startPractice = (location: PracticeLocation): string | null => {
+    const current = practiceTurnover.read(job.id);
+    if (!current.ok) return current.error;
+    if (current.value.finished)
+      return "This practice clean is already finished. View its summary.";
     const result = practiceClock.start(job.id, location);
     if (!result.ok) return result.error;
     setClockResult(result);
@@ -341,11 +608,22 @@ export default function App() {
     return null;
   };
   const resetPractice = () => {
+    if (finished) {
+      setWorkflowError(
+        "A finished practice clock is preserved with its summary. It cannot be reset.",
+      );
+      setModal(null);
+      return;
+    }
     const result = practiceClock.reset();
     setClockResult(result);
     setModal(null);
   };
-  const elapsed = session ? formatElapsed(elapsedSeconds(session, now.getTime())) : "00:00:00";
+  const elapsed = finished
+    ? formatElapsed(finished.durationSeconds)
+    : session
+      ? formatElapsed(elapsedSeconds(session, now.getTime()))
+      : "00:00:00";
 
   return (
     <div className="app-shell">
@@ -396,10 +674,78 @@ export default function App() {
           id="main-content"
           className={`main-content ${isJob ? "job-content" : ""}`}
         >
+          {!online && (
+            <p className="offline-status" role="status">
+              You are offline. Practice work saves on this device. Nothing is
+              sent to RoyalSTR.
+            </p>
+          )}
+          {(pwaUpdate || pwaMessage) && (
+            <div className="flow-status" role="status">
+              {pwaMessage ||
+                "An app update is ready. Your current clean stays open until you choose to reload."}
+              {pwaUpdate && (
+                <button
+                  className="text-button"
+                  onClick={() => void applyPwaUpdate()}
+                >
+                  Update and reload
+                </button>
+              )}
+            </div>
+          )}
+          {!turnoverResult.ok && (
+            <div className="practice-error" role="alert">
+              <p>
+                {turnoverResult.error} Existing practice work was not cleared.
+              </p>
+              <button
+                className="secondary-button"
+                onClick={() => setTurnoverResult(practiceTurnover.read(job.id))}
+              >
+                Retry reading cleaning record
+              </button>
+            </div>
+          )}
+          {workflowError && (
+            <div className="practice-error" role="alert">
+              <p>{workflowError} No RoyalSTR action is confirmed.</p>
+              {recovering ? (
+                <button
+                  className="secondary-button"
+                  onClick={() =>
+                    onWorkflowResult(
+                      (
+                        retryWorkflow.current ??
+                        (() => practiceTurnover.retryPendingWrite(job.id))
+                      )(),
+                    )
+                  }
+                >
+                  Retry local save
+                </button>
+              ) : (
+                <button
+                  className="text-button"
+                  onClick={() => setWorkflowError("")}
+                >
+                  Dismiss notice
+                </button>
+              )}
+            </div>
+          )}
+          {mediaError && (
+            <p className="practice-error" role="alert">
+              {mediaError} Photos and completion cannot be verified until device
+              storage can be read.
+            </p>
+          )}
           {!clockResult.ok && (
             <div className="practice-error" role="alert">
               <p>{clockResult.error} No practice clock is confirmed.</p>
-              <button className="text-button" onClick={() => setModal("reset")}>Reset local practice storage</button>
+              <button className="text-button" onClick={() => setModal("reset")}>
+                Reset local practice storage
+              </button>
             </div>
           )}
           {isToday && (
@@ -441,7 +787,7 @@ export default function App() {
                   <article className="property-card">
                     <div className="property-photo">
                       <img
-                        src={job.image}
+                        src={heroUrl || job.image}
                         alt={job.imageAlt}
                         fetchPriority="high"
                       />
@@ -490,13 +836,21 @@ export default function App() {
                         <>
                           <div className="sample-elapsed">
                             <span>Practice elapsed time</span>
-                            <strong data-testid="today-elapsed">{elapsed}</strong>
+                            <strong data-testid="today-elapsed">
+                              {elapsed}
+                            </strong>
                           </div>
                           <button
                             className="primary-button"
-                            onClick={() => navigate("/clean/job")}
+                            onClick={() =>
+                              navigate(
+                                finished ? "/clean/job/summary" : "/clean/job",
+                              )
+                            }
                           >
-                            Continue Cleaning
+                            {finished
+                              ? "View cleaning summary"
+                              : "Continue Cleaning"}
                             <ArrowRightIcon size={20} />
                           </button>
                         </>
@@ -512,7 +866,9 @@ export default function App() {
                       )}
                       <p className="action-caption">
                         {session
-                          ? "Practice clock running · saved in this tab only"
+                          ? finished
+                            ? "Practice complete · saved on this device"
+                            : "Practice clock running · saved on this device"
                           : "Try a local timer · no RoyalSTR attendance recorded"}
                       </p>
                     </div>
@@ -571,16 +927,40 @@ export default function App() {
           {isJob && (
             <>
               <Back
-                onClick={() => navigate(roomId !== null ? "/clean/job/rooms" : section ? "/clean/job" : "/clean/")}
+                onClick={() =>
+                  navigate(
+                    roomId !== null
+                      ? "/clean/job/rooms"
+                      : section
+                        ? "/clean/job"
+                        : "/clean/",
+                  )
+                }
               >
-                {roomId !== null ? "Back to rooms" : section ? "Back to your clean" : "Back to today"}
+                {roomId !== null
+                  ? "Back to rooms"
+                  : section
+                    ? "Back to your clean"
+                    : "Back to today"}
               </Back>
               <div className="job-preview-label">
-                <span className="eyebrow">{session ? "YOUR PRACTICE CLEAN" : "ACTIVE JOB DESIGN"}</span>
-                <span className="sample-pill">{session ? "Local timer running" : "Sample state"}</span>
+                <span className="eyebrow">
+                  {finished
+                    ? "YOUR PRACTICE SUMMARY"
+                    : session
+                      ? "YOUR PRACTICE CLEAN"
+                      : "EXPLORE YOUR CLEAN"}
+                </span>
+                <span className="sample-pill">
+                  {finished
+                    ? "Finished locally"
+                    : session
+                      ? "Local timer running"
+                      : "Not started"}
+                </span>
               </div>
               <article className="compact-property">
-                <img src={job.image} alt={job.imageAlt} />
+                <img src={heroUrl || job.image} alt={job.imageAlt} />
                 <div>
                   <p className="eyebrow">YOUR PRACTICE PROPERTY</p>
                   <h1>{job.name}</h1>
@@ -594,36 +974,120 @@ export default function App() {
                 <>
                   <div className="clean-progress-card">
                     <div className="elapsed-block">
-                      <span className="eyebrow">{session ? "PRACTICE ELAPSED TIME" : "NO PRACTICE CLOCK RUNNING"}</span>
+                      <span className="eyebrow">
+                        {finished
+                          ? "TOTAL PRACTICE TIME"
+                          : session
+                            ? "PRACTICE ELAPSED TIME"
+                            : "NO PRACTICE CLOCK RUNNING"}
+                      </span>
                       <strong data-testid="job-elapsed">{elapsed}</strong>
                     </div>
                     <div className="progress-block">
                       <div>
                         <span>Practice room progress</span>
-                        <strong>{completedRooms === null ? "Unavailable" : `${completedRooms} of ${roomConfig.length}`}</strong>
+                        <strong>
+                          {completedRooms === null
+                            ? "Unavailable"
+                            : `${completedRooms} of ${roomConfig.length}`}
+                        </strong>
                       </div>
                       <div
                         className="progress-track"
                         role="img"
-                        aria-label={completedRooms === null ? "Practice room progress unavailable" : `${completedRooms} of ${roomConfig.length} practice rooms marked Done`}
+                        aria-label={
+                          completedRooms === null
+                            ? "Practice room progress unavailable"
+                            : `${completedRooms} of ${roomConfig.length} practice rooms marked Done`
+                        }
                       >
-                        <span style={{ width: `${completedRooms === null || !roomConfig.length ? 0 : completedRooms / roomConfig.length * 100}%` }} />
+                        <span
+                          style={{
+                            width: `${completedRooms === null || !roomConfig.length ? 0 : (completedRooms / roomConfig.length) * 100}%`,
+                          }}
+                        />
                       </div>
-                      <p>Saved in this tab only. Clock In does not complete rooms.</p>
+                      <p>
+                        Saved on this device. Clock In does not complete rooms.
+                      </p>
                     </div>
                   </div>
                   {session ? (
                     <div className="practice-session-summary" role="status">
-                      <p><strong>Practice clock running.</strong> Start saved in this tab. No notification was sent.</p>
-                      <p>Device start time: <time dateTime={session.startedAt}>{new Date(session.startedAt).toLocaleString("en-CA", { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" })}</time></p>
-                      <p>{session.location.status === "captured" ? "Optional location saved in this tab only." : "No coordinates saved for this practice start."} Device time and location are not verified attendance.</p>
-                      <button className="text-button" onClick={() => setModal("reset")}>Reset practice clock</button>
+                      <p>
+                        <strong>
+                          {finished
+                            ? "Practice clean finished locally."
+                            : "Practice clock running."}
+                        </strong>{" "}
+                        Start saved on this device. No notification was sent.
+                      </p>
+                      <p>
+                        Device start time:{" "}
+                        <time dateTime={session.startedAt}>
+                          {new Date(session.startedAt).toLocaleString("en-CA", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                            second: "2-digit",
+                          })}
+                        </time>
+                      </p>
+                      <p>
+                        {session.location.status === "captured"
+                          ? "Optional location saved on this device."
+                          : "No coordinates saved for this practice start."}{" "}
+                        Device time and location are not verified attendance.
+                      </p>
+                      {!finished && (
+                        <button
+                          className="text-button"
+                          onClick={() => setModal("reset")}
+                        >
+                          Reset practice clock
+                        </button>
+                      )}
                     </div>
                   ) : (
-                    <button className="primary-button" onClick={() => setModal("clock")}>
-                      Try practice Clock In<ClockIcon size={20} weight="duotone" />
+                    <button
+                      className="primary-button"
+                      onClick={() => setModal("clock")}
+                    >
+                      Try practice Clock In
+                      <ClockIcon size={20} weight="duotone" />
                     </button>
                   )}
+                  <div className="flow-next">
+                    <h2>
+                      {finished
+                        ? "Your practice clean is finished"
+                        : "What to do next"}
+                    </h2>
+                    <p>
+                      {finished
+                        ? "Review your saved device summary. Real management approval is not connected."
+                        : nextTasks[0]?.label ||
+                          "Complete the short Before You Leave checklist, then clock out."}
+                    </p>
+                    <button
+                      className="primary-button"
+                      onClick={() =>
+                        navigate(
+                          finished
+                            ? "/clean/job/summary"
+                            : nextTasks[0]?.path ||
+                                "/clean/job/before-you-leave",
+                        )
+                      }
+                    >
+                      {finished
+                        ? "View cleaning summary"
+                        : "Continue next step"}
+                      <ArrowRightIcon size={20} />
+                    </button>
+                  </div>
                   <div className="section-heading section-gap">
                     <h2>Your clean, step by step</h2>
                   </div>
@@ -649,8 +1113,9 @@ export default function App() {
                     })}
                   </div>
                   <PreviewNote>
-                    Rooms support local practice checklists and notes. Other
-                    sections are sample layouts. Uploads and submissions are not enabled.
+                    Your checklist, photos, counts, reports and receipts save on
+                    this device. Practice Mode never uploads or submits to
+                    RoyalSTR.
                   </PreviewNote>
                   <button
                     className="secondary-button"
@@ -661,15 +1126,93 @@ export default function App() {
                   </button>
                 </>
               ) : section.path === "rooms" ? (
-                <PracticeRooms jobId={job.id} roomId={roomId} active={session !== null}
-                  result={roomResult} navigate={navigate} onDirtyChange={updateUnsavedRoom}
-                  onRegisterDiscard={registerDiscard} onRestore={restorePracticeRoom}
-                  onSave={(id, input, done) => {
-                    const result = practiceRooms.save(job.id, id, input, done);
-                    if (result.ok) setRoomResult(result);
-                    return result;
+                <PracticeRooms
+                  jobId={job.id}
+                  roomId={roomId}
+                  active={editable}
+                  result={roomResult}
+                  navigate={navigate}
+                  onDirtyChange={updateUnsavedRoom}
+                  onRegisterDiscard={registerDiscard}
+                  onRestore={restorePracticeRoom}
+                  onSave={async (id, input, done) => {
+                    if (done) updateBusy(true);
+                    try {
+                      const current = practiceTurnover.read(job.id);
+                      const running = practiceClock.read();
+                      if (
+                        !current.ok ||
+                        current.value.finished ||
+                        !running.ok ||
+                        !running.value
+                      )
+                        return {
+                          ok: false as const,
+                          error:
+                            "This practice clean is not active. Finished evidence is locked.",
+                        };
+                      if (done) {
+                        if (hasPendingMedia())
+                          return {
+                            ok: false as const,
+                            error:
+                              "Retry or discard pending photo changes before Done.",
+                          };
+                        try {
+                          const photos = await confirmedEvidence(job.id);
+                          if (
+                            !photos.some(
+                              (photo) =>
+                                photo.scope === "room" && photo.key === id,
+                            )
+                          )
+                            return {
+                              ok: false as const,
+                              error:
+                                "Save at least one actual cleaning photo for this room before Done.",
+                              validation: true,
+                            };
+                        } catch {
+                          return {
+                            ok: false as const,
+                            error:
+                              "Device photos could not be verified. Retry photo storage before Done.",
+                          };
+                        }
+                      }
+                      const latest = practiceTurnover.read(job.id);
+                      const latestClock = practiceClock.read();
+                      if (
+                        !latest.ok ||
+                        latest.value.finished ||
+                        !latestClock.ok ||
+                        !latestClock.value
+                      )
+                        return {
+                          ok: false as const,
+                          error:
+                            "This practice clean changed while evidence was checked. Reopen its summary or clock before editing.",
+                          validation: true,
+                        };
+                      const result = practiceRooms.save(
+                        job.id,
+                        id,
+                        input,
+                        done,
+                      );
+                      if (result.ok) setRoomResult(result);
+                      return result;
+                    } finally {
+                      if (done) updateBusy(false);
+                    }
                   }}
                   onReset={() => {
+                    const current = practiceTurnover.read(job.id);
+                    if (!current.ok || current.value.finished)
+                      return {
+                        ok: false as const,
+                        error: "Finished practice rooms are locked.",
+                      };
                     const result = practiceRooms.reset(job.id);
                     if (result.ok) setRoomResult(result);
                     return result;
@@ -678,13 +1221,61 @@ export default function App() {
                     const result = practiceRooms.read(job.id);
                     if (result.ok) setRoomResult(result);
                     return result;
-                  }} />
+                  }}
+                />
+              ) : turnover ? (
+                <PracticeWorkflow
+                  key={section.path}
+                  jobId={job.id}
+                  section={section.path}
+                  state={turnover}
+                  service={practiceTurnover}
+                  active={editable}
+                  rooms={roomResult.ok ? roomResult.value : null}
+                  clock={session}
+                  onResult={onWorkflowResult}
+                  navigate={navigate}
+                  manager={manager}
+                  recovering={recovering}
+                  onBusyChange={updateBusy}
+                  readLatest={() => {
+                    const clock = practiceClock.read();
+                    const rooms = practiceRooms.read(job.id);
+                    return {
+                      clock: clock.ok ? clock.value : null,
+                      rooms: rooms.ok ? rooms.value : null,
+                    };
+                  }}
+                />
               ) : (
-                <SectionPreview section={section} />
+                <p className="practice-error">
+                  The cleaning record needs recovery before this section can
+                  open.
+                </p>
               )}
             </>
           )}
 
+          {path === "/clean/management" && (
+            <>
+              <Back
+                onClick={() => {
+                  setManager(false);
+                  navigate("/clean/profile");
+                }}
+              >
+                Return to cleaner profile
+              </Back>
+              <PracticeManagement jobId={job.id} locked={!!finished} />
+              <button
+                className="primary-button"
+                onClick={() => navigate("/clean/job/summary")}
+              >
+                Review practice cleaning
+                <ArrowRightIcon size={20} />
+              </button>
+            </>
+          )}
           {path === "/clean/jobs" && (
             <>
               <PageHeading
@@ -709,32 +1300,52 @@ export default function App() {
               </div>
               {jobFilter === "upcoming" ? (
                 <div className="jobs-list">
-                  {practiceService.getAllJobs().map((j) => (
-                    <article className="job-list-card" key={j.id}>
-                      <img src={j.image} alt={j.imageAlt} />
-                      <div>
-                        <div className="job-list-top">
-                          <span className="eyebrow">
-                            {j.day} · {j.scheduled}
-                          </span>
-                          <span className="sample-pill">{j.assignment}</span>
+                  {practiceService
+                    .getAllJobs()
+                    .filter((j) => !finished || j.id !== job.id)
+                    .map((j) => (
+                      <article className="job-list-card" key={j.id}>
+                        <img src={j.image} alt={j.imageAlt} />
+                        <div>
+                          <div className="job-list-top">
+                            <span className="eyebrow">
+                              {j.day} · {j.scheduled}
+                            </span>
+                            <span className="sample-pill">{j.assignment}</span>
+                          </div>
+                          <h2>{j.name}</h2>
+                          <p className="address">
+                            <MapPinIcon size={15} />
+                            {j.address}
+                          </p>
+                          <TimeDetails job={j} />
+                          <button
+                            className="text-button"
+                            onClick={() => setModal(j)}
+                          >
+                            View practice job
+                            <ArrowRightIcon size={17} />
+                          </button>
                         </div>
-                        <h2>{j.name}</h2>
-                        <p className="address">
-                          <MapPinIcon size={15} />
-                          {j.address}
-                        </p>
-                        <TimeDetails job={j} />
-                        <button
-                          className="text-button"
-                          onClick={() => setModal(j)}
-                        >
-                          View practice job
-                          <ArrowRightIcon size={17} />
-                        </button>
-                      </div>
-                    </article>
-                  ))}
+                      </article>
+                    ))}
+                </div>
+              ) : finished ? (
+                <div className="flow-next">
+                  <h2>The Willow Loft</h2>
+                  <p>
+                    Finished on this device ·{" "}
+                    {turnover?.review?.status === "approved"
+                      ? "Approved in practice"
+                      : "Awaiting practice QC"}
+                  </p>
+                  <button
+                    className="primary-button"
+                    onClick={() => navigate("/clean/job/summary")}
+                  >
+                    View practice summary
+                    <ArrowRightIcon size={20} />
+                  </button>
                 </div>
               ) : (
                 <div className="empty-card">
@@ -840,7 +1451,7 @@ export default function App() {
                   <span>
                     Your privacy
                     <small>
-                      Optional practice location stays in this tab only
+                      Optional practice location stays on this device only
                     </small>
                   </span>
                 </div>
@@ -854,8 +1465,34 @@ export default function App() {
                   </span>
                 </div>
               </div>
-              {(session || !clockResult.ok) && (
-                <button className="secondary-button" onClick={() => setModal("reset")}>Reset practice clock</button>
+              <button
+                className="secondary-button"
+                onClick={() => {
+                  setManager(true);
+                  navigate("/clean/management");
+                }}
+              >
+                Open practice management
+              </button>
+              {manager && (
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    setManager(false);
+                    navigate("/clean/");
+                  }}
+                >
+                  Return to cleaner view
+                </button>
+              )}
+              <InstallHelp />
+              {(session || !clockResult.ok) && !finished && (
+                <button
+                  className="secondary-button"
+                  onClick={() => setModal("reset")}
+                >
+                  Reset practice clock
+                </button>
               )}
               <p className="profile-footer">
                 royalclean · Local Practice Mode
@@ -867,9 +1504,12 @@ export default function App() {
 
           {!isToday &&
             !isJob &&
-            !["/clean/jobs", "/clean/earnings", "/clean/profile"].includes(
-              path,
-            ) && (
+            ![
+              "/clean/jobs",
+              "/clean/earnings",
+              "/clean/profile",
+              "/clean/management",
+            ].includes(path) && (
               <>
                 <PageHeading eyebrow="ROYALCLEAN" title="Let’s head back." />
                 <button
@@ -904,7 +1544,11 @@ export default function App() {
             <XIcon size={20} />
           </button>
           {modal === "clock" ? (
-            <PracticeClockDialog propertyName={job.name} onStart={startPractice} onCancel={() => setModal(null)} />
+            <PracticeClockDialog
+              propertyName={job.name}
+              onStart={startPractice}
+              onCancel={() => setModal(null)}
+            />
           ) : modal === "reset" ? (
             <>
               <span className="dialog-symbol">
@@ -913,13 +1557,21 @@ export default function App() {
               <p className="eyebrow">LOCAL PRACTICE ONLY</p>
               <h2 id="dialog-title">Reset the practice clock?</h2>
               <p>
-                This clears only this tab’s practice start and optional location.
-                It is not Clock Out and does not finish or submit a cleaning job.
-                Saved room checklists and notes are kept separately and will not
-                be cleared. No RoyalSTR records will change.
+                This clears only this device’s practice start and optional
+                location. It is not Clock Out and does not finish or submit a
+                cleaning job. Saved room checklists and notes are kept
+                separately and will not be cleared. No RoyalSTR records will
+                change.
               </p>
-              <button className="primary-button" onClick={resetPractice}>Clear this practice clock</button>
-              <button className="text-button dialog-return" onClick={() => setModal(null)}>Keep my practice clock</button>
+              <button className="primary-button" onClick={resetPractice}>
+                Clear this practice clock
+              </button>
+              <button
+                className="text-button dialog-return"
+                onClick={() => setModal(null)}
+              >
+                Keep my practice clock
+              </button>
             </>
           ) : modal === "about" ? (
             <>
@@ -935,11 +1587,10 @@ export default function App() {
               </p>
               <p>
                 No RoyalSTR records, accounts or backend services are connected.
-                The practice clock saves device time and, only if requested,
-                location in this browser tab. It survives refresh, but closing
-                the tab can discard it. Room checklists and typed notes also save
-                only in this tab. No notification is sent. Media, durable offline
-                saves and job submissions are not enabled.
+                The practice clock, checklists and notes save on this device and
+                resume after reopening this same website. Browser data removal,
+                private browsing or storage eviction can remove local work. No
+                RoyalSTR notification is sent. Use fictional information only.
               </p>
               <button className="primary-button" onClick={() => setModal(null)}>
                 Got it

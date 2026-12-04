@@ -1,5 +1,6 @@
 export interface PracticeJob {
   id: string;
+  assignedCleanerId: string;
   name: string;
   address: string;
   image: string;
@@ -15,6 +16,7 @@ export interface PracticeJob {
 
 const jobs: readonly PracticeJob[] = Object.freeze([
   {
+    assignedCleanerId: "practice-maya",
     id: "practice-willow",
     name: "The Willow Loft",
     address: "124 Willow Lane, Calgary",
@@ -30,6 +32,7 @@ const jobs: readonly PracticeJob[] = Object.freeze([
     assignment: "Confirmed",
   },
   {
+    assignedCleanerId: "practice-maya",
     id: "practice-cedar",
     name: "Cedar House",
     address: "28 Cedar Way, Calgary",
@@ -45,6 +48,7 @@ const jobs: readonly PracticeJob[] = Object.freeze([
     assignment: "Confirmed",
   },
   {
+    assignedCleanerId: "practice-maya",
     id: "practice-parkview",
     name: "The Parkview Suite",
     address: "306 Parkview Place, Calgary",
@@ -70,12 +74,12 @@ export const practiceService = Object.freeze({
     fullName: "Maya Bennett",
     initials: "MB",
   }),
-  getTodayJob: (): PracticeJob => ({ ...jobs[0] }),
+  getTodayJob: (): PracticeJob => ({ ...jobs.filter(job => job.assignedCleanerId === "practice-maya")[0] }),
   getUpcomingJobs: (): PracticeJob[] =>
-    jobs.slice(1).map((job) => ({ ...job })),
-  getAllJobs: (): PracticeJob[] => jobs.map((job) => ({ ...job })),
+    jobs.filter(job => job.assignedCleanerId === "practice-maya").slice(1).map((job) => ({ ...job })),
+  getAllJobs: (): PracticeJob[] => jobs.filter(job => job.assignedCleanerId === "practice-maya").map((job) => ({ ...job })),
   getJob: (id: string): PracticeJob | undefined => {
-    const job = jobs.find((record) => record.id === id);
+    const job = jobs.find((record) => record.id === id && record.assignedCleanerId === "practice-maya");
     return job ? { ...job } : undefined;
   },
 });

@@ -1,0 +1,15 @@
+import { createHash } from 'node:crypto';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+const root = path.resolve(import.meta.dirname, '..');
+const assets = await readdir(path.join(root, 'dist/assets'));
+const hash = createHash('sha256');
+hash.update(await readFile(path.join(root, 'dist/index.html')));
+for (const file of assets.sort()) hash.update(await readFile(path.join(root, 'dist/assets', file)));
+const swPath = path.join(root, 'dist/clean/sw.js');
+const source = await readFile(swPath, 'utf8');
+hash.update(source);
+const version = hash.digest('hex').slice(0, 16);
+if (!/const CACHE = ['"]royalclean-shell-[^'"]+['"];/.test(source)) throw new Error('Missing versionable PWA shell cache.');
+await writeFile(swPath, source.replace(/const CACHE = ['"]royalclean-shell-[^'"]+['"]; /, `const CACHE = 'royalclean-shell-${version}'; `).replace(/const CACHE = ['"]royalclean-shell-[^'"]+['"];\n/, `const CACHE = 'royalclean-shell-${version}';\n`));
+console.log(`RoyalClean PWA cache version ${version}`);
