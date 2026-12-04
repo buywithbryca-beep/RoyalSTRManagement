@@ -1,0 +1,32 @@
+{
+  "id": "/clean/",
+  "name": "RoyalClean \u00b7 Cleaner",
+  "short_name": "RoyalClean",
+  "description": "Device-only fictional cleaning practice. Photos are stored locally, not uploaded.",
+  "start_url": "/clean/",
+  "scope": "/clean/",
+  "display": "standalone",
+  "background_color": "#EFF7FC",
+  "theme_color": "#3D4640",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/clean/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/clean/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/clean/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

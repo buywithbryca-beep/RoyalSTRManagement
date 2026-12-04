@@ -1,0 +1,544 @@
+{
+  "scope": "Assembled fictional local practice only. No production uploads, notifications, auth or real-phone camera.",
+  "checked_at": "2026-12-04T18:35:43.162334+00:00",
+  "checks": [
+    {
+      "name": "375px without clock room edits and Done disabled",
+      "pass": true
+    },
+    {
+      "name": "375px no fake evidence from reference photographs",
+      "pass": true
+    },
+    {
+      "name": "375px actual device clock stored durably",
+      "pass": true
+    },
+    {
+      "name": "375px notification is honestly not sent",
+      "pass": true
+    },
+    {
+      "name": "375px worker scope cleaner only",
+      "pass": true
+    },
+    {
+      "name": "375px duplicate Clock In replaced with Continue",
+      "pass": true
+    },
+    {
+      "name": "375px incomplete clean cannot clock out",
+      "pass": true
+    },
+    {
+      "name": "375px missing mandatory room photo blocks Done",
+      "pass": true
+    },
+    {
+      "name": "375px actual original photo thumbnail decoded",
+      "pass": true
+    },
+    {
+      "name": "375px full photo opens native modal",
+      "pass": true
+    },
+    {
+      "name": "375px unsaved caption blocks accidental app navigation",
+      "pass": true
+    },
+    {
+      "name": "375px caption saved locally",
+      "pass": true
+    },
+    {
+      "name": "375px Done returns to room grid only after photo verification",
+      "pass": true
+    },
+    {
+      "name": "375px close and reopen restores timestamp note checklist and photo",
+      "pass": true
+    },
+    {
+      "name": "375px offline deep route and local photo resume",
+      "pass": true
+    },
+    {
+      "name": "375px offline edits save without pretending upload",
+      "pass": true
+    },
+    {
+      "name": "375px revisiting Done can reopen unfinished room",
+      "pass": true
+    },
+    {
+      "name": "375px all eight rooms have actual photos and saved Done states",
+      "pass": true
+    },
+    {
+      "name": "375px incorrect count is retained with correction guidance",
+      "pass": true
+    },
+    {
+      "name": "375px invalid count survives refresh rather than coercion",
+      "pass": true
+    },
+    {
+      "name": "375px inventory photo links to its saved count",
+      "pass": true
+    },
+    {
+      "name": "375px urgent issue records but final finish requires safety",
+      "pass": true
+    },
+    {
+      "name": "375px urgent report is local and does not blame or notify",
+      "pass": true
+    },
+    {
+      "name": "375px saved issue Add/Delete corrections reconcile required evidence",
+      "pass": true
+    },
+    {
+      "name": "375px purchase without actual receipt cannot commit",
+      "pass": true
+    },
+    {
+      "name": "375px purchase records exact cents and absolute updated inventory once",
+      "pass": true
+    },
+    {
+      "name": "375px committed form resets to a fresh empty draft",
+      "pass": true
+    },
+    {
+      "name": "375px required final checks prevent incomplete clock out",
+      "pass": true
+    },
+    {
+      "name": "375px complete rooms counts report receipt and final checks enable clock out",
+      "pass": true
+    },
+    {
+      "name": "375px cancelled finish leaves active record untouched",
+      "pass": true
+    },
+    {
+      "name": "375px finish stores actual start end duration full rooms records and linked photos",
+      "pass": true
+    },
+    {
+      "name": "375px finished summary has locked actual photos and no false server success",
+      "pass": true
+    },
+    {
+      "name": "375px repeated summary refresh preserves immutable finish timestamp",
+      "pass": true
+    },
+    {
+      "name": "375px finished room checklist and photo mutations disabled",
+      "pass": true
+    },
+    {
+      "name": "375px QC note persists before approval and remains pending",
+      "pass": true
+    },
+    {
+      "name": "375px local review approval preserves immutable cleaner evidence",
+      "pass": true
+    },
+    {
+      "name": "375px /clean/ no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "375px /clean/job/summary no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "375px /clean/job/inventory no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "375px /clean/profile no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390px without clock room edits and Done disabled",
+      "pass": true
+    },
+    {
+      "name": "390px no fake evidence from reference photographs",
+      "pass": true
+    },
+    {
+      "name": "390px actual device clock stored durably",
+      "pass": true
+    },
+    {
+      "name": "390px notification is honestly not sent",
+      "pass": true
+    },
+    {
+      "name": "390px worker scope cleaner only",
+      "pass": true
+    },
+    {
+      "name": "390px duplicate Clock In replaced with Continue",
+      "pass": true
+    },
+    {
+      "name": "390px incomplete clean cannot clock out",
+      "pass": true
+    },
+    {
+      "name": "390px missing mandatory room photo blocks Done",
+      "pass": true
+    },
+    {
+      "name": "390px actual original photo thumbnail decoded",
+      "pass": true
+    },
+    {
+      "name": "390px full photo opens native modal",
+      "pass": true
+    },
+    {
+      "name": "390px unsaved caption blocks accidental app navigation",
+      "pass": true
+    },
+    {
+      "name": "390px caption saved locally",
+      "pass": true
+    },
+    {
+      "name": "390px Done returns to room grid only after photo verification",
+      "pass": true
+    },
+    {
+      "name": "390px close and reopen restores timestamp note checklist and photo",
+      "pass": true
+    },
+    {
+      "name": "390px offline deep route and local photo resume",
+      "pass": true
+    },
+    {
+      "name": "390px offline edits save without pretending upload",
+      "pass": true
+    },
+    {
+      "name": "390px revisiting Done can reopen unfinished room",
+      "pass": true
+    },
+    {
+      "name": "390px all eight rooms have actual photos and saved Done states",
+      "pass": true
+    },
+    {
+      "name": "390px incorrect count is retained with correction guidance",
+      "pass": true
+    },
+    {
+      "name": "390px invalid count survives refresh rather than coercion",
+      "pass": true
+    },
+    {
+      "name": "390px inventory photo links to its saved count",
+      "pass": true
+    },
+    {
+      "name": "390px failed count save retains draft and freezes subsequent edits",
+      "pass": true
+    },
+    {
+      "name": "390px failed inventory save blocks leaving",
+      "pass": true
+    },
+    {
+      "name": "390px explicit retry confirms visible count and unfreezes edits",
+      "pass": true
+    },
+    {
+      "name": "390px urgent issue records but final finish requires safety",
+      "pass": true
+    },
+    {
+      "name": "390px urgent report is local and does not blame or notify",
+      "pass": true
+    },
+    {
+      "name": "390px saved issue Add/Delete corrections reconcile required evidence",
+      "pass": true
+    },
+    {
+      "name": "390px purchase without actual receipt cannot commit",
+      "pass": true
+    },
+    {
+      "name": "390px interrupted local replacement preserves original and visible failed selection",
+      "pass": true
+    },
+    {
+      "name": "390px failed media navigation guarded",
+      "pass": true
+    },
+    {
+      "name": "390px replacement retry succeeds without duplicate receipt",
+      "pass": true
+    },
+    {
+      "name": "390px purchase records exact cents and absolute updated inventory once",
+      "pass": true
+    },
+    {
+      "name": "390px committed form resets to a fresh empty draft",
+      "pass": true
+    },
+    {
+      "name": "390px required final checks prevent incomplete clock out",
+      "pass": true
+    },
+    {
+      "name": "390px complete rooms counts report receipt and final checks enable clock out",
+      "pass": true
+    },
+    {
+      "name": "390px denied one-time location remains optional and truthful",
+      "pass": true
+    },
+    {
+      "name": "390px cancelled finish leaves active record untouched",
+      "pass": true
+    },
+    {
+      "name": "390px finish stores actual start end duration full rooms records and linked photos",
+      "pass": true
+    },
+    {
+      "name": "390px finished summary has locked actual photos and no false server success",
+      "pass": true
+    },
+    {
+      "name": "390px repeated summary refresh preserves immutable finish timestamp",
+      "pass": true
+    },
+    {
+      "name": "390px finished room checklist and photo mutations disabled",
+      "pass": true
+    },
+    {
+      "name": "390px QC note persists before approval and remains pending",
+      "pass": true
+    },
+    {
+      "name": "390px local review approval preserves immutable cleaner evidence",
+      "pass": true
+    },
+    {
+      "name": "390px /clean/ no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390px /clean/job/summary no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390px /clean/job/inventory no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "390px /clean/profile no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "430px without clock room edits and Done disabled",
+      "pass": true
+    },
+    {
+      "name": "430px no fake evidence from reference photographs",
+      "pass": true
+    },
+    {
+      "name": "430px actual device clock stored durably",
+      "pass": true
+    },
+    {
+      "name": "430px notification is honestly not sent",
+      "pass": true
+    },
+    {
+      "name": "430px worker scope cleaner only",
+      "pass": true
+    },
+    {
+      "name": "430px duplicate Clock In replaced with Continue",
+      "pass": true
+    },
+    {
+      "name": "430px incomplete clean cannot clock out",
+      "pass": true
+    },
+    {
+      "name": "430px missing mandatory room photo blocks Done",
+      "pass": true
+    },
+    {
+      "name": "430px actual original photo thumbnail decoded",
+      "pass": true
+    },
+    {
+      "name": "430px full photo opens native modal",
+      "pass": true
+    },
+    {
+      "name": "430px unsaved caption blocks accidental app navigation",
+      "pass": true
+    },
+    {
+      "name": "430px caption saved locally",
+      "pass": true
+    },
+    {
+      "name": "430px Done returns to room grid only after photo verification",
+      "pass": true
+    },
+    {
+      "name": "430px close and reopen restores timestamp note checklist and photo",
+      "pass": true
+    },
+    {
+      "name": "430px offline deep route and local photo resume",
+      "pass": true
+    },
+    {
+      "name": "430px offline edits save without pretending upload",
+      "pass": true
+    },
+    {
+      "name": "430px revisiting Done can reopen unfinished room",
+      "pass": true
+    },
+    {
+      "name": "430px all eight rooms have actual photos and saved Done states",
+      "pass": true
+    },
+    {
+      "name": "430px incorrect count is retained with correction guidance",
+      "pass": true
+    },
+    {
+      "name": "430px invalid count survives refresh rather than coercion",
+      "pass": true
+    },
+    {
+      "name": "430px inventory photo links to its saved count",
+      "pass": true
+    },
+    {
+      "name": "430px urgent issue records but final finish requires safety",
+      "pass": true
+    },
+    {
+      "name": "430px urgent report is local and does not blame or notify",
+      "pass": true
+    },
+    {
+      "name": "430px saved issue Add/Delete corrections reconcile required evidence",
+      "pass": true
+    },
+    {
+      "name": "430px purchase without actual receipt cannot commit",
+      "pass": true
+    },
+    {
+      "name": "430px purchase records exact cents and absolute updated inventory once",
+      "pass": true
+    },
+    {
+      "name": "430px committed form resets to a fresh empty draft",
+      "pass": true
+    },
+    {
+      "name": "430px required final checks prevent incomplete clock out",
+      "pass": true
+    },
+    {
+      "name": "430px complete rooms counts report receipt and final checks enable clock out",
+      "pass": true
+    },
+    {
+      "name": "430px cancelled finish leaves active record untouched",
+      "pass": true
+    },
+    {
+      "name": "430px finish stores actual start end duration full rooms records and linked photos",
+      "pass": true
+    },
+    {
+      "name": "430px finished summary has locked actual photos and no false server success",
+      "pass": true
+    },
+    {
+      "name": "430px repeated summary refresh preserves immutable finish timestamp",
+      "pass": true
+    },
+    {
+      "name": "430px finished room checklist and photo mutations disabled",
+      "pass": true
+    },
+    {
+      "name": "430px QC note persists before approval and remains pending",
+      "pass": true
+    },
+    {
+      "name": "430px local review approval preserves immutable cleaner evidence",
+      "pass": true
+    },
+    {
+      "name": "430px /clean/ no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "430px /clean/job/summary no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "430px /clean/job/inventory no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "430px /clean/profile no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "No external application requests",
+      "pass": true
+    },
+    {
+      "name": "No browser JavaScript runtime errors",
+      "pass": true
+    }
+  ],
+  "screenshots": [
+    "active-375.png",
+    "rooms-375.png",
+    "inventory-375.png",
+    "final-checks-375.png",
+    "summary-375.png",
+    "qc-375.png",
+    "active-390.png",
+    "rooms-390.png",
+    "inventory-390.png",
+    "final-checks-390.png",
+    "summary-390.png",
+    "qc-390.png",
+    "active-430.png",
+    "rooms-430.png",
+    "inventory-430.png",
+    "final-checks-430.png",
+    "summary-430.png",
+    "qc-430.png"
+  ],
+  "errors": [],
+  "external_requests": []
+}

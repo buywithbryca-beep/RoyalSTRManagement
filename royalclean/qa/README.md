@@ -1,54 +1,50 @@
-# RoyalClean verification, December 4, 2026
+# RoyalClean verification — December 4, 2026
 
-## Current C2 practice room slice
+## Current assembled local acceptance
 
-The final room service passed 69 tests, including 18 added after review found the unverified write/discard edge. The combined room and clock service run passed 99 tests. The final room browser suite passed 58 checks and generated seven screenshots in `room-screenshots/`; see `c2-rooms-results.json`. TypeScript/build and all 41 clock browser regressions passed on the final corrected bundle. No page JavaScript errors or external application requests were observed.
+The production bundle passed **129 Chromium checks** at **375, 390 and 430px**, with **18 screenshots**, **zero JavaScript runtime errors** and **zero external application requests**. Evidence: `full-journey-results.json`, `full_journey.py` and `journey-screenshots/`. All records, notes, assignments and uploaded fixture images are fictional. This is an actual device-only cleaner workflow, not successful production attendance, notification, upload or submission.
 
-The room suite covers 375px/390px/430px room grids, actual statuses, large touch targets, read only exploration without a clock, no save merely from browsing, incomplete Done validation, local checklist/note persistence, Done returning to squares, actual job progress, correction/reopening, navigation/refresh restoration, relevant reference viewing, absent reference/media/dictation disclosure, write failures with retained edits, app navigation/browser Back confirmation, explicit discard, retry, clock/room reset isolation and errors, unknown room routes, corrupt storage recovery and route manifest. All test notes are fictional; no real location, evidence or backend is used. The extra regressions exercise a write that succeeds while verification fails, blocked restoration, verified explicit discard and the shared verified navigation restore.
+The suite exercises Clock In and duplicate protection, actual ticking timestamp, incomplete finish prevention, all eight rooms with required original images, missing-photo Done rejection, thumbnail/full viewing, caption navigation protection, Done returning to squares, saved note/checklist correction, and unchecking/reopening a completed room. It closes/reopens a persistent Chromium profile during the clean, reloads saved work and original photos, then reopens a scoped deep route offline after an online worker installation and edits a draft offline.
 
-Run from the application root:
+It then verifies seven property-relevant inventory counts, invalid raw count persistence/recovery, low-stock/photo linkage, urgent issue acknowledgement and committed report Add/Delete linkage, required purchase receipts, exact CAD cents and absolute inventory count updated once. The 390px run injects local write and image replacement failures, guards navigation and explicitly retries without inventing a successful remote upload. Four final checks prevent premature Clock Out. Cancel leaves the clock running; actual local finish stores timestamps/duration/full records/11 linked original photos, locks cleaner evidence, and preserves the immutable finish on repeated reload. Local QC note drafting stays pending until an explicit local approval action, which preserves cleaner evidence. Main routes have no horizontal overflow at the three tested widths.
 
-```sh
-npm ci
-npm run check
-node --test qa/practice-rooms.test.mjs qa/practice-clock.test.mjs
-npm run build
-python3 qa/c2_rooms_smoke.py
-python3 qa/c2_clock_smoke.py
-```
+The production media/PWA modules were separately rechecked after the parent role/icon changes: **41 isolated Chromium checks**, zero runtime errors/external provider requests, in `media/results.json`. These cover original bytes and reload, atomic replace failure/retry, captions and pending guards, JPEG/PNG/WebP/GIF signature/decode validation, honest unsupported HEIC handling, 15 MiB and 40-image limits, blocked IndexedDB timeout/retry, reference role boundary/order, submitted read-only controls, confirmed delete, safe offline shell, explicit public assets, no confidential/raw HTML caching, `/clean/` scope and unrelated landing exclusion, and waiting updates blocked by unsaved work. This suite uses a synthetic isolated harness, not the assembled app.
 
-Python Playwright/Chromium installation is shown below. The room suite starts/stops a temporary independent Node static server on `127.0.0.1:3102`. It must be free. Confirm/discard dialogs are handled in isolated browser contexts. The native beforeunload refresh/close hook is present, but forced browser termination, OS/tab restoration and real phone behavior are not asserted. The suite does not imply durable offline recovery or a full accessibility audit.
+A focused final hero guard harness passed **7 checks** in `media/hero-guard-results.json`: cleaners cannot insert/edit/delete hero images, the local manager can save original bytes, and a submitted lock overrides manager write permission. This proves the local service guard, not authenticated production security.
 
-## Current C2 practice Clock In slice
+The strict combined service suite passes **168 tests**: 30 clock, 69 rooms and 69 turnover. It covers corrupt/read/write/readback states, verified recovery/discard, pending exact-candidate retries/conflicts, idempotence, absolute purchase counts/exact cents, readiness, immutable finish, photo-linkage reconciliation and QC notes that do not create outcome history entries.
 
-`npm run check` and `npm run build` passed. The injected storage service suite passed 30 tests; a separate read only review independently reran that suite and found no confirmed functionality defect. The focused browser suite passed 41 checks and generated six screenshots in `c2-screenshots/`; see `c2-clock-results.json`. No JavaScript page errors or external application requests were observed in the normal test context. Browser location is mocked with explicitly fictional coordinates; no actual location was collected.
+A read-only integrated review found six actual edges before acceptance. The app now reconciles committed media links, freezes failed retry forms and starts fresh IDs only after confirmed commit, disables busy inputs/guards navigation, checks current clock/room snapshots before synchronous finish, rechecks room state after async photo verification and persists QC draft notes separately from decisions. Recovered local finish also navigates to its saved summary.
 
-Service checks cover device timestamp, validated persistence, idempotent duplicate start, unknown/live/conflicting jobs, corrupt or unsupported stored data, coordinate validity, unavailable/read/write/readback/remove failures, elapsed clamping and formatting. Browser checks cover 375px/390px/430px dialogs (844px height), visible practice limits, no horizontal overflow, no implicit location request, cancellation without a clock, layout exploration without a clock, repeated button activation, genuine ticking elapsed display, no invented room completion/notifications, navigation/refresh resume, reset confirmation/recovery, skipped/denied/timeout/unavailable/pending/captured mock location, no reacquisition on resume, profile privacy wording, blocked writes and corrupt storage.
+The focused synthetic-fixture regression suite in `edge_recovery.py` passed **four cases / 40 assertions** at 390px, with no browser/console errors or external requests. It verifies failed issue/purchase **commit** (not just draft save), exact serialized pending-candidate retry, no duplicate record, a fresh child draft ID after confirmation, and correct absolute count/cents. Failed Clock Out retry preserves the original attempted end timestamp/full snapshot and goes straight to the immutable summary. Held real readonly IndexedDB completion verifies disabled busy form inputs and blocked navigation. A real second tab unchecks a room while finish verification is held; stale finish is explicitly rejected and no finished record is created. Fixtures use strict-compiled real factories/config plus actual bundled icon PNG blobs, disclosed as synthetic, not cleaning evidence. Service workers are blocked for this focused regression isolation. Friendly Started/Finished text is checked for no default ISO-date hyphens.
 
-The first browser run exposed a test scheduling assumption: waiting exactly 2.2 seconds does not guarantee two displayed whole seconds when the UI interval is out of phase. The test now waits up to six seconds for the actual displayed timer condition. No timer code change was needed; the rerun passed all 41 checks.
+## Reproduce
 
-Reproduce from the application root with Node 22.12+:
+From the application root, with Node 22.12+ and npm 10.8.2:
 
 ```sh
 npm ci
 npm run check
-node --test qa/practice-clock.test.mjs
+node --test qa/practice-clock.test.mjs qa/practice-rooms.test.mjs qa/practice-turnover.test.mjs
 npm run build
 python3 -m pip install playwright
 python3 -m playwright install chromium
-python3 qa/c2_clock_smoke.py
+python3 qa/full_journey.py
+python3 qa/edge_recovery.py
+python3 qa/media/checks.py
+python3 qa/media/hero_guard.py
 ```
 
-The browser script starts/stops the independent production static server at `127.0.0.1:3101`, which must be available. Python Playwright/Chromium are optional QA tools, not application or deployment dependencies. Linux hosts may require Chromium OS dependencies. All browser data belongs to isolated test contexts; no production backend or browser account is used. No real management notification, Supabase write, file upload, purchase/payment or real phone permission is exercised.
+Python Playwright/Chromium are optional QA tooling, not application dependencies. Linux may require Chromium's OS dependencies. The assembled script owns and stops a temporary production static server at `127.0.0.1:3103`; the media harness uses `3113`; focused recovery uses `3105` and hero guards use `3115`. Keep those ports free. Browser profiles are isolated from owner login/browser state. The media script regenerates ignored `qa/media/build/`; this is not portable source and must not be committed. Full-page journey screenshots retain the real fixed bottom navigation at the viewport position; they are browser captures, not real-phone installation/camera evidence.
 
-Screenshots use only a capture specific repositioning of fixed navigation on full page captures, placing it at the document bottom so it does not overlay the middle of long screenshots. No application styling is altered by the screenshots. Modal screens remain constrained by their actual viewport. Existing C1 viewport captures are unmodified fixed navigation evidence.
+## Real phone and production acceptance still needed
 
-## Historical C1 baseline
+Native camera capture/camera permission denial and photo-library behavior on real iPhone/Android are **not tested**. Headless QA selects actual valid Files through library/capture inputs and can cancel selection; it is not a camera or OS permission test. One-time **location denial is mocked**, not actual camera denial. Native iOS/Android installation, standalone launch, safe areas under browser chrome/keyboard, forced OS termination, private mode/quota/eviction and host-specific worker/cache behavior require physical devices/approved hosting.
 
-C1 originally passed 62 browser checks and nine static server HTTP checks and produced 13 screenshots at the documented 375×812, 390×844, 430×932 and desktop 1440px sizes. Keep `c1-results.json`, `server-results.json` and `screenshots/` as historical evidence. The primary hover contrast issue found then was fixed using Graphite behind White text. That review was not a full accessibility audit.
+Interrupted **local** image saves/replacements and verified local record failures were exercised, not remote network uploads/submission queues. Confirmed originals/drafts resume on the same origin/profile/device, but a File which cannot enter IndexedDB remains a visibly warned memory draft; forced close can lose never-saved changes. Browser data clearing/eviction/host changes are not guaranteed recovery. No remote upload/backup is implemented.
 
-`c1_smoke.py` intentionally preserves the C1 baseline assertions, including nonoperational Clock In, sample Continue Cleaning and zero browser storage. Those assertions are obsolete for the current C2 clock. Do not run it against current C2 and report its result as current acceptance. For baseline reproduction, check out the verified C1 source separately at `0d01440c9c9aebb0579d571383a4e144176a22ae` on the isolated GitHub branch, then follow that version’s QA instructions. Use the current focused C2 suite for current clock behavior.
+Authenticated assignment isolation, actual management notification/acknowledgement, real OPS clock/submission/QC correction, storage policies/audit, Hospitable cancellation/reschedule/deduplication and shared RoyalSTR/KDABRA readiness remain unverified until the existing OPS source/PROJECT_STANDARDS/action contract and authorized test identities are available. No production database migration, live write, remote file transfer or provider deployment was performed. This is not a full accessibility/security audit.
 
-## Not performed and not implied
+## Historical evidence
 
-No full C2 inventory/issues/purchases/Clock Out/submission workflow, C3 camera/library/upload/media deletion or durable offline/PWA recovery, C4 actual phone/browser permission or OS interruption testing, production security acceptance, real backend/notification test or independent hosting provider deployment acceptance. Only the scoped local room and clock workflows above are verified. Browser/OS permission and tab restoration behavior still need actual device checks. Browser session storage is not a durable work record or remote backup. No production database migration or live data change was made.
+Keep C1 `c1-results.json`, `server-results.json`, `screenshots/`, and earlier clock/room results/screenshots as historical milestone evidence. The focused `c1_smoke.py`, `c2_clock_smoke.py` and `c2_rooms_smoke.py` preserve previous nonoperational-clock/tab-only/no-photo assumptions and are **not current assembled acceptance**. Do not run an old script against this version and represent the result as current. The three service suites remain current. Historical C1 source is separately reproducible at `0d01440c9c9aebb0579d571383a4e144176a22ae` on the isolated GitHub branch.

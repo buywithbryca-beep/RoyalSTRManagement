@@ -1,19 +1,60 @@
 {
   "routes": [
-    { "path": "/", "title": "RoyalClean Today" },
-    { "path": "/clean/", "title": "Today" },
-    { "path": "/clean/jobs", "title": "Jobs" },
-    { "path": "/clean/earnings", "title": "Earnings" },
-    { "path": "/clean/profile", "title": "Profile" },
-    { "path": "/clean/job", "title": "Practice cleaning job" },
-    { "path": "/clean/job/rooms", "title": "Practice rooms" },
-    { "path": "/clean/job/rooms/:roomId", "title": "Practice room checklist" },
-    { "path": "/clean/job/inventory", "title": "Inventory design preview" },
-    { "path": "/clean/job/issues", "title": "Report Issue design preview" },
-    { "path": "/clean/job/purchases", "title": "Purchases design preview" },
+    {
+      "path": "/",
+      "title": "RoyalClean Today"
+    },
+    {
+      "path": "/clean/",
+      "title": "Today"
+    },
+    {
+      "path": "/clean/jobs",
+      "title": "Jobs"
+    },
+    {
+      "path": "/clean/earnings",
+      "title": "Earnings"
+    },
+    {
+      "path": "/clean/profile",
+      "title": "Profile"
+    },
+    {
+      "path": "/clean/job",
+      "title": "Practice cleaning job"
+    },
+    {
+      "path": "/clean/job/rooms",
+      "title": "Practice rooms"
+    },
+    {
+      "path": "/clean/job/rooms/:roomId",
+      "title": "Practice room checklist"
+    },
+    {
+      "path": "/clean/job/inventory",
+      "title": "Inventory practice workflow"
+    },
+    {
+      "path": "/clean/job/issues",
+      "title": "Report Issue practice workflow"
+    },
+    {
+      "path": "/clean/job/purchases",
+      "title": "Purchases practice workflow"
+    },
     {
       "path": "/clean/job/before-you-leave",
-      "title": "Before You Leave design preview"
+      "title": "Before You Leave practice workflow"
+    },
+    {
+      "path": "/clean/job/summary",
+      "title": "Practice cleaning summary"
+    },
+    {
+      "path": "/clean/management",
+      "title": "Practice management configuration"
     }
   ]
 }
