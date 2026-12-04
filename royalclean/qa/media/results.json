@@ -1,0 +1,172 @@
+{
+  "scope": "isolated device-only media/PWA tests; no production calls",
+  "checked_at": "2026-12-04T18:36:14.136954+00:00",
+  "checks": [
+    {
+      "name": "install help explicit dismissal persists on reload",
+      "pass": true
+    },
+    {
+      "name": "camera has image accept and environment capture",
+      "pass": true
+    },
+    {
+      "name": "separate library allows multiple images",
+      "pass": true
+    },
+    {
+      "name": "real saved thumbnail loads",
+      "pass": true
+    },
+    {
+      "name": "stored original bytes are unchanged",
+      "pass": true
+    },
+    {
+      "name": "persisted-only metadata count and event",
+      "pass": true
+    },
+    {
+      "name": "full photo uses modal dialog",
+      "pass": true
+    },
+    {
+      "name": "unsaved caption locks parent navigation",
+      "pass": true
+    },
+    {
+      "name": "original and caption survive normal reload",
+      "pass": true
+    },
+    {
+      "name": "failed replacement retains visible File and guard",
+      "pass": true
+    },
+    {
+      "name": "aborted replacement preserves original metadata and Blob",
+      "pass": true
+    },
+    {
+      "name": "failed-draft close limitation disclosed honestly",
+      "pass": true
+    },
+    {
+      "name": "retry confirms replacement and clears failure",
+      "pass": true
+    },
+    {
+      "name": "submitted lock blocks service boundary not just UI",
+      "pass": true
+    },
+    {
+      "name": "actual decoder accepts real PNG despite misleading MIME",
+      "pass": true
+    },
+    {
+      "name": "corrupt signature-only image rejected by actual browser decode",
+      "pass": true
+    },
+    {
+      "name": "HEIC honest JPEG selection error",
+      "pass": true
+    },
+    {
+      "name": "15 MiB limit enforced",
+      "pass": true
+    },
+    {
+      "name": "fictional job allowlist rejects without stale global lock",
+      "pass": true
+    },
+    {
+      "name": "cleaner cannot mutate reference at boundary",
+      "pass": true
+    },
+    {
+      "name": "manager reference reorder is persisted atomically",
+      "pass": true
+    },
+    {
+      "name": "practice manager has simple ordering controls",
+      "pass": true
+    },
+    {
+      "name": "cleaner reference is read only",
+      "pass": true
+    },
+    {
+      "name": "40 per job including all scopes, 41st refused",
+      "pass": true
+    },
+    {
+      "name": "submitted UI is noneditable",
+      "pass": true
+    },
+    {
+      "name": "delete cancel preserves original",
+      "pass": true
+    },
+    {
+      "name": "confirmed delete removes saved original",
+      "pass": true
+    },
+    {
+      "name": "blocked IDB open times out visibly and retains draft",
+      "pass": true
+    },
+    {
+      "name": "blocked-open retry can commit without a hanging lock",
+      "pass": true
+    },
+    {
+      "name": "SW caches immutable bundle and explicit public fixtures",
+      "pass": true
+    },
+    {
+      "name": "SW cache excludes all confidential paths and raw HTML",
+      "pass": true
+    },
+    {
+      "name": "worker scope cleaner only",
+      "pass": true
+    },
+    {
+      "name": "offline /clean/ deep navigation reopens safe shell",
+      "pass": true
+    },
+    {
+      "name": "offline fixture asset available",
+      "pass": true
+    },
+    {
+      "name": "offline confidential path gets no shell fallback",
+      "pass": true
+    },
+    {
+      "name": "new worker stays waiting and preserves active cache before approval",
+      "pass": true
+    },
+    {
+      "name": "explicit update blocked while local draft exists",
+      "pass": true
+    },
+    {
+      "name": "explicit update activates and reloads only after draft clears",
+      "pass": true
+    },
+    {
+      "name": "landing is not controlled by cleaner worker",
+      "pass": true
+    },
+    {
+      "name": "no runtime JavaScript errors",
+      "pass": true
+    },
+    {
+      "name": "no external/provider requests",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external_requests": []
+}
