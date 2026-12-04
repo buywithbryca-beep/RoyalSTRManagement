@@ -1,0 +1,28 @@
+# Optional NEW standalone static site; user approval is required before creation.
+services:
+  - type: web
+    name: royalclean-c1
+    runtime: static
+    repo: https://github.com/buywithbryca-beep/RoyalSTRManagement
+    branch: royalclean-c1
+    rootDir: royalclean
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
+    routes:
+      - type: rewrite
+        source: /clean
+        destination: /index.html
+      - type: rewrite
+        source: /clean/*
+        destination: /index.html
+    headers:
+      - path: /index.html
+        name: Cache-Control
+        value: no-store
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

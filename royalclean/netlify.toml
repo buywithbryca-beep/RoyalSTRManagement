@@ -1,0 +1,47 @@
+# NEW standalone site only. Do not apply this to an existing CasaConnect site.
+# Set this site's configuration file to royalclean/netlify.toml if needed.
+[build]
+  base = "royalclean"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NPM_VERSION = "10.8.2"
+
+[[redirects]]
+  from = "/clean"
+  to = "/index.html"
+  status = 200
+  force = false
+
+[[redirects]]
+  from = "/clean/*"
+  to = "/index.html"
+  status = 200
+  force = false
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/clean"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/clean/*"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

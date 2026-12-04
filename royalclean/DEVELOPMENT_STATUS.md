@@ -1,70 +1,48 @@
 # RoyalClean — Development Status
 
-**Checkpoint:** C1 — Design and navigation only  
-**Documentation snapshot:** 2026-12-04  
-**Project:** Standalone `/home/ubuntu/royalclean`
+**Milestone:** C1 design and navigation only  
+**Updated:** December 4, 2026  
+**Project:** independent `/home/ubuntu/royalclean`
 
-## Authorization and source of truth
+## Authorization and isolation
 
-The latest user instruction authorizes an independent RoyalClean C1 preview. No existing CasaConnect application, landing page, or route may be edited. The full supplied specification is preserved verbatim after a separate precedence note in `CLEANER_APP_SPEC.md`. Its original infrastructure/route directions do not override the latest independent-build authorization.
+The user approved independent RoyalClean C1 and synchronization to `buywithbryca-beep/RoyalSTRManagement`, branch `royalclean-c1`, folder `royalclean/`. The original specification body is preserved after a separate latest-authorization note. No existing CasaConnect, PremiumStays, RoyalSTR pages, production routes or databases are changed. GitHub `main` is not the source-sync target.
 
-C1 approval is permission to build the design preview, **not acceptance of a completed implementation** and not approval for C2–C5.
+Approval to build C1 is not acceptance of the design and does not authorize C2–C5.
 
-## Documentation work completed in this task
+## Implemented
 
-- Read the full authoritative source at `/home/ubuntu/upload/pasted_content.txt`.
-- Created `CLEANER_APP_SPEC.md` with a separate latest-authorization note and the unmodified source body.
-- Created `DESIGN_RULES.md` for the exact palette, Phosphor duotone icons, mobile C1 screens, illustrative fictional data, and non-operational navigation.
-- Created `BACKEND_CONTRACT.md` as an explicitly unapproved conceptual inventory of all eventual actions and their security/confirmation requirements, without inventing actual schemas or interfaces.
-- Created this status document and `CHANGELOG.md`.
+- Mobile Today: fictional Maya greeting, live device display clock, locally bundled illustrative Willow Loft photo, fictional address, guest checkout, next check-in, cleaning time, Clock In design control and upcoming practice jobs.
+- Honest Clock In dialog: no attendance timestamp/location, no notification or success claim. It opens a separately labeled active-job layout.
+- Active-job design: compact hero, sample elapsed time/progress, Continue Cleaning sample state, and five Phosphor duotone section tiles.
+- Rooms sample grid; Inventory, Report Issue, Purchases and Before You Leave navigation/layout only. No operational form fields or submissions.
+- Today / Jobs / Earnings / Profile navigation, active states, mobile safe-area handling and desktop sidebar adaptation.
+- Fictional job details, completed-job empty state, estimated CAD 240 clearly distinct from approved/paid amounts, and fictional profile.
+- Exact five-color interface, bundled DM Sans/icons, local WebP photos and reusable SVG brand master. Photo sources are documented in `ASSET_SOURCES.md`.
+- Read-only local fixture boundary `src/services/practice.ts`. No provider SDK, database, auth, secrets, API, app analytics, uploads or location calls.
+- Portable Vite build, independent Node built-in static server, Docker and hosting configurations. Optional listener/toolchain settings are documented in `.env.example`.
+- All authoritative docs and the unapproved conceptual backend contract retained; no actual RoyalSTR schema/API signatures invented.
 
-This documentation task writes only those five root-level Markdown files. It does not implement application code or change dependencies, configuration, databases, deployments, or existing CasaConnect assets.
+## Actual verification
 
-## C1 implementation and review status
+`npm run check` and `npm run build` passed. `qa/c1_smoke.py` passed 62 C1 checks against the production bundle served by the independent static server, producing 13 screenshots including 375×812, 390×844 and 430×932 Today viewports, active-job/Rooms/Jobs/Earnings/Profile screens and desktop 1440px. No page JavaScript errors or external runtime requests were observed. See `qa/c1-results.json` and `qa/README.md` for exact scope, reproduction and capture conventions.
 
-| Item | Status at this documentation snapshot |
-| --- | --- |
-| Independent mobile Today design | Pending main-agent implementation and review; not verified here |
-| Friendly greeting, live display clock, fictional photo, time card | Approved C1 scope; implementation not verified here |
-| Clock In design button | Approved only as non-operational preview; implementation not verified here |
-| Active-job design preview and five icon tiles | Approved only as design/navigation; implementation not verified here |
-| Today / Jobs / Earnings / Profile navigation | Approved C1 scope; implementation not verified here |
-| Local fictional records and clearly illustrative imagery | Required boundary; implementation/assets not audited here |
-| Exact palette and Phosphor duotone consistency | Required; visual conformance not yet verified here |
-| Working-design preview | Pending main agent |
-| C1 screenshots for user approval | Pending main agent; none produced or verified by this task |
-| User acceptance of implemented screens | Pending presentation and explicit approval |
+Nine additional real-server HTTP checks passed: route GET, deep-link HEAD, WebP MIME, two missing-asset 404s, favicon 404, traversal 403, malformed-encoding 400 and unsupported-method 405. See `qa/server-results.json`.
 
-The main agent has already inspected the PremiumStays visual reference. This documentation task did not browse it and does not claim an independent visual review.
+A read-only source review found no C1 scope violations and one primary-button hover contrast issue, which was fixed by retaining Graphite behind White text. This is not a full accessibility audit or real-device acceptance test.
 
-## Verification record
+## Release evidence
 
-No application build, runtime smoke test, navigation test, responsive screenshot review, accessibility audit, workflow test, real-phone test, upload test, offline test, or production test has been performed by this documentation task. No result should be inferred from the presence of these files.
+Foundation source sync was verified at `a88c473f9a8c8c9258c291b638c279128c5d5337`. Full C1 upload and remote-tree verification are the current release step. This pre-upload status does not claim those writes have already occurred; the final handoff must identify the verified remote SHA. Manus checkpoints are separate from GitHub `main`.
 
-Documentation verification is limited to confirming that the source specification body was copied unchanged and that the five requested documents were created. This is not an application test result. The main agent should update this status only with checks actually performed and associated evidence.
+The missing publish contract was corrected to `npm ci && npm run build`, output `dist`. Configuration success is not publication success. No independent Netlify, Vercel, Render or Railway deployment has been performed. Report Manus publication only from a successful receipt; Preview is not publication.
 
-No Git command, commit, push, GitHub synchronization, or remote SHA verification was performed by this task. No production deployment or remote integration was performed. Do not mark any of these complete without actual verification and applicable authorization.
+## Approval gate and deferred work
 
-## Deferred checkpoints
+Working C1 and screenshots are prepared for presentation after source synchronization. **User design acceptance is pending. Stop before C2.**
 
-| Checkpoint | Status and boundary |
-| --- | --- |
-| C2 — Interactive cleaning workflow | Deferred / not authorized now. No actual clock-in/out, room completion, checklist/note save, inventory updates, issue reports, purchases, final review, or job submission. |
-| C3 — Media, offline, and PWA | Deferred / not authorized now. No camera/library operations, media management/upload flows, durable offline recovery, service worker, install manifest, or home-screen installation work. |
-| C4 — Full acceptance testing | Deferred. Full workflow tests at 375px, 390px, and 430px; media failure/interruption/reopen tests; and supported real-phone checks are not complete. Basic C1 design review is not C4 completion. |
-| C5 — Production integration | Blocked pending explicit approval of the existing RoyalSTR backend contract. No auth/provider/database/notification/synchronization work authorized. |
+C2 operational clocking, room completion/checklists/notes, inventory changes, issues, purchases, final review and submissions are not implemented. C3 media management, durable offline recovery and PWA installation are not implemented. C4 full workflow and real-phone tests have not been performed. C5 requires an approved existing RoyalSTR backend contract, permissions and retention/audit rules; none are assumed.
 
-## Production boundary
+## Suspension and portability
 
-Practice Mode must use fictional local data and clearly illustrative locally bundled stock imagery. It must make no backend/provider or remote calls, contain no live credentials, and never access live cleaning records. Do not create a competing database, change Supabase/RoyalSTR, build Hospitable synchronization, or call Twilio. Production authentication, access restrictions, retention/audit policy, and notification acknowledgements remain requirements to approve, not implemented capabilities.
-
-## Next permitted work
-
-The main agent may complete only the approved standalone C1 design and navigation, verify it honestly, capture screenshots, and present the working preview for approval. Clock In and active-job treatments must remain unmistakable design previews. Do not expand into later checkpoints based on a successful visual preview or the existence of the conceptual contract.
-
-## Material open concerns
-
-1. The original `/clean/` hosting/PWA directions must be reconciled with the independently authorized deployment before future integration; they do not authorize edits to CasaConnect now.
-2. C1 implementation, imagery provenance/labeling, screenshot evidence, and visual conformance remain unverified by this documentation task.
-3. Existing backend schemas, APIs, permission rules, notification semantics, retention periods, and production deployment mapping have not been supplied or approved. They must not be invented.
-4. Original milestone GitHub instructions are not proof of synchronization and do not authorize Git actions in this documentation task.
+An independently deployed copy uses bundled code, photos, icons and fonts with no Manus runtime dependency. Manus Preview and any Manus-hosted copy depend on the Manus account/service. GitHub and independent hosting/DNS accounts have separate availability requirements. Backend capabilities are not operational in C1, not services that would merely stop after suspension. See `DEPLOYMENT.md` for exact hosting instructions.

@@ -1,5 +1,15 @@
 # RoyalClean — Changelog
 
+## 2026-12-04 — C1 implementation and design-review candidate
+
+- Added mobile Today, live display clock, local property photography, guest timing card, non-operational Clock In dialog and upcoming fictional jobs.
+- Added sample active-job layout, five icon-tile section routes, Rooms sample grid, Continue Cleaning design state, and Today/Jobs/Earnings/Profile navigation.
+- Added local-only fixture service, exact five-color CSS, bundled DM Sans and Phosphor duotone icons, reusable SVG brand mark and photo provenance.
+- Added pinned npm lockfile, strict TypeScript/Vite build, independent Node static server, Docker, `.env.example` and exact Netlify/Vercel/Render/Railway instructions.
+- Passed TypeScript/build, 62 C1 browser smoke checks and nine real static-server HTTP checks; generated 13 screenshots. Fixed a confirmed primary-hover contrast issue. See `qa/README.md` for limitations.
+- Corrected the missing Manus publish contract; successful configuration is not a live-deployment claim.
+- Full C1 source synchronization is the release step following these checks. Existing GitHub `main`, CasaConnect routes and production databases remain unchanged. User design acceptance is pending; C2–C5 remain deferred.
+
 ## 2026-12-04 — Standalone C1 documentation baseline
 
 ### Added

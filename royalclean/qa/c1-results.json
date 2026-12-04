@@ -1,0 +1,271 @@
+{
+  "scope": "C1 design and navigation only",
+  "checked_at": "2026-12-04T16:28:48.300660+00:00",
+  "checks": [
+    {
+      "name": "Today 375px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Today 375px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Today 375px: Practice Mode visible",
+      "pass": true
+    },
+    {
+      "name": "Today 375px: Clock In present",
+      "pass": true
+    },
+    {
+      "name": "Today 375px: bottom navigation available",
+      "pass": true
+    },
+    {
+      "name": "Today 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Today 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Today 390px: Practice Mode visible",
+      "pass": true
+    },
+    {
+      "name": "Today 390px: Clock In present",
+      "pass": true
+    },
+    {
+      "name": "Today 390px: bottom navigation available",
+      "pass": true
+    },
+    {
+      "name": "Today 430px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Today 430px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Today 430px: Practice Mode visible",
+      "pass": true
+    },
+    {
+      "name": "Today 430px: Clock In present",
+      "pass": true
+    },
+    {
+      "name": "Today 430px: bottom navigation available",
+      "pass": true
+    },
+    {
+      "name": "Clock In opens honest design-only dialog",
+      "pass": true
+    },
+    {
+      "name": "Escape dismisses modal",
+      "pass": true
+    },
+    {
+      "name": "Active-job design route",
+      "pass": true
+    },
+    {
+      "name": "Active job 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Active job 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Rooms: navigates to its section",
+      "pass": true
+    },
+    {
+      "name": "Rooms 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Rooms 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Rooms: has no input form",
+      "pass": true
+    },
+    {
+      "name": "Inventory: navigates to its section",
+      "pass": true
+    },
+    {
+      "name": "Inventory 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Inventory 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Inventory: has no input form",
+      "pass": true
+    },
+    {
+      "name": "Report Issue: navigates to its section",
+      "pass": true
+    },
+    {
+      "name": "Report Issue 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Report Issue 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Report Issue: has no input form",
+      "pass": true
+    },
+    {
+      "name": "Purchases: navigates to its section",
+      "pass": true
+    },
+    {
+      "name": "Purchases 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Purchases 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Purchases: has no input form",
+      "pass": true
+    },
+    {
+      "name": "Before You Leave: navigates to its section",
+      "pass": true
+    },
+    {
+      "name": "Before You Leave 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Before You Leave 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Before You Leave: has no input form",
+      "pass": true
+    },
+    {
+      "name": "Continue Cleaning is sample navigation",
+      "pass": true
+    },
+    {
+      "name": "Jobs nav selected",
+      "pass": true
+    },
+    {
+      "name": "Jobs shows three fictional assignments",
+      "pass": true
+    },
+    {
+      "name": "Jobs 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Jobs 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Completed shows honest empty state",
+      "pass": true
+    },
+    {
+      "name": "Estimated is not approved or paid",
+      "pass": true
+    },
+    {
+      "name": "Earnings 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Earnings 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Profile identity is fictional",
+      "pass": true
+    },
+    {
+      "name": "Profile 390px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Profile 390px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Profile deep-link refresh",
+      "pass": true
+    },
+    {
+      "name": "Rooms deep-link refresh",
+      "pass": true
+    },
+    {
+      "name": "Sample session resets on reload",
+      "pass": true
+    },
+    {
+      "name": "No storage persistence introduced",
+      "pass": true
+    },
+    {
+      "name": "No service worker registered",
+      "pass": true
+    },
+    {
+      "name": "Desktop 1440px: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Desktop 1440px: all photos loaded",
+      "pass": true
+    },
+    {
+      "name": "Route manifest is JSON",
+      "pass": true
+    },
+    {
+      "name": "No external runtime requests",
+      "pass": true
+    },
+    {
+      "name": "No browser JavaScript errors",
+      "pass": true
+    }
+  ],
+  "screenshots": [
+    "today-375.png",
+    "today-375-viewport.png",
+    "today-390.png",
+    "today-390-viewport.png",
+    "today-430.png",
+    "today-430-viewport.png",
+    "clock-in-preview-390.png",
+    "active-job-390.png",
+    "rooms-390.png",
+    "jobs-390.png",
+    "earnings-390.png",
+    "profile-390.png",
+    "today-desktop-1440.png"
+  ],
+  "errors": [],
+  "external_requests": []
+}

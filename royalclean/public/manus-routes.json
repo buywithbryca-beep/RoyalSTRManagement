@@ -1,0 +1,18 @@
+{
+  "routes": [
+    { "path": "/", "title": "RoyalClean Today" },
+    { "path": "/clean/", "title": "Today" },
+    { "path": "/clean/jobs", "title": "Jobs" },
+    { "path": "/clean/earnings", "title": "Earnings" },
+    { "path": "/clean/profile", "title": "Profile" },
+    { "path": "/clean/job", "title": "Active job design preview" },
+    { "path": "/clean/job/rooms", "title": "Rooms design preview" },
+    { "path": "/clean/job/inventory", "title": "Inventory design preview" },
+    { "path": "/clean/job/issues", "title": "Report Issue design preview" },
+    { "path": "/clean/job/purchases", "title": "Purchases design preview" },
+    {
+      "path": "/clean/job/before-you-leave",
+      "title": "Before You Leave design preview"
+    }
+  ]
+}

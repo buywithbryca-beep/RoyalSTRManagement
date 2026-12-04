@@ -1,0 +1,81 @@
+export interface PracticeJob {
+  id: string;
+  name: string;
+  address: string;
+  image: string;
+  imageAlt: string;
+  bedrooms: number;
+  bathrooms: number;
+  scheduled: string;
+  checkout: string;
+  checkin: string | null;
+  day: string;
+  assignment: "Confirmed" | "Awaiting confirmation";
+}
+
+const jobs: readonly PracticeJob[] = Object.freeze([
+  {
+    id: "practice-willow",
+    name: "The Willow Loft",
+    address: "124 Willow Lane, Calgary",
+    image: "/clean/assets/willow-loft.webp",
+    imageAlt:
+      "Illustrative bright living room with white sofas and a garden-facing window",
+    bedrooms: 2,
+    bathrooms: 2,
+    scheduled: "11:00 AM",
+    checkout: "10:00 AM",
+    checkin: "4:00 PM",
+    day: "Today",
+    assignment: "Confirmed",
+  },
+  {
+    id: "practice-cedar",
+    name: "Cedar House",
+    address: "28 Cedar Way, Calgary",
+    image: "/clean/assets/cedar-house.webp",
+    imageAlt:
+      "Illustrative airy living room with a fireplace and garden windows",
+    bedrooms: 3,
+    bathrooms: 2,
+    scheduled: "11:30 AM",
+    checkout: "11:00 AM",
+    checkin: "4:00 PM",
+    day: "Tomorrow",
+    assignment: "Confirmed",
+  },
+  {
+    id: "practice-parkview",
+    name: "The Parkview Suite",
+    address: "306 Parkview Place, Calgary",
+    image: "/clean/assets/parkview-suite.webp",
+    imageAlt: "Illustrative apartment living room with city-facing windows",
+    bedrooms: 1,
+    bathrooms: 1,
+    scheduled: "10:00 AM",
+    checkout: "9:30 AM",
+    checkin: null,
+    day: "Monday",
+    assignment: "Awaiting confirmation",
+  },
+]);
+
+/** C1 read-only fixture boundary. Intentionally has no network or mutation methods.
+ * Replace only after the actual RoyalSTR backend contract is approved.
+ */
+export const practiceService = Object.freeze({
+  mode: "practice" as const,
+  cleaner: Object.freeze({
+    firstName: "Maya",
+    fullName: "Maya Bennett",
+    initials: "MB",
+  }),
+  getTodayJob: (): PracticeJob => ({ ...jobs[0] }),
+  getUpcomingJobs: (): PracticeJob[] =>
+    jobs.slice(1).map((job) => ({ ...job })),
+  getAllJobs: (): PracticeJob[] => jobs.map((job) => ({ ...job })),
+  getJob: (id: string): PracticeJob | undefined => {
+    const job = jobs.find((record) => record.id === id);
+    return job ? { ...job } : undefined;
+  },
+});
