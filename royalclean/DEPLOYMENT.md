@@ -12,7 +12,7 @@ RoyalClean is a **fiction-only C1 design/navigation preview**, not an operationa
 - Isolated source branch: `royalclean-c1`
 - Application/source root within the repository: `royalclean`
 - Verified foundation commit: `a88c473f9a8c8c9258c291b638c279128c5d5337`. This identifies the verified foundation, **not** a claimed final C1 release commit.
-- Final GitHub source synchronization is pending. Confirm the final files and lockfile are on `royalclean-c1` before connecting a host or using the clone recipe below.
+- Complete C1 source commit: `fcfbe0ef6acace827106f41ec1fced030086ddb9`. All 51 files were verified byte-for-byte against local source, assets, lockfile and screenshot evidence. A subsequent documentation-only commit records this verification; use the current `royalclean-c1` tip for the latest notes.
 - The managed `main`/Manus checkpoint is separate; do not substitute it for this isolated source branch or merge it as part of deployment.
 - Node.js **22.12.0 or newer**; npm **10.8.2**. Use Node 22 on hosts for consistency. `package-lock.json` must be committed; do not replace `npm ci` with an unpinned install during deployment.
 - React 19, Vite 7, TypeScript; Vite base is `/`, build output is `dist`.
@@ -21,7 +21,7 @@ No application environment variables or secrets are required. The optional `PORT
 
 ## Clone, build, and run
 
-After the final branch synchronization, run this exact command from the directory where you want the repository cloned:
+Run this exact command from the directory where you want the repository cloned:
 
 ```sh
 git clone --branch royalclean-c1 --single-branch https://github.com/buywithbryca-beep/RoyalSTRManagement.git && cd RoyalSTRManagement/royalclean && npm ci && npm run build && npm start
@@ -57,7 +57,7 @@ Index HTML and HTML route fallbacks have `Cache-Control: no-store`. Vite hash-na
 
 ## Hosting recipes — configurations only, not deployed
 
-Always select `royalclean-c1`, confirm the pending final source sync, and obtain user approval first. Do not attach production domains during a preview review. No host requires application credentials or backend environment variables.
+Always select `royalclean-c1`, confirm the source root is `royalclean`, and obtain user approval first. Do not attach production domains during a preview review. No host requires application credentials or backend environment variables.
 
 ### Netlify — NEW standalone site only
 

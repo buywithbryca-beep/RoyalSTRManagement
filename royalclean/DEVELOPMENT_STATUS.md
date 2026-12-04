@@ -33,13 +33,13 @@ A read-only source review found no C1 scope violations and one primary-button ho
 
 ## Release evidence
 
-Foundation source sync was verified at `a88c473f9a8c8c9258c291b638c279128c5d5337`. Full C1 upload and remote-tree verification are the current release step. This pre-upload status does not claim those writes have already occurred; the final handoff must identify the verified remote SHA. Manus checkpoints are separate from GitHub `main`.
+Complete C1 source was synchronized and verified at `fcfbe0ef6acace827106f41ec1fced030086ddb9`: all 51 files match local Git blob hashes byte-for-byte. The commit changes only `royalclean/`; existing GitHub `main` remains `6beadd3f4bd77948292e663a97f6853377e163f6`. This documentation-only follow-up records that evidence; the final handoff reports its own verified branch-tip SHA. Foundation source had already been synchronized before application development at `a88c473f9a8c8c9258c291b638c279128c5d5337`. Manus checkpoints are separate from GitHub `main`.
 
 The missing publish contract was corrected to `npm ci && npm run build`, output `dist`. Configuration success is not publication success. No independent Netlify, Vercel, Render or Railway deployment has been performed. Report Manus publication only from a successful receipt; Preview is not publication.
 
 ## Approval gate and deferred work
 
-Working C1 and screenshots are prepared for presentation after source synchronization. **User design acceptance is pending. Stop before C2.**
+Working C1 and screenshots are ready in Preview for user review. Optional platform site analytics and badge scripts were disabled in configuration; this is not a claim about all platform/CDN tracking. **User design acceptance is pending. Stop before C2.**
 
 C2 operational clocking, room completion/checklists/notes, inventory changes, issues, purchases, final review and submissions are not implemented. C3 media management, durable offline recovery and PWA installation are not implemented. C4 full workflow and real-phone tests have not been performed. C5 requires an approved existing RoyalSTR backend contract, permissions and retention/audit rules; none are assumed.
 

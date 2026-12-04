@@ -8,7 +8,7 @@
 - Added pinned npm lockfile, strict TypeScript/Vite build, independent Node static server, Docker, `.env.example` and exact Netlify/Vercel/Render/Railway instructions.
 - Passed TypeScript/build, 62 C1 browser smoke checks and nine real static-server HTTP checks; generated 13 screenshots. Fixed a confirmed primary-hover contrast issue. See `qa/README.md` for limitations.
 - Corrected the missing Manus publish contract; successful configuration is not a live-deployment claim.
-- Full C1 source synchronization is the release step following these checks. Existing GitHub `main`, CasaConnect routes and production databases remain unchanged. User design acceptance is pending; C2–C5 remain deferred.
+- Synchronized complete C1 source at `fcfbe0ef6acace827106f41ec1fced030086ddb9`; all 51 files verified byte-for-byte. This documentation-only follow-up records that evidence. Existing GitHub `main`, CasaConnect routes and production databases remain unchanged. User design acceptance is pending; C2–C5 remain deferred.
 
 ## 2026-12-04 — Standalone C1 documentation baseline
 

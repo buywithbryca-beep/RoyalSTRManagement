@@ -23,9 +23,9 @@ Optional server settings: `PORT=8080 HOST=127.0.0.1 npm start`. Defaults are por
 
 ## Source and deployment
 
-The selected independent repository is `buywithbryca-beep/RoyalSTRManagement`, isolated branch `royalclean-c1`, source folder `royalclean`. **Final source synchronization is pending**; the verified foundation is `a88c473f9a8c8c9258c291b638c279128c5d5337`, not a final release claim. The managed `main` checkpoint is separate.
+The independent repository is `buywithbryca-beep/RoyalSTRManagement`, isolated branch `royalclean-c1`, source folder `royalclean`. Complete C1 source was verified byte-for-byte for all 51 files at `fcfbe0ef6acace827106f41ec1fced030086ddb9`; subsequent documentation records that evidence. Existing GitHub `main` remains `6beadd3f4bd77948292e663a97f6853377e163f6`. The managed Manus checkpoint repository is separate.
 
-After the final branch sync, the exact fresh-clone command is:
+The exact fresh-clone command is:
 
 ```sh
 git clone --branch royalclean-c1 --single-branch https://github.com/buywithbryca-beep/RoyalSTRManagement.git && cd RoyalSTRManagement/royalclean && npm ci && npm run build && npm start
