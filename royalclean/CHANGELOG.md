@@ -1,5 +1,13 @@
 # RoyalClean — Changelog
 
+## 2026-12-04 — C2 local practice rooms
+
+* Added fictional property specific room configuration, eight clickable room squares, short checklists, optional typed notes, actual local statuses, Done and revisiting/correction. Notes have a 2000 character limit. The relevant licensed Living Room image is a read only reference with a larger viewer; missing references elsewhere are disclosed honestly.
+* Added a separate injected room session storage service with validation, actual unverified timestamps, readback verified saves and scoped confirmed reset. The UI permits edits only with a practice clock. Clock reset retains rooms and room reset retains the clock. Job progress derives from actual local room state.
+* Save failures retain visible unconfirmed edits with retry, explicit discard and navigation protection. Review identified that an unverified write could already exist; explicit discard now restores the last confirmed affected room with verified storage before navigating, without automatic rollback on ordinary save errors or changes to other rooms.
+* Final verification: 69 room service tests plus 30 clock service tests passed together; 58 focused room browser checks, seven room screenshots, TypeScript/build and 41 clock browser regressions passed. The read only review finding was corrected and covered by new restore/discard regressions. Preserve prior C1 evidence as historical.
+* No production connection, migration, notification, live record write, new API/provider/environment variable/runtime dependency or deployment. Automatic publication remains off. Camera/library evidence, upload, video, dictation and management editors remain deferred. Backup configuration and release requirements stay outstanding in `RELEASE_GATES.md`.
+
 ## 2026-12-04 — C2 first local practice clock slice
 
 * Latest user authorization permits continued local development one task at a time while postponing backup configuration. Updated the roadmap, retained original C1 clauses, and created `RELEASE_GATES.md` for backup/restoration, pending schema mapping and deployment prerequisites. No migration needed, authored or applied for this slice.

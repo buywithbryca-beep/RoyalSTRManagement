@@ -1818,3 +1818,209 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+/* Local practice room workflow, no additional interface colors. */
+.room-workflow h2 {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+}
+.room-workflow h3,
+.room-checklist legend {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.practice-room-tile {
+  text-align: left;
+  border: 1px solid transparent;
+  min-width: 0;
+}
+.practice-room-tile:hover {
+  border-color: var(--graphite);
+}
+.practice-room-tile strong {
+  line-height: 1.5;
+}
+.room-guidance {
+  background: var(--frost);
+  color: var(--graphite);
+  border: 1px solid var(--sage);
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 13px;
+  line-height: 1.75;
+  margin: 15px 0;
+}
+.room-editor-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.room-editor-heading h2 {
+  margin-top: 6px;
+}
+.room-reference-section {
+  margin: 24px 0;
+}
+.room-reference {
+  margin: 0;
+}
+.room-reference button {
+  width: 100%;
+  overflow: hidden;
+  background: var(--frost);
+  border: 1px solid var(--sage);
+  border-radius: 18px;
+}
+.room-reference img {
+  width: 100%;
+  max-height: 330px;
+  object-fit: cover;
+  display: block;
+}
+.room-reference button span {
+  display: flex;
+  gap: 9px;
+  padding: 15px;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  min-height: 48px;
+}
+.room-reference figcaption {
+  font-size: 12px;
+  line-height: 1.75;
+  margin-top: 10px;
+}
+.room-checklist {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 26px 0;
+}
+.room-checklist legend {
+  padding: 0;
+}
+.room-check {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  font-size: 15px;
+  line-height: 1.65;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--frost);
+  cursor: pointer;
+}
+.room-check input {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  accent-color: var(--graphite);
+}
+.room-checklist:disabled .room-check {
+  cursor: default;
+}
+.room-notes label {
+  font-size: 16px;
+  font-weight: 600;
+}
+.room-notes label span {
+  font-size: 12px;
+  margin-left: 5px;
+  font-weight: 400;
+}
+.room-notes p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 9px 0 14px;
+}
+.room-notes textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  padding: 15px;
+  border-radius: 14px;
+  border: 1px solid var(--sage);
+  background: var(--white);
+  color: var(--graphite);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.room-notes textarea::placeholder {
+  color: var(--graphite);
+}
+.room-notes textarea:disabled {
+  background: var(--frost);
+}
+.room-note-count {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  margin-top: 7px;
+}
+.room-evidence-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--frost);
+  padding: 17px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 23px 0;
+}
+.room-evidence-note svg {
+  flex-shrink: 0;
+}
+.room-save-state,
+.room-done-caption {
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 15px 0;
+}
+.room-save-state {
+  font-weight: 600;
+}
+.room-editor .primary-button {
+  margin-top: 18px;
+}
+.room-reset {
+  margin-top: 15px;
+  min-height: 44px;
+  white-space: normal;
+  text-align: left;
+}
+.room-reference-dialog {
+  max-width: 900px;
+}
+.room-reference-dialog h2 {
+  padding-right: 30px;
+}
+.room-reference-dialog img {
+  width: 100%;
+  max-height: 65dvh;
+  object-fit: contain;
+  display: block;
+  border-radius: 14px;
+}
+@media (max-width: 600px) {
+  .room-workflow {
+    padding: 22px 19px;
+  }
+  .practice-room-tile {
+    min-height: 140px;
+  }
+  .practice-room-tile strong {
+    font-size: 14px;
+  }
+  .practice-room-tile > span {
+    font-size: 12px;
+  }
+}

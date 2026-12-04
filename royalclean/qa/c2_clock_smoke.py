@@ -85,7 +85,7 @@ try:
         check('Timestamp is current device time', abs(page.evaluate('Date.now()') - datetime.fromisoformat(original['startedAt'].replace('Z','+00:00')).timestamp()*1000) < 10000)
         check('No notification success invented', page.get_by_text('Start saved in this tab. No notification was sent.', exact=False).is_visible())
         check('Running clock visible date and copy have no hyphens', '-' not in page.locator('body').inner_text())
-        check('Clock In does not complete rooms', page.get_by_text('Not enabled', exact=True).is_visible() and page.get_by_role('img',name='No completed rooms recorded').is_visible())
+        check('Clock In does not complete rooms', page.get_by_text('0 of 8', exact=True).is_visible() and page.get_by_role('img',name='0 of 8 practice rooms marked Done').is_visible())
         page.wait_for_function('document.querySelector(\'[data-testid="job-elapsed"]\').textContent >= "00:00:02"', timeout=6000)
         check('Elapsed display ticks', page.get_by_test_id('job-elapsed').inner_text() >= '00:00:02')
         capture(page,'active-clock-390.png')

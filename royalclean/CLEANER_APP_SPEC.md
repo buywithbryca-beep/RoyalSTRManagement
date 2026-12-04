@@ -2,6 +2,8 @@
 
 > **December 4, 2026 continuation:** The user now authorizes local UI/functionality development, review and isolated testing one task at a time, beginning with C2 practice Clock In. Backup configuration is postponed and retained on the outstanding list. No production migrations, live data edits, live Supabase connection or deployment dependent on an unverified backup. Disable automatic publication for this local phase. Requested follow ups include management editable inventory, rooms and properties, and removal of visible hyphens. The roadmap and release gates record deferred work. This supersedes the earlier C1 only development gate, not production boundaries.
 
+> **Next task approved:** After the practice clock milestone, the user said proceed with isolated room checklists, typed notes, Done and revisiting saved rooms. This is local practice only, using read only illustrative reference configuration and verified tab scoped room drafts. Camera/library evidence, video, dictation and management editors remain later work. No new production connection, migration or deployment is authorized.
+
 ---
 
 # ROYALCLEAN — MOBILE CLEANER APP

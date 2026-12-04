@@ -1,6 +1,6 @@
 {
   "scope": "Isolated C2 local practice Clock In only. Mocked geolocation, no real location.",
-  "checked_at": "2026-12-04T17:06:40.533436+00:00",
+  "checked_at": "2026-12-04T17:27:13.591265+00:00",
   "checks": [
     {
       "name": "375px dialog has no horizontal overflow",

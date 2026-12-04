@@ -11,6 +11,7 @@ Database backup coverage and a verified restoration procedure remain outstanding
 | Proposal | Status | Production changes |
 | --- | --- | --- |
 | C2 local practice Clock In | No migration needed | Browser session storage only, isolated fictional identifiers |
+| C2 local practice room checklists and notes | No migration needed | Separate browser session storage only, no production QC or media |
 | RoyalSTR property and room configuration | Pending read only existing schema discovery and approved mapping | None authored or applied |
 | Inventory configuration and observations | Pending existing schema discovery and approved mapping | None authored or applied |
 | Auth, permissions and media policies | Pending audit and explicit approval | None authored or applied |

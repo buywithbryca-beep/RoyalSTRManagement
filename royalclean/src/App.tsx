@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowDownLeftIcon,
@@ -30,6 +30,10 @@ import type { PracticeJob } from "./services/practice";
 import { PracticeClockDialog } from "./components/PracticeClockDialog";
 import { createPracticeClock, elapsedSeconds, formatElapsed } from "./services/practiceClock";
 import type { PracticeLocation } from "./services/practiceClock";
+import { PracticeRooms } from "./components/PracticeRooms";
+import { createPracticeRooms } from "./services/practiceRooms";
+import type { PracticeRoomState } from "./services/practiceRooms";
+import { getPracticeRooms } from "./services/practiceRoomConfig";
 
 // No backend adapter exists here. Storage access is deferred so browser
 // privacy restrictions are returned as visible failures by the local service.
@@ -38,6 +42,11 @@ const practiceClock = createPracticeClock({
   setItem: (key, value) => window.sessionStorage.setItem(key, value),
   removeItem: (key) => window.sessionStorage.removeItem(key),
 }, { allowedJobIds: [practiceService.getTodayJob().id] });
+const practiceRooms = createPracticeRooms({
+  getItem: (key) => window.sessionStorage.getItem(key),
+  setItem: (key, value) => window.sessionStorage.setItem(key, value),
+  removeItem: (key) => window.sessionStorage.removeItem(key),
+});
 
 const tabs = [
   { label: "Today", path: "/clean/", icon: HouseIcon },
@@ -78,19 +87,42 @@ const sections = [
   },
 ];
 
-function useRoute() {
+function useRoute(blockNavigation: boolean, blocked: { current: boolean }, discard: { current: (() => boolean) | null }) {
   const [path, setPath] = useState(
     window.location.pathname.replace(/\/$/, "") || "/clean",
   );
+  const currentPath = useRef(path);
+  const canLeave = () => !blocked.current || (
+    window.confirm("Some practice room edits could not be saved. Restore the last confirmed room state and discard these edits before leaving?") &&
+    (discard.current?.() ?? false)
+  );
   useEffect(() => {
-    const listener = () =>
-      setPath(window.location.pathname.replace(/\/$/, "") || "/clean");
+    if (!blockNavigation) return;
+    const protectRefresh = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", protectRefresh);
+    return () => window.removeEventListener("beforeunload", protectRefresh);
+  }, [blockNavigation]);
+  useEffect(() => {
+    const listener = () => {
+      if (!canLeave()) {
+        window.history.pushState(null, "", currentPath.current);
+        return;
+      }
+      const next = window.location.pathname.replace(/\/$/, "") || "/clean";
+      currentPath.current = next;
+      setPath(next);
+    };
     window.addEventListener("popstate", listener);
     return () => window.removeEventListener("popstate", listener);
   }, []);
   const navigate = (next: string) => {
+    if (!canLeave()) return;
     window.history.pushState(null, "", next);
-    setPath(next.replace(/\/$/, ""));
+    currentPath.current = next.replace(/\/$/, "");
+    setPath(currentPath.current);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   return { path, navigate };
@@ -203,7 +235,24 @@ function UpcomingCard({
 }
 
 export default function App() {
-  const { path, navigate } = useRoute();
+  const job = practiceService.getTodayJob();
+  const [unsavedRoom, setUnsavedRoom] = useState(false);
+  const navigationBlocked = useRef(false);
+  const discardBeforeNavigate = useRef<(() => boolean) | null>(null);
+  const registerDiscard = useCallback((action: (() => boolean) | null) => {
+    discardBeforeNavigate.current = action;
+  }, []);
+  const updateUnsavedRoom = useCallback((value: boolean) => {
+    navigationBlocked.current = value;
+    setUnsavedRoom(value);
+  }, []);
+  const { path, navigate } = useRoute(unsavedRoom, navigationBlocked, discardBeforeNavigate);
+  const [roomResult, setRoomResult] = useState(() => practiceRooms.read(job.id));
+  const restorePracticeRoom = useCallback((previous: PracticeRoomState) => {
+    const result = practiceRooms.restore(job.id, previous);
+    if (result.ok) setRoomResult(result);
+    return result;
+  }, [job.id]);
   const [now, setNow] = useState(() => new Date());
   const [clockResult, setClockResult] = useState(() => practiceClock.read());
   const session = clockResult.ok ? clockResult.value : null;
@@ -214,7 +263,6 @@ export default function App() {
     "upcoming",
   );
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const job = practiceService.getTodayJob();
   const upcoming = practiceService.getUpcomingJobs();
   const isJob =
     path.startsWith("/clean/job") && !path.startsWith("/clean/jobs");
@@ -222,9 +270,15 @@ export default function App() {
     isJob || path === "/" || path === "/clean"
       ? "Today"
       : tabs.find((t) => t.path === path)?.label || "Today";
-  const section = sections.find((s) => path === `/clean/job/${s.path}`);
+  const section = sections.find((s) => path === `/clean/job/${s.path}` || (s.path === "rooms" && path.startsWith("/clean/job/rooms/")));
+  const roomId = path.startsWith("/clean/job/rooms/") ? path.slice("/clean/job/rooms/".length) : null;
+  const roomConfig = getPracticeRooms(job.id);
+  const completedRooms = roomResult.ok ? roomConfig.filter((room) => roomResult.value.rooms[room.id].status === "done").length : null;
   const isToday = path === "/" || path === "/clean";
 
+  useEffect(() => {
+    setRoomResult(practiceRooms.read(job.id));
+  }, [path, job.id]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
@@ -517,9 +571,9 @@ export default function App() {
           {isJob && (
             <>
               <Back
-                onClick={() => navigate(section ? "/clean/job" : "/clean/")}
+                onClick={() => navigate(roomId !== null ? "/clean/job/rooms" : section ? "/clean/job" : "/clean/")}
               >
-                {section ? "Back to your clean" : "Back to today"}
+                {roomId !== null ? "Back to rooms" : section ? "Back to your clean" : "Back to today"}
               </Back>
               <div className="job-preview-label">
                 <span className="eyebrow">{session ? "YOUR PRACTICE CLEAN" : "ACTIVE JOB DESIGN"}</span>
@@ -545,17 +599,17 @@ export default function App() {
                     </div>
                     <div className="progress-block">
                       <div>
-                        <span>Room workflow preview</span>
-                        <strong>Not enabled</strong>
+                        <span>Practice room progress</span>
+                        <strong>{completedRooms === null ? "Unavailable" : `${completedRooms} of ${roomConfig.length}`}</strong>
                       </div>
                       <div
                         className="progress-track"
                         role="img"
-                        aria-label="No completed rooms recorded"
+                        aria-label={completedRooms === null ? "Practice room progress unavailable" : `${completedRooms} of ${roomConfig.length} practice rooms marked Done`}
                       >
-                        <span style={{ width: "0%" }} />
+                        <span style={{ width: `${completedRooms === null || !roomConfig.length ? 0 : completedRooms / roomConfig.length * 100}%` }} />
                       </div>
-                      <p>Clock In does not complete any rooms.</p>
+                      <p>Saved in this tab only. Clock In does not complete rooms.</p>
                     </div>
                   </div>
                   {session ? (
@@ -595,8 +649,8 @@ export default function App() {
                     })}
                   </div>
                   <PreviewNote>
-                    Section screens still show sample layouts. Room completion,
-                    uploads and submissions are not enabled.
+                    Rooms support local practice checklists and notes. Other
+                    sections are sample layouts. Uploads and submissions are not enabled.
                   </PreviewNote>
                   <button
                     className="secondary-button"
@@ -606,6 +660,25 @@ export default function App() {
                     <ArrowRightIcon size={18} />
                   </button>
                 </>
+              ) : section.path === "rooms" ? (
+                <PracticeRooms jobId={job.id} roomId={roomId} active={session !== null}
+                  result={roomResult} navigate={navigate} onDirtyChange={updateUnsavedRoom}
+                  onRegisterDiscard={registerDiscard} onRestore={restorePracticeRoom}
+                  onSave={(id, input, done) => {
+                    const result = practiceRooms.save(job.id, id, input, done);
+                    if (result.ok) setRoomResult(result);
+                    return result;
+                  }}
+                  onReset={() => {
+                    const result = practiceRooms.reset(job.id);
+                    if (result.ok) setRoomResult(result);
+                    return result;
+                  }}
+                  onReload={() => {
+                    const result = practiceRooms.read(job.id);
+                    if (result.ok) setRoomResult(result);
+                    return result;
+                  }} />
               ) : (
                 <SectionPreview section={section} />
               )}
@@ -842,7 +915,8 @@ export default function App() {
               <p>
                 This clears only this tab’s practice start and optional location.
                 It is not Clock Out and does not finish or submit a cleaning job.
-                No RoyalSTR records will change.
+                Saved room checklists and notes are kept separately and will not
+                be cleared. No RoyalSTR records will change.
               </p>
               <button className="primary-button" onClick={resetPractice}>Clear this practice clock</button>
               <button className="text-button dialog-return" onClick={() => setModal(null)}>Keep my practice clock</button>
@@ -863,8 +937,9 @@ export default function App() {
                 No RoyalSTR records, accounts or backend services are connected.
                 The practice clock saves device time and, only if requested,
                 location in this browser tab. It survives refresh, but closing
-                the tab can discard it. No notification is sent. Room workflows,
-                media, durable offline saves and job submissions are not enabled.
+                the tab can discard it. Room checklists and typed notes also save
+                only in this tab. No notification is sent. Media, durable offline
+                saves and job submissions are not enabled.
               </p>
               <button className="primary-button" onClick={() => setModal(null)}>
                 Got it

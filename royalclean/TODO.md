@@ -18,7 +18,7 @@ The original clauses below are retained verbatim as historical C1 acceptance cri
 
 Evidence: TypeScript/build, 62 checks in `qa/c1-results.json`, nine in `qa/server-results.json`, 13 screenshots in `qa/screenshots/`. Foundation synchronized at `a88c473f9a8c8c9258c291b638c279128c5d5337`; 51 file C1 source verified at `fcfbe0ef6acace827106f41ec1fced030086ddb9`, final branch tip `0d01440c9c9aebb0579d571383a4e144176a22ae`. C1 Manus checkpoint `2b39c183cc514d56f564268f97df703eb180490b` was successfully deployed.
 
-## Current task: C2 practice Clock In
+## Completed: C2 practice Clock In
 
 * [x] Replace the nonoperational Clock In control with an explicitly local practice action for the fictional assigned job. Record actual device timestamp in a dedicated practice session store, show real local success or failure, prevent duplicate starts, display ticking elapsed time and Continue Cleaning, and preserve the session across refresh within the same tab. Never imply an authoritative production attendance event.
 * [x] Offer device location only through a separate explicit optional action and browser permission. Handle denied, unavailable, timeout and skipped states honestly. Never continuously track; store no production location record and send no notification. Real device/location backend verification remains pending.
@@ -26,9 +26,18 @@ Evidence: TypeScript/build, 62 checks in `qa/c1-results.json`, nine in `qa/serve
 * [x] Add isolated service tests and focused browser checks where available, review the implementation and record actual results. Do not claim a full C2 workflow, C3 offline/PWA support or production testing. Evidence: 30 service tests, 41 focused browser checks and six screenshots; TypeScript/build and read only review passed.
 * [x] Remove hyphens and dash punctuation from visible UI wording while preserving technical URLs, identifiers and class names.
 
+## Completed: C2 practice rooms
+
+* [x] Display the fictional assigned property's eight rooms as large clickable squares with actual local Not Started, In Progress or Done states. Each room has a simple name, read only configured reference photos when available, a short configured checklist, optional typed notes and Done. No technical property inspection fields. The Living Room can reuse its existing licensed illustrative reference; other rooms must honestly say when no reference is configured, not show an unrelated image.
+* [x] Save checklist edits and notes honestly in a dedicated tab scoped practice store with verified writes, timestamps, validation and explicit errors. Preserve edits across app navigation and refresh in this tab. If a save fails, keep the unsaved edit visible and block silent navigation loss; allow retry or explicit discard. Do not claim durable offline recovery, upload or backend save. Request only fictional notes, not guest/access data.
+* [x] Done validates the configured short checklist, saves the room and returns to the room squares only after verified success. Revisit and correct completed rooms; unchecking a completed requirement returns the room to In Progress, while a saved note correction can retain Done. Derive job room progress from these actual local states, never from clocking in.
+* [x] Require a running local practice clock for room edits, while allowing read only exploration without one. Clock reset must not delete room drafts. A separately confirmed room reset may recover only this job's practice room data without touching the clock or any production record.
+* [x] Camera capture, multiple evidence photos, library upload, video and dictation remain explicitly deferred to C3/provider approval. Reference photos remain read only to cleaners. Management editing of rooms and reference photos remains a separate roadmap task. No misleading successful upload or completed production QC claim.
+
+Evidence: 69 room service tests and 30 clock service tests passed together; 58 focused room browser checks, seven room screenshots and the 41 clock browser checks passed. TypeScript/build passed. Read only review identified one failed verification/discard edge, fixed with explicit verified affected room restoration shared by discard and navigation, with extra service/browser regressions. Native beforeunload is present; forced termination and real phone persistence remain unverified C4 work.
+
 ## Following tasks, one at a time
 
-* [ ] C2 room workflow: property specific room squares, reference photos, short configured checklists, notes, Done and return to room list, revisiting editable rooms; media collection handled with C3 boundaries.
 * [ ] C2 inventory: use coffee pods, toilet paper, paper towels, dishwasher tablets, laundry detergent, toiletries and garbage bags as editable initial examples, not a fixed catalog. Expected/actual quantities, units, photos, notes and low stock flags must be property relevant.
 * [ ] Restricted configuration: add and edit inventory catalog items, rooms and properties/houses without source edits. Prototype with isolated local records first; later map to existing RoyalSTR capabilities, enforce management permissions and avoid a competing production administration system. Include property hero and room reference photo controls in C3.
 * [ ] C2 issues, purchases/receipts, property relevant Before You Leave, Clock Out, summary and recoverable submission using isolated practice records. Never confuse recorded purchases with payment/reimbursement approval.

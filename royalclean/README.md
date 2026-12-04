@@ -1,6 +1,6 @@
 # RoyalClean
 
-A portable React 19 / Vite 7 / TypeScript cleaner-app **C1 design and navigation preview**. Practice Mode uses fictional jobs only. No live CasaConnect route or production system is changed.
+A portable React 19 / Vite 7 / TypeScript cleaner utility with **local practice Clock In and room checklists/notes/Done**, built on the C1 design. Practice Mode uses fictional jobs only. No live CasaConnect route or production system is changed. Automatic publication is off; production backup configuration is postponed in `RELEASE_GATES.md`.
 
 ## Run locally
 
@@ -33,10 +33,14 @@ git clone --branch royalclean-c1 --single-branch https://github.com/buywithbryca
 
 See [DEPLOYMENT.md](./DEPLOYMENT.md) for Netlify, Vercel, Render, Railway, Docker, verification commands, and suspension/availability details. These are deployment-ready instructions/configuration, **not completed host deployments**. User approval is required before creating a host or attaching production domains. Netlify must be a **new standalone site**; never alter the existing site.
 
-The build base is `/`; client routes include `/clean/`, `/clean/jobs`, `/clean/earnings`, `/clean/profile`, `/clean/job`, and `/clean/job/rooms`. Photos are local in `public/clean/assets`; DM Sans is bundled from `@fontsource-variable/dm-sans`. Independently hosted builds make no Manus runtime calls. Manus preview/hosting remains account-dependent; GitHub and independent hosting have separate access/billing dependencies.
+The build base is `/`; client routes include `/clean/`, `/clean/jobs`, `/clean/earnings`, `/clean/profile`, `/clean/job`, `/clean/job/rooms` and `/clean/job/rooms/:roomId`. Photos are local in `public/clean/assets`; DM Sans is bundled from `@fontsource-variable/dm-sans`. Independently hosted builds make no Manus runtime calls. Manus preview/hosting remains account-dependent; GitHub and independent hosting have separate access/billing dependencies.
 
-## C1 limits
+## Local practice behavior and limits
 
-This is frontend-only fiction, with no production connection, backend, database, credentials, authentication, operational clock-in, uploads, location collection, notifications, payments, or production record writes. No PWA or offline-auth/upload capability is implemented. Backend workflows are not active now; they are not services that would merely stop after a suspension. C2 requires separate approval.
+Start the explicitly local practice clock, open Rooms, select a room, check its configured practice tasks, add optional fictional typed notes and press Done. Verified local saves survive navigation and refresh in the same tab. Reopen a completed room to correct it; unchecking a requirement moves it back to In Progress. Save errors keep the latest edit visible with retry or explicit discard. Only Living Room has an existing illustrative reference image; missing configurations are labeled honestly. Photo evidence, camera/library upload, video, dictation and management editors remain deferred.
+
+Clock and room data use separate browser session storage keys. Resetting the clock does not erase room drafts; a separately confirmed room reset affects only the fictional job's rooms. Closing the tab or clearing browser data can discard practice data, while browser session restoration may retain it. No durable offline/PWA save or backup is promised. Optional device location is requested only by an explicit permission action and is not sent to RoyalSTR. All device time and practice results are unverified, not attendance or submitted QC.
+
+No production connection, backend/database, credentials, authentication, notification, payment, work submission or production record write is implemented. Existing independent Railway, Render and Vercel recipes remain valid with no new environment variables or runtime dependencies. Pending production backup, schema mapping and release work remain tracked rather than performed. See `qa/README.md` for focused tests and actual limitations.
 
 The product specification is preserved in [CLEANER_APP_SPEC.md](./CLEANER_APP_SPEC.md); the future integration boundary is documented in [BACKEND_CONTRACT.md](./BACKEND_CONTRACT.md).
