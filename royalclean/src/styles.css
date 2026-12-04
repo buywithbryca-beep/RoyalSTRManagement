@@ -1,11 +1,11 @@
 :root {
   font-family: "DM Sans Variable", "DM Sans", sans-serif;
   color: #3d4640;
-  background: #ebf1ee;
+  background: #eff7fc;
   font-synthesis: none;
   font-weight: 400;
-  --frost: #ebf1ee;
-  --sage: #b4bfb3;
+  --frost: #eff7fc;
+  --sage: #c4dff1;
   --slate: #778280;
   --graphite: #3d4640;
   --white: #ffffff;
