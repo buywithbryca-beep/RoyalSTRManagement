@@ -27,6 +27,17 @@ import {
 } from "@phosphor-icons/react";
 import { practiceService } from "./services/practice";
 import type { PracticeJob } from "./services/practice";
+import { PracticeClockDialog } from "./components/PracticeClockDialog";
+import { createPracticeClock, elapsedSeconds, formatElapsed } from "./services/practiceClock";
+import type { PracticeLocation } from "./services/practiceClock";
+
+// No backend adapter exists here. Storage access is deferred so browser
+// privacy restrictions are returned as visible failures by the local service.
+const practiceClock = createPracticeClock({
+  getItem: (key) => window.sessionStorage.getItem(key),
+  setItem: (key, value) => window.sessionStorage.setItem(key, value),
+  removeItem: (key) => window.sessionStorage.removeItem(key),
+}, { allowedJobIds: [practiceService.getTodayJob().id] });
 
 const tabs = [
   { label: "Today", path: "/clean/", icon: HouseIcon },
@@ -37,7 +48,7 @@ const tabs = [
 const sections = [
   {
     title: "Rooms",
-    subtitle: "Room-by-room care",
+    subtitle: "Care for every room",
     path: "rooms",
     icon: SquaresFourIcon,
   },
@@ -155,7 +166,7 @@ function TimeDetails({ job }: { job: PracticeJob }) {
       <div>
         <span className="time-label">
           <ArrowDownLeftIcon size={16} />
-          Next check-in
+          Next check in
         </span>
         <strong>{job.checkin || "Not yet known"}</strong>
       </div>
@@ -194,8 +205,9 @@ function UpcomingCard({
 export default function App() {
   const { path, navigate } = useRoute();
   const [now, setNow] = useState(() => new Date());
-  const [activePreview, setActivePreview] = useState(false);
-  const [modal, setModal] = useState<"about" | "clock" | PracticeJob | null>(
+  const [clockResult, setClockResult] = useState(() => practiceClock.read());
+  const session = clockResult.ok ? clockResult.value : null;
+  const [modal, setModal] = useState<"about" | "clock" | "reset" | PracticeJob | null>(
     null,
   );
   const [jobFilter, setJobFilter] = useState<"upcoming" | "completed">(
@@ -263,9 +275,23 @@ export default function App() {
   };
   const openActiveDesign = () => {
     setModal(null);
-    setActivePreview(true);
     navigate("/clean/job");
   };
+  const startPractice = (location: PracticeLocation): string | null => {
+    const result = practiceClock.start(job.id, location);
+    if (!result.ok) return result.error;
+    setClockResult(result);
+    setNow(new Date());
+    setModal(null);
+    navigate("/clean/job");
+    return null;
+  };
+  const resetPractice = () => {
+    const result = practiceClock.reset();
+    setClockResult(result);
+    setModal(null);
+  };
+  const elapsed = session ? formatElapsed(elapsedSeconds(session, now.getTime())) : "00:00:00";
 
   return (
     <div className="app-shell">
@@ -316,6 +342,12 @@ export default function App() {
           id="main-content"
           className={`main-content ${isJob ? "job-content" : ""}`}
         >
+          {!clockResult.ok && (
+            <div className="practice-error" role="alert">
+              <p>{clockResult.error} No practice clock is confirmed.</p>
+              <button className="text-button" onClick={() => setModal("reset")}>Reset local practice storage</button>
+            </div>
+          )}
           {isToday && (
             <>
               <section className="welcome-row" aria-label="Today overview">
@@ -400,11 +432,11 @@ export default function App() {
                         </span>
                         <strong>11:00 AM</strong>
                       </div>
-                      {activePreview ? (
+                      {session ? (
                         <>
                           <div className="sample-elapsed">
-                            <span>Sample elapsed time</span>
-                            <strong>00:42:18</strong>
+                            <span>Practice elapsed time</span>
+                            <strong data-testid="today-elapsed">{elapsed}</strong>
                           </div>
                           <button
                             className="primary-button"
@@ -425,9 +457,9 @@ export default function App() {
                         </button>
                       )}
                       <p className="action-caption">
-                        {activePreview
-                          ? "Active-job design only · no clock-in recorded"
-                          : "Design control only · clock-in is not enabled"}
+                        {session
+                          ? "Practice clock running · saved in this tab only"
+                          : "Try a local timer · no RoyalSTR attendance recorded"}
                       </p>
                     </div>
                   </article>
@@ -490,8 +522,8 @@ export default function App() {
                 {section ? "Back to your clean" : "Back to today"}
               </Back>
               <div className="job-preview-label">
-                <span className="eyebrow">ACTIVE-JOB DESIGN</span>
-                <span className="sample-pill">Sample state</span>
+                <span className="eyebrow">{session ? "YOUR PRACTICE CLEAN" : "ACTIVE JOB DESIGN"}</span>
+                <span className="sample-pill">{session ? "Local timer running" : "Sample state"}</span>
               </div>
               <article className="compact-property">
                 <img src={job.image} alt={job.imageAlt} />
@@ -508,26 +540,36 @@ export default function App() {
                 <>
                   <div className="clean-progress-card">
                     <div className="elapsed-block">
-                      <span className="eyebrow">SAMPLE ELAPSED TIME</span>
-                      <strong>
-                        00<span>:</span>42<span>:</span>18
-                      </strong>
+                      <span className="eyebrow">{session ? "PRACTICE ELAPSED TIME" : "NO PRACTICE CLOCK RUNNING"}</span>
+                      <strong data-testid="job-elapsed">{elapsed}</strong>
                     </div>
                     <div className="progress-block">
                       <div>
-                        <span>Sample room progress</span>
-                        <strong>3 of 8</strong>
+                        <span>Room workflow preview</span>
+                        <strong>Not enabled</strong>
                       </div>
                       <div
                         className="progress-track"
                         role="img"
-                        aria-label="Illustrative room progress: three of eight"
+                        aria-label="No completed rooms recorded"
                       >
-                        <span />
+                        <span style={{ width: "0%" }} />
                       </div>
-                      <p>A little more care, a beautiful finish.</p>
+                      <p>Clock In does not complete any rooms.</p>
                     </div>
                   </div>
+                  {session ? (
+                    <div className="practice-session-summary" role="status">
+                      <p><strong>Practice clock running.</strong> Start saved in this tab. No notification was sent.</p>
+                      <p>Device start time: <time dateTime={session.startedAt}>{new Date(session.startedAt).toLocaleString("en-CA", { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" })}</time></p>
+                      <p>{session.location.status === "captured" ? "Optional location saved in this tab only." : "No coordinates saved for this practice start."} Device time and location are not verified attendance.</p>
+                      <button className="text-button" onClick={() => setModal("reset")}>Reset practice clock</button>
+                    </div>
+                  ) : (
+                    <button className="primary-button" onClick={() => setModal("clock")}>
+                      Try practice Clock In<ClockIcon size={20} weight="duotone" />
+                    </button>
+                  )}
                   <div className="section-heading section-gap">
                     <h2>Your clean, step by step</h2>
                   </div>
@@ -553,17 +595,14 @@ export default function App() {
                     })}
                   </div>
                   <PreviewNote>
-                    This is a sample active-job layout, not a clocked-in clean.
-                    Actions are reserved for C2.
+                    Section screens still show sample layouts. Room completion,
+                    uploads and submissions are not enabled.
                   </PreviewNote>
                   <button
                     className="secondary-button"
-                    onClick={() => {
-                      setActivePreview(true);
-                      navigate("/clean/");
-                    }}
+                    onClick={() => navigate("/clean/")}
                   >
-                    View Continue Cleaning on Today
+                    Return to Today
                     <ArrowRightIcon size={18} />
                   </button>
                 </>
@@ -728,7 +767,7 @@ export default function App() {
                   <span>
                     Your privacy
                     <small>
-                      No location, photos or personal data collected
+                      Optional practice location stays in this tab only
                     </small>
                   </span>
                 </div>
@@ -742,8 +781,11 @@ export default function App() {
                   </span>
                 </div>
               </div>
+              {(session || !clockResult.ok) && (
+                <button className="secondary-button" onClick={() => setModal("reset")}>Reset practice clock</button>
+              )}
               <p className="profile-footer">
-                royalclean · C1 design preview
+                royalclean · Local Practice Mode
                 <br />
                 Made for a simpler cleaning day.
               </p>
@@ -789,26 +831,21 @@ export default function App() {
             <XIcon size={20} />
           </button>
           {modal === "clock" ? (
+            <PracticeClockDialog propertyName={job.name} onStart={startPractice} onCancel={() => setModal(null)} />
+          ) : modal === "reset" ? (
             <>
               <span className="dialog-symbol">
                 <ClockIcon size={36} weight="duotone" />
               </span>
-              <p className="eyebrow">C1 · DESIGN PREVIEW</p>
-              <h2 id="dialog-title">A preview, not a clock-in.</h2>
+              <p className="eyebrow">LOCAL PRACTICE ONLY</p>
+              <h2 id="dialog-title">Reset the practice clock?</h2>
               <p>
-                No time or location will be recorded, and no notification will
-                be sent. You can explore the active-job design instead.
+                This clears only this tab’s practice start and optional location.
+                It is not Clock Out and does not finish or submit a cleaning job.
+                No RoyalSTR records will change.
               </p>
-              <button className="primary-button" onClick={openActiveDesign}>
-                View active-job design
-                <ArrowRightIcon size={19} />
-              </button>
-              <button
-                className="text-button dialog-return"
-                onClick={() => setModal(null)}
-              >
-                Stay on Today
-              </button>
+              <button className="primary-button" onClick={resetPractice}>Clear this practice clock</button>
+              <button className="text-button dialog-return" onClick={() => setModal(null)}>Keep my practice clock</button>
             </>
           ) : modal === "about" ? (
             <>
@@ -818,14 +855,16 @@ export default function App() {
               <p className="eyebrow">WELCOME TO PRACTICE MODE</p>
               <h2 id="dialog-title">Make yourself at home.</h2>
               <p>
-                This is the RoyalClean C1 design preview. Maya, the properties,
+                This is RoyalClean Practice Mode. Maya, the properties,
                 addresses, schedules and amounts are fictional. Photography is
                 illustrative.
               </p>
               <p>
                 No RoyalSTR records, accounts or backend services are connected.
-                Clocking, media, offline saves and job submissions are not
-                implemented.
+                The practice clock saves device time and, only if requested,
+                location in this browser tab. It survives refresh, but closing
+                the tab can discard it. No notification is sent. Room workflows,
+                media, durable offline saves and job submissions are not enabled.
               </p>
               <button className="primary-button" onClick={() => setModal(null)}>
                 Got it
@@ -915,22 +954,22 @@ function SectionPreview({ section }: { section: (typeof sections)[number] }) {
           </div>
           <PreviewNote>
             Statuses are illustrative. Room checklists, notes and evidence
-            capture are not enabled in C1.
+            capture are not enabled yet.
           </PreviewNote>
         </>
       ) : (
         <>
           <p className="section-description">
             {section.subtitle}. This section is reserved for the approved
-            interactive-workflow milestone.
+            interactive workflow milestone.
           </p>
           <div className="section-fields">
             {(
               {
                 inventory: [
-                  "Property-specific supply items",
+                  "Property specific supply items",
                   "Expected and actual quantities",
-                  "Low-stock flags",
+                  "Low stock flags",
                 ],
                 issues: [
                   "Room, category and urgency",

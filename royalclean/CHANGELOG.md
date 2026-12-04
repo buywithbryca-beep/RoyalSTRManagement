@@ -1,5 +1,15 @@
 # RoyalClean — Changelog
 
+## 2026-12-04 — C2 first local practice clock slice
+
+* Latest user authorization permits continued local development one task at a time while postponing backup configuration. Updated the roadmap, retained original C1 clauses, and created `RELEASE_GATES.md` for backup/restoration, pending schema mapping and deployment prerequisites. No migration needed, authored or applied for this slice.
+* Disabled and verified automatic publication before local changes. No production publish, Supabase connection, live record change, new service provider or notification. Existing landing pages and GitHub main remain out of scope.
+* Added a modular injected practice clock service with actual unverified device start time, strict fictional job/session/location validation, verified session storage saves/removals, idempotent duplicate starts and honest errors. Clock resumes across navigation and refresh in the same tab; it is not durable offline storage or attendance.
+* Added explicit optional one time native device location permission and skip/denied/unavailable/timeout/pending/captured handling. Coordinates remain in tab scoped practice data and are not sent by the application. Added confirmed practice reset, not Clock Out or job submission. Browser session restoration can retain practice data after closing.
+* Connected ticking elapsed time and Continue Cleaning only to a saved practice clock. Layout exploration creates no clock and pressing Clock In completes no rooms. Preserved responsive design, exact palette and bundled assets; removed visible hyphens/dashes including the displayed start date while retaining technical identifiers.
+* TypeScript and production build passed. Thirty service tests and 41 final focused browser checks passed with six screenshots and no observed browser errors or external application requests in the normal context. Read only review found no confirmed defects. Browser location tests use fictional mocks, not actual device permission or location. C1 artifacts remain historical, not a current full workflow acceptance claim.
+* Next single task: isolated room checklist/notes/Done and revisit workflow. Configurable inventory, rooms and properties remain on the roadmap. Production backups, dependency audit, existing backend mapping and release approval remain outstanding.
+
 ## 2026-12-04 — C1 implementation and design-review candidate
 
 - Added mobile Today, live display clock, local property photography, guest timing card, non-operational Clock In dialog and upcoming fictional jobs.

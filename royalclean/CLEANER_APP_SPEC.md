@@ -1,5 +1,7 @@
 > **Latest authorization / precedence note (separate from the supplied specification):** Build an independent RoyalClean version in `/home/ubuntu/royalclean`, C1 design and navigation only. Do not edit the existing CasaConnect application, landing pages, or routes. This latest authorization supersedes conflicting infrastructure/route instructions in the original specification below; later checkpoints and production integration remain deferred. The user subsequently authorized full-source milestone synchronization to `buywithbryca-beep/RoyalSTRManagement`, isolated branch `royalclean-c1`, folder `royalclean/`; do not change GitHub `main` or existing repository pages.
 
+> **December 4, 2026 continuation:** The user now authorizes local UI/functionality development, review and isolated testing one task at a time, beginning with C2 practice Clock In. Backup configuration is postponed and retained on the outstanding list. No production migrations, live data edits, live Supabase connection or deployment dependent on an unverified backup. Disable automatic publication for this local phase. Requested follow ups include management editable inventory, rooms and properties, and removal of visible hyphens. The roadmap and release gates record deferred work. This supersedes the earlier C1 only development gate, not production boundaries.
+
 ---
 
 # ROYALCLEAN — MOBILE CLEANER APP

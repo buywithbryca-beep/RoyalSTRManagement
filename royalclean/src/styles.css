@@ -1097,6 +1097,52 @@ body:has(dialog[open]) {
   line-height: 1.7 !important;
   margin-top: 17px;
 }
+.practice-location,
+.practice-session-summary,
+.practice-error {
+  background: var(--frost);
+  color: var(--graphite);
+  border: 1px solid var(--sage);
+  border-radius: 18px;
+  padding: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.practice-location p,
+.practice-session-summary p,
+.practice-error p {
+  margin: 8px 0;
+}
+.practice-location .time-label {
+  color: var(--graphite);
+  font-weight: 600;
+}
+.practice-location .secondary-button {
+  margin-top: 12px;
+  min-height: 46px;
+}
+.practice-location .text-button,
+.practice-session-summary .text-button,
+.practice-error .text-button {
+  min-height: 44px;
+  white-space: normal;
+  text-align: left;
+}
+.practice-location-status {
+  font-size: 12px;
+}
+.practice-session-summary {
+  margin-top: 16px;
+}
+.practice-error {
+  border: 2px solid var(--graphite);
+  margin-bottom: 18px;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
 .job-content {
   max-width: 920px;
 }

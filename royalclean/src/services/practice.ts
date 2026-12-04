@@ -20,7 +20,7 @@ const jobs: readonly PracticeJob[] = Object.freeze([
     address: "124 Willow Lane, Calgary",
     image: "/clean/assets/willow-loft.webp",
     imageAlt:
-      "Illustrative bright living room with white sofas and a garden-facing window",
+      "Illustrative bright living room with white sofas and a window facing the garden",
     bedrooms: 2,
     bathrooms: 2,
     scheduled: "11:00 AM",
@@ -49,7 +49,7 @@ const jobs: readonly PracticeJob[] = Object.freeze([
     name: "The Parkview Suite",
     address: "306 Parkview Place, Calgary",
     image: "/clean/assets/parkview-suite.webp",
-    imageAlt: "Illustrative apartment living room with city-facing windows",
+    imageAlt: "Illustrative apartment living room with windows facing the city",
     bedrooms: 1,
     bathrooms: 1,
     scheduled: "10:00 AM",

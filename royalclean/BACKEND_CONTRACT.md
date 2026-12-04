@@ -2,6 +2,8 @@
 
 > **UNAPPROVED — requirements inventory only.** No production contract has been inspected, agreed, or authorized. This document uses plain-language concepts, not actual database tables, field names, payloads, API signatures, URLs, storage paths, event names, or provider configuration. Nothing below authorizes C2–C5 implementation.
 
+> **December 4, 2026 local development exception:** The user's later instruction, not this conceptual contract, authorizes focused isolated C2 development. Practice Clock In uses a separate browser session storage key, fictional allowlisted job identifiers and unverified device timestamps. Optional location requires a separate explicit user action and browser permission, is stored only with this tab’s practice clock and is never transmitted by the application. No live adapter, production notification, schema, migration or service provider has been introduced. Backup and production gates remain outstanding in `RELEASE_GATES.md`. The C1 only wording below describes the historical baseline, not a continuing prohibition on authorized local work.
+
 ## 1. Boundary and integration authority
 
 Current authorization is a standalone C1 visual/navigation preview in `/home/ubuntu/royalclean`, using fictional, locally bundled practice records and no remote calls or backend provider. The original source specification is preserved in `CLEANER_APP_SPEC.md`; its infrastructure directions are subordinate to the latest separate precedence note.

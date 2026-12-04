@@ -1,5 +1,7 @@
 # RoyalClean — Design Rules
 
+> December 4, 2026 update: the latest user instruction authorizes local functionality and isolated testing one task at a time. The first C2 task is local practice Clock In with actual device time, optional explicit location permission, honest local save/error states and no production notification or data access. C1 only prohibitions below describe the historical design baseline and do not block this authorized local task. Preserve the palette/layout. Remove hyphens from visible wording, not technical identifiers. Backup setup and all production changes remain deferred in `RELEASE_GATES.md`; no automatic publication.
+
 ## Authority and current scope
 
 Read `CLEANER_APP_SPEC.md`, including its separate precedence note. The latest approval is **an independent RoyalClean C1 design and navigation preview only**, in `/home/ubuntu/royalclean`. Existing CasaConnect code, landing pages, routes, metadata, manifests, service workers, and production infrastructure must remain untouched. Do not reinterpret the original `/clean/` deployment requirements as authorization to alter CasaConnect or deploy this independent preview.
