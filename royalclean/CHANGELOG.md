@@ -47,3 +47,25 @@
 ### Not performed by this documentation task
 
 No application-code changes, browser inspection, searching, implementation screenshots, application tests, real-phone checks, Git actions, GitHub sync/remote-SHA verification, deployment, or backend integration. Main-agent implementation and screenshot review remain pending and are not represented as complete by this entry.
+
+## 2026-12-04 — C2 complete local journey and C3 media/PWA
+
+* Followed the latest independent C2/C3/C4 authorization, with future backup/retention infrastructure kept deferred. Preserved original specification text and completed screen layouts; applied the latest approved baby blue accents.
+* Added verified durable localStorage persistence and safe legacy session import for clock/rooms, plus turnover forms, property specific inventory, factual issue/urgent safety records, exact CAD purchase/receipt records, applicable final checks, actual device Clock Out and immutable full summary/local QC demonstration. Actual requirements determine the next action. No production confirmation is fabricated.
+* Added atomic original image blobs/metadata in IndexedDB, camera/library selection, multiple thumbnails/full viewing/captions/replace/confirmed delete/retry, explicit unsaved-file limitations and guarded navigation. Current-property hero/reference management is an explicitly unauthenticated local demo; cleaners cannot edit references and finished evidence is locked.
+* Added scoped branded manifest/vector/180/192/512/maskable icons, safe offline app shell/assets, content-versioned cache, explicit protected updates and dismissible mobile installation help. No unrelated landing route is controlled or confidential response cached.
+* Read only validation found concrete media linkage, retry draft, busy input/navigation, stale clock/rooms, async room and QC note edges; corrected them with verified linkage reconciliation, frozen failure recovery/fresh IDs, busy guards, current-state checks and separate local note drafting.
+* Strict clock/room/turnover unit suite passes 168 tests; isolated media/PWA browser suite passes 41 checks. Assembled mobile results are recorded separately in qa/README.md after completion; prior focused tests remain historical.
+* Inspected accessible RoyalSTR repository/source read only. It contains a landing/lead integration for a different Supabase project, not the provided OPS project gshyqoxhlzlcscvpecah. Recorded exact actual repository/PROJECT_STANDARDS/source export/test identity inputs in INTEGRATION_FINDINGS.md. No new database/auth/provider/competing Hospitable engine, production migration/live write or publication.
+* Updated independent hosting and suspension documentation. Source sync remains only royalclean-c1/royalclean; GitHub main and existing landing pages remain unchanged. Production integration and real phone acceptance are not claimed complete.
+
+## 2026-12-04 — C4 assembled local mobile acceptance
+
+* Production-bundle cleaner journey passed 129 checks at 375, 390 and 430px with 18 screenshots, zero JavaScript runtime errors and zero external application requests. Tested actual selected original photos, persistent profile close/reopen, refresh, offline deep route/edit, required room evidence, counts/issues/receipt linkage, urgent acknowledgement, incomplete/cancelled finish, immutable full local summary and local QC approval.
+* Rechecked isolated media/PWA modules after final parent role/icon changes: 41 passes. Strict current service suite remains 168 passes. Updated QA guide with reproducible commands, historical-suite warnings and actual headless vs physical-device/production boundaries.
+* Made form labels explicit and unambiguous for assistive controls. Recovered local finish now returns directly to its saved summary. No completed-screen redesign or runtime dependency/provider added.
+* C2 isolated cleaner journey is complete. C3 local media/management-demo/PWA and C4 supported headless acceptance are delivered, not restricted production management or real-phone camera/OS acceptance. Actual OPS integration is blocked by source/action/policy/PROJECT_STANDARDS/test-identity mapping, not broad backup work. Reuse the existing hospitable-sync function and its server-held HOSPITABLE_TOKEN; no new token, sync call or competing engine.
+
+* Final focused hero guard harness: seven passes with no JS errors/external requests. Friendly written date formatting removes reintroduced visible ISO date hyphens without changing stored timestamps or original filenames.
+
+* Final bounded recovery regression suite: four cases / 40 assertions, no runtime/console errors/external requests. Exact failed report/purchase commits retry once with fresh draft IDs; failed Clock Out preserves attempted timestamp/full snapshot and opens summary; held async verification guards editing/navigation and rejects an actual second-tab room change. No remaining defect found in tested paths.

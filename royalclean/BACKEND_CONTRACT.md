@@ -1,3 +1,5 @@
+> **Latest December 4 authorization:** Complete isolated C2/C3/C4 and inspect/reuse the existing RoyalSTR OPS backend. Target Supabase project: gshyqoxhlzlcscvpecah. URL and publishable key are supplied only through environment configuration. No separate auth/database/property source or competing Hospitable engine. The conceptual action list below is not evidence of actual existing table/RPC names. INTEGRATION_FINDINGS.md records inspected source and precise access gaps. Automated infrastructure work is deferred; specific production changes need only proportionate precautions. Historical C1/local slice stops below no longer limit current authorized development.
+
 # RoyalClean — Conceptual Backend Contract
 
 > **UNAPPROVED — requirements inventory only.** No production contract has been inspected, agreed, or authorized. This document uses plain-language concepts, not actual database tables, field names, payloads, API signatures, URLs, storage paths, event names, or provider configuration. Nothing below authorizes C2–C5 implementation.

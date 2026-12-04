@@ -1,46 +1,56 @@
 # RoyalClean
 
-A portable React 19 / Vite 7 / TypeScript cleaner utility with **local practice Clock In and room checklists/notes/Done**, built on the C1 design. Practice Mode uses fictional jobs only. No live CasaConnect route or production system is changed. Automatic publication is off; production backup configuration is postponed in `RELEASE_GATES.md`.
+Portable React 19 / Vite 7 / TypeScript mobile cleaner utility. The isolated **Practice Mode** supports a complete fictional Willow Loft clean from Clock In through room evidence, inventory, reports, receipts, final checks, Clock Out and a locked device summary. Practice management demonstrates photo controls and local QC. Nothing is sent to a live backend. The approved mobile layouts are retained with baby blue accents.
 
-## Run locally
+## Run independently
 
-Requires **Node >=22.12.0** and **npm 10.8.2**. No application credentials or environment variables are required.
+Requires Node **22.12.0 or newer**, npm **10.8.2**. No application key is required for practice.
 
 ```sh
+git clone --branch royalclean-c1 --single-branch https://github.com/buywithbryca-beep/RoyalSTRManagement.git
+cd RoyalSTRManagement/royalclean
 npm ci
 npm run check
-npm run dev
-```
-
-Open `http://localhost:3000/clean/`. For a production build served by the dependency-free Node server:
-
-```sh
 npm run build
 npm start
 ```
 
-Optional server settings: `PORT=8080 HOST=127.0.0.1 npm start`. Defaults are port 3000 and host `0.0.0.0`. Build before starting; do not use the development server for hosting. `serve.mjs` supports GET/HEAD, safe extensionless SPA fallback, missing-asset 404s, and appropriate HTML/hashed-asset cache headers.
+Open `http://localhost:3000/clean/`. For development use `npm run dev`. The production server is the dependency free `serve.mjs`; optional listener settings are `PORT=8080 HOST=127.0.0.1 npm start`. Build before serving. PWA installation requires HTTPS, or localhost during testing.
 
-## Source and deployment
+[DEPLOYMENT.md](./DEPLOYMENT.md) provides exact standalone Netlify, Vercel, Render, Railway and Docker instructions. Source lives in `buywithbryca-beep/RoyalSTRManagement`, branch `royalclean-c1`, folder `royalclean/`, separate from the managed checkpoint repository. GitHub main and existing landing pages are unchanged. Source synchronization is not publication; automatic publication remains off.
 
-The independent repository is `buywithbryca-beep/RoyalSTRManagement`, isolated branch `royalclean-c1`, source folder `royalclean`. Complete C1 source was verified byte-for-byte for all 51 files at `fcfbe0ef6acace827106f41ec1fced030086ddb9`; subsequent documentation records that evidence. Existing GitHub `main` remains `6beadd3f4bd77948292e663a97f6853377e163f6`. The managed Manus checkpoint repository is separate.
+## Cleaner journey
 
-The exact fresh-clone command is:
+1. Today shows only fictional assignments owned by the practice cleaner. Use the large Clock In action, optionally requesting a one time device location. Actual device time is saved and duplicate starts reuse the original session. Device time/location are not verified attendance; no notification is sent.
+2. Continue Cleaning shows the actual room progress and next outstanding action. Open each of eight rooms, complete its short configured checklist, add optional notes and save at least one actual photo. Done verifies the checklist and original photo blob before returning to the room grid. Revisit and correct until Clock Out.
+3. Inventory contains only the Willow Loft's seven configured supplies, with expected and actual whole quantities, optional notes/photos and low stock flags. Invalid entries remain visible for correction. This practice catalog is not a management editable production catalog.
+4. Report Issue captures location, category, factual note, urgency and required photos. Urgent safety guidance requires explicit acknowledgement; contact outside Practice Mode if a real situation needs attention. No automatic blame or management message.
+5. Purchases record a configured supply, quantity, exact CAD cents, receipt photos and observed inventory after replenishment. A repeated commit cannot add the count or purchase twice. Recording a purchase does not approve payment or reimbursement.
+6. Before You Leave lists missing evidence and the four relevant final checks. Clock Out reconfirms current clock, rooms, counts, linked originals, saved forms and safety acknowledgement, then atomically saves a local finish timestamp and immutable summary. Cancel or an unverified save does not claim completion.
+7. The summary includes times/duration, rooms/notes/photos, supplies, reports and receipts. Finished cleaner evidence is read only. Profile → Open practice management → Review practice cleaning allows a clearly labelled **unauthenticated local role demo**, local review notes and explicit approval/request changes. It does not mark RoyalSTR readiness or reopen finished evidence for a production correction cycle.
 
-```sh
-git clone --branch royalclean-c1 --single-branch https://github.com/buywithbryca-beep/RoyalSTRManagement.git && cd RoyalSTRManagement/royalclean && npm ci && npm run build && npm start
-```
+## Device photos and recovery
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for Netlify, Vercel, Render, Railway, Docker, verification commands, and suspension/availability details. These are deployment-ready instructions/configuration, **not completed host deployments**. User approval is required before creating a host or attaching production domains. Netlify must be a **new standalone site**; never alter the existing site.
+Original image blobs and metadata are committed together in IndexedDB. Camera and library file inputs, multiple thumbnails, full photo viewing, captions, atomic replacement, confirmed deletion and retry are available. Cleaner references are read only; only the local management demo exposes hero/reference controls and reference ordering. Property hero changes retain existing layout. JPEG, PNG, WebP and GIF must have a valid signature and be decodable by this browser. Maximum 15 MiB per image and 40 images per fictional job. HEIC conversion, video and application dictation are not implemented.
 
-The build base is `/`; client routes include `/clean/`, `/clean/jobs`, `/clean/earnings`, `/clean/profile`, `/clean/job`, `/clean/job/rooms` and `/clean/job/rooms/:roomId`. Photos are local in `public/clean/assets`; DM Sans is bundled from `@fontsource-variable/dm-sans`. Independently hosted builds make no Manus runtime calls. Manus preview/hosting remains account-dependent; GitHub and independent hosting have separate access/billing dependencies.
+Confirmed photos, notes, timestamps, checklists and forms survive normal reloads and reopening the **same origin/browser profile/device**. Clock/rooms/turnover use separate verified localStorage keys. Legacy tab drafts migrate only after verified durable storage. IndexedDB is a durable **local** store, not a remote upload queue or backup. Clearing site data, browser eviction, private browsing or moving to another hostname/device can remove or hide local work.
 
-## Local practice behavior and limits
+Failures keep visible drafts with retry/discard and block accidental SPA navigation. Verification in progress also blocks leaving. Unverified turnover writes are frozen until explicit retry; conflict recovery never overwrites a concurrently changed record. Unsaved File/caption changes which cannot enter IndexedDB remain in memory, with an explicit warning and refresh/close protection. A forced close that overrides the warning can lose those **never saved** changes; this is not represented as guaranteed recovery. Discarded form photos remain local but are excluded from submitted practice evidence. Replacements preserve stable IDs; Add/Delete corrections reconcile inventory/report/receipt linkage before finish.
 
-Start the explicitly local practice clock, open Rooms, select a room, check its configured practice tasks, add optional fictional typed notes and press Done. Verified local saves survive navigation and refresh in the same tab. Reopen a completed room to correct it; unchecking a requirement moves it back to In Progress. Save errors keep the latest edit visible with retry or explicit discard. Only Living Room has an existing illustrative reference image; missing configurations are labeled honestly. Photo evidence, camera/library upload, video, dictation and management editors remain deferred.
+## PWA
 
-Clock and room data use separate browser session storage keys. Resetting the clock does not erase room drafts; a separately confirmed room reset affects only the fictional job's rooms. Closing the tab or clearing browser data can discard practice data, while browser session restoration may retain it. No durable offline/PWA save or backup is promised. Optional device location is requested only by an explicit permission action and is not sent to RoyalSTR. All device time and practice results are unverified, not attendance or submitted QC.
+The branded manifest, 180px Apple icon, 192/512px PNG icons, maskable Android icon and reusable vector master are under `public/clean/`. Start URL and worker scope are `/clean/`; unrelated landing routes are not controlled. The production build hashes the offline cache version. Only an empty app shell, bundled immutable code/fonts and an explicit public fixture/icon whitelist are cached, never API/auth/guest/access responses. Development does not register a worker. Updates wait for explicit action and refuse to reload over unsaved work. Profile has dismissible iPhone and Android Add to Home Screen instructions.
 
-No production connection, backend/database, credentials, authentication, notification, payment, work submission or production record write is implemented. Existing independent Railway, Render and Vercel recipes remain valid with no new environment variables or runtime dependencies. Pending production backup, schema mapping and release work remain tracked rather than performed. See `qa/README.md` for focused tests and actual limitations.
+## Existing backend reuse, not a competing system
 
-The product specification is preserved in [CLEANER_APP_SPEC.md](./CLEANER_APP_SPEC.md); the future integration boundary is documented in [BACKEND_CONTRACT.md](./BACKEND_CONTRACT.md).
+The existing OPS URL is **https://gshyqoxhlzlcscvpecah.supabase.co**. The user identified the existing **hospitable-sync** Edge Function and its server-held **HOSPITABLE_TOKEN**; reuse them without requesting or exposing the token. [INTEGRATION_FINDINGS.md](./INTEGRATION_FINDINGS.md) records the read only inspection: accessible repository main contains a landing/lead integration pointing to a different project, not the actual operations schema/Hospitable code or PROJECT_STANDARDS.md. Those must not be substituted.
+
+The remaining integration inputs are the actual operations repository and PROJECT_STANDARDS (or read only definitions/source export), the existing URL/publishable key through protected environment configuration, and authorized test cleaner/manager identities. A publishable key is not authenticated identity or privileged schema access. Do not add a service role key or notification/Hospitable credentials to the frontend. No separate database, auth provider, properties table, synchronization engine or Manus locked backend has been created.
+
+Production attendance, notification delivery, remote uploads, shared assignments/Hospitable changes, QC correction/readiness and payments remain disconnected. Management editing of properties/rooms/inventory must map to the existing OPS system rather than a second admin. Future backup/retention infrastructure remains deferred in [RELEASE_GATES.md](./RELEASE_GATES.md), not a blanket development stop.
+
+## Verification and permanent instructions
+
+See [qa/README.md](./qa/README.md) for current commands, actual test results and real phone/backend limitations. Earlier C1/clock/room screenshots and tests remain historical evidence, not current whole journey assertions. The exact original specification remains in [CLEANER_APP_SPEC.md](./CLEANER_APP_SPEC.md), with separately labelled latest precedence notes; [LATEST_REQUIREMENTS.md](./LATEST_REQUIREMENTS.md) preserves the authorized completion request. [BACKEND_CONTRACT.md](./BACKEND_CONTRACT.md) is a conceptual requirements map, not invented API signatures.
+
+An independently hosted build contains all critical practice logic and bundled assets and makes no Manus runtime calls. Suspension of the builder workspace/account affects Manus Preview/hosting, not a separately deployed copy or GitHub source. Independent availability still depends on that host, DNS, account/billing and browser storage. Local practice is not a production backend substitute.

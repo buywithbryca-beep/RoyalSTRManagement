@@ -2,7 +2,22 @@
 
 ## Current authorization
 
-December 4, 2026: continue local development, UI improvements, functionality, code review and isolated testing one task at a time. Backup configuration is postponed, not cancelled. Do not connect production Supabase, apply production migrations, modify live data or publish changes dependent on an unverified backup. Existing landing pages and GitHub main remain untouched. Latest instructions supersede the earlier C1 only development gate; they do not approve production integration.
+December 4, 2026 latest: Finish C2, C3 and C4 in sequence and continue independently within scope. Read LATEST_REQUIREMENTS.md for the exact request. Keep future infrastructure items deferred; do not turn backend inspection into another project. RoyalClean replaces Clocked N Loaded and must ultimately reuse RoyalSTR OPS for RoyalSTR/RoyalClean/KDABRA. Existing landing pages and GitHub main stay unchanged. Continue local build and read only integration preparation; actual production endpoint/schema access must be verified, not invented. Latest baby blue accents supersede historical colors without layout redesign. Automatic publication stays off.
+
+## Current completion outcomes
+
+* [ ] Complete the cleaner experience: assigned cleaning jobs only, large obvious check in, verified clock in and immediate management notification, persistent working timer, room checklists, reference photographs, actual cleaning photographs, property specific inventory counts, damage/maintenance reports, purchases/receipts, property specific Before You Leave, clock out, summary and management QC/approval. Always show the next action. Local practice confirmation is not production verification.
+* [ ] Inspect and reuse RoyalSTR's existing Hospitable integration: reservation to turnover job, manager assignment, assignment delivery, check in/notification, cleaning, check out/review and readiness records shared with RoyalSTR and KDABRA. Correctly handle reservation changes/cancellations, duplicate jobs and rescheduling through the authoritative existing workflow, not a second sync engine.
+* [ ] Follow existing PROJECT_STANDARDS.md and map authentication, properties, assignments, Hospitable, inventory, maintenance and other relevant backend capabilities. No duplicate property tables, competing production database or unnecessary administration system.
+* [x] Complete C2 interactive isolated cleaning workflow with room checklists/photos, counts, issue reports, purchases, final checks, clock out and final summary. Keep optional dictation/video honest if unsupported.
+* [ ] Complete C3 cleaner/management draft media controls, durable local recovery, actual photo thumbnails/full screen/captions/replace/confirmed deletion/retry, branded scoped installable PWA and dismissible installation help. Restricted production management controls depend on existing role enforcement.
+* [ ] Complete C4 entire journey on 375/390/430px, app close/reopen, refresh mid clean, accidental navigation, camera permission failures, interrupted uploads, temporary internet loss, duplicate check in/submission, missing mandatory photos, incorrect counts, unfinished rooms, urgent maintenance, incomplete clock out and recovery. Never silently lose photos, notes, timestamps or checklist progress. Report actual tests vs real phone/production limitations.
+
+### Current local evidence and remaining scope
+
+C2 isolated journey is complete: 168 strict service tests and 129 assembled browser checks at 375/390/430px; 18 current screenshots in `qa/journey-screenshots/`. C3 original device media, local management photo demonstration and scoped branded PWA are implemented and the isolated module suite was rechecked at 41 passes. Focused recovery also passes four cases / 40 assertions, and final hero guard passes seven checks. C4 supported headless local acceptance passes; real camera/phone permissions, installation/OS interruption and production upload/submission/authorization remain open. See `qa/README.md` for exact commands and honest test boundaries. These local outcomes do not mark the broader notification/shared-backend requirements complete.
+
+The seven relevant count forms are implemented; source-free editing of the inventory catalog, rooms and property definitions is still pending existing OPS configuration mapping. The local manager photo/QC toggle is deliberately unauthenticated and must not substitute for restricted production roles. Confirmed originals/drafts use durable device stores, but there is no remote upload queue, and a failed file that cannot enter IndexedDB remains a visibly warned memory draft. Optional video/application dictation are not implemented.
 
 ## C1 completed baseline
 
@@ -36,11 +51,11 @@ Evidence: TypeScript/build, 62 checks in `qa/c1-results.json`, nine in `qa/serve
 
 Evidence: 69 room service tests and 30 clock service tests passed together; 58 focused room browser checks, seven room screenshots and the 41 clock browser checks passed. TypeScript/build passed. Read only review identified one failed verification/discard edge, fixed with explicit verified affected room restoration shared by discard and navigation, with extra service/browser regressions. Native beforeunload is present; forced termination and real phone persistence remain unverified C4 work.
 
-## Following tasks, one at a time
+## Remaining outcome details
 
 * [ ] C2 inventory: use coffee pods, toilet paper, paper towels, dishwasher tablets, laundry detergent, toiletries and garbage bags as editable initial examples, not a fixed catalog. Expected/actual quantities, units, photos, notes and low stock flags must be property relevant.
 * [ ] Restricted configuration: add and edit inventory catalog items, rooms and properties/houses without source edits. Prototype with isolated local records first; later map to existing RoyalSTR capabilities, enforce management permissions and avoid a competing production administration system. Include property hero and room reference photo controls in C3.
-* [ ] C2 issues, purchases/receipts, property relevant Before You Leave, Clock Out, summary and recoverable submission using isolated practice records. Never confuse recorded purchases with payment/reimbursement approval.
+* [x] C2 issues, purchases/receipts, property relevant Before You Leave, Clock Out, summary and recoverable submission using isolated practice records. Never confuse recorded purchases with payment/reimbursement approval.
 * [ ] C3 media management, durable offline draft/upload queue and recovery, scoped PWA/icons and installation instructions.
 * [ ] C4 full workflow acceptance and real phone camera/library/permission/interruption tests at 375px, 390px and 430px.
 
@@ -49,6 +64,6 @@ Evidence: 69 room service tests and 30 clock service tests passed together; 58 f
 * [ ] Configure and verify RoyalSTR Supabase database backups, restoration procedure, storage/media backup coverage and required configuration/secrets recovery. Decide schedules, ownership, retention and recovery objectives later with the user. GitHub source backup is not a live database/media backup.
 * [ ] Inventory existing landing page dependencies through read only schema/code inspection before any live connection. Shared property/name/photo changes can affect the landing page even if its code is unchanged; document ownership and isolate writes.
 * [ ] Approve actual existing backend schema/API mapping, authentication, worker/management authorization, row level policies, storage access, audit/retention rules and notification acknowledgement semantics. No invented migration or schema contract.
-* [ ] Maintain the pending migration register in `RELEASE_GATES.md`. No migration has been authored or applied for local Clock In; future proposed migrations must list purpose, affected objects, landing page dependencies, rollback, backup verification and approval.
-* [ ] Reconcile required environment variables and secrets, approved host/root/branch, route/domain isolation and deployment checks. Automatic publication must remain off during this local development phase. Do not publish without verified applicable backups and user approval.
+* [ ] Maintain the pending migration register in `RELEASE_GATES.md`. No production migration has been authored or applied. If a real gap requires a change, list exact affected objects/landing page consumers, purpose and the simplest safe reversal/precaution before seeking approval.
+* [ ] Reconcile required environment variables and secrets, approved host/root/branch, route/domain isolation and deployment checks. Automatic publication must remain off during this local development phase. Do not publish without user release approval. For a specific production change requiring a safety precaution, identify that exact change and the simplest proportionate solution; do not restart broad infrastructure work.
 * [ ] Keep full source synchronized to the authorized isolated GitHub branch and verify all file hashes at each completed milestone. This is source control, not production database backup configuration. Do not change GitHub main. Managed development checkpoints must not trigger publication.

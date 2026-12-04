@@ -2,11 +2,13 @@
 
 ## Scope and approval boundary
 
-RoyalClean is a **fictional practice interface**, not an operational production cleaner system. Local C2 development adds a practice clock using a separate browser session storage key, unverified device time and optional one time location only when explicitly requested. No data is transmitted to RoyalSTR, no attendance is recorded there and no notification is sent. Closing the tab or clearing browser data can discard the practice clock; browser session restoration may retain it. Reset clears this clock’s local timestamp/location but does not revoke device permission. No durable offline/PWA save, service worker or offline authentication is implemented.
+RoyalClean's current build is an **isolated fictional practice app**, not connected production operations. It implements a device-only end-to-end cleaner journey: actual unverified clock/time/location, room checklists and original photos, relevant supplies, issue reports, purchases/receipts, final checks, Clock Out/immutable summary and a local QC/photo-management role demonstration. No attendance, notification, upload, approval or readiness is sent to RoyalSTR.
 
-The next local C2 slice adds room checklists, optional typed notes, Done and correction in a separate fictional job scoped browser session store. Editing requires the practice clock in the UI, but no production authorization exists. Resetting the clock retains room drafts; a separately confirmed room reset clears only that job's local room data. Save errors retain visible edits with retry/discard and navigation protection. The room store has the same tab/refresh/closure limits, is not a remote backup and does not verify required evidence or submitted QC. Only the configured Living Room reuses its licensed stock reference image; missing reference configuration is labeled. No camera, upload, video, dictation, service provider or environment variable was added.
+Practice clock/rooms/turnover persist with verified localStorage; actual photos use atomic IndexedDB metadata/original blobs. Confirmed work survives normal reload and reopening on the same origin/profile/device. Site-data clearing, browser eviction/private mode or changing host/device can remove or separate local work. Files which cannot enter device storage remain in memory with explicit warning and retry/discard/unload protection; overriding the warning with forced close can lose never-saved changes. There is no remote upload/backup promise.
 
-**Current release hold:** the user postponed backup configuration and authorized local development only. Automatic publication is off. Do not publish this development work, connect production, apply migrations or alter live records. Backup/restoration verification, landing page dependency review, migration and release requirements remain in `RELEASE_GATES.md`. This clock needs no database migration, new API/provider, runtime dependency, secret or application environment variable. C1 remains the published baseline; historical source references below identify C1. The latest handoff identifies actual C2 source synchronization evidence or any source gap. Synchronizing source does not authorize release or verify a database backup.
+The app-owned branded PWA starts/scopes at `/clean/`. Production builds include a safe empty offline shell, immutable bundled assets and explicit public fixture/icon whitelist; no API/auth/confidential property response is cached. Updates require explicit action and protect unsaved work. Custom manifest/vector/Apple/PNG/maskable assets are bundled. Real phone installation/camera/OS recovery still needs physical device acceptance.
+
+**Release state:** automatic publication is off and this development version has not been published. Latest instructions authorize C2/C3/C4 and safe integration preparation; automated infrastructure remains future work, not a blanket development hold. The actual OPS source/PROJECT_STANDARDS/action-policy mapping is missing, as documented in INTEGRATION_FINDINGS.md. Production changes are listed individually in RELEASE_GATES.md with proportionate prerequisites. No production migration/live write was authored or applied. Source synchronization/checkpointing does not publish.
 
 **No Netlify, Vercel, Render, or Railway deployment has been performed.** Obtain user approval before creating a hosting service, connecting a production domain, or attaching this app to any production system. In particular, use a **NEW standalone Netlify site only**: do not edit, relink, replace, or deploy to an existing Netlify/CasaConnect site. No live CasaConnect route has been changed.
 
@@ -21,7 +23,7 @@ The next local C2 slice adds room checklists, optional typed notes, Done and cor
 - Node.js **22.12.0 or newer**; npm **10.8.2**. Use Node 22 on hosts for consistency. `package-lock.json` must be committed; do not replace `npm ci` with an unpinned install during deployment.
 - React 19, Vite 7, TypeScript; Vite base is `/`, build output is `dist`.
 
-No application environment variables or secrets are required. The optional `PORT` and `HOST` variables configure only the Node static server. Host build settings such as `NODE_VERSION` are infrastructure settings, not application credentials. The parent-owned `.env.example` is documentation only; no `.env` file is required to build or run C1.
+No application environment variables or secrets are required for local practice. The optional `PORT` and `HOST` variables configure only the Node static server. Host build settings such as `NODE_VERSION` are infrastructure settings, not application credentials. `.env.example` documents all listener/toolchain variables and optional future `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` for the existing OPS project. These placeholders are not used by practice and do not activate a connection. No `.env` is required. VITE values are public bundle values; privileged keys must never be placed there.
 
 ## Clone, build, and run
 
@@ -39,7 +41,7 @@ Open `http://localhost:3000/clean/`. `npm start` runs `node serve.mjs`, **not** 
 npm ci            # Reproducible dependency installation
 npm run check     # TypeScript validation
 npm run dev       # Development only, port 3000
-npm run build     # TypeScript validation + production Vite build
+npm run build     # TypeScript + production Vite build + content-versioned offline cache
 npm start         # Serve the existing production dist directory
 ```
 
@@ -53,7 +55,7 @@ Defaults: `PORT=3000`, `HOST=0.0.0.0`. The listener binds all interfaces by defa
 
 ## Routes and assets
 
-The client owns `/clean/`, `/clean/jobs`, `/clean/earnings`, `/clean/profile`, `/clean/job`, `/clean/job/rooms`, `/clean/job/rooms/:roomId` and further job screen paths. Direct navigation and refresh require an HTML fallback for these client routes. The build base remains `/`, **not** `/clean/`: Vite-generated files are served at `/assets/...`, while illustrative photos from `public/clean/assets` are served at `/clean/assets/...`. DM Sans comes from the installed `@fontsource-variable/dm-sans` package and is bundled locally. Do not strip `public`, exclude font files, introduce a CDN font dependency, or rebase the build to `/clean/`.
+The client owns `/clean/`, `/clean/jobs`, `/clean/earnings`, `/clean/profile`, `/clean/job`, `/clean/job/rooms`, `/clean/job/rooms/:roomId`, inventory/issues/purchases/final checks/summary, and `/clean/management`. Direct navigation and refresh require an HTML fallback for these client routes. The build base remains `/`, **not** `/clean/`: Vite-generated files are served at `/assets/...`, while illustrative photos from `public/clean/assets` are served at `/clean/assets/...`. DM Sans comes from the installed `@fontsource-variable/dm-sans` package and is bundled locally. Do not strip `public`, exclude font files, introduce a CDN font dependency, or rebase the build to `/clean/`.
 
 `serve.mjs` uses only Node built-ins and serves only `dist`, resolved relative to the script rather than the shell working directory. It supports GET and HEAD, rejects malformed URL encodings and traversal attempts, checks symlinks remain within `dist`, and uses the index fallback **only for extensionless paths**. Missing asset URLs such as `.js`, `.webp`, `.woff2`, `.svg`, and `/favicon.ico` receive 404, never the app HTML. A built favicon is served normally with its MIME type; the server does not invent a favicon or use the SPA as one. Unsupported methods receive 405. Startup fails clearly if the build is missing or the port cannot be bound; request errors are handled without exposing filesystem details.
 
@@ -119,7 +121,7 @@ The build context must be `royalclean`, not the repository root. The two-stage `
 
 ## Verification before sharing any host
 
-After the parent has built C1, run `npm start` and, in another terminal:
+After building the current practice version, run `npm start` and, in another terminal:
 
 ```sh
 curl -I http://localhost:3000/clean/
@@ -138,10 +140,18 @@ For each separately approved host, verify `/clean/`, refresh at `/clean/job/room
 
 Before syncing or deploying, inspect the final repository/build for secrets, unintended `.env` files, production URLs, and unexpected network calls. No secret or production connection is included in these deployment files. Do not put secrets into frontend `VITE_*` values: those would be public build output.
 
+## PWA hosting checks
+
+Use HTTPS on any non-localhost host. Serve `/clean/manifest.webmanifest` with JSON/webmanifest MIME and `/clean/sw.js` as JavaScript, with revalidation/no-cache (not immutable long-lived worker cache). Existing host rules serve these real files before SPA fallback. Do not mount the worker at `/sw.js`, broaden its scope or replace another site's manifest/icon. The explicit cleaner manifest link wins over platform-generated metadata; no live platform PWA setting was changed for this local work.
+
+`npm run build` calls `scripts/finalize-pwa.mjs` to derive a unique cache version from the built shell/assets/worker. Deploy the complete `dist`, including `/assets` code/fonts and `/clean` worker/manifest/icons/photos. Users need one successful online installation before offline shell navigation works; disconnected source files alone are not a first-run offline installation. The update UI waits for explicit reload and refuses unsaved work. Test normal install, offline deep routes/local evidence and an update on the actual host; proxy/security-header/caching behavior may differ from localhost.
+
+Device work is bound to the website origin. Moving a deployment to a new hostname does not migrate existing localStorage/IndexedDB work. Finish or retain access to existing local practice records before a hostname change. No app data export/cloud synchronization is implemented.
+
 ## If the Manus account is suspended or unavailable
 
-An **independently deployed** copy continues to serve its local bundled code, illustrative photos, icons, and fonts from its selected host. It has no Manus runtime calls and does not need a Manus account to render its fictional C1 screens. Availability still depends on that independent host, DNS, the deployed artifacts, and the host account/billing.
+An **independently deployed** build continues to serve bundled code, photos, icons, fonts, local cleaner workflow and its scoped PWA from the selected host. There are no Manus runtime backend calls or hidden critical practice logic. Availability still depends on that host, DNS, deployed artifacts, host account/billing and browser storage/permissions.
 
-The **Manus preview and any Manus-hosted copy** remain dependent on the Manus account and service; do not represent those URLs as independent hosting. The **GitHub source** is independent of Manus, but GitHub access, repository permissions, availability, and billing are separate dependencies. Keep a local source backup and the lockfile. Local C2 practice clock logic remains portable with the frontend; it does not depend on this cloud workspace. Tab storage remains browser scoped and is not remotely backed up.
+The **Manus Preview and any Manus-hosted copy** depend on the Manus account/service. **GitHub source** is independent, subject to GitHub access/availability/billing. Local practice storage lives in the browser, not this cloud workspace. Workspace suspension does not erase an independently hosted browser's confirmed local data, but browser eviction or site-data clearing can.
 
-Production authentication, attendance/Clock Out, job updates, photos/uploads, location recording, earnings/payments, notifications and all other backend workflows have **not been implemented or connected**. They do not become nonfunctional because of a suspension: they are not operational now. The local practice clock is not a substitute. There is no PWA/offline authentication or offline upload promise. Production integration requires separately approved scope, existing backend mapping, backup verification, security review and a deployment plan.
+Production auth/assignments, verified attendance/notifications, remote photo uploads/submission, Hospitable synchronization/review/readiness and earnings/payments are **not connected now**. They do not become unavailable because of suspension; they are already unavailable in this practice build. Real integration must reuse gshyqoxhlzlcscvpecah's existing OPS actions/roles/storage and server-held credentials. An authorized test identity and actual source/policy mapping are required beyond URL/publishable key. No second backend or operations engine was introduced.

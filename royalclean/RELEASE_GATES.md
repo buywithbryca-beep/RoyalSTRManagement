@@ -1,29 +1,34 @@
-# Outstanding backup and release requirements
+# RoyalClean release and future infrastructure tasks
 
-Updated December 4, 2026. The user postponed backup configuration and authorized local development with isolated testing only. No live Supabase connection, production migration, live data change or dependent deployment is authorized in this phase.
+Updated December 4, 2026. The latest instructions authorize finishing C2, C3 and C4, read only existing backend inspection, and safe integration preparation. Automated backup configuration, retention schedules, recovery objectives and extra infrastructure remain future tasks, not a development project or a blanket stop on safe work.
 
-## Backup configuration deferred
+## Current release boundary
 
-Database backup coverage and a verified restoration procedure remain outstanding. Storage/media backup coverage, retention, ownership, recovery objectives and configuration/secrets recovery must be agreed later. Source archives, GitHub commits and Manus checkpoints do not back up live Supabase data or storage. Do not mark backup readiness complete without verified evidence. No backup service or schedule has been configured by this task.
+Automatic publication is off. C1 is the previously published baseline. A saved checkpoint or GitHub source sync does not publish development. Keep RoyalClean isolated from existing CasaConnect, PremiumStays and RoyalSTR landing pages, routes, domains and GitHub main.
 
-## Migration register
+Use the existing RoyalSTR OPS Supabase project `gshyqoxhlzlcscvpecah`; no new database, duplicate property records, credential reset, separate authentication system or competing Hospitable synchronization engine. Follow the existing PROJECT_STANDARDS.md when provided. Exact integration findings and missing source access are in INTEGRATION_FINDINGS.md. No production migration or live record edit has been performed.
 
-| Proposal | Status | Production changes |
+## Pending production changes
+
+| Exact change | Current status | Proportionate prerequisite |
 | --- | --- | --- |
-| C2 local practice Clock In | No migration needed | Browser session storage only, isolated fictional identifiers |
-| C2 local practice room checklists and notes | No migration needed | Separate browser session storage only, no production QC or media |
-| RoyalSTR property and room configuration | Pending read only existing schema discovery and approved mapping | None authored or applied |
-| Inventory configuration and observations | Pending existing schema discovery and approved mapping | None authored or applied |
-| Auth, permissions and media policies | Pending audit and explicit approval | None authored or applied |
+| Connect authorized cleaner reads/authentication | Operations source and row/role policy mapping not available | Inspect existing source/policies and use an authorized test account; publishable key is not cleaner identity |
+| Record clock in/out and notify management | Existing attendance RPC/Edge Function and notification acknowledgement unknown | Reuse and test existing confirmed operation with approved fictional assignment; no invented endpoint or client service role |
+| Upload/associate cleaning media | Existing storage bucket and object authorization unknown | Verify existing permitted paths and roles, test a fictional object; do not change shared bucket policy blindly |
+| Submit cleaning and management QC/readiness | Existing operations schema/action mapping unknown | Verify existing assignment/approval/immutable evidence rules and shared RoyalSTR/KDABRA records |
+| Database or storage policy migration | None authored or required by local practice | If a real gap is found, name exact affected objects/consumers and propose the smallest safe change with reversal; seek approval before executing |
+| Publish the development build | Not submitted | Confirm selected version, existing backend behavior if connected, isolated host/route and user release approval |
 
-Do not infer that new tables or policies are needed. Each future proposal must identify exact existing affected objects, purpose, landing page consumers, permissions, compatibility, rollback, backup verification evidence and user approval before execution.
+Local practice clock, rooms, supply observations, issue/purchase records, final checks and media persistence require no production migration. Local browser storage is practice only, not an authoritative operations database.
 
-## Deployment requirements
+## Future infrastructure list
 
-Automatic publication is to be disabled for local development. C1 remains the published baseline; development checkpoints are not permission to deploy. Keep the independent RoyalClean project and `royalclean/` source isolated from existing landing pages, domains, guest guides and GitHub main. No credentials are required for local practice functionality.
+* [ ] Existing Supabase database backup and restoration verification.
+* [ ] Storage/media coverage and configuration/secrets recovery.
+* [ ] Retention, ownership, schedules and recovery objectives when the user resumes infrastructure work.
 
-Before a future production release: verify backup/restoration and media coverage; audit landing page dependencies; approve backend mapping and any actual migrations; verify role/row/storage restrictions; securely configure only approved environment values; verify isolated routes and host configuration; test rollback and real outcomes; obtain release approval. No service role secret may appear in frontend code.
+No backup service, scheduler or retention automation has been configured. GitHub source and checkpoints are not live database/media backups. Do not silently apply a destructive production change while these tasks are deferred; identify that exact change and its simplest proportionate precaution rather than reopening the entire infrastructure scope.
 
 ## Source synchronization
 
-C1 full source was verified at GitHub `0d01440c9c9aebb0579d571383a4e144176a22ae`. Continue the already authorized full source synchronization to isolated `royalclean-c1` and folder `royalclean/`, preserving commits and managed development checkpoints without automatic publication. The final handoff identifies the actual verified C2 source commit or states any remaining source gap honestly. This source control work does not configure or verify production database/media backups. Never overwrite GitHub main or existing repository pages.
+Full source synchronization remains authorized to `buywithbryca-beep/RoyalSTRManagement`, branch `royalclean-c1`, folder `royalclean/`. Preserve existing history and GitHub main. Managed main is a different repository, used only for saved development checkpoints with automatic publication disabled. The final handoff reports verified source SHA and any remaining gap honestly.
