@@ -1,0 +1,513 @@
+> **Latest authorization / precedence note (separate from the supplied specification):** Build an independent RoyalClean version in `/home/ubuntu/royalclean`, C1 design and navigation only. Do not edit the existing CasaConnect application, landing pages, or routes. This latest authorization supersedes conflicting infrastructure/route instructions in the original specification below; later checkpoints and production integration remain deferred. No Git actions are authorized in this documentation task.
+
+---
+
+# ROYALCLEAN — MOBILE CLEANER APP
+Version 2.0
+
+## 1. Project objective
+
+Build an exceptionally simple, polished mobile application for our short term rental cleaners.
+
+Use my existing CasaConnect infrastructure.
+
+Route: https://casaconnect.click/clean
+
+Working app name: RoyalClean.
+
+This is a focused cleaner utility, not another property management platform.
+
+Our management system, RoyalSTR, already exists. This application is its future independent cleaner-facing interface.
+
+Do not modify existing CasaConnect landing pages or unrelated routes.
+
+## 2. Mandatory design specification
+
+Use this existing website as the primary visual reference:
+
+https://premiumstays.vip/sample-guest-guide
+
+Open and inspect the reference website before designing.
+
+I particularly like the property photography, mobile presentation, clean application icons, spacious cards and intuitive navigation.
+
+Use the attached colour palette exactly:
+
+- Frost: #EBF1EE
+- Sage: #B4BFB3
+- Slate: #778280
+- Graphite: #3D4640
+- White: #FFFFFF
+
+Use Graphite for strong text and primary actions, Sage for accents, Frost for backgrounds and white for content surfaces.
+
+Design characteristics:
+
+- Native mobile application feel.
+- Large property photography.
+- Beautiful, consistent application icons.
+- Rounded cards.
+- Generous spacing.
+- Friendly typography.
+- Large thumb-friendly buttons.
+- Minimal text.
+- Clear completion indicators.
+- Professional icons, not emojis.
+
+Use Phosphor duotone icons or a similarly consistent premium icon family.
+
+No gold, baby blue, beige, unnecessary gradients or excessive decorative effects.
+
+Do not redesign approved screens independently.
+
+## 3. Home screen
+
+The first screen must immediately communicate where the cleaner needs to go and what they need to do.
+
+Display:
+
+- Friendly personal greeting.
+- Large live clock.
+- Today's assigned cleaning job.
+- Large photograph of the actual property.
+- Property name and address.
+- Guest checkout time.
+- Next guest check-in time, when known.
+- Scheduled cleaning time.
+- Large Clock In button.
+
+If there is an active cleaning job, replace Clock In with the elapsed time and Continue Cleaning.
+
+Show upcoming assigned jobs underneath.
+
+No operational statistics, charts or complicated dashboards.
+
+## 4. Clock in
+
+Record the actual clock-in timestamp and device location, subject to permission.
+
+Show a clear success or failure message.
+
+Location is recorded at clock in and clock out only. No continuous tracking.
+
+The eventual backend will validate job assignment, permitted access and location requirements.
+
+Management should receive a notification when the clock in is successfully recorded.
+
+Do not simulate a successful notification as if it actually occurred.
+
+## 5. Active cleaning job
+
+Use the property photograph as a compact hero image.
+
+Display elapsed cleaning time and a visual progress indicator.
+
+Present large icon tiles inspired by the PremiumStays guest guide:
+
+- Rooms
+- Inventory
+- Report Issue
+- Purchases
+- Before You Leave
+
+These are sections within the active cleaning job, not separate applications.
+
+The cleaner should always be able to return to the active job without losing work.
+
+## 6. Room cleaning and QC
+
+Display rooms as large clickable squares.
+
+Example rooms:
+
+- Entry
+- Kitchen
+- Living Room
+- Primary Bedroom
+- Bedroom 2
+- Bathroom
+- Laundry
+- Balcony
+
+Room names and requirements are property-specific.
+
+Each room shows Not Started, In Progress or Done.
+
+Inside a room, keep the interface extremely simple:
+
+1. Room name.
+2. Reference photographs showing the expected setup.
+3. Short cleaning checklist, if configured.
+4. Take Photo.
+5. Upload Photo.
+6. Optional video.
+7. Notes, typed or dictated.
+8. Done.
+
+Allow multiple photographs.
+
+Pressing Done saves the room and returns to the room squares.
+
+Allow cleaners to revisit and correct completed rooms.
+
+No technical property inspection fields.
+
+## 7. Photo management — mandatory
+
+Photos are an essential part of this application.
+
+Support:
+
+- Capture directly from the phone camera.
+- Upload from the phone photo library.
+- Multiple photos per room.
+- Actual photo thumbnails.
+- Full-screen photo viewing.
+- Optional photo captions.
+- Replace a photograph.
+- Delete an incorrect photograph before submission.
+- Confirmation before permanent deletion.
+- Retry failed uploads.
+
+Display actual media status:
+
+- Saved on this phone.
+- Uploading.
+- Saved successfully.
+- Upload failed.
+
+Never display a successful upload status unless it actually succeeded.
+
+Do not silently discard failed uploads.
+
+Preserve original evidence appropriately.
+
+## 8. Management photo controls
+
+I must be able to manage photographs without editing source code.
+
+Provide a small, restricted management configuration screen or documented integration for:
+
+- Uploading property hero photographs.
+- Replacing property hero photographs.
+- Deleting property photographs.
+- Uploading multiple room reference photographs.
+- Reordering reference photographs.
+- Replacing and deleting reference photographs.
+- Adding captions and setup instructions.
+- Previewing what cleaners will see.
+
+Reference photographs are read-only for cleaners.
+
+Cleaners can manage their own draft uploads but cannot delete management reference photos or another cleaner's evidence.
+
+Submitted job evidence must be protected. Any authorized removal after submission must follow the backend's retention and audit rules.
+
+Do not build a second property administration system.
+
+The production management controls will eventually use the existing RoyalSTR backend.
+
+## 9. Report an issue
+
+Provide one obvious Report Issue button.
+
+The cleaner selects or enters:
+
+- Room or location.
+- Issue category.
+- Photograph.
+- Short note.
+- Urgency.
+
+Example categories:
+
+- Broken item
+- Maintenance
+- Damage
+- Missing item
+- Low supplies
+- Lost and found
+- Other
+
+Keep the form short.
+
+Never automatically blame a guest or cleaner for damage.
+
+These records must eventually appear within RoyalSTR.
+
+## 10. Inventory
+
+Show the property's configured supply items.
+
+For each item, allow:
+
+- Expected quantity.
+- Actual quantity.
+- Photo.
+- Optional note.
+- Low stock flag.
+
+Examples:
+
+Coffee pods, toilet paper, paper towels, dishwasher tablets, laundry detergent, toiletries and garbage bags.
+
+Do not force the cleaner to count irrelevant items.
+
+## 11. Purchases and receipts
+
+If a cleaner buys supplies, provide a simple purchase record.
+
+Include:
+
+- Item purchased.
+- Quantity purchased.
+- Amount paid.
+- Receipt photograph.
+- Updated inventory count.
+- Optional notes.
+
+Example:
+
+Coffee pods purchased: 96.
+Receipt uploaded.
+New inventory quantity recorded.
+
+Do not implement payment processing.
+
+## 12. Before You Leave
+
+Provide one short, property-specific final review.
+
+Include applicable checks such as:
+
+- Required room photos captured.
+- All assigned rooms completed.
+- Remote controls working.
+- Smart lock battery checked.
+- Ceiling vents dusted.
+- Kitchen hood grease checked.
+- Keys returned.
+- Lockbox secured.
+- WiFi information present.
+- Supplies replenished.
+- Lost and found reported.
+- Doors secured.
+
+Do not display irrelevant checks.
+
+Show outstanding required evidence clearly.
+
+No massive checklist and no intrusive AI reminders.
+
+## 13. Clock out
+
+Display a large Clock Out button.
+
+Record:
+
+- Actual timestamp.
+- Device location, subject to permission.
+- Total cleaning duration.
+
+Show the final job summary:
+
+- Rooms completed.
+- Photographs saved.
+- Issues reported.
+- Inventory updates.
+- Supply purchases.
+
+Submit the cleaning record through the eventual backend.
+
+Display a successful completion message only after receiving confirmation.
+
+If submission is pending because of poor internet connectivity, clearly say so.
+
+## 14. Upcoming jobs and earnings
+
+Upcoming jobs:
+
+- Property photograph and name.
+- Scheduled cleaning time.
+- Guest departure.
+- Next guest arrival.
+- Assignment confirmation status.
+
+Provide Accept or Decline actions only where supported by the backend.
+
+Earnings:
+
+- Upcoming estimated cleaning earnings.
+- Completed jobs awaiting approval.
+- Approved payments.
+- Paid history.
+- Supply reimbursements.
+
+Estimated, approved and paid amounts must never be confused.
+
+## 15. Bottom navigation
+
+Use four simple destinations:
+
+Today | Jobs | Earnings | Profile
+
+The active cleaning workflow is a focused experience.
+
+Use consistent icons and account for mobile safe areas.
+
+## 16. Installable mobile app — mandatory
+
+Configure this application as a Progressive Web App.
+
+When a cleaner adds the website to their phone's home screen, it must have its own branded app icon and open in standalone application mode where supported.
+
+Create:
+
+- Custom home screen logo.
+- 180×180 Apple Touch Icon.
+- 192×192 PNG icon.
+- 512×512 PNG icon.
+- Android maskable icon.
+- Custom favicon.
+- Web app manifest.
+- Matching launch background.
+
+Icon design:
+
+Graphite background with a minimal Frost house outline and Sage checkmark.
+
+Create the icon as a reusable vector master with exported PNG versions.
+
+Use RoyalClean as the working app label.
+
+PWA configuration:
+
+- Unique application ID.
+- Start URL: /clean/
+- Scope: /clean/
+- Display: standalone.
+- Theme colour: #3D4640.
+- Background colour: #EBF1EE.
+
+Ensure route-specific metadata is available to the browser when the cleaner first opens the page.
+
+The cleaner app's manifest, Apple Touch Icon and service worker must not replace or interfere with other CasaConnect routes.
+
+Provide simple Add to Home Screen instructions for iPhone and Android.
+
+Do not display installation instructions repeatedly after dismissal.
+
+## 17. Offline functionality
+
+Cleaners may have poor reception inside properties.
+
+Support local draft persistence and recoverable photo uploads.
+
+Preserve in-progress work when the application closes or the phone loses connectivity.
+
+Use a durable local media queue, not temporary in-memory state alone.
+
+Distinguish local saves from successful server saves.
+
+Do not cache confidential property access information unnecessarily.
+
+## 18. Secure cleaner access
+
+Avoid repeatedly asking cleaners to log in.
+
+The production application must use persistent authenticated sessions with restricted worker permissions.
+
+Cleaners only see their assigned jobs and authorized property information.
+
+Do not expose guest access codes, private owner records or other cleaners' jobs.
+
+For development, provide an isolated Practice Mode with fictional properties and jobs.
+
+Practice Mode must never connect to live cleaning records.
+
+## 19. Existing backend — strict boundaries
+
+We already have:
+
+- RoyalSTR
+- Supabase
+- Hospitable API integration
+- GitHub
+- Netlify
+- Twilio
+- Existing cleaning assignments and clock-in records
+- Existing QC, inventory, media and payment records
+
+Do not create competing production database tables.
+
+Do not modify the existing RoyalSTR database.
+
+Do not build another Hospitable synchronization engine.
+
+Do not expose API credentials in the browser.
+
+Implement the frontend using an isolated data service layer and fictional test records.
+
+Document the data required for every action so the production integration can be added without redesigning the frontend.
+
+Never invent existing database field names or API signatures.
+
+Real production integration will follow an approved backend contract.
+
+## 20. Permanent development documentation
+
+Save these Markdown files in the repository:
+
+- CLEANER_APP_SPEC.md
+- DESIGN_RULES.md
+- BACKEND_CONTRACT.md
+- DEVELOPMENT_STATUS.md
+- CHANGELOG.md
+
+These are authoritative project instructions.
+
+Do not reinterpret or expand approved requirements.
+
+Commit and push each completed milestone to GitHub and verify the remote commit SHA.
+
+## 21. Development checkpoints
+
+### C1 — Design and navigation
+
+Build the approved mobile Home screen, property photography, application icon tiles, navigation and colour system.
+
+Provide screenshots for approval.
+
+### C2 — Interactive cleaning workflow
+
+Implement Clock In, room squares, checklists, photos, notes, inventory, issues, purchases, Before You Leave and Clock Out using isolated sample records.
+
+### C3 — Photo management and PWA
+
+Implement management photo controls, cleaner draft photo management, offline recovery, custom home screen artwork and installable application behaviour.
+
+### C4 — Acceptance testing
+
+Test the entire workflow on mobile screen sizes of 375px, 390px and 430px.
+
+Test real camera capture and photo library upload wherever the test environment supports them.
+
+Test replacing and deleting photos, interrupted uploads, failed submissions and reopening unfinished jobs.
+
+Report which tests were actually performed and which require a real phone.
+
+### C5 — Production integration
+
+Do not begin until the existing RoyalSTR backend contract is approved.
+
+## Final instruction
+
+Build a beautiful, practical mobile cleaner application.
+
+The cleaner should understand what to do within seconds.
+
+We are not building another operations platform.
+
+We are building the simplest possible way to arrive at a property, complete a clean, document the condition, record supplies and leave.
+
+Start with C1 only. Present the working design for approval before expanding the implementation.

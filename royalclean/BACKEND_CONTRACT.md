@@ -1,0 +1,138 @@
+# RoyalClean — Conceptual Backend Contract
+
+> **UNAPPROVED — requirements inventory only.** No production contract has been inspected, agreed, or authorized. This document uses plain-language concepts, not actual database tables, field names, payloads, API signatures, URLs, storage paths, event names, or provider configuration. Nothing below authorizes C2–C5 implementation.
+
+## 1. Boundary and integration authority
+
+Current authorization is a standalone C1 visual/navigation preview in `/home/ubuntu/royalclean`, using fictional, locally bundled practice records and no remote calls or backend provider. The original source specification is preserved in `CLEANER_APP_SPEC.md`; its infrastructure directions are subordinate to the latest separate precedence note.
+
+The eventual cleaner interface must integrate with the **existing RoyalSTR backend** through an approved contract and an isolated frontend data-service boundary. Existing Supabase, Hospitable, cleaning assignments, attendance, QC, inventory, media, payments, GitHub, Netlify, and Twilio are pre-existing systems, not permission to connect to or modify them.
+
+Do not create competing production tables or a second property administration system. Do not modify the RoyalSTR database, add another Hospitable synchronization engine, make Twilio calls, expose credentials in the browser, or infer an existing schema from this conceptual list. Backend owners must identify the authoritative existing records and capabilities before C5. Any new backend capability requires separate explicit approval.
+
+## 2. Shared concepts and trustworthy outcomes
+
+The eventual contract must establish authoritative relationships among the authenticated cleaner, their authorized assignments, the property, a cleaning session, configured rooms and checklists, reference media, cleaner evidence, issue reports, supply observations, purchases, final checks, and job submission. It must distinguish property configuration from job-specific observations and immutable submitted evidence from editable drafts.
+
+For every authorized read, write, media action, and notification-related action, agree on:
+
+- What the cleaner may see or change, which assignment it concerns, and what prerequisites apply.
+- Required versus optional information and which values come from authoritative existing systems.
+- Validation, permission denial, expired authentication, connectivity problems, and actionable error messages.
+- When a request is merely pending, when it is durably accepted, and when the frontend may truthfully show success.
+- Retry, duplicate prevention, concurrent edits, stale assignments/configuration, and recovery without silent data loss.
+- Time-zone/display rules, authoritative timestamps where needed, and protection against treating untrusted device input as verified fact.
+- Audit and retention treatment proportionate to the action, without inventing additional operational scope.
+
+These are contract decisions to resolve, not claims that implementation exists.
+
+## 3. Eventual action and data inventory
+
+### Secure session, Profile, and access
+
+Provide persistent authenticated worker sessions so cleaners are not repeatedly asked to log in, with an approved identity/session lifecycle, expiry, renewal, and sign-out behavior. The eventual Profile view needs only the cleaner/account information and session controls the approved product and existing backend support; do not invent account-editing features.
+
+Every operation must validate the actor, worker permission, assignment, and property authorization on the trusted backend, not merely hide UI. Cleaners must not see other cleaners' jobs, guest access codes, private owner information, or unrelated property information. Restricted management configuration needs a separate authorized role. Practice Mode must stay isolated from live records regardless of authentication state.
+
+### Today and upcoming-job reads
+
+Provide the authorized cleaner identity for the greeting and assigned-job information: authorized property name/address, hero photograph, scheduled cleaning time, guest departure, next guest arrival when known, assignment confirmation state, and any current active session. Provide upcoming authorized assignments without leaking unrelated booking or guest details. The live display clock is local UI, not a backend write.
+
+Unknown next-arrival information must remain unknown. The owner-approved contract must define scheduling time zones and update/staleness behavior. Do not invent a backend request method or route.
+
+### Accept or Decline an assignment
+
+Expose these actions **only if supported by the approved existing backend**. Agree which assignment states permit a response, what response information is required, how reassignment or concurrent changes are handled, and what confirmed result should be displayed. Do not invent cancellation, penalty, or reassignment policy.
+
+### Clock In
+
+Conceptually require the authenticated cleaner, authorized assignment, actual event time, and a one-time device-location observation subject to permission. Agree how unavailable/denied location, accuracy, permitted-location requirements, duplicate requests, an already-active job, and stale assignments are handled. Backend validation must determine whether attendance was recorded.
+
+Show explicit success or failure only from the actual result. Location capture occurs at clock-in and clock-out only, never continuously. The successful attendance event must trigger or request the approved management notification, with separate notification acknowledgement as described below. A recorded attendance event is not proof that any notification was sent or delivered.
+
+### Active-job read and resume
+
+Provide the authorized in-progress cleaning session, its actual start state/time, configured job sections, saved room state, and required completion/evidence status. Elapsed time and visual progress need an agreed derivation from authoritative session and task state. Re-entering the active job must preserve existing work, reconcile recoverable drafts, and never create a second session merely from navigation.
+
+### Room configuration, checklist, notes, and completion
+
+Read property-specific room names, their ordering, read-only reference photographs, short configured checklists, setup instructions, and evidence requirements. Rooms can be Not Started, In Progress, or Done; define transition rules without adding technical inspection fields.
+
+Save the authorized cleaner's room checklist responses, typed or dictated note text, optional video reference, and links to their multiple evidence photos. Agree on how dictation is provided and consented to before introducing any speech service. Done must save the room before returning to room squares. Cleaners must be able to revisit and correct completed rooms while the record remains editable; submitted-record amendment rules require approval. Return real saved state and clear validation errors, not assumed completion.
+
+### Cleaner evidence capture, upload, view, replace, and delete
+
+Camera capture and library selection produce local draft media first, not proof of a server save. Support multiple photos per room, actual thumbnails, full-screen viewing, optional captions, and optional video where configured. Agree allowed formats/limits and authorization to create, view, and associate media with the correct job and room before implementation.
+
+Keep the user-visible states semantically distinct: **Saved on this phone**, **Uploading**, **Saved successfully**, and **Upload failed**. A remote save label needs durable backend/storage confirmation and correct association with the job; transport initiation or a local thumbnail is insufficient. Failed uploads must remain recoverable and visible, with explicit retry and duplicate protection.
+
+Allow cleaners to replace or delete their own incorrect draft uploads before submission. Confirm before permanent deletion. Clarify replacement history, orphaned uploads, retained originals, and recovery behavior under the approved retention policy. Cleaners cannot delete management reference photos or another cleaner's evidence. Submitted evidence is protected; any later authorized removal or amendment must follow retention and audit rules, not a draft-delete shortcut.
+
+### Restricted management photo configuration
+
+Use a small restricted configuration surface or documented existing RoyalSTR integration, not a second property administration system. Authorized management must be able to upload, replace, and delete property hero photographs; upload multiple room reference photographs; reorder, replace, and delete references; add captions/setup instructions; and preview the cleaner presentation.
+
+Agree how authorized management selects the property/room, validates media, saves configuration ordering, previews draft/current configuration, and receives actual success/failure. Determine how changes affect active jobs and retained evidence. Reference media is read-only to cleaners. Production configuration must use the existing RoyalSTR backend after approval.
+
+### Report Issue
+
+Create an authorized job/property-related report with room or location, category, photograph, short note, and urgency. Categories must support the configured equivalents of Broken item, Maintenance, Damage, Missing item, Low supplies, Lost and found, and Other without implying fault. Preserve objective observations; never automatically assign blame to a guest or cleaner.
+
+Agree required inputs, photo-upload prerequisites, draft versus submitted behavior, confirmed creation, retry/duplicate handling, and how the report becomes visible within RoyalSTR. Do not invent a maintenance workflow, assignment engine, or additional notification channel.
+
+### Inventory
+
+Read the property's configured relevant supply items and expected quantities. Record an authorized observation containing actual quantity, photograph, optional note, and low-stock flag, with the relevant job/property context. Do not force irrelevant counts. Agree units, valid quantities, configurable stock rules, update authority, conflict handling, and what confirmed save means. Do not infer a stock ledger schema or purchasing system.
+
+### Purchases and receipts
+
+Record item purchased, quantity purchased, amount paid, receipt photograph, updated inventory count, and optional notes against the authorized job/property and cleaner. The contract must resolve units, currency representation, receipt requirements, validation, inventory reconciliation, and whether a recorded purchase is only a claim awaiting management review. Avoid double-applying a quantity or purchase on retry.
+
+A purchase record is not reimbursement approval or payment. Do not implement payment processing. Any actual reimbursement lifecycle is owned by the existing approved backend.
+
+### Before You Leave
+
+Read the short property-specific final checks and current outstanding required evidence. Applicable checks may cover required room photos, all assigned rooms complete, remotes, smart-lock battery, vents, kitchen hood, keys, lockbox, WiFi information, replenishment, lost and found, and secured doors. Irrelevant checks must be omitted.
+
+Save authorized answers/notes only as agreed. The backend must establish completion prerequisites, missing-evidence feedback, and any permitted exceptions. Do not introduce a massive checklist, technical property inspection, or intrusive AI prompts. A checked UI box must not override missing mandatory evidence.
+
+### Clock Out, final summary, and job submission
+
+Require the authorized active job, actual clock-out time, and one-time device location subject to permission. Agree total-duration computation, invalid/duplicate clock-out handling, location-denial requirements, completion validation, and reconciliation with the recorded clock-in. No continuous tracking is permitted.
+
+Provide a summary of completed rooms, actually saved photographs, reported issues, inventory updates, and supply purchases. Counts must distinguish unsent local drafts from confirmed backend records. Submit the cleaning record via the approved backend only after agreed prerequisites are satisfied.
+
+The contract must explicitly resolve whether clock-out and job submission are one confirmed operation or separate recoverable operations; do not assume atomic behavior or lose a time record after a failed submission. Completion may be shown only after authoritative confirmation. When connectivity prevents submission, show pending status, preserve work, and provide recovery; do not claim the job completed or notifications were sent.
+
+### Earnings and reimbursements
+
+Read only the authenticated cleaner's upcoming estimated earnings, completed jobs awaiting approval, approved payments, paid history, and supply reimbursements. Agree the authoritative source, applicable currency, approval/payment status meaning, relevant dates, and visibility permissions. Estimates, approved amounts, and paid amounts must remain visibly distinct. RoyalClean does not calculate payroll policy, approve payment, or process money merely by displaying this information.
+
+### Local drafts, offline recovery, and synchronization
+
+Later offline support must persist drafts and recoverable media durably, including after the app closes or connectivity is lost; an in-memory queue is insufficient. Agree ownership of local data, account isolation, safe recovery after re-authentication, queued-action ordering, duplicate suppression, stale-assignment handling, conflicts, retry/backoff, and what happens to unsent work at sign-out or device/storage loss.
+
+Local save and successful server save must remain distinguishable. Do not silently discard failed uploads or submissions. Minimize cached confidential information, especially property access data. Retention, cleanup, and recovery controls need approval before implementation.
+
+### App installation and delivery configuration
+
+PWA/install support is C3, not a production data action. The source spec requires a vector icon master and exported Apple/Android/favicons, a scoped manifest, matching launch background, standalone display, route-specific metadata, and dismissible iPhone/Android installation guidance. The original icon concept is Graphite with a Frost house and Sage checkmark.
+
+The original unique app identity and `/clean/` scope/start URL must be reconciled with the independently authorized deployment before any installation configuration. Never replace or interfere with CasaConnect manifests, touch icons, service workers, or routes. Offline caching and media behavior require a separate reviewed design; do not introduce remote infrastructure under the label of PWA support.
+
+## 4. Production authorization, privacy, retention, and audit
+
+These are mandatory approval topics for C5, not assumed settings:
+
+- **Authentication:** Establish the existing identity provider/session mechanism and persistent-session policy. Store no production credentials in browser code. Define renewal, expiry, logout, compromised-session handling, and server-side checks for every protected operation.
+- **Permissions:** Limit cleaners to assigned jobs and authorized property information. Separate own editable drafts from read-only management references, other workers' evidence, and submitted evidence. Restrict management configuration to explicitly authorized staff; enforce at the data/media layer as well as the UI.
+- **Location and privacy:** Capture location only at clock-in/out with device permission and clear purpose. Resolve denied/unavailable location in backend policy. No continuous location tracking or unnecessary confidential-property caching.
+- **Retention:** Backend owners must specify how long attendance/location, draft media, originals, submitted evidence, issue records, purchase receipts, and audit history are retained; what deletion/amendment is allowed; and how local/cache cleanup aligns. Do not invent retention periods or promise immediate irreversible deletion where records must be retained.
+- **Audit:** Approve durable attribution of material changes and relevant time/context, especially clock-in/out, submissions, media replacement/removal, reference-photo/configuration changes, and authorized post-submission amendments. Preserve necessary original evidence and amendment history under the existing policy. No cleaner-side deletion of audit history.
+- **Notification acknowledgements:** Clock-in recording and management notification are distinct outcomes. Agree who receives the notification, the approved channel/provider owner, request acceptance versus dispatch versus delivery acknowledgement semantics, failure/retry behavior, and how partial failure is surfaced without undoing an accepted attendance event or sending duplicates. Do not claim a manager was notified without the appropriate backend acknowledgement; a delivery claim requires delivery evidence. No Twilio calls are currently authorized.
+
+## 5. Approval checklist before production integration
+
+Backend owners and the user must approve the actual existing schema/action mapping, authoritative sources, identity/session flow, permissions, storage/media authorization, retention/audit rules, notification acknowledgements, offline/retry/conflict behavior, deployment isolation, and tested confirmation/error semantics. Unknown rules remain open rather than being filled with invented fields or endpoints.
+
+C1 does not exercise or validate any of this contract. C2 sample workflows, C3 media/offline/install work, and C4 acceptance tests require their own milestone authorization. C5 cannot begin until the RoyalSTR backend contract is explicitly approved. No database, backend, synchronization, notification, or production integration work has been performed by this documentation task.
