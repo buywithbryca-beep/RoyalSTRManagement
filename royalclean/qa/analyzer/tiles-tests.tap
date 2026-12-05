@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: six application tiles have the exact row-major order and requested Analyzer subtitle
+ok 1 - six application tiles have the exact row-major order and requested Analyzer subtitle
+  ---
+  duration_ms: 3.204086
+  type: 'test'
+  ...
+# Subtest: Before You Leave and Analyzer are standard tiles, not full-width exceptions
+ok 2 - Before You Leave and Analyzer are standard tiles, not full-width exceptions
+  ---
+  duration_ms: 0.391102
+  type: 'test'
+  ...
+# Subtest: all six primary icons use identical 34px Phosphor duotone props and decorative semantics
+ok 3 - all six primary icons use identical 34px Phosphor duotone props and decorative semantics
+  ---
+  duration_ms: 0.43152
+  type: 'test'
+  ...
+# Subtest: the original five routes still go through the injected guarded navigation
+ok 4 - the original five routes still go through the injected guarded navigation
+  ---
+  duration_ms: 0.413994
+  type: 'test'
+  ...
+# Subtest: Analyzer has a real disabled attribute, no handler or URL, and an accessible plain-language reason
+ok 5 - Analyzer has a real disabled attribute, no handler or URL, and an accessible plain-language reason
+  ---
+  duration_ms: 0.357936
+  type: 'test'
+  ...
+# Subtest: no caller-provided active job or identity can enable this unconnected production feature
+ok 6 - no caller-provided active job or identity can enable this unconnected production feature
+  ---
+  duration_ms: 3.754828
+  type: 'test'
+  ...
+# Subtest: the tile component has no client, fetch, auth, storage, analysis, URL or upload side effect
+ok 7 - the tile component has no client, fetch, auth, storage, analysis, URL or upload side effect
+  ---
+  duration_ms: 12.493914
+  type: 'test'
+  ...
+# Subtest: the app uses the grid with its existing save/pending-media/navigation guards
+ok 8 - the app uses the grid with its existing save/pending-media/navigation guards
+  ---
+  duration_ms: 1.916746
+  type: 'test'
+  ...
+# Subtest: the grid keeps two columns at mobile and desktop widths, readable labels and full-contrast disabled content
+ok 9 - the grid keeps two columns at mobile and desktop widths, readable labels and full-contrast disabled content
+  ---
+  duration_ms: 2.979731
+  type: 'test'
+  ...
+# Subtest: Entry renders its matching duotone icon, not a house
+ok 10 - Entry renders its matching duotone icon, not a house
+  ---
+  duration_ms: 15.072902
+  type: 'test'
+  ...
+# Subtest: Kitchen renders its matching duotone icon, not a house
+ok 11 - Kitchen renders its matching duotone icon, not a house
+  ---
+  duration_ms: 2.413621
+  type: 'test'
+  ...
+# Subtest: Living Room renders its matching duotone icon, not a house
+ok 12 - Living Room renders its matching duotone icon, not a house
+  ---
+  duration_ms: 2.449347
+  type: 'test'
+  ...
+# Subtest: Primary Bedroom renders its matching duotone icon, not a house
+ok 13 - Primary Bedroom renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.413979
+  type: 'test'
+  ...
+# Subtest: Bedroom 2 renders its matching duotone icon, not a house
+ok 14 - Bedroom 2 renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.349659
+  type: 'test'
+  ...
+# Subtest: Bathroom renders its matching duotone icon, not a house
+ok 15 - Bathroom renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.098531
+  type: 'test'
+  ...
+# Subtest: Laundry renders its matching duotone icon, not a house
+ok 16 - Laundry renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.182774
+  type: 'test'
+  ...
+# Subtest: Balcony renders its matching duotone icon, not a house
+ok 17 - Balcony renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.03759
+  type: 'test'
+  ...
+# Subtest: Matching tolerates case/whitespace and unknown rooms use a neutral tile icon
+ok 18 - Matching tolerates case/whitespace and unknown rooms use a neutral tile icon
+  ---
+  duration_ms: 1.971163
+  type: 'test'
+  ...
+# Subtest: Both room grids use shared icons without changing navigation or completion labels
+ok 19 - Both room grids use shared icons without changing navigation or completion labels
+  ---
+  duration_ms: 10.375903
+  type: 'test'
+  ...
+# Subtest: sample name, address and kitchen cover are updated with stable job/cleaner identity
+ok 20 - sample name, address and kitchen cover are updated with stable job/cleaner identity
+  ---
+  duration_ms: 1.619578
+  type: 'test'
+  ...
+# Subtest: other sample properties and assignments are unchanged
+ok 21 - other sample properties and assignments are unchanged
+  ---
+  duration_ms: 1.720403
+  type: 'test'
+  ...
+# Subtest: eight rooms and existing check identities remain intact
+ok 22 - eight rooms and existing check identities remain intact
+  ---
+  duration_ms: 0.503242
+  type: 'test'
+  ...
+# Subtest: all ten supplied photos are read-only references, not cleaning evidence
+ok 23 - all ten supplied photos are read-only references, not cleaning evidence
+  ---
+  duration_ms: 0.987136
+  type: 'test'
+  ...
+# Subtest: turnover display name changes without altering inventory or final-check identities
+ok 24 - turnover display name changes without altering inventory or final-check identities
+  ---
+  duration_ms: 0.395901
+  type: 'test'
+  ...
+# Subtest: preserved property originals and browser copies match the recorded hashes
+ok 25 - preserved property originals and browser copies match the recorded hashes
+  ---
+  duration_ms: 49.723206
+  type: 'test'
+  ...
+# Subtest: both supplied Laundry originals are unchanged and add no cleaning or inventory requirements
+ok 26 - both supplied Laundry originals are unchanged and add no cleaning or inventory requirements
+  ---
+  duration_ms: 3.372424
+  type: 'test'
+  ...
+# Subtest: new header branding, wordmark and favicon remain local runtime assets
+ok 27 - new header branding, wordmark and favicon remain local runtime assets
+  ---
+  duration_ms: 4.210686
+  type: 'test'
+  ...
+# Subtest: all new bundled photos and logos are in the explicit safe shell asset list
+ok 28 - all new bundled photos and logos are in the explicit safe shell asset list
+  ---
+  duration_ms: 2.591247
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3014.038224

@@ -124,12 +124,12 @@ test('config provides only the eight Seton Social rooms with the expected friend
   }
 });
 
-test('config references the eight supplied samples only in matching configured rooms', () => {
-  const expected = { entry: 1, kitchen: 3, 'living-room': 1, 'primary-bedroom': 1, 'bedroom-2': 1, bathroom: 1, laundry: 0, balcony: 0 };
+test('config references the ten supplied samples only in matching configured rooms', () => {
+  const expected = { entry: 1, kitchen: 3, 'living-room': 1, 'primary-bedroom': 1, 'bedroom-2': 1, bathroom: 1, laundry: 2, balcony: 0 };
   for (const room of CONFIG) {
     assert.equal(room.references.length, expected[room.id]);
     for (const reference of room.references) {
-      assert.match(reference.src, /^\/clean\/assets\/seton-social\/[a-z0-9-]+\.webp$/);
+      assert.match(reference.src, /^\/clean\/assets\/seton-social\/[a-z0-9-]+\.(?:webp|jpeg)$/);
       assert.match(reference.caption, /not actual cleaning evidence/i);
     }
   }

@@ -156,3 +156,9 @@ Native corrections permit in-place child edits and current storage permissions d
 Private job/receipt/reference files are read under the existing caller's permissions and displayed as **OPS stored media**; references are current configuration and may change. They are not represented as byte-exact camera originals or frozen submission references. Private URLs expire and business/media data are not persisted into a public cache.
 
 Reservations remain owned by existing `hospitable-sync`, paired by external source/ID plus property. The existing caller `my_journal` can expose scoped RoyalSTR/KDABRA events; local KDABRA chat and separate `rs_*` property records are not falsely merged into global cleaning history. Notification rows confirm recording only. Recorded fees/paid flags are not money transfers; unknown purchase quantities/counts/currency and historical wages are not fabricated.
+
+## December 5 existing KDABRA Analyzer integration preparation
+
+The user authorizes a sixth active-job application tile and integration requirements only. Reuse the existing Claude Code RoyalSTR Analyzer at royalstr.ca; Claude must supply its exact route and actual integration contract. The UI has no Analyzer endpoint, launch handler, upload, report submission or AI backend and remains disabled. No new provider, database, auth system, API key or environment variable is selected.
+
+`docs/KDABRA_ANALYZER_INTEGRATION_REQUIREMENTS.md` is the handoff for secure authenticated cleaner, authoritative active job and associated property context, server and UI authorization, private report/media linkage, safe return with unfinished work preserved, and complete Practice Mode isolation. These are future integration requirements, not invented existing signatures or a claim that backend enforcement is implemented. Do not enable production launch until the existing Analyzer owner supplies and verifies those contracts.

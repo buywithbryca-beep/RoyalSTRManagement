@@ -15,14 +15,10 @@ import {
   HouseIcon,
   InfoIcon,
   MapPinIcon,
-  PackageIcon,
-  ReceiptIcon,
   ShieldCheckIcon,
   SparkleIcon,
-  SquaresFourIcon,
   UserCircleIcon,
   WalletIcon,
-  WarningCircleIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { practiceService } from "./services/practice";
@@ -37,6 +33,7 @@ import {
 import type { PracticeLocation } from "./services/practiceClock";
 import { PracticeRooms } from "./components/PracticeRooms";
 import { RoomIcon } from "./components/RoomIcon";
+import { CleaningApplications, CLEANING_SECTIONS } from "./components/CleaningApplications";
 import { createPracticeRooms } from "./services/practiceRooms";
 import type { PracticeRoomState } from "./services/practiceRooms";
 import { getPracticeRooms } from "./services/practiceRoomConfig";
@@ -86,38 +83,7 @@ const tabs = [
   { label: "Earnings", path: "/clean/earnings", icon: WalletIcon },
   { label: "Profile", path: "/clean/profile", icon: UserCircleIcon },
 ];
-const sections = [
-  {
-    title: "Rooms",
-    subtitle: "Care for every room",
-    path: "rooms",
-    icon: SquaresFourIcon,
-  },
-  {
-    title: "Inventory",
-    subtitle: "Check the essentials",
-    path: "inventory",
-    icon: PackageIcon,
-  },
-  {
-    title: "Report Issue",
-    subtitle: "Something not right?",
-    path: "issues",
-    icon: WarningCircleIcon,
-  },
-  {
-    title: "Purchases",
-    subtitle: "Supplies & receipts",
-    path: "purchases",
-    icon: ReceiptIcon,
-  },
-  {
-    title: "Before You Leave",
-    subtitle: "The finishing touches",
-    path: "before-you-leave",
-    icon: ShieldCheckIcon,
-  },
-];
+const sections = CLEANING_SECTIONS;
 
 function useRoute(
   blockNavigation: boolean,
@@ -987,27 +953,7 @@ export default function App() {
                   <div className="section-heading section-gap">
                     <h2>Your clean, step by step</h2>
                   </div>
-                  <div className="section-tiles">
-                    {sections.map((s) => {
-                      const Icon = s.icon;
-                      return (
-                        <button
-                          className={`section-tile ${s.path === "before-you-leave" ? "wide-tile" : ""}`}
-                          key={s.path}
-                          onClick={() => navigate(`/clean/job/${s.path}`)}
-                        >
-                          <span className="tile-icon">
-                            <Icon size={34} weight="duotone" />
-                          </span>
-                          <span>
-                            <strong>{s.title}</strong>
-                            <small>{s.subtitle}</small>
-                          </span>
-                          <CaretRightIcon size={17} />
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <CleaningApplications navigate={navigate} />
                   <PreviewNote>
                     Your checklist, photos, counts, reports and receipts save on
                     this device. Practice Mode never uploads or submits to

@@ -678,8 +678,12 @@ body:has(dialog[open]) {
   border: 1px solid transparent;
   text-align: left;
 }
-.section-tile:hover {
+.section-tile:enabled:hover {
   border-color: var(--color-silver);
+}
+.section-tile:disabled {
+  opacity: 1;
+  cursor: not-allowed;
 }
 .tile-icon {
   width: 57px;
@@ -696,6 +700,7 @@ body:has(dialog[open]) {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  padding-right: 12px;
 }
 .section-tile strong {
   font-size: 15px;
@@ -703,27 +708,19 @@ body:has(dialog[open]) {
   letter-spacing: -0.3px;
 }
 .section-tile small {
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .section-tile > svg:last-child {
   position: absolute;
   bottom: 24px;
   right: 19px;
 }
-.wide-tile {
-  grid-column: 1/-1;
-  min-height: 100px;
-  flex-direction: row;
-  align-items: center;
-  gap: 16px;
-}
-.wide-tile .tile-icon {
-  margin: 0;
-}
-.wide-tile > svg:last-child {
-  top: 50%;
-  bottom: auto;
-  transform: translateY(-50%);
+.analyzer-availability {
+  margin: 12px 0 0;
+  color: var(--color-graphite);
+  font-size: 13px;
+  line-height: 1.5;
 }
 .secondary-button {
   margin-top: 20px;
@@ -1644,20 +1641,10 @@ button:disabled {
   .section-tile strong {
     font-size: 14px;
   }
-  .section-tile small {
-    font-size: 8px;
-  }
   .section-tile > svg:last-child {
     right: 12px;
     bottom: 26px;
     width: 14px;
-  }
-  .wide-tile {
-    min-height: 100px;
-    gap: 14px;
-  }
-  .wide-tile > svg:last-child {
-    bottom: auto;
   }
   .section-preview {
     padding: 20px 16px;

@@ -150,3 +150,9 @@ Latest requirements in `CLEANER_CHECK_IN_REQUIREMENTS.md` supersede historical o
 ## December 5 additional reference pictures
 
 * [x] Add both user supplied linencloset.jpeg and laundry.jpeg as read only Laundry setup references for the existing Seton Social sample. Retain the other eight references, exact original image bytes, room/checklist identities and saved cleaning progress. Include the new public sample assets in the existing offline allowlist. Reference pictures must not count as cleaner evidence or introduce inventory/checklist requirements. No live OPS property/configuration change or publication is included.
+
+## December 5 KDABRA Analyzer application tile
+
+* [x] Add KDABRA Analyzer as the sixth active-job application tile with subtitle Scan & assess concerns. Convert Before You Leave to a standard tile. All six use the same two-column grid in exact order: Rooms | Inventory, Report Issue | Purchases, Before You Leave | KDABRA Analyzer. Preserve TenOuttaTen Electric Cobalt, consistent icons/typography/spacing, existing navigation and saved work.
+* [x] Prepare integration requirements for the existing Claude Code RoyalSTR Analyzer at royalstr.ca; exact route/contract remains to be supplied by Claude. No competing Analyzer, AI backend or unrestricted production connection. Keep Analyzer disabled now. Document secure authenticated cleaner/active job/property handoff, backend and UI authorization, direct safe return with checklist/photos/unfinished work preserved, and strict Practice Mode isolation with no production reports. Backend enforcement must be implemented and verified before future enablement, not claimed delivered by this tile.
+* [ ] After Claude supplies the actual existing Analyzer contract, implement and verify the approved integration and server-side active-job enforcement before enabling launch. This future connection is not part of the current tile-and-requirements delivery.
