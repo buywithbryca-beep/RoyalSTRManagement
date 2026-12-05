@@ -1,0 +1,19 @@
+# RoyalClean current implementation plan
+
+## December 5 manager workspace
+
+Implement the exact Home Dashboard, Calendar, Cleaners, Homes, Quality Control and Reports request in MANAGER_IMPLEMENTATION_REQUEST.md, using the two manager specifications as the contract starting point. Preserve existing cleaner layout, routes and cleaning workflow. No provider change, competing database, new auth, new Hospitable engine or automated backup work.
+
+### Design
+
+Continue the existing baby blue identity (#EFF7FC background, #C4DFF1 accents, Graphite text, white cards), bundled DM Sans and Phosphor duotone icons. Give managers a compact left navigation on desktop and readable touch friendly section navigation on mobile. Operational lists, explicit text statuses, filters and evidence take priority over decorative analytics. Maintain clear focus/labels and print-only report layouts. Keep cleaner screens unchanged apart from a manager entry and necessary data refresh wiring.
+
+### Structure and implementation
+
+`src/manager/model.ts` defines portable frontend read models, separate attendance/submission/QC/readiness and explicit capabilities. `src/manager/practiceAdapter.ts` reads existing saved fictional cleaner work rather than fabricating completed records. It provides verified device-only schedule assignment/manual actions in a separate clearly labelled practice store; completed evidence remains in existing services. `src/manager/ManagerWorkspace.tsx` and `manager.css` implement six working views, filters/calendar/roster/property inspections and report printing/export. `ManagerCleanDetail.tsx` reads retained originals and existing room/supply/issue/receipt/time snapshots and applies existing local QC with conflict checks and explicit local status. `App.tsx` owns the existing cleaner workflow and mounts the separate manager layout under /clean/manager. `qa` contains bounded manager service/component/journey checks alongside existing regression suites.
+
+### Backend and portability
+
+Full existing source is independently hostable with existing Docker/Node/static recipes and was synchronized to the isolated GitHub folder before building. No new runtime service or environment variable is needed for the disconnected manager implementation. Keep source readable and portable. Do not publish automatically; save checkpoint and synchronize the complete updated isolated folder without changing GitHub main or unrelated files.
+
+Reinspect actual OPS source access in parallel. The known OPS URL and server-held Hospitable integration are not contracts. If mappings remain inaccessible, build operational controls against the existing durable local practice data with persistent unmistakable Practice labels and disabled live write/export capabilities. Do not claim shared records, verified attendance, successful notification, reservation imports, real fee/payment records, correction resubmission or production manager authorization. Connect only after actual OPS schema/policies/actions/identity and storage permissions are mapped. The accessible landing/lead project is not OPS.

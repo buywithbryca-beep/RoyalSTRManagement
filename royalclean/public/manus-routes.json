@@ -55,6 +55,42 @@
     {
       "path": "/clean/management",
       "title": "Practice management configuration"
+    },
+    {
+      "path": "/clean/manager",
+      "title": "Manager Home"
+    },
+    {
+      "path": "/clean/manager/calendar",
+      "title": "Manager Calendar"
+    },
+    {
+      "path": "/clean/manager/cleaners",
+      "title": "Manager Cleaners"
+    },
+    {
+      "path": "/clean/manager/cleaners/:cleanerId",
+      "title": "Manager Cleaner Profile"
+    },
+    {
+      "path": "/clean/manager/homes",
+      "title": "Manager Homes"
+    },
+    {
+      "path": "/clean/manager/homes/:propertyId",
+      "title": "Manager Home Configuration"
+    },
+    {
+      "path": "/clean/manager/quality",
+      "title": "Manager Quality Control"
+    },
+    {
+      "path": "/clean/manager/reports",
+      "title": "Manager Reports"
+    },
+    {
+      "path": "/clean/manager/jobs/:jobId",
+      "title": "Manager Cleaning Report"
     }
   ]
 }

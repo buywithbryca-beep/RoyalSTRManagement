@@ -100,6 +100,8 @@ try:
             check(prefix+'actual device clock stored durably', initial['jobId']=='practice-willow' and initial['startedAt'] and page.get_by_test_id('job-elapsed').inner_text()!='')
             check(prefix+'notification is honestly not sent', page.get_by_text('No notification was sent.',exact=False).is_visible())
             capture(page, f'active-{width}.png')
+            page.evaluate('async()=>{ await navigator.serviceWorker.ready; }')
+            page.reload(wait_until='networkidle')
             page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
             check(prefix+'worker scope cleaner only', page.evaluate("async()=> (await navigator.serviceWorker.getRegistration('/clean/')).scope").endswith('/clean/'))
             go(page, '/clean/')

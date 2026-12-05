@@ -55,3 +55,30 @@ Authenticated assignment isolation, actual management notification/acknowledgeme
 ## Historical evidence
 
 Keep C1 `c1-results.json`, `server-results.json`, `screenshots/`, and earlier clock/room results/screenshots as historical milestone evidence. The focused `c1_smoke.py`, `c2_clock_smoke.py` and `c2_rooms_smoke.py` preserve previous nonoperational-clock/tab-only/no-photo assumptions and are **not current assembled acceptance**. Do not run an old script against this version and represent the result as current. The three service suites remain current. Historical C1 source is separately reproducible at `0d01440c9c9aebb0579d571383a4e144176a22ae` on the isolated GitHub branch.
+
+## Six-section manager implementation verification
+
+The corrected manager implementation passes **88 unit tests: 53 manager adapter tests and 35 timezone/filter/money/duration helpers**. These are separate from the original **168 cleaner service tests** and **16 offline OPS configuration tests**, both rechecked with zero failures. TypeScript and the portable build pass. Vite emits a non-failing warning for the combined bundle over 500 kB; it does not establish a deployment or performance audit. Exact toolchain/build output is retained in `manager-verification/`.
+
+The final assembled manager journey passes **90/90 Chromium checks at 375, 390, 430 and 1440px**, with **eight screenshots**, zero runtime/console errors and zero external application request attempts. It creates a local manual appointment, saves reassignment/rescheduling/cancellation, preserves identity on refresh, starts the existing Willow/Maya cleaner clock, observes the live manager timer and actual eight-room progress, records a real shortage/maintenance/purchase fixture, finishes with ten actual selected PNG original Blobs, reviews originals beside references, requests local corrections and approves while preserving the frozen finish/history. It verifies property-local clock-in arrival dates rather than scheduled dates, the cleaner correction label, stale-note conflicts across two reviewer tabs, original-ready detail printing, exact failed review retry reachable after detail re-entry, offline review disabling, report CSV/print context and all six routes without horizontal page overflow at each width.
+
+Every appointment/person/property/note/purchase is fictional. Selected valid PNG files are bundled icon fixtures, not genuine cleaning photography or purchases. The 90 checks are an assembled same-origin browser workflow, not actual Hospitable import, assignment delivery, authenticated permissions, verified attendance, delivered notifications, remote media/submission, production correction/resubmission or shared RoyalSTR/KDABRA history. Calendar-only appointments do not enable additional cleaner workflows. Unknown fees/payment/readiness and disabled Google Sheets are deliberate unavailable states.
+
+The independent read-only review and corrections are documented in `manager-verification/source-review.md`. Deterministic adapter tests use injected lock/storage interleavings to exercise collisions across simulated tab wrappers; the assembled browser uses the real secure-context Web Locks path. These are not physical-device or production-concurrency tests. The original cleaner journey and focused recovery are separately rerun and retained in the corresponding logs/results; `manager-verification/prior-cleaner-evidence.json` preserves pre-manager result hashes and JSON. The cleaner harness now waits for initial worker activation and then normally reloads before checking its controller, instead of racing installation or changing the app to claim clients automatically.
+
+Reproduce after the normal install/build:
+
+```sh
+npm run test:manager
+npm run test:services
+npm run test:ops
+npm run check
+npm run build
+python3 qa/manager_journey.py
+python3 qa/full_journey.py
+python3 qa/edge_recovery.py
+```
+
+The manager harness owns/stops loopback `3109`; cleaner remains `3103` and focused recovery `3105`. All use isolated browser contexts/profiles, never the owner's signed-in GitHub browser. `manager_pwa_diagnostic.py` is the bounded diagnostic for the specific initial-install timing failure, not additional acceptance checks. Physical iPhone/Android capture, camera/library permissions, installation/OS eviction/interruption, host-specific HTTPS/cache behavior and mapped live OPS acceptance remain outstanding as described above.
+
+The final corrected-source cleaner regression also passes **129/129 checks with 18 screenshots**, and focused recovery **four cases / 40 assertions**. Their start timestamps are 09:40:33Z and 09:41:35Z on December 5, following the final manager run at 09:39:48Z. Runtime/external-request audits remain empty; focused recovery also records no console errors. Initial source checks used Node 22.23.4/npm 10.9.9; the documented npm 10.8.2 clean install/build is separately verified against the exact already-tested artifact hashes in `manager-verification/pinned-build-identity.json`. No browser or physical-device result is inferred from package installation.

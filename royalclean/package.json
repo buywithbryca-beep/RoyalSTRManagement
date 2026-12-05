@@ -14,6 +14,7 @@
     "check:ops": "node scripts/check-ops-env.mjs",
     "test:ops": "node --test qa/ops-build-config.test.mjs",
     "test:services": "node --test qa/practice-clock.test.mjs qa/practice-rooms.test.mjs qa/practice-turnover.test.mjs",
+    "test:manager": "node --test qa/manager-service.test.mjs qa/manager-helpers.test.mjs",
     "build": "node scripts/check-ops-env.mjs && tsc --noEmit && vite build && node scripts/finalize-pwa.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "start": "node serve.mjs"

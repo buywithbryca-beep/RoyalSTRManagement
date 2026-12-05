@@ -1,5 +1,23 @@
 # RoyalClean implementation roadmap
 
+## December 5 manager implementation outcomes
+
+The user now requests implementation, not only the requirements drafts. MANAGER_IMPLEMENTATION_REQUEST.md preserves the exact request. Keep the cleaner design/workflow. The local implementation and production integration outcomes remain distinct.
+
+* [ ] Home Dashboard: today's scheduled cleans, cleaners who arrived or are late, active sessions/live timers/current progress, upcoming guest arrivals, awaiting review, inventory shortages, maintenance reports, purchase receipts and immediate attendance/completion notifications. Display actual source/delivery/verification and unknown states; no simulated production notification.
+* [ ] Calendar: existing Hospitable reservation schedules, assign/reassign through existing RoyalSTR actions, scheduled/active/completed views, manual assignments, reservation changes/cancellations. Consume the existing engine, not another sync. Isolated practice scheduling must remain clearly separate.
+* [ ] Cleaners: authorized active/inactive roster, individual profiles/history, clock in/out, total working duration, completed reports and recorded cleaning fees/payment status only when supported by the existing backend. Do not infer paid/approved amounts.
+* [ ] Homes: existing RoyalSTR properties/hero photos, room configuration/reference photos, property checklists/inventory/Before You Leave instructions. Reuse existing administration rather than build competing property records/editors.
+* [ ] Quality Control: actual vs reference photos, checklists/notes/inventory/issues, Approve/Request corrections, preserved originals and clear attendance/submission/QC/readiness distinctions. No in-place evidence rewriting or pretend correction cycle.
+* [ ] Reports: cleaner/property/date filters, completed printable reports, hours/recorded cleaning costs, shortages, damage/maintenance history, purchase receipts and Google Sheets reporting only when configured. No new Google integration/provider without approved existing configuration.
+* [ ] Finish manager implementation on desktop/mobile in the existing baby blue identity, preserve unrelated pages, and demonstrate the complete reservation → assignment → arrival → cleaner workflow → clock out → review → shared history against mapped OPS actions. Continue interface work while resolving actual mapping; automated backups remain deferred. Local demonstration is not a live end-to-end demonstration.
+
+### Delivered local manager implementation
+
+* [x] Implement Home, Calendar, Cleaners, Homes, Quality Control and Reports at `/clean/manager` with separate responsive baby blue manager navigation, unchanged cleaner design/workflow and persistent device-practice/source disclosure. Home reads actual saved attendance observations/timers/progress/shortages/issues/receipts; Calendar implements bounded durable manual appointments, assignment/reassignment/reschedule/confirmed cancellation with stable request IDs and serialized stale-record protections. Homes reuses configuration/photo controls, Cleaners retains actual attributable history, QC preserves original evidence and explicit review states/recovery, and Reports filters/prints/exports actual local records without inventing fees/readiness/Sheets availability.
+
+The seven full operational outcomes above remain open because their existing OPS/Hospitable/auth/notification/shared-history requirements are not connected. Only the original Willow/Maya practice clean is linked to cleaner screens; other local calendar appointments are schedule-only. Actual verification and source delivery evidence are recorded in `DEVELOPMENT_STATUS.md` and `qa/README.md`, not a claim of complete live workflow acceptance. The actual OPS source/standards/public key/test identities remain requested; no competing backend or migration is introduced.
+
 ## December 5 review outcomes
 
 * [x] Make the process used here into a reusable skill with skill-creator, including portable source delivery, existing backend reuse, honest persistence and failure recovery, and evidence-led QA. Validated portable-mobile-ops-workflow and tested its deterministic read-only manifest/tree scripts; full skill source is included in the repository.
