@@ -27,6 +27,8 @@ const STATIC_PUBLIC_ASSETS = [
   '/clean/assets/seton-social/bathroom.webp',
   '/clean/assets/seton-social/refrigerator.webp',
   '/clean/assets/seton-social/welcome-tray.webp',
+  '/clean/assets/seton-social/linencloset.jpeg',
+  '/clean/assets/seton-social/laundry.jpeg',
 
 ];
 const BLOCKED_SEGMENTS = /\/(?:api|auth|guest|guests|access|confidential|backend)(?:\/|[.-]|$)/i;

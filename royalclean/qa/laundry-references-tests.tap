@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: sample name, address and kitchen cover are updated with stable job/cleaner identity
+ok 1 - sample name, address and kitchen cover are updated with stable job/cleaner identity
+  ---
+  duration_ms: 1.630071
+  type: 'test'
+  ...
+# Subtest: other sample properties and assignments are unchanged
+ok 2 - other sample properties and assignments are unchanged
+  ---
+  duration_ms: 1.709268
+  type: 'test'
+  ...
+# Subtest: eight rooms and existing check identities remain intact
+ok 3 - eight rooms and existing check identities remain intact
+  ---
+  duration_ms: 0.492427
+  type: 'test'
+  ...
+# Subtest: all ten supplied photos are read-only references, not cleaning evidence
+ok 4 - all ten supplied photos are read-only references, not cleaning evidence
+  ---
+  duration_ms: 0.909678
+  type: 'test'
+  ...
+# Subtest: turnover display name changes without altering inventory or final-check identities
+ok 5 - turnover display name changes without altering inventory or final-check identities
+  ---
+  duration_ms: 0.327215
+  type: 'test'
+  ...
+# Subtest: preserved property originals and browser copies match the recorded hashes
+ok 6 - preserved property originals and browser copies match the recorded hashes
+  ---
+  duration_ms: 35.41049
+  type: 'test'
+  ...
+# Subtest: both supplied Laundry originals are unchanged and add no cleaning or inventory requirements
+ok 7 - both supplied Laundry originals are unchanged and add no cleaning or inventory requirements
+  ---
+  duration_ms: 3.198873
+  type: 'test'
+  ...
+# Subtest: new header branding, wordmark and favicon remain local runtime assets
+ok 8 - new header branding, wordmark and favicon remain local runtime assets
+  ---
+  duration_ms: 4.066516
+  type: 'test'
+  ...
+# Subtest: all new bundled photos and logos are in the explicit safe shell asset list
+ok 9 - all new bundled photos and logos are in the explicit safe shell asset list
+  ---
+  duration_ms: 2.37425
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1753.31363

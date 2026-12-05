@@ -48,17 +48,17 @@ test('eight rooms and existing check identities remain intact', () => {
   assert.deepEqual(getPracticeRooms('unknown'), []);
 });
 
-test('all eight supplied photos are read-only references, not cleaning evidence', () => {
-  assert.equal(references.length, 8);
-  assert.equal(new Set(references.map(reference => reference.src)).size, 8);
+test('all ten supplied photos are read-only references, not cleaning evidence', () => {
+  assert.equal(references.length, 10);
+  assert.equal(new Set(references.map(reference => reference.src)).size, 10);
   for (const reference of references) {
-    assert.match(reference.src, /^\/clean\/assets\/seton-social\/[a-z0-9-]+\.webp$/);
+    assert.match(reference.src, /^\/clean\/assets\/seton-social\/[a-z0-9-]+\.(?:webp|jpeg)$/);
     assert.match(reference.caption, /not actual cleaning evidence/i);
   }
   for (const id of ['entry', 'living-room', 'primary-bedroom']) {
     assert.match(rooms.find(room => room.id === id).references[0].caption, /virtually staged/i);
   }
-  assert.equal(rooms.find(room => room.id === 'laundry').references.length, 0);
+  assert.equal(rooms.find(room => room.id === 'laundry').references.length, 2);
   assert.equal(rooms.find(room => room.id === 'balcony').references.length, 0);
 });
 
@@ -72,11 +72,29 @@ test('turnover display name changes without altering inventory or final-check id
 
 test('preserved property originals and browser copies match the recorded hashes', async () => {
   const manifest = JSON.parse(await source('assets/source/seton-social/manifest.json'));
-  assert.equal(Object.keys(manifest.assets).length, 8);
+  assert.equal(Object.keys(manifest.assets).length, 10);
   for (const asset of Object.values(manifest.assets)) {
     assert.equal(sha(await readFile(join(root, asset.original_path))), asset.original_sha256);
     assert.equal(sha(await readFile(join(root, asset.browser_path))), asset.browser_sha256);
     assert.ok(asset.dimensions.width > 0 && asset.dimensions.height > 0);
+  }
+});
+
+test('both supplied Laundry originals are unchanged and add no cleaning or inventory requirements', async () => {
+  const laundry = rooms.find(room => room.id === 'laundry');
+  assert.deepEqual(laundry.references.map(reference => reference.src), [
+    '/clean/assets/seton-social/linencloset.jpeg',
+    '/clean/assets/seton-social/laundry.jpeg',
+  ]);
+  assert.deepEqual(laundry.checklist.map(item => item.id), ['laundry-linen', 'laundry-surfaces']);
+  const expected = {
+    'linencloset.jpeg': '378795984df415fb56edcc7807343d3e5fe84a0d3f11d2a90fb3b5ba9d1e7873',
+    'laundry.jpeg': '37b38c9735e6112a22333778be25fc4406c8e8d35ef45e0bd7853c006d568dc5',
+  };
+  for (const [name, hash] of Object.entries(expected)) {
+    const bytes = await readFile(join(root, 'public/clean/assets/seton-social', name));
+    assert.equal(sha(bytes), hash);
+    assert.deepEqual([...bytes.subarray(0, 2)], [0xff, 0xd8]);
   }
 });
 

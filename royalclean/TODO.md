@@ -146,3 +146,7 @@ Latest requirements in `CLEANER_CHECK_IN_REQUIREMENTS.md` supersede historical o
 ## December 5 matching room icons
 
 * [x] Replace the repeated house icon on room tiles with recognizable room-specific Phosphor duotone icons. Keep room names, size/color/layout, completion indicators, navigation, saved work and existing backend unchanged. Apply consistently to actual practice room tiles and the illustrative room preview.
+
+## December 5 additional reference pictures
+
+* [x] Add both user supplied linencloset.jpeg and laundry.jpeg as read only Laundry setup references for the existing Seton Social sample. Retain the other eight references, exact original image bytes, room/checklist identities and saved cleaning progress. Include the new public sample assets in the existing offline allowlist. Reference pictures must not count as cleaner evidence or introduce inventory/checklist requirements. No live OPS property/configuration change or publication is included.

@@ -128,7 +128,18 @@ const willowRooms: readonly PracticeRoomConfig[] = [
       { id: 'laundry-linen', label: 'Gather used linen and place clean linen neatly on the shelf' },
       { id: 'laundry-surfaces', label: 'Wipe appliance fronts and clean the laundry floor' },
     ],
-    references: [],
+    references: [
+      {
+        src: '/clean/assets/seton-social/linencloset.jpeg',
+        alt: 'User supplied setup reference showing folded linens and woven baskets on shelves',
+        caption: 'User supplied linen storage setup reference, not actual cleaning evidence or a required stock count.',
+      },
+      {
+        src: '/clean/assets/seton-social/laundry.jpeg',
+        alt: 'User supplied setup reference showing a washer, dryer, folded towels and a clear counter',
+        caption: 'User supplied appliance and counter setup reference, not actual cleaning evidence or an additional checklist requirement.',
+      },
+    ],
   },
   {
     id: 'balcony',

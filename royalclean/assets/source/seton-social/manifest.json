@@ -96,6 +96,32 @@
       "original_sha256": "dba3b62f56e553cd225abcb5e2c36a4fc840e2f3fce942c34e6e51b61d222785",
       "browser_sha256": "e2faa4741983e5b97d0686fecf061b515491d69534e1aab7824e86a3def084ff",
       "virtually_staged": false
+    },
+    "linen-closet": {
+      "source_filename": "linencloset.jpeg",
+      "original_path": "public/clean/assets/seton-social/linencloset.jpeg",
+      "browser_path": "public/clean/assets/seton-social/linencloset.jpeg",
+      "dimensions": {
+        "width": 1248,
+        "height": 832
+      },
+      "original_sha256": "378795984df415fb56edcc7807343d3e5fe84a0d3f11d2a90fb3b5ba9d1e7873",
+      "browser_sha256": "378795984df415fb56edcc7807343d3e5fe84a0d3f11d2a90fb3b5ba9d1e7873",
+      "virtually_staged": null,
+      "source_note": "User supplied December 5. Original JPEG is served unchanged; staging status was not specified. Reference only, not cleaner evidence."
+    },
+    "laundry": {
+      "source_filename": "laundry.jpeg",
+      "original_path": "public/clean/assets/seton-social/laundry.jpeg",
+      "browser_path": "public/clean/assets/seton-social/laundry.jpeg",
+      "dimensions": {
+        "width": 1248,
+        "height": 832
+      },
+      "original_sha256": "37b38c9735e6112a22333778be25fc4406c8e8d35ef45e0bd7853c006d568dc5",
+      "browser_sha256": "37b38c9735e6112a22333778be25fc4406c8e8d35ef45e0bd7853c006d568dc5",
+      "virtually_staged": null,
+      "source_note": "User supplied December 5. Original JPEG is served unchanged; staging status was not specified. Reference only, not cleaner evidence."
     }
   }
 }
