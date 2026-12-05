@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ClockIcon, MapPinIcon } from "@phosphor-icons/react";
 import type { PracticeLocation } from "../services/practiceClock";
 
 export function ClockOutPanel({
   onFinish,
   disabled,
+  disabledReason,
 }: {
   onFinish: (location: PracticeLocation) => Promise<string | null>;
   disabled: boolean;
+  disabledReason?: string;
 }) {
+  const finishHintId = useId();
   const [location, setLocation] = useState<PracticeLocation>({
     status: "skipped",
   });
@@ -63,7 +66,7 @@ export function ClockOutPanel({
     if (submitting.current || disabled || locating) return;
     if (
       !window.confirm(
-        "Finish this practice cleaning session? A device clock out and summary will be saved locally. No RoyalSTR submission or management notification will be sent.",
+        "Finish this practice clean? This stops your practice timer and saves the cleaning summary on this device only. No live property readiness update or management notification will be sent.",
       )
     )
       return;
@@ -84,11 +87,10 @@ export function ClockOutPanel({
   };
   return (
     <section className="practice-session-summary clock-out-panel">
-      <h3>Ready to clock out?</h3>
+      <h3>Finish your practice clean</h3>
       <p>
-        Complete the required work above. Your actual device finish time and
-        cleaning summary will be saved together. This ends practice only, not a
-        RoyalSTR assignment.
+        This clocks you out of practice and saves your finish time and cleaning
+        summary on this device. No OPS connection is needed.
       </p>
       <button
         className="secondary-button"
@@ -127,11 +129,21 @@ export function ClockOutPanel({
       <button
         className="primary-button"
         disabled={disabled || busy || locating}
+        aria-describedby={finishHintId}
         onClick={() => void finish()}
       >
         <ClockIcon size={23} weight="duotone" />
-        {busy ? "Verifying local finish…" : "Clock Out · finish practice"}
+        {busy ? "Verifying local finish…" : "Finish practice clean"}
       </button>
+      <p id={finishHintId} role="status">
+        {busy
+          ? "Checking and saving your practice clean. Keep this screen open."
+          : locating
+            ? "Finish the optional location request or continue without location."
+            : disabled
+              ? disabledReason || "Complete the required work and final checks above to finish practice."
+              : "You can finish this practice clean now."}
+      </p>
     </section>
   );
 }

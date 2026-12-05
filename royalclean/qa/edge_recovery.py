@@ -275,8 +275,8 @@ def commit_recovery(context, fixtures, kind):
 
 def finish_recovery(context, fixtures):
     page = seeded_page(context, fixtures, 'ready', '/clean/job/before-you-leave')
-    finish = page.get_by_role('button', name='Clock Out · finish practice', exact=True)
-    page.wait_for_function('() => [...document.querySelectorAll("button")].some(button => button.textContent.includes("Clock Out") && !button.disabled)')
+    finish = page.get_by_role('button', name='Finish practice clean', exact=True)
+    page.wait_for_function('() => [...document.querySelectorAll("button")].some(button => button.textContent.includes("Finish practice clean") && !button.disabled)')
     check('Synthetic complete fixture enables actual Clock Out', finish.is_enabled())
     before = stored(page)
     clock = stored(page, CLOCK)
@@ -312,8 +312,8 @@ def finish_room_race(context, fixtures):
     go(other, '/clean/job/rooms/entry')
     first_task = other.get_by_role('checkbox').first
     check('Second real SPA tab sees synthetic saved Done room', first_task.is_checked() and stored(other, ROOMS)['rooms']['entry']['status'] == 'done')
-    finish = page.get_by_role('button', name='Clock Out · finish practice', exact=True)
-    page.wait_for_function('() => [...document.querySelectorAll("button")].some(button => button.textContent.includes("Clock Out") && !button.disabled)')
+    finish = page.get_by_role('button', name='Finish practice clean', exact=True)
+    page.wait_for_function('() => [...document.querySelectorAll("button")].some(button => button.textContent.includes("Finish practice clean") && !button.disabled)')
     page.evaluate(HOLD_READS)
     page.once('dialog', lambda dialog: dialog.accept())
     finish.click()
@@ -328,7 +328,7 @@ def finish_room_race(context, fixtures):
     page.evaluate(RELEASE_READS)
     page.get_by_text('The clock or room checklist changed in another view during verification. Check the current rooms before clock out.', exact=True).wait_for()
     check('Async finish revalidation rejects stale room snapshot and leaves finished null', stored(page)['finished'] is None and page.url.endswith('/before-you-leave') and stored(page, ROOMS)['rooms']['entry']['status'] == 'in_progress', {'message':page.locator('.clock-out-panel [role=alert]').inner_text(), 'room_status':stored(page, ROOMS)['rooms']['entry']['status']})
-    check('Revalidation rejection restores nonbusy finish control without creating summary', page.get_by_role('button', name='Clock Out · finish practice', exact=True).count() == 1 and page.get_by_role('heading', name='Your cleaning summary', exact=True).count() == 0)
+    check('Revalidation rejection restores nonbusy finish control without creating summary', page.get_by_role('button', name='Finish practice clean', exact=True).count() == 1 and page.get_by_role('heading', name='Your cleaning summary', exact=True).count() == 0)
 
 
 def make_fixtures(directory):

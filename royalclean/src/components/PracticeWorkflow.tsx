@@ -761,6 +761,20 @@ function Departure(props: WorkflowProps) {
     photos,
     props.clock,
   );
+  const remainingFinalChecks = config.departureChecks.filter(
+    (check) => !props.state.departure.checkedIds.includes(check.id),
+  ).length;
+  const finishBlocker = !props.active
+    ? "Clock In to start this practice clean before finishing."
+    : props.recovering
+      ? "Use Retry local save to recover your current change before finishing."
+      : photoError
+        ? "Your saved photos could not be checked. Reopen this screen to retry before finishing."
+        : missing.length > 0
+          ? "Complete the items under Still to do, then tick the final checks above."
+          : remainingFinalChecks > 0
+            ? `Tick the ${remainingFinalChecks} remaining final ${remainingFinalChecks === 1 ? "check" : "checks"} above to finish this practice clean.`
+            : null;
   const finish = async (endLocation: PracticeLocation) => {
     props.onBusyChange?.(true);
     try {
@@ -814,8 +828,8 @@ function Departure(props: WorkflowProps) {
         <h2>Before You Leave</h2>
       </div>
       <p>
-        A short final review for the Seton Social. Saved device evidence is
-        checked again before clock out.
+        A short final review for Seton Social. Complete any remaining work and
+        tick the final checks, then choose Finish practice clean below.
       </p>
       {photoError && (
         <p className="practice-error" role="alert">
@@ -839,14 +853,16 @@ function Departure(props: WorkflowProps) {
       ) : (
         <p className="flow-status">
           <CheckCircleIcon size={20} weight="duotone" /> Rooms, photographs and
-          counts are ready for local practice finish.
+          counts are saved. Complete the final checks below to finish practice.
         </p>
       )}
       <fieldset
         className="flow-form"
         disabled={!props.active || props.recovering}
       >
-        <legend>Seton Social final checks</legend>
+        <legend>
+          Seton Social final checks · {config.departureChecks.length - remainingFinalChecks} of {config.departureChecks.length} complete
+        </legend>
         {config.departureChecks.map((check) => (
           <label className="flow-check" key={check.id}>
             <input
@@ -869,20 +885,14 @@ function Departure(props: WorkflowProps) {
         ))}
       </fieldset>
       <ClockOutPanel
-        disabled={
-          !props.active ||
-          props.recovering ||
-          missing.length > 0 ||
-          !!photoError ||
-          props.state.departure.checkedIds.length !==
-            config.departureChecks.length
-        }
+        disabled={finishBlocker !== null}
+        disabledReason={finishBlocker ?? undefined}
         onFinish={finish}
       />
       <p className="flow-status">
-        Production submission is unavailable until the existing RoyalSTR OPS
-        actions are mapped. This local finish will not tell management the
-        property is ready.
+        Practice completion is available here. Your saved summary can be reviewed
+        in the practice manager dashboard on this same device. No live readiness
+        update or notification is sent.
       </p>
     </section>
   );

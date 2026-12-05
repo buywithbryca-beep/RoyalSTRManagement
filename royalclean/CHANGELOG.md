@@ -96,3 +96,11 @@ No application-code changes, browser inspection, searching, implementation scree
 * Installed supplied local header marks, About wordmark, browser favicon and 192/512/180px install icons with safely padded maskable artwork. Retained byte-exact original photo/logo assets and provenance in source. No external runtime image dependency.
 * Passed 168 cleaner, 88 manager, eight sample tests, separate 16 OPS checks, TypeScript/build and 17 HTTP route/asset checks. Updated obsolete fixture name/reference assertions, not service behavior. Prior browser/physical-device/production boundaries remain honest.
 * No new dependencies, env variables, API/provider, backend, live data, migration, unrelated landing page or publication changes.
+
+
+## 2026-12-05 — Clear practice finish action
+
+* Changed the action to Finish practice clean and replaced the OPS-unavailability paragraph with positive local completion instructions.
+* Show final-check progress and an accessible reason for disabled finish controls, including remaining work/checks, clock, recovery and photo verification. Optional location remains skippable.
+* Preserve the actual existing local save/retry/summary behavior, immutable originals and evidence validation; no production mapping is required to finish practice and no live readiness notification is simulated.
+* Update current browser selectors to the clarified label; preserve earlier result logs as historical evidence. Unit/config/typecheck/build and a focused isolated browser regression provide current evidence.

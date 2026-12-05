@@ -182,10 +182,10 @@ try:
         go(manager, '/clean/manager', True)
         check('Manager sees genuine saved shortages, maintenance and purchase records', 'Toilet paper' in manager.locator('#manager-main').inner_text() and 'QA routine tap drip' in manager.locator('#manager-main').inner_text() and '19.99' in manager.locator('#manager-main').inner_text())
         go(cleaner, '/clean/job/before-you-leave')
-        check('Final checks still gate existing cleaner finish', cleaner.get_by_role('button', name='Clock Out · finish practice', exact=True).is_disabled())
+        check('Final checks still gate existing cleaner finish', cleaner.get_by_role('button', name='Finish practice clean', exact=True).is_disabled())
         for box in cleaner.get_by_role('checkbox').all(): box.check()
         cleaner.once('dialog', lambda dialog: dialog.accept())
-        cleaner.get_by_role('button', name='Clock Out · finish practice', exact=True).click()
+        cleaner.get_by_role('button', name='Finish practice clean', exact=True).click()
         cleaner.get_by_role('heading', name='Your cleaning summary', exact=True).wait_for()
         original = stored(cleaner)['finished']
         check('Original cleaner evidence frozen with actual selected files', len(original['photos']) == 10 and len(original['purchases']) == 1 and len(original['issues']) == 1)

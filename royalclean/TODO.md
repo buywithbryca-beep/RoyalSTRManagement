@@ -1,5 +1,9 @@
 # RoyalClean implementation roadmap
 
+## December 5 practice finish clarification
+
+* [x] Let the user finish a practice clean without RoyalSTR OPS mapping. Make the local finish action and required remaining tasks/final checks clear; do not show production unavailability as a practice blocker. Preserve original-photo validation, saved notes/progress/timestamps, exact-candidate retry and immutable summary. Verify an isolated incomplete/ready/confirmed practice finish and local summary, without accessing or changing the user’s current clean or claiming production readiness/notification.
+
 ## December 5 Seton Social sample and RoyalClean logo update
 
 * [x] Change the sample property name from The Willow Loft to Seton Social and its address to 12345 45 St SE, Calgary. Replace the sample picture with the supplied kitchen image and map all eight supplied photos to appropriate sample references, preserving virtual staging labels and keeping reference photos separate from actual cleaner evidence. Use the supplied RoyalClean branding in the app headers and supplied square icon for install icons, preserving the existing layout and routes. Preserve stable job/room/checklist/storage identities and existing progress; no live OPS records, unrelated landing pages or publication changes.

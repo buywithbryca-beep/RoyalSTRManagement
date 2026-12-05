@@ -1,0 +1,517 @@
+{
+  "title": "Practice finish wording and local-save finite browser regression",
+  "checked_at": "2026-12-05T10:56:02.672701+00:00",
+  "scope": "Existing production build on owned loopback :3117; fictional local practice only, no camera/physical device/live provider/offline/PWA claims. Service workers blocked. No source, existing harness, documentation, Git, config or owner-state edits.",
+  "fixture_disclosure": "Strict-compiled real service factory/config fixtures; eight actual IndexedDB originals are decoded bundled 192px icon PNG Blobs with SYNTHETIC metadata, not cleaning photographs.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "cases": [
+    {
+      "name": "No practice clock",
+      "pass": true
+    },
+    {
+      "name": "Missing actual supply work",
+      "pass": true
+    },
+    {
+      "name": "Four UI final checks, cancel, accept and immutable summary",
+      "pass": true
+    },
+    {
+      "name": "Exact failed finish-write recovery",
+      "pass": true
+    }
+  ],
+  "checks": [
+    {
+      "case": "No practice clock",
+      "name": "Seed uses eight decoded original PNG Blobs and actual IndexedDB stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 37152,
+        "records": 8
+      }
+    },
+    {
+      "case": "No practice clock",
+      "name": "No-clock finish disabled with accessible clear Clock In reason",
+      "pass": true,
+      "evidence": {
+        "hint": "Clock In to start this practice clean before finishing."
+      }
+    },
+    {
+      "case": "No practice clock",
+      "name": "No-clock final checks and optional location controls disabled",
+      "pass": true
+    },
+    {
+      "case": "No practice clock",
+      "name": "Misleading OPS-unavailable warning absent",
+      "pass": true,
+      "evidence": {
+        "local_explanation": "Finish your practice clean\n\nThis clocks you out of practice and saves your finish time and cleaning summary on this device. No OPS connection is needed.\n\nOptional finish location\n\nNo location requested.\n\nFinish practice clean\n\nClock In to start this practice clean before finishing."
+      }
+    },
+    {
+      "case": "Missing actual supply work",
+      "name": "Seed uses eight decoded original PNG Blobs and actual IndexedDB stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 37152,
+        "records": 8
+      }
+    },
+    {
+      "case": "Missing actual supply work",
+      "name": "Missing actual count disables finish and directs to explicit Still to do work",
+      "pass": true,
+      "evidence": {
+        "hint": "Complete the items under Still to do, then tick the final checks above.",
+        "tasks": "Still to do\nRecord a valid actual count for Coffee pods. Quantity must be a whole number written as digits."
+      }
+    },
+    {
+      "case": "Missing actual supply work",
+      "name": "Misleading OPS-unavailable warning absent",
+      "pass": true,
+      "evidence": {
+        "local_explanation": "Finish your practice clean\n\nThis clocks you out of practice and saves your finish time and cleaning summary on this device. No OPS connection is needed.\n\nOptional finish location\n\nNo location requested.\n\nFinish practice clean\n\nComplete the items under Still to do, then tick the final checks above."
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Seed uses eight decoded original PNG Blobs and actual IndexedDB stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 37152,
+        "records": 8
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Prepared rooms/counts/photos with zero checks shows four remaining and disabled finish",
+      "pass": true,
+      "evidence": {
+        "hint": "Tick the 4 remaining final checks above to finish this practice clean.",
+        "legend": "Seton Social final checks \u00b7 0 of 4 complete"
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Misleading OPS-unavailable warning absent",
+      "pass": true,
+      "evidence": {
+        "local_explanation": "Finish your practice clean\n\nThis clocks you out of practice and saves your finish time and cleaning summary on this device. No OPS connection is needed.\n\nOptional finish location\n\nNo location requested.\n\nFinish practice clean\n\nTick the 4 remaining final checks above to finish this practice clean."
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Actual UI check 1 updates durable count, hint and finish gating",
+      "pass": true,
+      "evidence": {
+        "hint": "Tick the 3 remaining final checks above to finish this practice clean.",
+        "legend": "Seton Social final checks \u00b7 1 of 4 complete",
+        "finish_enabled": false
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Actual UI check 2 updates durable count, hint and finish gating",
+      "pass": true,
+      "evidence": {
+        "hint": "Tick the 2 remaining final checks above to finish this practice clean.",
+        "legend": "Seton Social final checks \u00b7 2 of 4 complete",
+        "finish_enabled": false
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Actual UI check 3 updates durable count, hint and finish gating",
+      "pass": true,
+      "evidence": {
+        "hint": "Tick the 1 remaining final check above to finish this practice clean.",
+        "legend": "Seton Social final checks \u00b7 3 of 4 complete",
+        "finish_enabled": false
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Actual UI check 4 updates durable count, hint and finish gating",
+      "pass": true,
+      "evidence": {
+        "hint": "You can finish this practice clean now.",
+        "legend": "Seton Social final checks \u00b7 4 of 4 complete",
+        "finish_enabled": true
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Ticking final UI checks leaves exact room and supply note/checklist data unchanged",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Native confirmation cancel leaves exact active local snapshot unchanged",
+      "pass": true,
+      "evidence": {
+        "dialog": {
+          "type": "confirm",
+          "message": "Finish this practice clean? This stops your practice timer and saves the cleaning summary on this device only. No live property readiness update or management notification will be sent.",
+          "action": "dismiss"
+        },
+        "active_snapshot_sha256": "a7a7675ac9f0b4b67df3bec599cfbf2698726a34f9ab8ddb96940782b38bf199"
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Native confirmation clearly describes local finish and no live notification",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Accepted finish performs actual asynchronous verification with exact disabled busy label",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Release of native IndexedDB completion resumes real local finish verification",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Accepted actual local finish navigates to saved summary and stops active practice",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Finish timestamp is actual device time within accepted-operation interval",
+      "pass": true,
+      "evidence": {
+        "startedAt": "2026-12-05T09:56:09.692Z",
+        "endedAt": "2026-12-05T10:56:15.657Z",
+        "durationSeconds": 3605,
+        "accepted_operation_ms": [
+          1796468175586,
+          1796468175694
+        ]
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Finish preserves exact original clock, room note/checklist and departure snapshots",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Finish preserves actual supply inputs/notes and unchanged issue/purchase data",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Saved summary links exactly eight unchanged actual original PNG Blobs",
+      "pass": true,
+      "evidence": {
+        "original_count": 8,
+        "linked_count": 8,
+        "originals": [
+          {
+            "id": "synthetic-room-balcony",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          },
+          {
+            "id": "synthetic-room-bathroom",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          },
+          {
+            "id": "synthetic-room-bedroom-2",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          },
+          {
+            "id": "synthetic-room-entry",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          },
+          {
+            "id": "synthetic-room-kitchen",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          },
+          {
+            "id": "synthetic-room-laundry",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          },
+          {
+            "id": "synthetic-room-living-room",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          },
+          {
+            "id": "synthetic-room-primary-bedroom",
+            "size": 37152,
+            "type": "image/png",
+            "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381"
+          }
+        ]
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Summary displays actual eight-photo total and skipped optional location honestly",
+      "pass": true,
+      "evidence": {
+        "Actual device photos": "8",
+        "endLocation": {
+          "status": "skipped"
+        }
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "All eight original thumbnails decode in locked actual summary photo UI",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Summary explicitly says no live submission/management notification and evidence locked",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "All eight original synthetic room notes remain visible",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Summary reload preserves exact immutable persisted state, metadata and originals",
+      "pass": true,
+      "evidence": {
+        "snapshot_sha256": "9eb650c8febba4d1b59afda5dccd91cf9f02871f37aec28bbb91bf7f25f29c85"
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Reload remains honest about no live management notification",
+      "pass": true
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Actual practice timer is frozen at saved duration with no reset/start control",
+      "pass": true,
+      "evidence": {
+        "elapsed": "01:00:05",
+        "saved_duration_seconds": 3605
+      }
+    },
+    {
+      "case": "Four UI final checks, cancel, accept and immutable summary",
+      "name": "Reviewing stopped timer does not change immutable local snapshot",
+      "pass": true
+    },
+    {
+      "case": "Exact failed finish-write recovery",
+      "name": "Seed uses eight decoded original PNG Blobs and actual IndexedDB stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 37152,
+        "records": 8
+      }
+    },
+    {
+      "case": "Exact failed finish-write recovery",
+      "name": "Synthetic exact finish-write failure leaves durable active state unchanged",
+      "pass": true,
+      "evidence": {
+        "candidate_sha256": "c952af622ecffe5557d95bb617c2da39c89b55393d94e1a07e2c6f03e4613f98",
+        "candidate_endedAt": "2026-12-05T10:56:20.544Z"
+      }
+    },
+    {
+      "case": "Exact failed finish-write recovery",
+      "name": "Failed local finish shows explicit Retry and disabled recovery reason",
+      "pass": true,
+      "evidence": {
+        "hint": "Use Retry local save to recover your current change before finishing."
+      }
+    },
+    {
+      "case": "Exact failed finish-write recovery",
+      "name": "Failed candidate retains exact clock/rooms/departure and eight linked originals",
+      "pass": true
+    },
+    {
+      "case": "Exact failed finish-write recovery",
+      "name": "Retry local save writes exact original candidate once without recomputing timestamp",
+      "pass": true,
+      "evidence": {
+        "candidate_writes": 2,
+        "endedAt": "2026-12-05T10:56:20.544Z",
+        "candidate_sha256": "c952af622ecffe5557d95bb617c2da39c89b55393d94e1a07e2c6f03e4613f98"
+      }
+    },
+    {
+      "case": "Exact failed finish-write recovery",
+      "name": "Recovered finish leaves original IndexedDB metadata and Blobs unchanged",
+      "pass": true
+    },
+    {
+      "case": "Exact failed finish-write recovery",
+      "name": "Recovered immutable summary reload is exact and still honest about notification",
+      "pass": true
+    },
+    {
+      "case": "Cross-case safety",
+      "name": "No browser runtime errors",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "case": "Cross-case safety",
+      "name": "No browser console errors",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "case": "Cross-case safety",
+      "name": "No external app requests or blocked attempts",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "case": "Cross-case safety",
+      "name": "No live/provider requests or blocked attempts",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "case": "Cross-case safety",
+      "name": "No HTTP asset errors",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "case": "Cross-case safety",
+      "name": "No failed app requests",
+      "pass": true,
+      "evidence": []
+    },
+    {
+      "case": "Build integrity",
+      "name": "Existing production dist unchanged byte-for-byte",
+      "pass": true
+    }
+  ],
+  "runtime_errors": [],
+  "console_errors": [],
+  "external_requests": [],
+  "provider_requests": [],
+  "http_errors": [],
+  "request_failures": [],
+  "harness_errors": [],
+  "cleanup": {
+    "owned_server_stopped": true,
+    "temporary_directory_removed": true,
+    "fresh_contexts_closed": 4,
+    "browser_closed": true
+  },
+  "build_hashes_before": {
+    "assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2": "a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49",
+    "assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+    "assets/index-Ce_qQmZl.js": "6b23d4c06176e7231c673a56310b277c25825359b03f57e1a2f04916321fd9a5",
+    "assets/index-D5ZwpsDP.css": "a6b1fa6f36097225c2af9b089ddb26f2d64dae03248fd228a2b90d0e6e89128e",
+    "clean/assets/LICENSES.txt": "24e3906fe0307d09233dafec4f78372d0ea71564ddbde678e1303f0ab001c5aa",
+    "clean/assets/cedar-house.webp": "5d0092122db55d750c9c5154e6f3224e642a74959b3a028291e3058e074d5dea",
+    "clean/assets/icons/apple-touch-icon.png": "0cd42afe5549daaf9b18d1cb7e6bcd5309fa2e89765a73abc06e3d48468ebfa9",
+    "clean/assets/icons/icon-192.png": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381",
+    "clean/assets/icons/icon-512.png": "42696fe4ff77bfea7f79b8a5c836413175a678d2e44822dfe1a388df435b040d",
+    "clean/assets/icons/icon-maskable-512.png": "2ddacd919dd062cb04efecd3cc75b71c397a1926df1f8bc3f93ecaba975ab264",
+    "clean/assets/parkview-suite.webp": "3f932604a64f62dbf12ea388b36dfe05e85ef1427f0764e25b2efff3b8d431df",
+    "clean/assets/royalclean-app-icon.webp": "2e41a92e5f575e2c7c4a7946415ea7bb33c6ede09c2dfc56be10d50f3c513b62",
+    "clean/assets/royalclean-icon.svg": "453dde9f9b50131a974e81fe30ba452191d6706a135c66b99dd399b6beb3b655",
+    "clean/assets/royalclean-mark.svg": "b94345a3c1b8f6174ba95536299b67e922c5fcd45e1302c966e3f8bbb0c1d16f",
+    "clean/assets/royalclean-wordmark.webp": "759956c6ed1571516c509944553bcd1262d4aa21f1afa93dcb8d4f31f8b105f9",
+    "clean/assets/seton-social/bathroom.webp": "a398327a30d14fe2c7a53303233e5959d8a6b3ac93c9ddb3c20e33a3799d8f62",
+    "clean/assets/seton-social/bedroom-2.webp": "f910491c843a76936d8959af9c3e051d6bb134ddeb626e7a79c675c1583712d3",
+    "clean/assets/seton-social/exterior.webp": "149db125e2711c81b7bc257f79e1831b140788e665308232b05263db0e531f12",
+    "clean/assets/seton-social/kitchen.webp": "9bb88b8c9675cb714fed34d062188b6da13ffb2a00dfbfd5a07a119061a45603",
+    "clean/assets/seton-social/living-room.webp": "37f98baf914eb8d903efd79018e3ef5cd8c4039739880ea23c0da6df0d5ee56e",
+    "clean/assets/seton-social/primary-bedroom.webp": "0e45422548367d4123c07ddd6a6f8379d542b203dd76777540b1c894eeaee042",
+    "clean/assets/seton-social/refrigerator.webp": "cc04edca2545663fdbf2e19b828a685bc5ac4037ef8cb2f1aeabb4c6359197f3",
+    "clean/assets/seton-social/welcome-tray.webp": "e2faa4741983e5b97d0686fecf061b515491d69534e1aab7824e86a3def084ff",
+    "clean/assets/willow-loft.webp": "89b1a75e9ff2139c1ecb2f93e23f1cd82c5282ee388212b3e5295acbc473ab33",
+    "clean/manifest.webmanifest": "c582892ec267a1f8cea4fb9d8fa6b22980398081c0f727e8c5d58e76b7d628f1",
+    "clean/sw.js": "1ef6034552b4c13d1be4dadae52a97442ff8f0d13781e4f67ae95ef07fad8a18",
+    "index.html": "a6550866ed2919f3d05a9c851aad482f14dab34a4658529a76e2fc993863334e",
+    "manus-routes.json": "d2f66fc112ac9eb86a8e5886a2572273407064774e8af6bde7de5b3e1bb811f2"
+  },
+  "fixture_png_sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381",
+  "fixture_generation": "AST-extracted GENERATOR and make_fixtures strictly compile real factories to owned /tmp only; same compiled turnover factory creates zero-departure/missing-count initial variants; no-clock variant omits only clock key.",
+  "owned_server_pid": 53824,
+  "browser": "Headless Chromium 156.0.8078.4",
+  "build_hashes_after": {
+    "assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2": "a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49",
+    "assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+    "assets/index-Ce_qQmZl.js": "6b23d4c06176e7231c673a56310b277c25825359b03f57e1a2f04916321fd9a5",
+    "assets/index-D5ZwpsDP.css": "a6b1fa6f36097225c2af9b089ddb26f2d64dae03248fd228a2b90d0e6e89128e",
+    "clean/assets/LICENSES.txt": "24e3906fe0307d09233dafec4f78372d0ea71564ddbde678e1303f0ab001c5aa",
+    "clean/assets/cedar-house.webp": "5d0092122db55d750c9c5154e6f3224e642a74959b3a028291e3058e074d5dea",
+    "clean/assets/icons/apple-touch-icon.png": "0cd42afe5549daaf9b18d1cb7e6bcd5309fa2e89765a73abc06e3d48468ebfa9",
+    "clean/assets/icons/icon-192.png": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381",
+    "clean/assets/icons/icon-512.png": "42696fe4ff77bfea7f79b8a5c836413175a678d2e44822dfe1a388df435b040d",
+    "clean/assets/icons/icon-maskable-512.png": "2ddacd919dd062cb04efecd3cc75b71c397a1926df1f8bc3f93ecaba975ab264",
+    "clean/assets/parkview-suite.webp": "3f932604a64f62dbf12ea388b36dfe05e85ef1427f0764e25b2efff3b8d431df",
+    "clean/assets/royalclean-app-icon.webp": "2e41a92e5f575e2c7c4a7946415ea7bb33c6ede09c2dfc56be10d50f3c513b62",
+    "clean/assets/royalclean-icon.svg": "453dde9f9b50131a974e81fe30ba452191d6706a135c66b99dd399b6beb3b655",
+    "clean/assets/royalclean-mark.svg": "b94345a3c1b8f6174ba95536299b67e922c5fcd45e1302c966e3f8bbb0c1d16f",
+    "clean/assets/royalclean-wordmark.webp": "759956c6ed1571516c509944553bcd1262d4aa21f1afa93dcb8d4f31f8b105f9",
+    "clean/assets/seton-social/bathroom.webp": "a398327a30d14fe2c7a53303233e5959d8a6b3ac93c9ddb3c20e33a3799d8f62",
+    "clean/assets/seton-social/bedroom-2.webp": "f910491c843a76936d8959af9c3e051d6bb134ddeb626e7a79c675c1583712d3",
+    "clean/assets/seton-social/exterior.webp": "149db125e2711c81b7bc257f79e1831b140788e665308232b05263db0e531f12",
+    "clean/assets/seton-social/kitchen.webp": "9bb88b8c9675cb714fed34d062188b6da13ffb2a00dfbfd5a07a119061a45603",
+    "clean/assets/seton-social/living-room.webp": "37f98baf914eb8d903efd79018e3ef5cd8c4039739880ea23c0da6df0d5ee56e",
+    "clean/assets/seton-social/primary-bedroom.webp": "0e45422548367d4123c07ddd6a6f8379d542b203dd76777540b1c894eeaee042",
+    "clean/assets/seton-social/refrigerator.webp": "cc04edca2545663fdbf2e19b828a685bc5ac4037ef8cb2f1aeabb4c6359197f3",
+    "clean/assets/seton-social/welcome-tray.webp": "e2faa4741983e5b97d0686fecf061b515491d69534e1aab7824e86a3def084ff",
+    "clean/assets/willow-loft.webp": "89b1a75e9ff2139c1ecb2f93e23f1cd82c5282ee388212b3e5295acbc473ab33",
+    "clean/manifest.webmanifest": "c582892ec267a1f8cea4fb9d8fa6b22980398081c0f727e8c5d58e76b7d628f1",
+    "clean/sw.js": "1ef6034552b4c13d1be4dadae52a97442ff8f0d13781e4f67ae95ef07fad8a18",
+    "index.html": "a6550866ed2919f3d05a9c851aad482f14dab34a4658529a76e2fc993863334e",
+    "manus-routes.json": "d2f66fc112ac9eb86a8e5886a2572273407064774e8af6bde7de5b3e1bb811f2"
+  },
+  "duration_seconds": 19.98,
+  "checks_passed": 46,
+  "checks_total": 46,
+  "cases_passed": 4,
+  "cases_total": 4,
+  "pass": true
+}
