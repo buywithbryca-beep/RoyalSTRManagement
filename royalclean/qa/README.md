@@ -1,5 +1,13 @@
 # RoyalClean verification — December 5, 2026
 
+## Actual existing manager read check
+
+The user signed in on December 5. Real read verification at approximately 12:35–12:44 UTC loaded the six native sections, selected table/count contracts, existing imported Hospitable reservations, roster, properties/configuration and saved test reports. One report loaded eleven actual stored evidence photographs and eight current references as decoded Blob images; its full size viewer and print readiness gate worked. Normal session reload reauthorized successfully. These observations supersede the manager sign in/no real business read blocker below, but are not a rerun of the fictional 66/11 checks or full cleaner/policy/turnover acceptance.
+
+A second historical test report's associated storage read remained explicitly failed after one retry, with an HTTP 400 response observed; full evidence printing stayed disabled while references loaded. Cause and actual receipt binary access remain unresolved. No business writes, uploads, QC decisions, migrations, sync, notifications or publication occurred. No private rows/photos/screenshots/credentials are in this repository. See [`ops-integration/live-read-verification.md`](ops-integration/live-read-verification.md) for exact scope and retained limitations.
+
+After the final authored manager-copy cleanup, affected checks again passed 122 manager tests, 80 integration tests, TypeScript/build and 66 fully intercepted assembled OPS checks at 375/1440px with empty runtime/unexpected-provider errors. Safe logs/results are under `ops-integration/read-verified-copy/`; the original `ops-integration/browser-results.json` is preserved. Only the output destination was changed for this fresh fixture run. No new full practice, StrictMode or physical phone pass is claimed.
+
 ## Existing OPS manager read integration, December 5
 
 The supplied actual OPS source and protected existing URL/publishable key are resolved. The explicit `/clean/ops` manager entry and six mapped native read views are implemented; Practice Mode remains network isolated. Current suites pass **80 integration tests** (15 auth, 49 native gateway, 16 offline config), **122 manager tests**, and **176 cleaner/sample tests** (the original 168 cleaner services plus eight supplied-sample checks). Counts are separate; the 16 config tests are not counted again. TypeScript/build and exact final artifact evidence are recorded in `ops-integration/final-report.json`.

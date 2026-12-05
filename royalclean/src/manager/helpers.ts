@@ -71,20 +71,20 @@ export function isManagerLate(job: ManagerJob, now: number): boolean {
 export function managerVerificationLabel(value: string | null | undefined): string {
   const labels: Record<string, string> = {
     not_checked: "Not checked", verified: "Verified by OPS", failed: "Verification failed",
-    manual_pending: "Manual check-in pending review", manual_approved: "Manually approved · not GPS verification",
-    manual_rejected: "Manual check-in rejected",
+    manual_pending: "Manual check in pending review", manual_approved: "Manually approved · not GPS verification",
+    manual_rejected: "Manual check in rejected",
   };
   return value ? labels[value] || `OPS verification: ${value}` : "Not recorded";
 }
 export function managerAttendanceLabel(job: ManagerJob): string {
   if (!job.native) return job.attendance ? job.attendance.endedAt ? "Clocked out · unverified" : "Clocked in · unverified" : "Not recorded";
   const test = job.native.isTest ? "Test work · verification bypass is not physical attendance proof · " : "";
-  return `${test}Check-in: ${managerVerificationLabel(job.native.checkinVerification)} · Check-out: ${managerVerificationLabel(job.native.checkoutVerification)}`;
+  return `${test}Check in: ${managerVerificationLabel(job.native.checkinVerification)} · Check out: ${managerVerificationLabel(job.native.checkoutVerification)}`;
 }
 export function managerReadinessLabel(job: ManagerJob): string {
   if (!job.native) return "Unknown";
   const labels = { unknown: "Not recorded", guest_ready: "Guest ready", guest_ready_minor: "Guest ready with minor issues", not_guest_ready: "Not guest ready" };
-  return `${labels[job.readiness] || "Not recorded"} · cleaner-declared, not manager-certified`;
+  return `${labels[job.readiness] || "Not recorded"} · declared by the cleaner, not certified by a manager`;
 }
 export function managerStatusMatches(job: ManagerJob, status: string): boolean {
   if (!status) return true;

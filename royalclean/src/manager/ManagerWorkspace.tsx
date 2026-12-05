@@ -739,7 +739,7 @@ function HomeView({
               <Empty>No saved attendance or completion events. This feed does not send alerts.</Empty>
             )}
           </Panel>
-          {snapshot.mode === "ops" && snapshot.journal && <Panel title="Caller journal" subtitle="Existing my_journal records visible to this caller · not exhaustive cross-product or QC history">
+          {snapshot.mode === "ops" && snapshot.journal && <Panel title="Caller journal" subtitle="Existing my_journal records visible to this caller · not an exhaustive record across products or of QC history">
             {snapshot.journal.length ? <ul className="manager-record-list">{snapshot.journal.map((entry, index) => <li key={`${entry.at}/${index}`}><ClipboardTextIcon size={19} /><div><strong>{entry.title}</strong><p>{entry.body}</p><p>{formatManagerTime(entry.at, deviceZone(), true)} · {entry.kind}</p></div></li>)}</ul> : <Empty>No caller journal entries in this read.</Empty>}
           </Panel>}
           <div className="manager-observation-counts">
@@ -1311,7 +1311,7 @@ function CalendarView({
         <InfoIcon size={20} />
         <div>
           <strong>{live ? "OPS calendar · read only here" : "Live Hospitable schedule not connected"}</strong>
-          <p>{live ? "Assignments are disabled: admin_offer_job has no safe retry or expected-revision concurrency contract. Manual job save + offer is non-atomic and has no request-ID deduplication. Reschedule and cancellation have no safe expected-revision contract. Use the existing OPS calendar for edits; separate-site sign in may be needed. The public origin is verified, not authenticated deployment/schema parity. Reservations remain owned by existing Hospitable ingestion." : "Reservation changes and cancellations are not imported here. Live integration is blocked until the existing OPS source, public key and approved test identities are available. No import or sync is simulated."}</p>
+          <p>{live ? "Assignments are disabled: admin_offer_job has no safe retry or expected revision concurrency contract. Manual job save + offer is not atomic and has no request ID deduplication. Reschedule and cancellation have no safe expected revision contract. Use the existing OPS calendar for edits; sign in at a separate site may be needed. The public origin is verified, not authenticated deployment/schema parity. Reservations remain owned by existing Hospitable ingestion." : "Reservation changes and cancellations are not imported here. Live integration is blocked until the existing OPS source, public key and approved test identities are available. No import or sync is simulated."}</p>
         </div>
       </div>
       <Filters
@@ -1757,7 +1757,7 @@ function PropertyConfiguration({ property, navigate, sourceMode }: { property: M
               ? "Hero photograph saved on this device · not uploaded to OPS"
               : "User supplied sample or stock hero · not a verified property photograph"}
           </p>
-          <p>{live ? "Existing OPS property · no inferred rs_* property-intelligence bridge. Edits reuse existing OPS administration; separate-site sign in may be needed. Public origin verification is not authenticated deployment/schema parity." : "Fictional practice property · not verified RoyalSTR property records"}</p>
+          <p>{live ? "Existing OPS property · no inferred rs_* property intelligence bridge. Edits reuse existing OPS administration; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity." : "Fictional practice property · not verified RoyalSTR property records"}</p>
         </div>
       </div>
       {!configurationAvailable ? (
@@ -1868,7 +1868,7 @@ function HomesView({ snapshot, navigate }: { snapshot: ManagerSnapshot; navigate
       </div>
       {!snapshot.properties.length && <Empty>{snapshot.mode === "ops" ? "No OPS properties available in this read." : "No practice properties available."}</Empty>}
       <p className="manager-context-note">
-        {snapshot.mode === "ops" ? "OPS stored files may be compressed. Current references can be replaced; no pristine-original or immutable-version guarantee exists. Property edits reuse existing OPS administration; separate-site sign in may be needed. Public origin verification is not authenticated deployment/schema parity." : "Saved hero and reference photographs stay on this device. Bundled samples and stock fallbacks are illustrative only. Seton Social photo controls remain in the existing management screen."}
+        {snapshot.mode === "ops" ? "OPS stored files may be compressed. Current references can be replaced; no pristine original or immutable version guarantee exists. Property edits reuse existing OPS administration; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity." : "Saved hero and reference photographs stay on this device. Bundled samples and stock fallbacks are illustrative only. Seton Social photo controls remain in the existing management screen."}
       </p>
     </>
   );
@@ -1904,13 +1904,13 @@ function QualityView({
         <div>
           <strong>{snapshot.mode === "ops" ? "Native QC status · review actions unsupported here" : "Practice review only"}</strong>
           <p>
-            {snapshot.mode === "ops" ? "Existing OPS approval updates status only: no durable review note, expected revision or submission identity is accepted. No atomic correction decision + reason + room reopening + notification contract preserves originals. Current submissions and stored files are mutable; immutable first-submission history is unavailable. Use existing OPS administration for edits." : "Attendance is unverified, submissions and review decisions are local, and readiness remains unknown. Requesting changes does not notify a cleaner or enable a correction journey."}
+            {snapshot.mode === "ops" ? "Existing OPS approval updates status only: no durable review note, expected revision or submission identity is accepted. No atomic correction decision + reason + room reopening + notification contract preserves originals. Current submissions and stored files are mutable; immutable history of the first submission is unavailable. Use existing OPS administration for edits." : "Attendance is unverified, submissions and review decisions are local, and readiness remains unknown. Requesting changes does not notify a cleaner or enable a correction journey."}
           </p>
         </div>
       </div>
       <Filters filters={filters} setFilters={setFilters} snapshot={snapshot} dates={false} />
       <p className="manager-context-note">
-        {snapshot.mode === "ops" ? `All current submitted dates · ${jobs.length} matching current-submission or native QC jobs. Open a job to inspect current stored media, section snapshots, observations and native status.` : `All completion dates · ${jobs.length} matching saved submission${jobs.length === 1 ? "" : "s"}. Open a job to inspect its photographs, checklists, observations and review history.`}
+        {snapshot.mode === "ops" ? `All current submitted dates · ${jobs.length} matching current submission or native QC jobs. Open a job to inspect current stored media, section snapshots, observations and native status.` : `All completion dates · ${jobs.length} matching saved submission${jobs.length === 1 ? "" : "s"}. Open a job to inspect its photographs, checklists, observations and review history.`}
       </p>
       {jobs.length ? (
         <div className="manager-quality-list">
@@ -2006,7 +2006,7 @@ function exportCsv(jobs: ManagerJob[], snapshot: ManagerSnapshot, now: number) {
     job.issues.length,
     job.purchases.length,
     job.purchases.reduce((count, purchase) => count + purchase.photoIds.length, 0),
-    ...(snapshot.mode === "ops" ? [job.native?.checkinVerification || "Not recorded", job.native?.checkoutVerification || "Not recorded", job.native?.isTest ? "Yes" : "No", job.native?.offerStatus || "Not recorded", job.native?.paidAt || "Not recorded", "Current submitted_at; mutable stored media may be compressed; no immutable-first-submission guarantee"] : []),
+    ...(snapshot.mode === "ops" ? [job.native?.checkinVerification || "Not recorded", job.native?.checkoutVerification || "Not recorded", job.native?.isTest ? "Yes" : "No", job.native?.offerStatus || "Not recorded", job.native?.paidAt || "Not recorded", "Current submitted_at; mutable stored media may be compressed; no guarantee of an immutable first submission"] : []),
   ]);
   const content =
     "\uFEFF" + [columns, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -2075,7 +2075,7 @@ function ReportsView({
         Last successful read {formatManagerTime(snapshot.fetchedAt, deviceZone(), true)}.
       </p>
       <p className="manager-context-note">
-        {snapshot.mode === "ops" ? "Submission date is the current OPS submitted_at, not immutable first-submit history, clock out or QC approval." : "Completion date is the first saved final submission, not clock out or QC approval."} Date boundaries apply in each property’s time zone. Range: {filters.from || "All earlier dates"} to{" "}
+        {snapshot.mode === "ops" ? "Submission date is the current OPS submitted_at, not immutable history of the first submission, clock out or QC approval." : "Completion date is the first saved final submission, not clock out or QC approval."} Date boundaries apply in each property’s time zone. Range: {filters.from || "All earlier dates"} to{" "}
         {filters.to || "All later dates"}. {jobs.length} matching distinct submitted job
         {jobs.length === 1 ? "" : "s"}.
       </p>
@@ -2614,7 +2614,7 @@ export function ManagerWorkspace({
           <div className="manager-freshness">
             <span>
               {snapshot
-                ? `Last successful read ${formatManagerTime(snapshot.fetchedAt, deviceZone(), true)} · ${live ? "authenticated OPS read · not an atomic all-table snapshot" : "no authenticated OPS manager access"}`
+                ? `Last successful read ${formatManagerTime(snapshot.fetchedAt, deviceZone(), true)} · ${live ? "authenticated OPS read · not an atomic snapshot of all tables" : "no authenticated OPS manager access"}`
                 : live ? "No successful OPS read yet · active admin authorization required" : "No successful read yet · no authenticated OPS manager access"}
             </span>
             <span>
@@ -2637,7 +2637,7 @@ export function ManagerWorkspace({
               <WarningCircleIcon size={20} />
               <div>
                 <strong>{live ? "Showing previously read OPS records · may be stale" : "Showing previously read practice records · may be stale"}</strong>
-                <p>{readError} {live ? "This is an in-memory stale read, not persisted business data. OPS edits remain unsupported here." : "Schedule edits are paused until a successful refresh."}</p>
+                <p>{readError} {live ? "This stale read is held only in memory, not persisted business data. OPS edits remain unsupported here." : "Schedule edits are paused until a successful refresh."}</p>
               </div>
               <button
                 type="button"

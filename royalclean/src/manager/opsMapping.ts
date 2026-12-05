@@ -3,15 +3,15 @@ import { OpsReadError, privatePath, readFailure } from './opsReadTypes';
 import type { OpsMediaPointer, OpsRow, OpsRows } from './opsReadTypes';
 
 export const OPS_MAPPING_WARNINGS = [
-  'Read projection of inspected OPS main e5bc5b0; deployed parity has not been verified. Reads are paginated but are not one atomic database snapshot; revision values are freshness labels, not write-conflict tokens.',
+  'Read projection of inspected OPS main e5bc5b0; deployed parity has not been verified. Reads are paginated but are not one atomic database snapshot; revision values are freshness labels, not write conflict tokens.',
   'Read only: assignment, manual creation, scheduling, cancellation and QC decisions are unsupported. No sync, notification, payment or Google Sheets writes are performed.',
-  'Readiness is cleaner-declared, not manager-certified. Verified check in on seed/test work is not GPS attendance; manual approval is also not GPS verification.',
-  'submitted_at is the CURRENT submission timestamp, exposed in firstSubmittedAt for interface compatibility. submission.id is the job identity, not a native submission row. There is no immutable first submission, submission revision or full QC note history; review is a current native-status projection without a QC note, review timestamps are unknown and reviewHistory is empty.',
+  'Readiness is declared by the cleaner, not certified by a manager. Verified check in on seed/test work is not GPS attendance; manual approval is also not GPS verification.',
+  'submitted_at is the CURRENT submission timestamp, exposed in firstSubmittedAt for interface compatibility. submission.id is the job identity, not a native submission row. There is no immutable history of the first submission, submission revision or full QC note history; review is a projection of current native status without a QC note, review timestamps are unknown and reviewHistory is empty.',
   'OPS stores/compresses media, not immutable camera originals. Evidence counts count associated metadata, not verified downloaded files. Hero and reference URLs are expiring private access to CURRENT mutable configuration, never permanent URLs.',
   'Fees and receipt totals use the OPS CAD display convention; no currency column is recorded. feeMinor is the raw job fee, not historical hourly wages, additional charges or total pay. No historical wages are calculated from current profile rates.',
-  'Supply counts retain their recorded name/par and may have been replaced in OPS. Inventory unit, notes and per item evidence links are not native; purchase quantities and post-purchase quantities are unknown (null). Unlinked issues/supply runs cannot be represented as job records here.',
-  'Section progress counts completed sections (including native not-applicable). needs_attention is displayed as in_progress; mandatory/gallery/photo requirements and completion/reopen timestamps exceed this room interface. Only native check items become checks. Before you leave checks remain real job sections; there is no invented final check configuration.',
-  'Issue urgency is normalized: low/needs_attention to routine, before_next_guest/critical to urgent. Safety acknowledgement is unknown. Notifications are caller only recorded rows, not delivery receipts. Unsectioned evidence uses the job key; inventory photos have no supply-item foreign key.',
+  'Supply counts retain their recorded name/par and may have been replaced in OPS. Inventory unit, notes and evidence links for each item are not native; purchase quantities and quantities after purchase are unknown (null). Unlinked issues/supply runs cannot be represented as job records here.',
+  'Section progress counts completed sections (including native not applicable). needs_attention is displayed as in_progress; mandatory/gallery/photo requirements and completion/reopen timestamps exceed this room interface. Only native check items become checks. Before you leave checks remain real job sections; there is no invented final check configuration.',
+  'Issue urgency is normalized: low/needs_attention to routine, before_next_guest/critical to urgent. Safety acknowledgement is unknown. Notifications are caller only recorded rows, not delivery receipts. Unsectioned evidence uses the job key; inventory photos have no foreign key to a supply item.',
 ] as const;
 
 export function majorToMinor(value: string | number | null): number | null {
@@ -116,7 +116,7 @@ export function opsMediaForJob(graph: OpsGraph, jobId: string): OpsMediaPointer[
       key: photo.issue_id ?? sectionId ?? jobId, bucket: 'job-photos', path: privatePath(photo.storage_path, jobId), caption: photo.caption ?? '', createdAt: photo.uploaded_at });
   }
   for (const run of graph.runs.get(jobId) ?? []) for (const [label, path] of [['item', run.item_photo_path], ['receipt', run.receipt_photo_path]]) {
-    result.push({ id: `${run.id}:${label}`, jobId, scope: 'purchase', key: run.id, bucket: 'receipts', path: privatePath(path, run.cleaner_id), caption: `${label === 'item' ? 'Purchased items' : 'Receipt'} — OPS stored media`, createdAt: run.created_at });
+    result.push({ id: `${run.id}:${label}`, jobId, scope: 'purchase', key: run.id, bucket: 'receipts', path: privatePath(path, run.cleaner_id), caption: `${label === 'item' ? 'Purchased items' : 'Receipt'} · OPS stored media`, createdAt: run.created_at });
   }
   const property = graph.properties.get(job.property_id)!;
   if (property.photo_path) result.push({ id: `${property.id}:hero`, jobId, scope: 'hero', key: property.id, bucket: 'reference-photos', path: privatePath(property.photo_path, property.id), caption: 'Current OPS property hero (mutable configuration)', createdAt: '' });

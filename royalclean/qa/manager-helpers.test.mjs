@@ -96,8 +96,8 @@ test('manual pending and rejected verification remain distinct', () => {
   assert.match(h.managerVerificationLabel('manual_rejected'), /rejected/);
 });
 test('test verification bypass never proves physical attendance', () => assert.match(h.managerAttendanceLabel(nativeJob('in_progress', {isTest:true,checkinVerification:'verified'})), /Test work.*not physical attendance proof.*Verified by OPS/));
-test('native attendance exposes separate check-in and checkout verification', () => assert.match(h.managerAttendanceLabel(nativeJob('awaiting_qc', {checkinVerification:'verified',checkoutVerification:'failed'})), /Check-in: Verified by OPS.*Check-out: Verification failed/));
-test('native readiness remains cleaner-declared, not manager-certified', () => assert.match(h.managerReadinessLabel({...nativeJob('approved'),readiness:'guest_ready'}), /Guest ready.*cleaner-declared, not manager-certified/));
+test('native attendance exposes separate check in and checkout verification', () => assert.match(h.managerAttendanceLabel(nativeJob('awaiting_qc', {checkinVerification:'verified',checkoutVerification:'failed'})), /Check in: Verified by OPS.*Check out: Verification failed/));
+test('native readiness remains declared by the cleaner, not certified by a manager', () => assert.match(h.managerReadinessLabel({...nativeJob('approved'),readiness:'guest_ready'}), /Guest ready.*declared by the cleaner, not certified by a manager/));
 test('unrecorded native readiness stays unknown, not ready', () => assert.match(h.managerReadinessLabel(nativeJob()), /^Not recorded/));
 test('native pending filter follows awaiting_qc even without a submitted timestamp', () => {
   const jobs = [nativeJob('awaiting_qc'), {...nativeJob('corrections_required'),id:'correction',submission:{firstSubmittedAt:base.scheduledStartAt},review:{status:'pending'}}];
@@ -154,7 +154,7 @@ test('existing manager live sections render truthful read-only markup and verifi
     const home = render(views.HomeView,common);
     assert.match(home,/Caller journal/); assert.match(home,/recorded only/); assert.doesNotMatch(home,/\/jobs\/null|\/jobs\/undefined/);
     const calendar = render(views.CalendarView,common);
-    assert.match(calendar,/admin_offer_job/); assert.match(calendar,/non-atomic/); assert.match(calendar,/Paired turnover job/); assert.match(calendar,/https:\/\/royalstr-ops.netlify.app\/admin\/calendar/);
+    assert.match(calendar,/admin_offer_job/); assert.match(calendar,/not atomic/); assert.match(calendar,/Paired turnover job/); assert.match(calendar,/https:\/\/royalstr-ops.netlify.app\/admin\/calendar/);
     assert.doesNotMatch(calendar,/Manual practice clean|Edit practice schedule|practice jobs/);
     const homes = render(views.HomesView,common);
     assert.match(homes,/OPS stored property media/); assert.match(homes,/Add or manage homes in existing OPS/); assert.doesNotMatch(homes,/FICTIONAL PRACTICE PROPERTY|src="https:\/\/invalid.example/);
