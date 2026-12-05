@@ -59,6 +59,19 @@ const CALGARY_SHARE_PAGES: Record<string, CalgaryShareMetadata> = {
       "A spacious three bedroom furnished Copperfield townhome near South Health Campus.",
     image: COPPERFIELD_SOCIAL_IMAGE,
   },
+  "/copperfield-guest-guide": {
+    title: "Copperfield Welcome Guide | RoyalSTR",
+    description:
+      "Your welcome guide for the Copperfield Townhome in Southeast Calgary: check in, parking, house rules and the neighbourhood.",
+    url: "https://premiumstays.vip/copperfield-guest-guide",
+    ogTitle: "Copperfield Welcome Guide | RoyalSTR",
+    ogDescription:
+      "Everything for your stay at the Copperfield Townhome near South Health Campus, in one place.",
+    twitterTitle: "Copperfield Welcome Guide | RoyalSTR",
+    twitterDescription:
+      "Everything for your stay at the Copperfield Townhome, in one place.",
+    image: COPPERFIELD_SOCIAL_IMAGE,
+  },
   "/investment-overview": {
     title: "Arbour Lake Investment Overview | RoyalSTR",
     description:
@@ -246,7 +259,11 @@ function vitePluginStaticCalgarySharing(): Plugin {
             ? setonSampleHtml(staticNonindexedGuideHtml(baseHtml), route)
             : route === "/sample-guest-guide"
               ? staticSampleGuideHtml(baseHtml)
-              : staticNonindexedGuideHtml(baseHtml),
+              : route === "/copperfield-guest-guide"
+                ? staticNonindexedGuideHtml(
+                    staticCalgaryHtml(baseHtml, CALGARY_SHARE_PAGES[route])
+                  )
+                : staticNonindexedGuideHtml(baseHtml),
           "utf8"
         );
       });
