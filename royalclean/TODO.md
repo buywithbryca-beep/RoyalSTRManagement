@@ -142,3 +142,7 @@ Latest requirements in `CLEANER_CHECK_IN_REQUIREMENTS.md` supersede historical o
 * [ ] Private cleaner/manager-only coordinates, no public/owner/analytics leaks; appropriate existing retention/deletion, no tamper-proof claims. Test granted/denied/revoked/outside/poor/stale/no-job/unauthorized/short-full-hold/duplicate/map/notification/persistence/offline/clock-out; separate real phone from simulated. Reuse RoyalSTR OPS attendance/auth/properties without a parallel database or unrelated scope.
 
 * [x] Deliver the frontend/read portion: focused practice entry and active-session resume, one-second hold/accessibility and mandatory fresh arrival/departure capture, fail-closed permission recovery, original-work/exact-finish retry preservation, active-cleaner native assigned-job read entry, and private recorded maps for cleaner/manager. This covers frontend/read behavior only, not the open native server/notification/exception/timer/retention or physical-phone clauses above. Native check-in/Continue remain disabled rather than falsely verified. Exact evidence is indexed in `qa/time-clock/README.md`.
+
+## December 5 matching room icons
+
+* [x] Replace the repeated house icon on room tiles with recognizable room-specific Phosphor duotone icons. Keep room names, size/color/layout, completion indicators, navigation, saved work and existing backend unchanged. Apply consistently to actual practice room tiles and the illustrative room preview.

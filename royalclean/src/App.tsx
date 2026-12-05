@@ -36,6 +36,7 @@ import {
 } from "./services/practiceClock";
 import type { PracticeLocation } from "./services/practiceClock";
 import { PracticeRooms } from "./components/PracticeRooms";
+import { RoomIcon } from "./components/RoomIcon";
 import { createPracticeRooms } from "./services/practiceRooms";
 import type { PracticeRoomState } from "./services/practiceRooms";
 import { getPracticeRooms } from "./services/practiceRoomConfig";
@@ -1585,7 +1586,7 @@ function SectionPreview({ section }: { section: (typeof sections)[number] }) {
                 className={`room-tile ${i < 3 ? "sample-done" : ""}`}
                 key={room}
               >
-                <HouseIcon size={25} weight="duotone" />
+                <RoomIcon roomName={room} size={25} />
                 <strong>{room}</strong>
                 <span>
                   {i < 3 ? "Done" : i === 3 ? "In Progress" : "Not Started"}

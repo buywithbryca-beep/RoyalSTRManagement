@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
-  HouseIcon,
   ImageIcon,
   InfoIcon,
   SquaresFourIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { PracticePhotos } from "./PracticePhotos";
+import { RoomIcon } from "./RoomIcon";
 import { getPracticeRooms } from "../services/practiceRoomConfig";
 import type { PracticeRoomConfig } from "../services/practiceRoomConfig";
 import { PRACTICE_ROOM_NOTE_LIMIT } from "../services/practiceRooms";
@@ -155,7 +155,7 @@ export function PracticeRooms(props: Props) {
               onClick={() => props.navigate(`/clean/job/rooms/${room.id}`)}
               aria-label={`${room.name}, ${statusLabels[state.status]}`}
             >
-              <HouseIcon size={27} weight="duotone" />
+              <RoomIcon roomName={room.name} size={27} />
               <strong>{room.name}</strong>
               <span>{statusLabels[state.status]}</span>
               {state.status === "done" && (
