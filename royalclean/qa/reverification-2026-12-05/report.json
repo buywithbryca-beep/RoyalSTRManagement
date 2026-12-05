@@ -1,0 +1,619 @@
+{
+  "title": "RoyalClean bounded local QA reverification \u2014 December 5, 2026",
+  "requested_execution_date": "2026-12-05",
+  "report_generated_at_utc": "2026-12-05T07:42:15.258287+00:00",
+  "execution_started_at_utc": "2026-12-05T07:39:13.682657+00:00",
+  "execution_completed_at_utc": "2026-12-05T07:41:03.972090+00:00",
+  "execution_completed_at_request_offset": "2026-12-05T01:41:03.972090-06:00",
+  "result": "PASS: all five authorized commands completed with exit code 0; all fresh recorded tests/checks passed. No failure or flaky assumption encountered.",
+  "scope": "Fictional, device-local practice app; production bundle served only from loopback. Own headless Python Playwright Chromium, no owner/MCP browser, no live/external backend requests, provider calls, credential use, source upload, Git writes, application edits, or existing test-script edits.",
+  "commands": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "npm",
+        "run",
+        "check"
+      ],
+      "command": "npm run check",
+      "started_at": "2026-12-05T07:39:13.840882+00:00",
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/typecheck.log",
+      "exit_code": 0,
+      "finished_at": "2026-12-05T07:39:21.147332+00:00",
+      "duration_seconds": 7.306,
+      "log_sha256": "c8cafcbadc99242b4d689a6a8cc94c36bf3399454c8b545ac4fe3f482eeddc25"
+    },
+    {
+      "name": "services",
+      "argv": [
+        "node",
+        "--test",
+        "qa/practice-clock.test.mjs",
+        "qa/practice-rooms.test.mjs",
+        "qa/practice-turnover.test.mjs"
+      ],
+      "command": "node --test qa/practice-clock.test.mjs qa/practice-rooms.test.mjs qa/practice-turnover.test.mjs",
+      "started_at": "2026-12-05T07:39:21.147757+00:00",
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/services.tap",
+      "exit_code": 0,
+      "finished_at": "2026-12-05T07:39:29.414378+00:00",
+      "duration_seconds": 8.266,
+      "log_sha256": "fd8cb2f4a7edbba03d47eed0325b89a0c1ed2cacf6e67d00f195d35258e2645a"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "command": "npm run build",
+      "started_at": "2026-12-05T07:39:29.417157+00:00",
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/build.log",
+      "exit_code": 0,
+      "finished_at": "2026-12-05T07:39:42.223708+00:00",
+      "duration_seconds": 12.806,
+      "log_sha256": "c35b753e63448c877b7438949001518490b7310d9fbb5b57d4984bb939884137"
+    },
+    {
+      "name": "journey",
+      "argv": [
+        "python3",
+        "qa/full_journey.py"
+      ],
+      "command": "python3 qa/full_journey.py",
+      "started_at": "2026-12-05T07:39:42.224201+00:00",
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/journey.log",
+      "audit_path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/journey-browser-audit.json",
+      "instrumentation": "Own opt-in sitecustomize console/runtime monitoring and no-external-network guard; existing test source unchanged.",
+      "exit_code": 0,
+      "finished_at": "2026-12-05T07:40:42.899434+00:00",
+      "duration_seconds": 60.675,
+      "log_sha256": "c6be0faf239859270dc86ddf8550c564de391cab988dfe07248a23666c8f082f"
+    },
+    {
+      "name": "recovery",
+      "argv": [
+        "python3",
+        "qa/edge_recovery.py"
+      ],
+      "command": "python3 qa/edge_recovery.py",
+      "started_at": "2026-12-05T07:40:42.900090+00:00",
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/recovery.log",
+      "audit_path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/recovery-browser-audit.json",
+      "instrumentation": "Own opt-in sitecustomize console/runtime monitoring and no-external-network guard; existing test source unchanged.",
+      "exit_code": 0,
+      "finished_at": "2026-12-05T07:41:03.971521+00:00",
+      "duration_seconds": 21.071,
+      "log_sha256": "fabe4486392863c29db879012390420ecca15c83cba7109fab18c2a8545ea3fd"
+    }
+  ],
+  "environment": {
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python": "Python 3.12.3",
+    "playwright": "1.64.1",
+    "chromium": "156.0.8078.4",
+    "real_device": false,
+    "journey_viewports": [
+      {
+        "width": 375,
+        "height": 844
+      },
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 430,
+        "height": 844
+      }
+    ],
+    "locale": "en-CA",
+    "recovery_viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "fresh_results": {
+    "typecheck": {
+      "command": "npm run check",
+      "exit_code": 0,
+      "semantic_typecheck": "tsc --noEmit"
+    },
+    "services": {
+      "tests_total": 168,
+      "tests_passed": 168,
+      "tests_failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "split": {
+        "qa/practice-clock.test.mjs": {
+          "declared": 30,
+          "passed_in_combined_tap": 30,
+          "failed": 0
+        },
+        "qa/practice-rooms.test.mjs": {
+          "declared": 69,
+          "passed_in_combined_tap": 69,
+          "failed": 0
+        },
+        "qa/practice-turnover.test.mjs": {
+          "declared": 69,
+          "passed_in_combined_tap": 69,
+          "failed": 0
+        }
+      },
+      "complete_tap_path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/services.tap",
+      "strictness_note": "All assert imports use node:assert/strict. Clock/rooms use TypeScript transpileModule with strict:true; turnover uses real --strict tsc into a temporary directory. Fresh npm run check/build separately perform project semantic typechecking."
+    },
+    "build": {
+      "exit_code": 0,
+      "build_index_sha256": "1369601a3487e1c84b6cef69802d550e99ba38e9bc04f872451c42a917a38c2f",
+      "pwa_cache_version": "97d9794460466133",
+      "production_bundle_served_locally": true,
+      "deployed_to_production": false
+    },
+    "journey": {
+      "checked_at": "2026-12-05T07:39:42.640517+00:00",
+      "checks_total": 129,
+      "checks_passed": 129,
+      "failed_checks": [],
+      "checks_by_width": {
+        "375": 40,
+        "390": 47,
+        "430": 40
+      },
+      "cross_width_safety_checks": 2,
+      "screenshots_reported": 18,
+      "screenshots_on_disk": 18,
+      "runtime_errors": [],
+      "console_errors": [],
+      "external_requests": [],
+      "audited_external_request_attempts": [],
+      "profile_scope": "Temporary persistent Chromium profiles; orderly close/reopen, same origin and profile, not forced OS kill. Worker installed online before scoped offline deep-route reload."
+    },
+    "recovery": {
+      "checked_at": "2026-12-05T07:40:43.273951+00:00",
+      "cases_total": 4,
+      "cases_passed": 4,
+      "checks_total": 40,
+      "checks_passed": 40,
+      "failed_checks": [],
+      "checks_by_case": {
+        "Synthetic issue COMMIT recovery + async busy guard": 12,
+        "Synthetic purchase COMMIT recovery": 9,
+        "Synthetic Clock Out write recovery + original snapshot/navigation": 9,
+        "Synthetic second-tab room uncheck during async finish": 7,
+        "Cross-case safety assertions": 3
+      },
+      "runtime_errors": [],
+      "console_errors": [],
+      "external_requests": [],
+      "audited_external_request_attempts": [],
+      "harness_errors": [],
+      "screenshots": 0,
+      "service_workers": "blocked; this focused suite does not verify offline/PWA behavior"
+    }
+  },
+  "baseline_claims": [
+    {
+      "claim": "168 services = 30 clock + 69 rooms + 69 turnover",
+      "status": "verified from source declarations and fresh combined TAP",
+      "mismatch": false
+    },
+    {
+      "claim": "129 journey checks at 375/390/430, 18 screenshots, zero runtime errors/external requests",
+      "status": "verified in historical record and fresh execution; 40+47+40 viewport checks plus 2 safety checks",
+      "mismatch": false
+    },
+    {
+      "claim": "41 isolated media/PWA checks",
+      "status": "verified stored December 4 record only; not rerun",
+      "mismatch": false
+    },
+    {
+      "claim": "7 hero guard checks",
+      "status": "verified stored December 4 record only; not rerun; local service guard is not production auth",
+      "mismatch": false
+    },
+    {
+      "claim": "4 recovery cases / 40 assertions",
+      "status": "verified historical record and fresh execution; includes 3 cross-case safety checks",
+      "mismatch": false
+    }
+  ],
+  "historical_media_and_hero_records": [
+    {
+      "path": "/home/ubuntu/royalclean/qa/media/results.json",
+      "sha256": "e6cf5033f17805f448725bc16d808301af04c373db7018dbab106b8ffbefd8d9",
+      "bytes": 4010,
+      "mtime_utc": "2026-12-04T18:36:35.755522+00:00",
+      "checked_at": "2026-12-04T18:36:14.136954+00:00",
+      "checks_total": 41,
+      "checks_passed": 41,
+      "failed_checks": [],
+      "cases_total": 0,
+      "cases_passed": 0,
+      "screenshots_reported": 0,
+      "error_fields": {
+        "errors": [],
+        "external_requests": []
+      },
+      "checks_by_width": {
+        "375": 0,
+        "390": 0,
+        "430": 0
+      },
+      "status": "historical stored record inspected; NOT freshly rerun on December 5",
+      "unchanged_after_reverification": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/media/hero-guard-results.json",
+      "sha256": "02c74ed09b3afbc2f9d0d752ede9eb8fd3cedca0620cc70be99775e3272812fc",
+      "bytes": 827,
+      "mtime_utc": "2026-12-04T18:43:14.657794+00:00",
+      "checked_at": "2026-12-04T18:43:07.260082+00:00",
+      "checks_total": 7,
+      "checks_passed": 7,
+      "failed_checks": [],
+      "cases_total": 0,
+      "cases_passed": 0,
+      "screenshots_reported": 0,
+      "error_fields": {
+        "errors": [],
+        "external_requests": []
+      },
+      "checks_by_width": {
+        "375": 0,
+        "390": 0,
+        "430": 0
+      },
+      "status": "historical stored record inspected; NOT freshly rerun on December 5",
+      "unchanged_after_reverification": true
+    }
+  ],
+  "baseline_evidence": {
+    "summary_path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/baseline-summary.json",
+    "prior_json_copies_directory": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/baseline",
+    "prior_journey_pngs_copied": false,
+    "prior_screenshot_hash_manifest_in_summary": true
+  },
+  "canonical_overwrites": {
+    "files": [
+      "/home/ubuntu/royalclean/qa/full-journey-results.json",
+      "/home/ubuntu/royalclean/qa/edge-recovery-results.json"
+    ],
+    "journey_screenshots_directory": "/home/ubuntu/royalclean/qa/journey-screenshots",
+    "screenshots_overwritten_by_existing_journey_script": 18,
+    "fresh_json_snapshots": [
+      "/home/ubuntu/royalclean/qa/reverification-2026-12-05/fresh-full-journey-results.json",
+      "/home/ubuntu/royalclean/qa/reverification-2026-12-05/fresh-edge-recovery-results.json"
+    ],
+    "media_and_hero_canonical_files_unchanged": true
+  },
+  "fixture_disclosure": {
+    "path": "/home/ubuntu/royalclean/public/clean/assets/icons/icon-192.png",
+    "sha256": "d4a90927f2fd9b82cf34335c758d0f5cab4d44a6bbcd096f3ebb8d9540074c85",
+    "bytes": 6732,
+    "dimensions": {
+      "width": 192,
+      "height": 192
+    },
+    "meaning": "Uploaded/seeded evidence images are actual valid bundled icon PNG fixtures, not real phone cleaning photographs or real cleaning evidence. They verify local file/Blob/storage/UI mechanics only."
+  },
+  "network_and_console": {
+    "journey_audit_path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/journey-browser-audit.json",
+    "recovery_audit_path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/recovery-browser-audit.json",
+    "external_request_attempts_total": 0,
+    "runtime_errors_total": 0,
+    "console_errors_total": 0,
+    "policy": "Context routing rejects non-loopback application requests; Chromium deny proxy 127.0.0.1:9 with explicit 127.0.0.1 bypass also covers service-worker external fetches. No owner/MCP browser.",
+    "temporary_loopback_servers_closed_after_execution": {
+      "3103": true,
+      "3105": true
+    }
+  },
+  "untested_and_limits": [
+    "Native iPhone/Android camera capture, OS camera/location/photo-library permission denial and native photo selection behavior. The journey selects library File fixtures; the historical media harness checks capture/accept attributes, not camera operation. One-time location denial at 390px is mocked.",
+    "Native installation, standalone launch, real mobile browser/OS behavior, keyboard/browser chrome safe areas, and physical device responsive testing. These are headless desktop Chromium CSS viewports, not phone device emulation or real phones.",
+    "Forced OS process kill, eviction, quota/private-mode durability, browser data clearing, origin/host change, and guaranteed recovery of never-saved memory Files. Orderly temporary-profile close/reopen is narrower.",
+    "Remote upload, submission queue, cloud backup, interrupted remote transfer, provider deployment and live backend writes. No remote upload is implemented.",
+    "Authenticated assignment isolation/authorization, management notifications/acknowledgement, real OPS attendance/submission/QC actions, production storage/audit policy, Hospitable integration/cancellation/reschedule/deduplication, and RoyalSTR/KDABRA readiness.",
+    "Host-specific production headers/service-worker/cache behavior and deployed PWA acceptance. Tests exercise a local production bundle only.",
+    "Full accessibility, security, performance and cross-browser audits.",
+    "The journey clock assertion confirms a saved current timestamp and nonempty elapsed UI, not an explicit second-to-second ticking assertion. Scope should not be widened from counted checks.",
+    "New parent-owned OPS configuration tests (16) and later package/build/predev/hosting documentation changes are outside this run and excluded from the 168 count."
+  ],
+  "failure_analysis": {
+    "fresh_failures": 0,
+    "flaky_assumptions_encountered": false,
+    "application_modified_to_make_tests_pass": false
+  },
+  "reviewed_source_and_test_hash_checks": [
+    {
+      "path": "/home/ubuntu/royalclean/qa/README.md",
+      "sha256": "f99f3ead88c796499008700f312aaa17dc92f77df2285c4477a65030c20264e1",
+      "bytes": 8163,
+      "mtime_utc": "2026-12-04T18:45:25.540507+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/practice-clock.test.mjs",
+      "sha256": "618e7bfe903480e375e5e99ec60719eb939708e12682c469b54252a00b0152cd",
+      "bytes": 14619,
+      "mtime_utc": "2026-12-04T17:01:15.747672+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/practice-rooms.test.mjs",
+      "sha256": "d570f42ee62e7748fcc2f31b905c490a28c3b9caff4038d0cc762c2bc9cc796e",
+      "bytes": 41887,
+      "mtime_utc": "2026-12-04T17:25:16.077522+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/practice-turnover.test.mjs",
+      "sha256": "98d9aa96bcc40b62d4cb3e89bfcbd101e4c420160773cb8ee635147a3e413d7c",
+      "bytes": 50880,
+      "mtime_utc": "2026-12-04T18:33:20.480486+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/full_journey.py",
+      "sha256": "d7ca8c4727a6d1580c23c188723cc971bbf38b7277e1512e3646bc97f5dbf953",
+      "bytes": 22990,
+      "mtime_utc": "2026-12-04T18:33:48.350847+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/edge_recovery.py",
+      "sha256": "516936d946c834c679b27e88536e622e97f7dc50b2e4132e98649c79b5e89648",
+      "bytes": 26525,
+      "mtime_utc": "2026-12-04T18:43:06.390243+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/media/checks.py",
+      "sha256": "e7dbd7cce93fc20d0a6920e808568e403b9839a47bc59fffa84fec74011d4af2",
+      "bytes": 16285,
+      "mtime_utc": "2026-12-04T18:19:37.562812+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/media/hero_guard.py",
+      "sha256": "699402771e6d86a67e9cdb18af2615c91c0d852161e5239c3cbbc6689a7b7cb2",
+      "bytes": 4641,
+      "mtime_utc": "2026-12-04T18:42:58.431828+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/src/App.tsx",
+      "sha256": "e18ddc5dc1712f15e0934014eb0c4ebdea94c5b4da4d98e23c248c38ac71103a",
+      "bytes": 61868,
+      "mtime_utc": "2026-12-04T18:44:36.967215+00:00",
+      "unchanged_since_baseline": true
+    },
+    {
+      "path": "/home/ubuntu/royalclean/public/clean/assets/icons/icon-192.png",
+      "sha256": "d4a90927f2fd9b82cf34335c758d0f5cab4d44a6bbcd096f3ebb8d9540074c85",
+      "bytes": 6732,
+      "mtime_utc": "2026-12-04T18:29:43.798430+00:00",
+      "unchanged_since_baseline": true
+    }
+  ],
+  "fresh_screenshot_manifest": [
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/active-375.png",
+      "sha256": "858e43f72b925c9b16e161576b66e0ae128d23c6a1affb2f5bc49b028df048ec",
+      "bytes": 94678,
+      "width": 375,
+      "height": 1746,
+      "mtime_utc": "2026-12-05T07:39:46.741372+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/active-390.png",
+      "sha256": "eb126f018daeb29e890900a9d9498ca13c5bb1fb053238c891c6b09437b2909b",
+      "bytes": 92262,
+      "width": 390,
+      "height": 1702,
+      "mtime_utc": "2026-12-05T07:40:05.965642+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/active-430.png",
+      "sha256": "e575a56cf93d3574a91dbc650dc5b249ac2c03ea85bae0ba4ce2ee4962fb6919",
+      "bytes": 89857,
+      "width": 430,
+      "height": 1680,
+      "mtime_utc": "2026-12-05T07:40:25.683012+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/final-checks-375.png",
+      "sha256": "88632483b53feb4c5a0a967268d9d61c4814887371cb22cad16eee6e6095338c",
+      "bytes": 95622,
+      "width": 375,
+      "height": 1575,
+      "mtime_utc": "2026-12-05T07:39:59.084474+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/final-checks-390.png",
+      "sha256": "a93b53f7b0badd12bb1ed56264074782e94a5c149030ecff2c6999875680878e",
+      "bytes": 102915,
+      "width": 390,
+      "height": 1641,
+      "mtime_utc": "2026-12-05T07:40:18.819700+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/final-checks-430.png",
+      "sha256": "1c78c8f59507868632578efe86028dfbb828e3589d92bf244a6aa42a8d37498c",
+      "bytes": 95981,
+      "width": 430,
+      "height": 1552,
+      "mtime_utc": "2026-12-05T07:40:37.884720+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/inventory-375.png",
+      "sha256": "9d90a2950c5c961a7518dccd175145b73a074dad9716c2efac27d7937abf14f0",
+      "bytes": 378017,
+      "width": 375,
+      "height": 7026,
+      "mtime_utc": "2026-12-05T07:39:55.708967+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/inventory-390.png",
+      "sha256": "b7cd660c6f1f77aae91d1af0a9197946cf16879f948fc3309ee31e7ea2fa85a3",
+      "bytes": 376215,
+      "width": 390,
+      "height": 7009,
+      "mtime_utc": "2026-12-05T07:40:15.070085+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/inventory-430.png",
+      "sha256": "b1822065ca029dcbd67600de581aeb1b3972380a239a1451992340337e1dc306",
+      "bytes": 369724,
+      "width": 430,
+      "height": 6580,
+      "mtime_utc": "2026-12-05T07:40:34.560332+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/qc-375.png",
+      "sha256": "f1ccc9e0b907bf9b70ca0dc4274976b0cde487e3cdbb50df3e6b390395bbae91",
+      "bytes": 509088,
+      "width": 375,
+      "height": 10158,
+      "mtime_utc": "2026-12-05T07:40:01.396960+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/qc-390.png",
+      "sha256": "5307c64ee1f221d12ddfdd57d8ba9407d6902cd7eab79a3a160b403b86781daf",
+      "bytes": 508588,
+      "width": 390,
+      "height": 10009,
+      "mtime_utc": "2026-12-05T07:40:21.145550+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/qc-430.png",
+      "sha256": "bd968fa76dcbc414d779ef5075a8b5365aa364de3e18278e27bb55343016b7e1",
+      "bytes": 506122,
+      "width": 430,
+      "height": 9684,
+      "mtime_utc": "2026-12-05T07:40:40.206813+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/rooms-375.png",
+      "sha256": "239ee5021067f62186863136d2a1cc21e8608ae2be52a28b1172e65ad5720f15",
+      "bytes": 69651,
+      "width": 375,
+      "height": 1352,
+      "mtime_utc": "2026-12-05T07:39:54.023183+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/rooms-390.png",
+      "sha256": "addb53251459bffa27b102bb249d511974ec23c4756ed24fecb7e9ce2ce6758d",
+      "bytes": 69926,
+      "width": 390,
+      "height": 1352,
+      "mtime_utc": "2026-12-05T07:40:13.190169+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/rooms-430.png",
+      "sha256": "3a6458b686e80b62f91aa006b7efcd79e025bab69d1623193aac0ba3a1c2260e",
+      "bytes": 69814,
+      "width": 430,
+      "height": 1332,
+      "mtime_utc": "2026-12-05T07:40:32.843754+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/summary-375.png",
+      "sha256": "813301f154caaa652728d3b3a25fc3d52a1fc5538fb98f3b67942cdce043d284",
+      "bytes": 478419,
+      "width": 375,
+      "height": 9654,
+      "mtime_utc": "2026-12-05T07:39:59.530305+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/summary-390.png",
+      "sha256": "5b444013ab2283616a2e78488888b913c31479bcee5b681fa9012b2f396ec999",
+      "bytes": 478444,
+      "width": 390,
+      "height": 9505,
+      "mtime_utc": "2026-12-05T07:40:19.252772+00:00"
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/journey-screenshots/summary-430.png",
+      "sha256": "cb13cdc77174dbc048b4df4a2cbd2cdc774035b554a0e3af75c12429dec77f58",
+      "bytes": 475783,
+      "width": 430,
+      "height": 9225,
+      "mtime_utc": "2026-12-05T07:40:38.321957+00:00"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/baseline-summary.json",
+      "sha256": "e157b48e7e576e4913201bcfa83c347ae29b0a2cf2b2bf90c41105c24c3858d2",
+      "bytes": 9948
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/build.log",
+      "sha256": "c35b753e63448c877b7438949001518490b7310d9fbb5b57d4984bb939884137",
+      "bytes": 701
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/command-results.json",
+      "sha256": "dcd316fad1e6034b5cf9fde70709040a9a170a151cd66bdca2b9f4ffb1c6b9ef",
+      "bytes": 6370
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/fresh-edge-recovery-results.json",
+      "sha256": "6d35d68bb2d9d4ffe74ef856ccf21bbfa07d20701a010792df8ed7b1aacb3c7a",
+      "bytes": 11347
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/fresh-full-journey-results.json",
+      "sha256": "b9e140de487b85710d74218b76847cfe505bfd8c97796680a46ca0db504d45d6",
+      "bytes": 13939
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/journey-browser-audit.json",
+      "sha256": "11d62ced52852c8ea6c3c1628be015a2bb7cbd3f6de13e85758d275ca98a77b4",
+      "bytes": 1855
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/journey.log",
+      "sha256": "c6be0faf239859270dc86ddf8550c564de391cab988dfe07248a23666c8f082f",
+      "bytes": 7684
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/recovery-browser-audit.json",
+      "sha256": "f093b5deb718945375b1df5e8aa6e3f684c8a344fda61a1ee717d69b523ec181",
+      "bytes": 1279
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/recovery.log",
+      "sha256": "fabe4486392863c29db879012390420ecca15c83cba7109fab18c2a8545ea3fd",
+      "bytes": 3067
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/run-verification.py",
+      "sha256": "f11d3f4294a70500b2a2b1aaf08280285bd8477c5e53a0b48cd24bc1e24dfbf0",
+      "bytes": 5766
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/services.tap",
+      "sha256": "fd8cb2f4a7edbba03d47eed0325b89a0c1ed2cacf6e67d00f195d35258e2645a",
+      "bytes": 38743
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/sitecustomize.py",
+      "sha256": "78832393f0ad3c580dce7f5981e3d3fb0fddb62192b5d1743b17241cf8002077",
+      "bytes": 3516
+    },
+    {
+      "path": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/typecheck.log",
+      "sha256": "c8cafcbadc99242b4d689a6a8cc94c36bf3399454c8b545ac4fe3f482eeddc25",
+      "bytes": 42
+    }
+  ]
+}

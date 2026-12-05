@@ -1,0 +1,214 @@
+{
+  "completed_at_utc": "2026-12-05T07:52:29.999426+00:00",
+  "vite": "7.3.8",
+  "npm_ci_build": "10.8.2",
+  "commands": [
+    {
+      "name": "clean-install",
+      "argv": [
+        "npx",
+        "--yes",
+        "npm@10.8.2",
+        "ci"
+      ],
+      "started_at_utc": "2026-12-05T07:50:39.975553+00:00",
+      "finished_at_utc": "2026-12-05T07:50:45.035734+00:00",
+      "exit_code": 0,
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/postpatch/clean-install.txt",
+      "log_sha256": "9cf39cb8837e6633eb1c7d53a03e1e73bc27f247a68080df64f7b3969a12693b"
+    },
+    {
+      "name": "services",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "qa/practice-clock.test.mjs",
+        "qa/practice-rooms.test.mjs",
+        "qa/practice-turnover.test.mjs"
+      ],
+      "started_at_utc": "2026-12-05T07:50:45.035973+00:00",
+      "finished_at_utc": "2026-12-05T07:50:53.608239+00:00",
+      "exit_code": 0,
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/postpatch/services.txt",
+      "log_sha256": "c521925426aa063b115dedaee18912a62e1b2351e830c7a3fbff8d3ef01c613b"
+    },
+    {
+      "name": "ops-configuration",
+      "argv": [
+        "python3",
+        "qa/reverification-2026-12-05/verify-ops-configuration.py"
+      ],
+      "started_at_utc": "2026-12-05T07:50:53.608475+00:00",
+      "finished_at_utc": "2026-12-05T07:51:09.752949+00:00",
+      "exit_code": 0,
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/postpatch/ops-configuration.txt",
+      "log_sha256": "e3b6df968d1199c9ed91b3bedc299c7d195be642474adf5b108f0a95689d964d"
+    },
+    {
+      "name": "journey",
+      "argv": [
+        "python3",
+        "qa/full_journey.py"
+      ],
+      "started_at_utc": "2026-12-05T07:51:09.753224+00:00",
+      "finished_at_utc": "2026-12-05T07:52:09.111481+00:00",
+      "exit_code": 0,
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/postpatch/journey.txt",
+      "log_sha256": "c6be0faf239859270dc86ddf8550c564de391cab988dfe07248a23666c8f082f"
+    },
+    {
+      "name": "recovery",
+      "argv": [
+        "python3",
+        "qa/edge_recovery.py"
+      ],
+      "started_at_utc": "2026-12-05T07:52:09.111764+00:00",
+      "finished_at_utc": "2026-12-05T07:52:29.997724+00:00",
+      "exit_code": 0,
+      "log": "/home/ubuntu/royalclean/qa/reverification-2026-12-05/postpatch/recovery.txt",
+      "log_sha256": "f9770973a7c2e225e1a15e324b88ef850587c12c2e9fc135fd351224494869bc"
+    }
+  ],
+  "services_passed": 168,
+  "ops_tests_passed": 16,
+  "journey_passed": 129,
+  "recovery_cases_passed": 4,
+  "recovery_assertions_passed": 40,
+  "screenshots": 18,
+  "build_index_sha256": "6657db844c8922fc7bacead6eaf865a1c9ab4adb0b574553be407d4c6f212255",
+  "browser_audits": {
+    "journey": {
+      "started_at": "2026-12-05T07:51:10.106975+00:00",
+      "browser_versions": [
+        "156.0.8078.4",
+        "156.0.8078.4",
+        "156.0.8078.4",
+        "156.0.8078.4",
+        "156.0.8078.4",
+        "156.0.8078.4"
+      ],
+      "contexts": [
+        {
+          "kind": "persistent temporary profile",
+          "headless": true,
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "allow"
+        },
+        {
+          "kind": "persistent temporary profile",
+          "headless": true,
+          "viewport": {
+            "width": 375,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "allow"
+        },
+        {
+          "kind": "persistent temporary profile",
+          "headless": true,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "allow"
+        },
+        {
+          "kind": "persistent temporary profile",
+          "headless": true,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "allow"
+        },
+        {
+          "kind": "persistent temporary profile",
+          "headless": true,
+          "viewport": {
+            "width": 430,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "allow"
+        },
+        {
+          "kind": "persistent temporary profile",
+          "headless": true,
+          "viewport": {
+            "width": 430,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "allow"
+        }
+      ],
+      "runtime_errors": [],
+      "console_errors": [],
+      "external_request_attempts": [],
+      "network_policy": "Context routing rejects non-loopback application requests; Chromium deny proxy 127.0.0.1:9 with explicit 127.0.0.1 bypass also covers service-worker external fetches. No owner/MCP browser.",
+      "finished_at": "2026-12-05T07:52:09.039665+00:00"
+    },
+    "recovery": {
+      "started_at": "2026-12-05T07:52:09.452020+00:00",
+      "browser_versions": [
+        "156.0.8078.4"
+      ],
+      "contexts": [
+        {
+          "kind": "isolated context",
+          "headless": null,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "block"
+        },
+        {
+          "kind": "isolated context",
+          "headless": null,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "block"
+        },
+        {
+          "kind": "isolated context",
+          "headless": null,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "block"
+        },
+        {
+          "kind": "isolated context",
+          "headless": null,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "locale": "en-CA",
+          "service_workers": "block"
+        }
+      ],
+      "runtime_errors": [],
+      "console_errors": [],
+      "external_request_attempts": [],
+      "network_policy": "Context routing rejects non-loopback application requests; Chromium deny proxy 127.0.0.1:9 with explicit 127.0.0.1 bypass also covers service-worker external fetches. No owner/MCP browser.",
+      "finished_at": "2026-12-05T07:52:29.945490+00:00"
+    }
+  },
+  "scope": "Final local patched source only; no real phone, live OPS call or provider deployment. Initial report.json retained as pre-update evidence."
+}
