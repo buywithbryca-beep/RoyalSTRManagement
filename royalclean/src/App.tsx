@@ -28,6 +28,7 @@ import {
 import { practiceService } from "./services/practice";
 import type { PracticeJob } from "./services/practice";
 import { PracticeClockDialog } from "./components/PracticeClockDialog";
+import { CleanerCheckIn } from "./components/CleanerCheckIn";
 import {
   createPracticeClock,
   elapsedSeconds,
@@ -67,6 +68,7 @@ import { ManagerCleanDetail } from "./manager/ManagerCleanDetail";
 import { createManagerPracticeAdapter } from "./manager/practiceAdapter";
 
 const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
+const OpsCleanerPortal = lazy(() => import("./cleaner/OpsCleanerPortal"));
 
 // Practice services never initialize the separately entered live OPS client.
 // Privacy restrictions remain visible failures of the local service.
@@ -609,6 +611,8 @@ export default function App() {
     navigate("/clean/job");
   };
   const startPractice = (location: PracticeLocation): string | null => {
+    if (location.status !== "captured")
+      return "Enable location and capture your arrival before starting the practice clock.";
     const current = practiceTurnover.read(job.id);
     if (!current.ok) return current.error;
     if (current.value.finished)
@@ -618,7 +622,7 @@ export default function App() {
     setClockResult(result);
     setNow(new Date());
     setModal(null);
-    navigate("/clean/job");
+    navigate("/clean/");
     return null;
   };
   const resetPractice = () => {
@@ -642,6 +646,12 @@ export default function App() {
   if (path === "/clean/ops" || path.startsWith("/clean/ops/")) {
     return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing OPS access…</p></main>}>
       <OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} />
+    </Suspense>;
+  }
+
+  if (path === "/clean/worker") {
+    return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing cleaner access…</p></main>}>
+      <OpsCleanerPortal onBack={() => navigate("/clean/profile")} />
     </Suspense>;
   }
 
@@ -670,7 +680,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${isToday ? " check-in-shell" : ""}`}>
       <aside className="sidebar">
         <Mark />
         <div className="sidebar-caption">YOUR CLEANER COMPANION</div>
@@ -793,179 +803,20 @@ export default function App() {
             </div>
           )}
           {isToday && (
-            <>
-              <section className="welcome-row" aria-label="Today overview">
-                <div>
-                  <p className="eyebrow">LET’S MAKE IT A GOOD DAY</p>
-                  <h1>
-                    {greeting}, Maya<span className="greeting-dot">.</span>
-                  </h1>
-                  <p className="welcome-copy">
-                    A fresh space. A happy guest. You’ve got this.
-                  </p>
-                </div>
-                <div className="live-clock">
-                  <span className="clock-time">
-                    {time}
-                    <small>{period}</small>
-                  </span>
-                  <span className="clock-date">
-                    {now.toLocaleDateString("en-CA", {
-                      weekday: "long",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                    <span
-                      className="live-indicator"
-                      title="Your device’s current time"
-                    />
-                  </span>
-                </div>
-              </section>
-              <div className="today-layout">
-                <section className="today-job">
-                  <div className="section-heading">
-                    <h2>Your next clean</h2>
-                    <span className="subtle-label">Today</span>
-                  </div>
-                  <article className="property-card">
-                    <div className="property-photo">
-                      <img
-                        src={heroUrl || job.image}
-                        alt={job.imageAlt}
-                        fetchPriority="high"
-                      />
-                      <span className="photo-badge">
-                        <HouseIcon size={15} weight="duotone" />
-                        Practice property
-                      </span>
-                    </div>
-                    <div className="property-body">
-                      <div className="property-title-row">
-                        <div>
-                          <h2>{job.name}</h2>
-                          <p className="address">
-                            <MapPinIcon size={16} weight="duotone" />
-                            {job.address}
-                          </p>
-                        </div>
-                        <button
-                          className="circle-button"
-                          aria-label="Preview Seton Social job"
-                          onClick={() => navigate("/clean/job")}
-                        >
-                          <ArrowUpRightIcon size={21} />
-                        </button>
-                      </div>
-                      <div className="property-features">
-                        <span>
-                          <BedIcon size={17} weight="duotone" />2 bedrooms
-                        </span>
-                        <span className="feature-divider" />
-                        <span>2 bathrooms</span>
-                        <span className="assignment-status">
-                          <CheckCircleIcon size={15} weight="fill" />
-                          Confirmed
-                        </span>
-                      </div>
-                      <TimeDetails job={job} />
-                      <div className="scheduled-row">
-                        <span>
-                          <ClockIcon size={19} weight="duotone" />
-                          Cleaning scheduled
-                        </span>
-                        <strong>11:00 AM</strong>
-                      </div>
-                      {session ? (
-                        <>
-                          <div className="sample-elapsed">
-                            <span>Practice elapsed time</span>
-                            <strong data-testid="today-elapsed">
-                              {elapsed}
-                            </strong>
-                          </div>
-                          <button
-                            className="primary-button"
-                            onClick={() =>
-                              navigate(
-                                finished ? "/clean/job/summary" : "/clean/job",
-                              )
-                            }
-                          >
-                            {finished
-                              ? "View cleaning summary"
-                              : "Continue Cleaning"}
-                            <ArrowRightIcon size={20} />
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          className="primary-button"
-                          onClick={() => setModal("clock")}
-                        >
-                          <ClockIcon size={22} weight="duotone" />
-                          Clock In
-                          <ArrowRightIcon size={20} />
-                        </button>
-                      )}
-                      <p className="action-caption">
-                        {session
-                          ? finished
-                            ? "Practice complete · saved on this device"
-                            : "Practice clock running · saved on this device"
-                          : "Try a local timer · no RoyalSTR attendance recorded"}
-                      </p>
-                    </div>
-                  </article>
-                  <p className="photo-credit">
-                    Sample assignment · user supplied Seton Social photography
-                  </p>
-                </section>
-                <aside className="up-next">
-                  <div className="section-heading">
-                    <h2>Coming up</h2>
-                    <button
-                      className="text-button"
-                      onClick={() => navigate("/clean/jobs")}
-                    >
-                      View all
-                      <ArrowRightIcon size={15} />
-                    </button>
-                  </div>
-                  <div className="upcoming-list">
-                    {upcoming.map((j) => (
-                      <UpcomingCard
-                        key={j.id}
-                        job={j}
-                        onClick={() => setModal(j)}
-                      />
-                    ))}
-                  </div>
-                  <div className="gentle-card">
-                    <span className="gentle-icon">
-                      <ClipboardTextIcon size={30} weight="duotone" />
-                    </span>
-                    <div>
-                      <h3>Everything for your clean.</h3>
-                      <p>
-                        Rooms, supplies and the finishing touches. All in one
-                        place.
-                      </p>
-                      <button
-                        className="text-button"
-                        onClick={openActiveDesign}
-                      >
-                        Explore the job design
-                        <ArrowRightIcon size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  <PreviewNote>
-                    Fictional jobs. No live cleaning records are connected.
-                  </PreviewNote>
-                </aside>
-              </div>
-            </>
+            <CleanerCheckIn
+              job={job}
+              session={session}
+              finished={!!finished}
+              elapsed={elapsed}
+              now={now}
+              heroUrl={heroUrl}
+              blocked={!clockResult.ok || !turnoverResult.ok || recovering || busy}
+              onStart={startPractice}
+              onContinue={() => navigate(finished ? "/clean/job/summary" : "/clean/job")}
+              onProfile={() => navigate("/clean/profile")}
+              onAbout={() => setModal("about")}
+              onSignIn={() => navigate("/clean/worker")}
+            />
           )}
 
           {isJob && (
@@ -1497,7 +1348,7 @@ export default function App() {
                   <span>
                     Your privacy
                     <small>
-                      Optional practice location stays on this device only
+                      Recorded practice location stays on this device only
                     </small>
                   </span>
                 </div>
@@ -1506,11 +1357,18 @@ export default function App() {
                   <span>
                     Production access
                     <small>
-                      Not connected · no login required in Practice Mode
+                      Existing OPS sign in is separate from Practice Mode
                     </small>
                   </span>
                 </div>
               </div>
+              <button
+                className="primary-button"
+                onClick={() => navigate("/clean/worker")}
+              >
+                Cleaner sign in
+                <ArrowRightIcon size={20} />
+              </button>
               <button
                 className="primary-button"
                 onClick={() => navigate("/clean/manager")}

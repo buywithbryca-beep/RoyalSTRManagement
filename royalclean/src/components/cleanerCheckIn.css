@@ -1,0 +1,57 @@
+.check-in-shell > .sidebar, .check-in-shell .topbar, .check-in-shell .bottom-nav { display: none; }
+.check-in-shell .workspace { margin-left: 0; }
+.check-in-shell .main-content { max-width: 520px; padding: 20px 20px max(28px, env(safe-area-inset-bottom)); }
+.cleaner-time-clock { width: 100%; max-width: 460px; margin: 0 auto; color: var(--color-graphite); padding: 8px 0; }
+.time-clock-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+.time-clock-header .brand-wordmark-title { font-size: 29px; }
+.time-clock-profile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-white); border: 1px solid var(--color-silver); }
+.time-clock-practice { display: inline-flex; gap: 7px; align-items: center; padding: 8px 11px; background: var(--color-frost); border: 1px solid var(--color-silver); border-radius: 20px; color: var(--color-muted); font-size: 12px; margin-bottom: 22px; min-height: 36px; }
+.time-clock-eyebrow { display: flex; align-items: center; gap: 9px; color: var(--color-muted); font-size: 13px; letter-spacing: .05em; margin-bottom: 11px; }
+.time-clock-eyebrow.active { color: var(--color-success-text); letter-spacing: 0; font-size: 15px; }
+.time-clock-assignment h1 { font-family: var(--font-editorial); font-size: 30px; font-weight: 400; line-height: 1.2; margin-bottom: 10px; letter-spacing: -.6px; }
+.time-clock-schedule { font-size: 14px; line-height: 1.5; color: var(--color-muted); }
+.time-clock-schedule span { display: block; font-size: 12px; }
+.time-clock-property { margin-top: 17px; border: 1px solid var(--color-silver); border-radius: 16px; overflow: hidden; background: var(--color-white); }
+.time-clock-property img { width: 100%; height: 116px; object-fit: cover; }
+.time-clock-property > span { display: flex; gap: 7px; align-items: center; padding: 11px 12px; font-size: 12px; line-height: 1.4; }
+.time-clock-face { display: grid; place-items: center; width: 248px; height: 248px; border-radius: 50%; margin: 26px auto 18px; color: var(--color-cobalt); background: var(--color-white); border: 18px solid var(--color-ice-blue); box-shadow: 0 0 0 13px var(--color-frost); }
+.time-clock-face svg { width: 204px; height: 204px; }
+.time-clock-now { display: block; text-align: center; font-family: var(--font-mono); font-size: 32px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.time-clock-ready { color: var(--color-muted); font-size: 14px; text-align: center; margin: 12px 0 20px; }
+.time-clock-location, .time-clock-recorded { display: flex; gap: 12px; align-items: flex-start; background: var(--color-frost); border-radius: 14px; padding: 15px; margin: 18px 0 12px; }
+.time-clock-location > svg, .time-clock-recorded > svg { color: var(--color-dark-cobalt); }
+.time-clock-location.warning > svg { color: var(--color-warning-text); }
+.time-clock-location strong, .time-clock-recorded strong { font-weight: 600; font-size: 14px; }
+.time-clock-location p, .time-clock-recorded p { font-size: 12px; line-height: 1.5; color: var(--color-muted); margin-top: 4px; }
+.time-clock-disclosure { margin: 12px 0; color: var(--color-muted); font-size: 12px; line-height: 1.65; }
+.time-clock-disclosure summary { color: var(--color-dark-cobalt); min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.time-clock-disclosure p { margin: 0 0 10px; }
+.time-clock-enable { display: flex; gap: 8px; justify-content: center; align-items: center; background: var(--color-ice-blue); color: var(--color-dark-cobalt); border-radius: 13px; min-height: 48px; padding: 12px 18px; width: 100%; font-weight: 600; font-size: 14px; margin: 12px 0; }
+.time-clock-enable:disabled { opacity: .6; }
+.time-clock-permission-help, .time-clock-footnote { font-size: 12px; color: var(--color-muted); line-height: 1.65; margin: 12px 0; }
+.time-clock-footnote { text-align: center; }
+.time-clock-error { display: flex; align-items: flex-start; gap: 8px; border: 1px solid var(--color-alert-text); background: var(--color-white); color: var(--color-alert-text); padding: 12px; border-radius: 12px; line-height: 1.6; font-size: 13px; margin: 12px 0; }
+.time-clock-contact { display: block; min-height: 44px; margin: 16px auto 0; background: transparent; color: var(--color-dark-cobalt); font-size: 14px; font-weight: 600; }
+.time-clock-running { background: var(--color-frost); border: 1px solid var(--color-silver); border-radius: 19px; padding: 25px 14px; text-align: center; margin-top: 24px; }
+.time-clock-running p { font-size: 12px; letter-spacing: .05em; color: var(--color-muted); }
+.time-clock-running strong { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 40px; font-variant-numeric: tabular-nums; line-height: 1.3; margin: 14px 0; }
+.time-clock-running span { display: block; font-family: var(--font-mono); font-size: 13px; color: var(--color-muted); }
+.time-clock-running small { display: block; font-size: 11px; margin-top: 9px; color: var(--color-muted); }
+.time-clock-map-unavailable { display: flex; gap: 11px; align-items: flex-start; padding: 16px; border: 1px solid var(--color-silver); border-radius: 15px; margin: 17px 0; color: var(--color-muted); font-size: 12px; line-height: 1.65; }
+.time-clock-notification { display: flex; align-items: flex-start; gap: 11px; font-size: 14px; margin: 20px 0; }
+.time-clock-notification svg { color: var(--color-dark-cobalt); }
+.time-clock-notification small { display: block; font-size: 12px; margin-top: 5px; color: var(--color-muted); }
+.time-clock-continue { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; min-height: 78px; border-radius: 19px; background: var(--color-action); color: var(--color-white); font-size: 18px; font-weight: 600; }
+.time-clock-empty { color: var(--color-muted); line-height: 1.6; font-size: 15px; }
+.time-clock-assistance { width: min(430px, calc(100vw - 32px)); padding: 28px; border: 1px solid var(--color-silver); border-radius: 23px; color: var(--color-graphite); box-shadow: var(--shadow-dialog); }
+.time-clock-assistance::backdrop { background: var(--color-backdrop); }
+.time-clock-assistance h2 { font-size: 22px; padding-right: 25px; margin: 12px 0; }
+.time-clock-assistance p { font-size: 14px; line-height: 1.7; color: var(--color-muted); margin: 12px 0; }
+.assistance-close { margin-left: auto; }
+.cleaner-time-clock.compact { padding: 0; }
+.cleaner-time-clock.compact .time-clock-face { width: 190px; height: 190px; border-width: 12px; margin-top: 20px; }
+.cleaner-time-clock.compact .time-clock-face svg { width: 164px; height: 164px; }
+@media (min-width: 760px) { .check-in-shell .main-content { padding-top: 40px; padding-bottom: 50px; } .cleaner-time-clock:not(.compact) { border: 1px solid var(--color-silver); border-radius: 28px; padding: 26px; box-shadow: var(--shadow-card); } }
+@media (max-width: 380px) { .check-in-shell .main-content { padding-left: 16px; padding-right: 16px; } .time-clock-running strong { font-size: 36px; } }
+
+.time-clock-signin { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px; margin: 0 0 16px 4px; background: transparent; color: var(--color-dark-cobalt); font-size: 12px; font-weight: 600; }

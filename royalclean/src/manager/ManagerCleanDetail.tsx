@@ -4,6 +4,7 @@ import type { MediaRecord } from "../services/practiceMedia";
 import type { ManagerAdapter, ManagerJob, ManagerSnapshot } from "./model";
 import { formatManagerDuration, formatManagerMoney, formatManagerTime, managerWorkStatus, managerAttendanceLabel, managerReadinessLabel } from "./helpers";
 import { isOpsReferenceSource, PrivateOpsMedia } from "./PrivateOpsMedia";
+import { RecordedAttendanceMap } from "./RecordedAttendanceMap";
 import "./managerDetail.css";
 
 interface Props {
@@ -197,6 +198,7 @@ export function ManagerCleanDetail({ job, snapshot, adapter, navigate, refresh, 
         <p><strong>Cleaner readiness explanation · not a QC note</strong>{job.native?.readinessNote || "Not recorded."}</p></div>}
       <p className="rc-review-warning">{managerWorkStatus(job)}. {live ? "Existing OPS server records. Test verification bypass is not physical attendance proof, and manual approval is not GPS verification. Notification records are not proof of SMS/push delivery. Current stored media may be compressed or replaced." : "These records are not shared with RoyalSTR or KDABRA. Attendance is not verified and no real notification has been sent."}</p>
     </header>
+    {live && <RecordedAttendanceMap key={`${job.id}:${snapshot.revision}`} job={job} property={property} cleanerName={cleaner?.name || "Unassigned"} timeZone={zone} />}
     {(mediaError || displayFailed) && <div className="rc-review-warning" role="alert"><p>{mediaError || (live ? "An OPS stored file could not be displayed. Retry media loading." : "An original could not be displayed. Review is blocked until it can be verified.")}</p><button type="button" className="rc-review-button" onClick={() => setMediaAttempt((value) => value + 1)}>{live ? "Retry stored files" : "Retry original photographs"}</button></div>}
     {mediaLoading && <p role="status">{live ? "Reading OPS stored media files…" : "Reading saved original photographs…"}</p>}
     {!job.submission && <p className="rc-review-warning">{live ? "No current OPS submitted timestamp is recorded. Native status is shown above; saved section evidence does not imply a completed or approved clean." : "This is scheduled or active practice work, not a completed cleaning report. Any saved evidence below is device work only. Review becomes available after the cleaner finishes the protected workflow."}</p>}

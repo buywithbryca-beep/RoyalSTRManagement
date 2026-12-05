@@ -132,6 +132,7 @@ export async function mapOpsSnapshot(graph: OpsGraph, caller: string, fetchedAt:
   const refs = async (sectionId: string, propertyId: string) => Promise.all(ordered(graph.references.get(sectionId) ?? []).map(async (ref) => ({ src: await sign(referencePath(ref, propertyId)), caption: ref.caption ?? '', alt: ref.media_kind === 'video' ? 'Current OPS reference video' : 'Current OPS reference photo' })));
   const properties = await Promise.all(rows.properties.map(async (p) => ({ id: p.id, name: p.name, address: p.address ?? '', timeZone: p.timezone,
     image: p.photo_path ? await sign(privatePath(p.photo_path, p.id)) : '', imageAlt: p.photo_path ? 'Current OPS property hero (not immutable original)' : '',
+    currentLocationConfiguration: { latitude: p.lat, longitude: p.lng, checkinRadiusMetres: p.checkin_radius_m, maxGpsAccuracyMetres: rows.app_settings[0].max_gps_accuracy_m },
     rooms: await Promise.all(ordered(p.default_template_id ? graph.templateSections.get(p.default_template_id) ?? [] : []).map(async (s): Promise<ManagerRoom> => ({ id: s.id, name: s.title, instructions: s.instructions ?? '', status: 'not_started', notes: '', checks: ordered(graph.templateItems.get(s.id) ?? []).filter((i) => i.kind === 'check').map((i) => ({ id: i.id, label: i.label, checked: false })), references: await refs(s.id, p.id), photoIds: [] }))),
     inventory: ordered(graph.supplies.get(p.id) ?? []).map((s) => ({ id: s.id, name: s.name, unit: '', expected: s.par, actual: null, low: null, note: '', photoIds: [] })), finalChecks: [] as ManagerCheck[], configurationAvailable: p.default_template_id !== null, opsConfiguration: true, heroMedia: null,
   })));
@@ -148,6 +149,11 @@ export async function mapOpsSnapshot(graph: OpsGraph, caller: string, fetchedAt:
       source: j.external_source === 'hospitable' ? 'hospitable' : j.external_source === null ? 'manual' : 'ops', reservationLabel: reservation ? `Hospitable reservation ${reservation.check_in} – ${reservation.check_out}${reservation.active ? '' : ' (inactive)'}` : null,
       cancelled: j.status === 'cancelled', revision: `ops-current:${j.updated_at}`, note: j.special_instructions ?? '',
       attendance: j.checked_in_at ? { startedAt: j.checked_in_at, endedAt: j.checked_out_at, durationSeconds: j.checked_out_at ? Math.floor((Date.parse(j.checked_out_at) - Date.parse(j.checked_in_at)) / 1000) : null, verified: !isTest && j.checkin_verification === 'verified' } : null,
+      recordedAttendance: {
+        checkin: { serverTimestamp: j.checked_in_at, latitude: j.checkin_lat, longitude: j.checkin_lng, accuracyMetres: j.checkin_accuracy_m, distanceMetres: j.checkin_distance_m, verification: j.checkin_verification as OpsVerification },
+        checkout: { serverTimestamp: j.checked_out_at, latitude: j.checkout_lat, longitude: j.checkout_lng, accuracyMetres: j.checkout_accuracy_m, distanceMetres: j.checkout_distance_m, verification: j.checkout_verification as OpsVerification },
+        externalSource: j.external_source, checkinManualReason: j.checkin_manual_reason, checkinReviewedBy: j.checkin_reviewed_by, checkinReviewedAt: j.checkin_reviewed_at,
+      },
       submission: j.submitted_at ? { id: j.id, firstSubmittedAt: j.submitted_at, revision: null, localOnly: false } : null,
       review: nativeReview ? { status: nativeReview, note: '', at: null, localOnly: false } : null, reviewHistory: [], readiness: (j.readiness ?? 'unknown') as ManagerJob['readiness'],
       progress: sections.length ? { completed: sections.filter((s) => s.status === 'completed').length, total: sections.length } : null,

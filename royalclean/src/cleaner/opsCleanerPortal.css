@@ -1,0 +1,31 @@
+.ops-worker-shell { min-height: 100dvh; background: var(--color-white); padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); font-family: var(--font-ui); }
+.ops-worker-clock { background: var(--color-white); }
+.ops-worker-clock button, .ops-worker-clock input { font-family: var(--font-ui); }
+.ops-worker-clock button:disabled { opacity: .6; cursor: not-allowed; }
+.ops-worker-clock button:focus-visible, .ops-worker-clock input:focus-visible, .ops-worker-clock summary:focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 4px; }
+.ops-worker-account { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 23px; color: var(--color-muted); font-size: 12px; }
+.ops-worker-account button, .ops-worker-access-tools button, .ops-worker-refresh { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: var(--color-dark-cobalt); background: transparent; font-size: 12px; }
+.ops-worker-property .ops-worker-photo-status { min-height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--color-frost); padding: 16px; font-size: 13px; line-height: 1.6; text-align: center; color: var(--color-muted); }
+.ops-worker-photo-status button, .ops-worker-assistance button { min-height: 44px; padding: 8px 13px; background: var(--color-ice-blue); color: var(--color-dark-cobalt); border-radius: 10px; }
+.ops-worker-clock .time-clock-schedule span { margin-top: 5px; font-family: var(--font-mono); font-size: 12px; }
+.ops-worker-server-block { border: 1px solid var(--color-silver); border-radius: 13px; padding: 14px; font-size: 12px; line-height: 1.65; color: var(--color-muted); background: var(--color-frost); }
+.ops-worker-rooms { margin: 20px 0; padding: 14px; border: 1px solid var(--color-silver); border-radius: 14px; }
+.ops-worker-rooms summary { min-height: 44px; color: var(--color-dark-cobalt); font-size: 14px; cursor: pointer; }
+.ops-worker-rooms ul { list-style: none; margin: 0; padding: 0; }
+.ops-worker-rooms li { padding: 14px 0; border-top: 1px solid var(--color-silver); }
+.ops-worker-rooms li span { display: block; margin-top: 6px; color: var(--color-muted); font-size: 12px; }
+.ops-worker-rooms p, .ops-worker-assistance p { color: var(--color-muted); font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ops-worker-assistance { margin: 16px 0; padding: 18px; border: 1px solid var(--color-silver); border-radius: 16px; background: var(--color-frost); }
+.ops-worker-assistance h2 { font-size: 20px; margin: 0 0 12px; }
+.ops-worker-assistance p { margin: 12px 0; }
+.ops-worker-refresh { display: flex; width: 100%; margin-top: 10px; }
+.ops-worker-access h1 { font-family: var(--font-editorial); font-size: 30px; font-weight: 400; line-height: 1.2; margin: 12px 0; }
+.ops-worker-access > p { color: var(--color-muted); font-size: 14px; line-height: 1.7; margin: 14px 0; }
+.ops-worker-access form { display: grid; gap: 10px; margin: 23px 0 10px; }
+.ops-worker-access label { font-size: 14px; font-weight: 600; }
+.ops-worker-access input { width: 100%; box-sizing: border-box; min-height: 52px; border: 1px solid var(--color-control-border); border-radius: 12px; padding: 12px; background: var(--color-white); color: var(--color-graphite); font-size: 16px; margin-bottom: 9px; }
+.ops-worker-access form button { min-height: 56px; padding: 12px 18px; border-radius: 14px; background: var(--color-action); color: var(--color-white); font-size: 16px; font-weight: 600; }
+.ops-worker-access-tools { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+@media (min-width: 760px) { .ops-worker-shell { padding-top: 40px; padding-bottom: 40px; } }
+@media (max-width: 380px) { .ops-worker-shell { padding-left: 16px; padding-right: 16px; } .ops-worker-clock .time-clock-header .brand-wordmark-title { font-size: 27px; } }
+@media (prefers-reduced-motion: reduce) { .ops-worker-clock *, .ops-worker-clock *::before, .ops-worker-clock *::after { scroll-behavior: auto; animation: none !important; transition: none !important; } }

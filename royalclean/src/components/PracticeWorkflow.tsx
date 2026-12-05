@@ -776,6 +776,8 @@ function Departure(props: WorkflowProps) {
             ? `Tick the ${remainingFinalChecks} remaining final ${remainingFinalChecks === 1 ? "check" : "checks"} above to finish this practice clean.`
             : null;
   const finish = async (endLocation: PracticeLocation) => {
+    if (endLocation.status !== "captured")
+      return "Capture a fresh departure location before self service clock out. Your saved work and running time are preserved.";
     props.onBusyChange?.(true);
     try {
       if (!(await waitForPendingMedia()))
@@ -829,7 +831,7 @@ function Departure(props: WorkflowProps) {
       </div>
       <p>
         A short final review for Seton Social. Complete any remaining work and
-        tick the final checks, then choose Finish practice clean below.
+        tick the final checks, then hold to Clock Out below.
       </p>
       {photoError && (
         <p className="practice-error" role="alert">

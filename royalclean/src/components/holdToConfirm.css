@@ -1,0 +1,184 @@
+.hold-to-confirm {
+  width: 100%;
+  font-family: var(--font-ui);
+  color: var(--color-graphite);
+}
+
+.hold-to-confirm__button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 88px;
+  padding: 20px 24px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--color-action);
+  color: var(--color-white);
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.hold-to-confirm__button:not(:disabled):hover {
+  border-color: var(--color-ice-blue);
+}
+
+.hold-to-confirm__button.is-holding {
+  box-shadow: 0 0 0 5px var(--color-ice-blue);
+}
+
+.hold-to-confirm__button:disabled {
+  background: var(--color-silver);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.hold-to-confirm__fill {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: var(--hold-progress, 0%);
+  background: var(--color-deep-graphite);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.hold-to-confirm__icon {
+  flex: 0 0 auto;
+}
+
+.hold-to-confirm__label {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.hold-to-confirm__help {
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.hold-to-confirm__status {
+  min-height: 20px;
+  margin: 7px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.hold-to-confirm__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hold-to-confirm__dialog {
+  width: min(420px, calc(100vw - 36px));
+  max-height: calc(100dvh - 48px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid var(--color-silver);
+  border-radius: 24px;
+  background: var(--color-white);
+  color: var(--color-graphite);
+  font-family: var(--font-ui);
+  box-shadow: var(--shadow-dialog);
+}
+
+.hold-to-confirm__dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.hold-to-confirm__dialog h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.hold-to-confirm__dialog p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.hold-to-confirm__dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.hold-to-confirm__dialog-actions button {
+  flex: 1 1 130px;
+  min-height: 52px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hold-to-confirm__cancel {
+  border: 1px solid var(--color-control-border);
+  background: var(--color-white);
+  color: var(--color-graphite);
+}
+
+.hold-to-confirm__confirm {
+  border: 1px solid transparent;
+  background: var(--color-action);
+  color: var(--color-white);
+}
+
+.hold-to-confirm__confirm:disabled {
+  background: var(--color-silver);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.hold-to-confirm__button:focus-visible,
+.hold-to-confirm__dialog-actions button:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-to-confirm__button {
+    transition: none;
+  }
+
+  /* Keep an accurate progress indicator without a sweeping motion. */
+  .hold-to-confirm__fill {
+    width: 100%;
+    opacity: 0;
+  }
+
+  .hold-to-confirm__button.is-holding .hold-to-confirm__fill {
+    opacity: 0.18;
+  }
+}

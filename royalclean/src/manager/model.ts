@@ -31,14 +31,32 @@ export interface ManagerProperty {
   configurationAvailable: boolean;
   heroMedia?: MediaRecord | null;
   opsConfiguration?: boolean;
+  /** Current mutable OPS configuration, NOT the policy/location captured at attendance time. */
+  currentLocationConfiguration?: {
+    latitude: number | null; longitude: number | null;
+    checkinRadiusMetres: number | null; maxGpsAccuracyMetres: number | null;
+  } | null;
 }
 export interface ManagerReview { status: "pending" | "approved" | "changes_requested"; note: string; at: string | null; localOnly: boolean }
 export type OpsVerification = "not_checked" | "verified" | "failed" | "manual_pending" | "manual_approved" | "manual_rejected";
+/** Existing jobs columns only; no location-capture/consent/policy snapshots exist in this source. */
+export interface ManagerRecordedAttendanceEvent {
+  serverTimestamp: string | null;
+  latitude: number | null; longitude: number | null;
+  accuracyMetres: number | null; distanceMetres: number | null;
+  verification: OpsVerification | null;
+}
 export interface ManagerJob {
   id: string; propertyId: string; cleanerId: string | null; scheduledStartAt: string; scheduledEndAt: string | null;
   guestArrivalAt: string | null; source: "practice_turnover" | "manual" | "hospitable" | "ops"; reservationLabel: string | null;
   cancelled: boolean; revision: string; note: string;
   attendance: { startedAt: string; endedAt: string | null; durationSeconds: number | null; verified: boolean } | null;
+  /** Private, session-only OPS detail projection. Never include in practice/report/export caches. */
+  recordedAttendance?: {
+    checkin: ManagerRecordedAttendanceEvent; checkout: ManagerRecordedAttendanceEvent;
+    externalSource: string | null;
+    checkinManualReason: string | null; checkinReviewedBy: string | null; checkinReviewedAt: string | null;
+  } | null;
   // OPS submitted_at is the CURRENT submission timestamp, not immutable first-submit history.
   submission: { id: string; firstSubmittedAt: string; revision: number | null; localOnly: boolean } | null;
   review: ManagerReview | null; reviewHistory: ManagerReview[]; readiness: "unknown" | "guest_ready" | "guest_ready_minor" | "not_guest_ready";
