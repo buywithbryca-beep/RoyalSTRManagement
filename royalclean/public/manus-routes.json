@@ -91,6 +91,42 @@
     {
       "path": "/clean/manager/jobs/:jobId",
       "title": "Manager Cleaning Report"
+    },
+    {
+      "path": "/clean/ops",
+      "title": "Existing OPS Manager Access"
+    },
+    {
+      "path": "/clean/ops/calendar",
+      "title": "OPS Calendar"
+    },
+    {
+      "path": "/clean/ops/cleaners",
+      "title": "OPS Cleaners"
+    },
+    {
+      "path": "/clean/ops/cleaners/:cleanerId",
+      "title": "OPS Cleaner Profile"
+    },
+    {
+      "path": "/clean/ops/homes",
+      "title": "OPS Homes"
+    },
+    {
+      "path": "/clean/ops/homes/:propertyId",
+      "title": "OPS Home Configuration"
+    },
+    {
+      "path": "/clean/ops/quality",
+      "title": "OPS Quality Control"
+    },
+    {
+      "path": "/clean/ops/reports",
+      "title": "OPS Reports"
+    },
+    {
+      "path": "/clean/ops/jobs/:jobId",
+      "title": "OPS Cleaning Report"
     }
   ]
 }

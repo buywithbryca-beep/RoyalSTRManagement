@@ -1,5 +1,29 @@
 # RoyalClean verification — December 5, 2026
 
+## Existing OPS manager read integration, December 5
+
+The supplied actual OPS source and protected existing URL/publishable key are resolved. The explicit `/clean/ops` manager entry and six mapped native read views are implemented; Practice Mode remains network isolated. Current suites pass **80 integration tests** (15 auth, 49 native gateway, 16 offline config), **122 manager tests**, and **176 cleaner/sample tests** (the original 168 cleaner services plus eight supplied-sample checks). Counts are separate; the 16 config tests are not counted again. TypeScript/build and exact final artifact evidence are recorded in `ops-integration/final-report.json`.
+
+The final assembled production OPS fixture passes **66 checks at 375/1440px**. Every OPS endpoint is intercepted with fictional native JSON and bundled PNGs. It tests actual SDK login/read assembly, all six live routes, native test/manual/payment/readiness distinctions, stored reference/evidence rendering, unsectioned arrival/unlinked inventory files, print readiness, incomplete departure and separate cleaner readiness note, private no-store requests/Blob URLs, saved-session revalidation, role and media permission revocation, fresh-adapter retry, sign out and return-to-practice isolation. Runtime and unexpected/provider request audits are empty. This is not real manager sign in, deployed policy/schema parity, physical phone evidence or live turnover acceptance.
+
+A separate **11-check development React StrictMode** fixture tests the actual Portal with fake auth/gateway: no unauthenticated gateway, exactly one committed adapter, immediate private unmount on gateway failure, complete listener/disposal cleanup, fresh retry and reentry without discarded-render leaks. It has zero external requests/runtime errors. Initial assembled and later selector/copy diagnostics remain separately retained; no count/auth/read guard was weakened to pass fixtures. The cross-origin mock explicitly exposes Content-Range/Content-Length required by SDK exact counts.
+
+Fresh affected practice regressions also pass **90 manager checks/eight screenshots at 375/390/430/1440px** and **46 finish checks/four cases**, with empty runtime/console/external audits. Those owner-isolated runs use actual selected bundled PNG Files and local practice stores, not the user's clean. Their evidence predates the last native-only copy normalization; they are not relabeled a new full cleaner/PWA/phone pass. Historical 129/41/7/40 evidence below remains clearly dated.
+
+Reproduce the mapped-read checks after normal install and build:
+
+```sh
+npm run test:integration
+npm run test:manager
+node --test qa/practice-clock.test.mjs qa/practice-rooms.test.mjs qa/practice-turnover.test.mjs qa/seton-sample.test.mjs
+npm run check
+npm run build
+python3 qa/ops_manager_browser.py
+node qa/ops-portal-lifecycle.mjs
+```
+
+The assembled OPS harness owns/stops loopback port 3121; StrictMode owns/stops 3123 and removes its temporary bundle. Optional installed Playwright/Chromium and existing esbuild are QA tools only. Neither accesses the owner's browser or real provider. Existing manager/finish harnesses remain owner-isolated. Authenticated read verification still needs an existing active OPS manager sign in; complete cleaner/notification/upload/submission/QC/Hospitable/shared-history acceptance additionally needs permitted fictional test identities/job and specific native action/history protections. No production migration, live write, account creation/reset, sync invocation or publication occurred. See `ops-integration/source-review.md` for the six corrected defects.
+
 ## Practice finish clarification, December 5
 
 The OPS-unavailability paragraph was informational, not a local finish gate, but looked like a blocker. It is replaced with affirmative practice instructions, **Finish practice clean**, final-check progress and accessible disabled-control reasons. Local save/original-photo/unfinished-room/count/final-check validation, exact retry and immutable summary are unchanged. A targeted fresh isolated Chromium regression passes **46 checks / four cases**, including skipped location, cancel with unchanged stores/originals, accepted actual local finish, frozen timer and summary reload, plus exact failed-write recovery. Runtime/console/HTTP/failed-app/external/provider audits are empty. See `practice-finish-fix/browser-results.json` and reproduce with `python3 qa/practice_finish_fix.py` after building. All records and actual selected PNG original Blobs are synthetic bundled-icon fixtures in new contexts, not the user’s ongoing clean or physical-phone/live OPS evidence. Current unit tests pass 168 cleaner + 88 manager + eight sample tests and separate 16 OPS config tests; TypeScript/build passes. No full journey, PWA or physical device suite is claimed fresh for this narrow fix.

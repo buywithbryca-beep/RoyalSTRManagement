@@ -85,3 +85,10 @@ Do not spend additional time on automated backup infrastructure. Keep it deferre
 Do not stop at requirements documents, mockups or isolated tests. Implement the manager experience and demonstrate the complete workflow from Hospitable reservation to cleaner assignment, check-in, cleaning, clock-out, manager review and shared operational history.
 
 No unnecessary scope expansion. Finish the application.
+
+
+## Latest continuation from the user
+
+The proposed manager dashboard data schema is approved as the logical design direction, subject to mapping against our actual RoyalSTR-OPS backend. Proceed with implementation and complete workflow testing. Keep the existing cleaner interface and supplied app icon; RoyalClean remains internal use. Prioritize live attendance, Hospitable calendar/assignments, existing property/room/reference/checklist configuration, completed reports, QC approval/corrections, inventory/maintenance/receipts and shared RoyalSTR/KDABRA operational information. No duplicate structures or competing administration. Keep the existing Manus domain; custom domains, commercialization and automated backup infrastructure remain deferred.
+
+The user supplied the actual source repository `https://github.com/buywithbryca-beep/royalstr-ops` and the existing OPS publishable client key. The URL/key were saved using protected configuration. Do not ask for them again or copy key values into this repository. Source access is resolved; remaining actual test-identity and native retry/evidence-history gaps are recorded in INTEGRATION_FINDINGS.md.
