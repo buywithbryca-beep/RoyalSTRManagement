@@ -40,6 +40,14 @@ export function formatManagerMoney(minor: number | null, currency: string): stri
   } catch { return "Unknown currency"; }
 }
 export function managerWorkStatus(job: ManagerJob): string {
+  if (job.native) {
+    const labels: Record<string, string> = {
+      unassigned: "Unassigned", scheduled: "Scheduled", in_progress: "In progress",
+      awaiting_qc: "Awaiting QC", corrections_required: "Corrections required",
+      approved: "Approved", not_guest_ready: "Not guest ready", cancelled: "Cancelled",
+    };
+    return labels[job.native.status] || `OPS status: ${job.native.status || "Not recorded"}`;
+  }
   if (job.cancelled) return "Cancelled";
   if (job.submission) return "Completed locally";
   if (job.attendance?.endedAt) return "Clocked out, submission pending";
@@ -48,9 +56,57 @@ export function managerWorkStatus(job: ManagerJob): string {
   return "Scheduled";
 }
 export function isManagerLate(job: ManagerJob, now: number): boolean {
+  if (job.native) {
+    const grace = job.native.lateGraceMinutes;
+    // Native policy applies only to scheduled non-test work. Arrival intent is not check-in.
+    return job.native.status === "scheduled" && !job.native.isTest && !job.cancelled &&
+      grace !== null && Number.isFinite(grace) && grace >= 0 &&
+      Number.isFinite(Date.parse(job.scheduledStartAt)) &&
+      now > Date.parse(job.scheduledStartAt) + grace * 60000;
+  }
   // Provisional absence only: not verified attendance or a staffing/discipline policy.
   return !!job.cleanerId && !job.cancelled && !job.attendance && !job.submission &&
     Number.isFinite(Date.parse(job.scheduledStartAt)) && now > Date.parse(job.scheduledStartAt);
+}
+export function managerVerificationLabel(value: string | null | undefined): string {
+  const labels: Record<string, string> = {
+    not_checked: "Not checked", verified: "Verified by OPS", failed: "Verification failed",
+    manual_pending: "Manual check-in pending review", manual_approved: "Manually approved · not GPS verification",
+    manual_rejected: "Manual check-in rejected",
+  };
+  return value ? labels[value] || `OPS verification: ${value}` : "Not recorded";
+}
+export function managerAttendanceLabel(job: ManagerJob): string {
+  if (!job.native) return job.attendance ? job.attendance.endedAt ? "Clocked out · unverified" : "Clocked in · unverified" : "Not recorded";
+  const test = job.native.isTest ? "Test work · verification bypass is not physical attendance proof · " : "";
+  return `${test}Check-in: ${managerVerificationLabel(job.native.checkinVerification)} · Check-out: ${managerVerificationLabel(job.native.checkoutVerification)}`;
+}
+export function managerReadinessLabel(job: ManagerJob): string {
+  if (!job.native) return "Unknown";
+  const labels = { unknown: "Not recorded", guest_ready: "Guest ready", guest_ready_minor: "Guest ready with minor issues", not_guest_ready: "Not guest ready" };
+  return `${labels[job.readiness] || "Not recorded"} · cleaner-declared, not manager-certified`;
+}
+export function managerStatusMatches(job: ManagerJob, status: string): boolean {
+  if (!status) return true;
+  if (job.native) {
+    const native = job.native.status;
+    if (status === "scheduled") return native === "scheduled";
+    if (status === "active") return native === "in_progress";
+    if (status === "completed") return !!job.submission;
+    if (status === "pending") return native === "awaiting_qc";
+    if (status === "changes_requested") return native === "corrections_required";
+    if (status === "clocked_out") return !!job.attendance?.endedAt && !job.submission;
+    return native === status;
+  }
+  if (status === "pending") return !!job.submission && (!job.review || job.review.status === "pending");
+  if (status === "approved" || status === "changes_requested") return !!job.submission && job.review?.status === status;
+  if (status === "cancelled") return job.cancelled;
+  if (job.cancelled) return false;
+  if (status === "completed") return !!job.submission;
+  if (status === "active") return !!job.attendance && !job.attendance.endedAt;
+  if (status === "clocked_out") return !!job.attendance?.endedAt && !job.submission;
+  if (status === "scheduled") return !job.attendance && !job.submission;
+  return true;
 }
 export function filterManagerJobs(snapshot: ManagerSnapshot, filters: ManagerFilters, dateBasis: "submission" | "schedule" = "submission"): ManagerJob[] {
   return snapshot.jobs.filter((job) => {
@@ -64,6 +120,7 @@ export function filterManagerJobs(snapshot: ManagerSnapshot, filters: ManagerFil
       try { day = managerDateKey(instant, zone); } catch { day = managerDateKey(instant, "UTC"); }
       if ((filters.from && day < filters.from) || (filters.to && day > filters.to)) return false;
     }
+    if (job.native) return managerStatusMatches(job, filters.status);
     switch (filters.status) {
       case "scheduled": return !job.cancelled && !job.attendance && !job.submission;
       case "active": return !job.cancelled && !!job.attendance && !job.attendance.endedAt && !job.submission;

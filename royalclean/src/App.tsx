@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowDownLeftIcon,
@@ -65,8 +65,10 @@ import { ManagerWorkspace } from "./manager/ManagerWorkspace";
 import { ManagerCleanDetail } from "./manager/ManagerCleanDetail";
 import { createManagerPracticeAdapter } from "./manager/practiceAdapter";
 
-// No backend adapter exists here. Storage access is deferred so browser
-// privacy restrictions are returned as visible failures by the local service.
+const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
+
+// Practice services never initialize the separately entered live OPS client.
+// Privacy restrictions remain visible failures of the local service.
 const practiceClock = createPracticeClock(practicePersistence, {
   allowedJobIds: [practiceService.getTodayJob().id],
 });
@@ -638,6 +640,12 @@ export default function App() {
     : session
       ? formatElapsed(elapsedSeconds(session, now.getTime()))
       : "00:00:00";
+
+  if (path === "/clean/ops" || path.startsWith("/clean/ops/")) {
+    return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing OPS access…</p></main>}>
+      <OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} />
+    </Suspense>;
+  }
 
   if (path === "/clean/manager" || path.startsWith("/clean/manager/")) {
     return <ManagerWorkspace
@@ -1511,6 +1519,13 @@ export default function App() {
               >
                 Open manager dashboard
                 <ArrowRightIcon size={20} />
+              </button>
+              <button
+                className="secondary-button"
+                onClick={() => navigate("/clean/ops")}
+              >
+                Open live OPS manager
+                <ShieldCheckIcon size={20} />
               </button>
               <button
                 className="secondary-button"
