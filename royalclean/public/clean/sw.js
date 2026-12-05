@@ -12,8 +12,17 @@ const SHELL_ICONS = [
 // guest/access/auth responses or user-selected photo URLs to this list.
 const STATIC_PUBLIC_ASSETS = [
   ...SHELL_ICONS, '/clean/assets/royalclean-mark.svg',
-  '/clean/assets/willow-loft.webp', '/clean/assets/cedar-house.webp',
-  '/clean/assets/parkview-suite.webp',
+  '/clean/assets/royalclean-app-icon.webp', '/clean/assets/royalclean-wordmark.webp',
+  '/clean/assets/cedar-house.webp', '/clean/assets/parkview-suite.webp',
+  '/clean/assets/seton-social/kitchen.webp',
+  '/clean/assets/seton-social/exterior.webp',
+  '/clean/assets/seton-social/living-room.webp',
+  '/clean/assets/seton-social/primary-bedroom.webp',
+  '/clean/assets/seton-social/bedroom-2.webp',
+  '/clean/assets/seton-social/bathroom.webp',
+  '/clean/assets/seton-social/refrigerator.webp',
+  '/clean/assets/seton-social/welcome-tray.webp',
+
 ];
 const BLOCKED_SEGMENTS = /\/(?:api|auth|guest|guests|access|confidential|backend)(?:\/|[.-]|$)/i;
 function immutableAsset(url) {

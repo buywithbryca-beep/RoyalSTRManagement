@@ -12,7 +12,7 @@ export interface PracticeDepartureCheck {
 
 export interface PracticeTurnoverConfig {
   jobId: 'practice-willow';
-  propertyName: 'Willow Loft';
+  propertyName: 'Seton Social';
   inventory: PracticeInventoryConfig[];
   departureChecks: PracticeDepartureCheck[];
 }
@@ -20,7 +20,7 @@ export interface PracticeTurnoverConfig {
 // Illustrative property specific practice fixtures, not an approved RoyalSTR contract.
 const willow: PracticeTurnoverConfig = {
   jobId: 'practice-willow',
-  propertyName: 'Willow Loft',
+  propertyName: 'Seton Social',
   inventory: [
     { id: 'coffee-pods', name: 'Coffee pods', expectedQuantity: 24, unit: 'pods' },
     { id: 'toilet-paper', name: 'Toilet paper', expectedQuantity: 8, unit: 'rolls' },
@@ -31,7 +31,7 @@ const willow: PracticeTurnoverConfig = {
     { id: 'garbage-bags', name: 'Garbage bags', expectedQuantity: 10, unit: 'bags' },
   ],
   departureChecks: [
-    { id: 'keys-returned', label: 'Return the Willow Loft keys to their designated place' },
+    { id: 'keys-returned', label: 'Return the Seton Social keys to their designated place' },
     { id: 'supplies-checked', label: 'Check the configured supplies and record any shortage' },
     { id: 'lost-found-checked', label: 'Check for lost property and report anything found' },
     { id: 'doors-secured', label: 'Secure the entry and balcony doors before leaving' },

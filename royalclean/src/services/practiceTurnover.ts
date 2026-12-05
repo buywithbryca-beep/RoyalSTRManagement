@@ -546,7 +546,7 @@ function departure(value: unknown, jobId: string): PracticeDepartureState {
   const allowed = config(jobId).departureChecks;
   requireValue(
     input.checkedIds.every((id) => allowed.some((check) => check.id === id)),
-    "Departure choice is not configured for Willow Loft.",
+    "Departure choice is not configured for Seton Social.",
   );
   requireValue(
     new Set(input.checkedIds).size === input.checkedIds.length,
@@ -801,7 +801,7 @@ function evidence(
     state.departure.checkedIds.length ===
       config(jobId).departureChecks.length &&
       state.departure.updatedAt !== null,
-    "Complete every Willow Loft departure check before finishing.",
+    "Complete every Seton Social departure check before finishing.",
     "incomplete",
   );
 }
@@ -1362,7 +1362,7 @@ export function createPracticeTurnover(
       const base = mutableBase(jobId);
       requireValue(
         config(jobId).inventory.some((item) => item.id === itemId),
-        "This inventory item is not configured for Willow Loft.",
+        "This inventory item is not configured for Seton Social.",
       );
       const saved = inventoryInput(input);
       const previous = base.state.inventory[itemId];

@@ -18,11 +18,11 @@ const jobs: readonly PracticeJob[] = Object.freeze([
   {
     assignedCleanerId: "practice-maya",
     id: "practice-willow",
-    name: "The Willow Loft",
-    address: "124 Willow Lane, Calgary",
-    image: "/clean/assets/willow-loft.webp",
+    name: "Seton Social",
+    address: "12345 45 St SE, Calgary",
+    image: "/clean/assets/seton-social/kitchen.webp",
     imageAlt:
-      "Illustrative bright living room with white sofas and a window facing the garden",
+      "User supplied Seton Social sample kitchen with a white island, green accents and two stools",
     bedrooms: 2,
     bathrooms: 2,
     scheduled: "11:00 AM",

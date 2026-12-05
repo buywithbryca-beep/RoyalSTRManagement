@@ -107,14 +107,14 @@ function assertCorrupt(raw, pattern) {
   assert.equal(storage.calls.remove, 0);
 }
 
-test('config provides only the eight Willow rooms with the expected friendly names', () => {
+test('config provides only the eight Seton Social rooms with the expected friendly names', () => {
   assert.deepEqual(CONFIG.map((room) => room.id), ROOM_IDS);
   assert.deepEqual(CONFIG.map((room) => room.name), ROOM_NAMES);
   for (const jobId of ['practice-cedar', 'practice-parkview', 'practice-unknown', 'live-job', '', '__proto__', null, undefined]) {
     assert.deepEqual(getPracticeRooms(jobId), []);
   }
   for (const room of CONFIG) {
-    assert.match(room.instructions, /Willow Loft/);
+    assert.match(room.instructions, /Seton Social/);
     assert.ok(room.checklist.length >= 2 && room.checklist.length <= 3);
     assert.equal(new Set(room.checklist.map((item) => item.id)).size, room.checklist.length);
     for (const text of [room.name, room.instructions, ...room.checklist.map((item) => item.label), ...room.references.flatMap((reference) => [reference.alt, reference.caption])]) {
@@ -124,14 +124,13 @@ test('config provides only the eight Willow rooms with the expected friendly nam
   }
 });
 
-test('config references only the existing illustrative living room stock image', () => {
+test('config references the eight supplied samples only in matching configured rooms', () => {
+  const expected = { entry: 1, kitchen: 3, 'living-room': 1, 'primary-bedroom': 1, 'bedroom-2': 1, bathroom: 1, laundry: 0, balcony: 0 };
   for (const room of CONFIG) {
-    if (room.id !== 'living-room') assert.deepEqual(room.references, []);
-    else {
-      assert.equal(room.references.length, 1);
-      assert.equal(room.references[0].src, '/clean/assets/willow-loft.webp');
-      assert.match(room.references[0].alt, /Illustrative stock/);
-      assert.match(room.references[0].caption, /Not a verified photo/);
+    assert.equal(room.references.length, expected[room.id]);
+    for (const reference of room.references) {
+      assert.match(reference.src, /^\/clean\/assets\/seton-social\/[a-z0-9-]+\.webp$/);
+      assert.match(reference.caption, /not actual cleaning evidence/i);
     }
   }
 });

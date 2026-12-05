@@ -1,0 +1,17 @@
+{
+  "verified_at": "2026-12-05T10:13:28.564142+00:00",
+  "sample_name": "Seton Social",
+  "address": "12345 45 St SE, Calgary",
+  "cleaner_service_tests": 168,
+  "manager_tests": 88,
+  "sample_tests": 8,
+  "ops_config_tests": 16,
+  "http_checks": 17,
+  "typecheck": "passed",
+  "build": "passed",
+  "browser_qa_rerun": false,
+  "published": false,
+  "dependencies_changed": false,
+  "environment_variables_added": [],
+  "preserved_storage_job_id": "practice-willow"
+}

@@ -141,7 +141,7 @@ export function PracticeWorkflow(props: WorkflowProps) {
           <h2>Inventory</h2>
         </div>
         <p>
-          Count only the Willow Loft supplies below. Zero is a valid count. A
+          Count only the Seton Social supplies below. Zero is a valid count. A
           shortage is flagged automatically. Your observations stay on this
           device.
         </p>
@@ -814,7 +814,7 @@ function Departure(props: WorkflowProps) {
         <h2>Before You Leave</h2>
       </div>
       <p>
-        A short final review for the Willow Loft. Saved device evidence is
+        A short final review for the Seton Social. Saved device evidence is
         checked again before clock out.
       </p>
       {photoError && (
@@ -846,7 +846,7 @@ function Departure(props: WorkflowProps) {
         className="flow-form"
         disabled={!props.active || props.recovering}
       >
-        <legend>Willow Loft final checks</legend>
+        <legend>Seton Social final checks</legend>
         {config.departureChecks.map((check) => (
           <label className="flow-check" key={check.id}>
             <input

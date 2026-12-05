@@ -116,6 +116,11 @@ body:has(dialog[open]) {
 .brand img {
   border-radius: 13px;
 }
+.about-wordmark {
+  width: 180px;
+  height: auto;
+  margin: 0 auto 16px;
+}
 .desktop-breadcrumb {
   display: none;
 }

@@ -1,5 +1,10 @@
 # RoyalClean verification — December 5, 2026
 
+## Seton Social and supplied branding update, December 5
+
+The sample is now Seton Social at 12345 45 St SE, Calgary, with the supplied kitchen cover, eight matching sample references and new RoyalClean header/favicon/install branding. Stable job/room/checklist/storage IDs and submitted original evidence are preserved. Current check-only verification passes **168 cleaner service tests**, **88 manager tests**, **eight new sample/asset tests**, and separate **16 OPS configuration tests**, plus TypeScript/build and **17 HTTP route/asset checks**. Logs and asset checks are in `seton-update/`; originals/provenance remain in `assets/source/`. The initial run revealed two old fixture assumptions and one caption wording assertion, corrected and retained in `initial-service-tests.tap`. No current application-browser/screenshot, real-phone or live OPS acceptance is claimed for this cosmetic update. The 90 manager/129 cleaner journey evidence below predates this sample/logo change and remains historical, not a fresh visual recheck.
+
+
 ## Fresh December 5 reverification
 
 The requested claims were freshly verified: **168/168 service tests** (30 clock, 69 rooms, 69 turnover), **129/129 assembled checks** and **18 fresh screenshots**, plus **four recovery cases / 40 passed assertions**. TypeScript/build passed; both browser runs recorded zero runtime/console errors and external request attempts. The stored **41 media/PWA** and **seven hero guard** records matched the README but were inspected, not rerun. See `QA_REVIEW_2026-12-05.md` and `reverification-2026-12-05/report.json` for commands, timestamps, toolchain, prior evidence hashes and limits. Separate new OPS preflight tests pass 16 checks; they are not included in the 168 service count or a live connection claim.

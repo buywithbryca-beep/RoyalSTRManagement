@@ -1,0 +1,108 @@
+{
+  "checks": [
+    {
+      "path": "/clean/",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 1282
+    },
+    {
+      "path": "/clean/manager",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 1282
+    },
+    {
+      "path": "/clean/manager/homes/practice-willow",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 1282
+    },
+    {
+      "path": "/clean/assets/royalclean-app-icon.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 62000
+    },
+    {
+      "path": "/clean/assets/royalclean-wordmark.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 165890
+    },
+    {
+      "path": "/clean/assets/icons/icon-192.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 37152
+    },
+    {
+      "path": "/clean/assets/icons/icon-512.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 223156
+    },
+    {
+      "path": "/clean/assets/icons/icon-maskable-512.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 139162
+    },
+    {
+      "path": "/clean/assets/icons/apple-touch-icon.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 33583
+    },
+    {
+      "path": "/clean/assets/seton-social/kitchen.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 116394
+    },
+    {
+      "path": "/clean/assets/seton-social/primary-bedroom.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 165758
+    },
+    {
+      "path": "/clean/assets/seton-social/living-room.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 213422
+    },
+    {
+      "path": "/clean/assets/seton-social/exterior.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 235094
+    },
+    {
+      "path": "/clean/assets/seton-social/refrigerator.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 43230
+    },
+    {
+      "path": "/clean/assets/seton-social/bathroom.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 45634
+    },
+    {
+      "path": "/clean/assets/seton-social/bedroom-2.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 49582
+    },
+    {
+      "path": "/clean/assets/seton-social/welcome-tray.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "bytes": 58386
+    }
+  ],
+  "bundle_labels_verified": true,
+  "browser_qa_rerun": false
+}

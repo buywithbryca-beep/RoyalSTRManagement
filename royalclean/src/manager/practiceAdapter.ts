@@ -25,7 +25,7 @@ const propertyIds = new Set(fixtures.map((property) => property.id));
 const fixtureStarts = ["2026-12-05T11:00", "2026-12-06T11:30", "2026-12-07T10:00"].map((local) => managerLocalInputToIso(local, "America/Edmonton"));
 const fixtureArrivals = [managerLocalInputToIso("2026-12-05T16:00", "America/Edmonton"), managerLocalInputToIso("2026-12-06T16:00", "America/Edmonton"), null];
 const cleaners = [
-  { id: MAYA, name: practiceService.cleaner.fullName, initials: practiceService.cleaner.initials, active: true, note: "Existing fictional practice cleaner; Willow's locked cleaner journey is coupled to Maya." },
+  { id: MAYA, name: practiceService.cleaner.fullName, initials: practiceService.cleaner.initials, active: true, note: "Existing fictional practice cleaner; Seton Social's locked cleaner journey is coupled to Maya." },
   { id: "practice-alex", name: "Alex Chen", initials: "AC", active: true, note: "Fictional practice roster example only. No submitted cleans or payment history." },
   { id: "practice-nora", name: "Nora Patel", initials: "NP", active: false, note: "Inactive fictional practice roster example, retained for historical display only. No completed jobs are invented." },
 ];
@@ -142,7 +142,7 @@ function validateSchedule(value: unknown): ScheduleState {
     if (fixture) {
       const initial = seeds().jobs.find((job) => job.id === entry.id)!;
       need(entry.propertyId === fixture.id && entry.source === "practice_turnover" && entry.reservationLabel === RESERVATION_LABEL && entry.guestArrivalAt === initial.guestArrivalAt, "Fictional turnover identity and reservation example metadata must remain unchanged.");
-      need(entry.id !== WILLOW || entry.cleanerId === MAYA, "Willow's existing cleaner journey is identity-coupled to Maya and cannot be reassigned to another cleaner.");
+      need(entry.id !== WILLOW || entry.cleanerId === MAYA, "Seton Social's existing cleaner journey is identity-coupled to Maya and cannot be reassigned to another cleaner.");
       need(entry.creationRequestId === null && entry.creationPayload === null, "Turnover examples cannot claim a manual creation request.");
     } else {
       need(/^practice-manual-[1-9]\d{0,5}$/.test(entry.id) && entry.source === "manual" && entry.reservationLabel === null && entry.guestArrivalAt === null, "Manual appointment identity or source is invalid.");
@@ -282,7 +282,7 @@ export function createManagerPracticeAdapter(storage: StorageAdapter = practiceP
   }
   function makeSnapshot(state: Context, media: MediaRecord[] | null, mediaWarning: string | null, resolvingReview = false): ManagerSnapshot {
     const warnings = ["Device-only fictional practice data. No real OPS connection, shared history, Hospitable import, notification delivery, fees, payment status or Google Sheets sync."];
-    if (mediaWarning) warnings.push(`Willow photo evidence unavailable: ${mediaWarning} Evidence count is unknown and review is disabled.`);
+    if (mediaWarning) warnings.push(`Seton Social photo evidence unavailable: ${mediaWarning} Evidence count is unknown and review is disabled.`);
     if (state.clockWarning) warnings.push(`Current device clock is unreadable: ${state.clockWarning} Completed attendance still uses the frozen original session. Schedule edits are disabled while current attendance is unknown; nothing was repaired.`);
     const onlineNow = isOnline() === true;
     const lockingAvailable = Boolean(options.mutationLock || (typeof window === "undefined" && storage !== practicePersistence)
@@ -300,7 +300,7 @@ export function createManagerPracticeAdapter(storage: StorageAdapter = practiceP
       const submitted = willow ? finished : null;
       const clock = state.clock?.jobId === scheduled.id ? state.clock : null;
       const rooms = mapRooms(scheduled.propertyId, willow ? roomState : null, willow ? photoLinks : [], scheduled.propertyId === WILLOW ? media ?? [] : []);
-      // A new manual Willow appointment has configuration, but never borrows Willow's submitted clean.
+      // A new manual Seton Social appointment has configuration, but never borrows Seton Social's submitted clean.
       const configured = willow && roomState !== null;
       const { creationRequestId: _requestId, creationPayload: _creationPayload, ...publicSchedule } = scheduled;
       return { ...publicSchedule, revision: revisionFor(scheduled, state, media),
@@ -361,8 +361,8 @@ export function createManagerPracticeAdapter(storage: StorageAdapter = practiceP
   function editable(job: ScheduleJob, state: Context) {
     need(state.clockWarning === null, "Current clock data is unreadable, so active attendance is unknown. Schedule changes are blocked and nothing was overwritten.", "storage");
     need(!job.cancelled, "Cancelled appointments cannot be scheduled or changed.", "conflict");
-    need(state.clock?.jobId !== job.id, job.id === WILLOW ? "Active Willow cannot be changed: its existing cleaner clock and journey are identity-coupled to Maya." : "An appointment with an active practice clock cannot be scheduled or changed.", "conflict");
-    need(!(job.id === WILLOW && (state.turnover.finished || state.clock?.jobId === WILLOW)), "Active or submitted Willow appointments cannot be reassigned, rescheduled or cancelled. Willow's existing cleaner journey is identity-coupled to Maya.", "conflict");
+    need(state.clock?.jobId !== job.id, job.id === WILLOW ? "Active Seton Social cannot be changed: its existing cleaner clock and journey are identity-coupled to Maya." : "An appointment with an active practice clock cannot be scheduled or changed.", "conflict");
+    need(!(job.id === WILLOW && (state.turnover.finished || state.clock?.jobId === WILLOW)), "Active or submitted Seton Social appointments cannot be reassigned, rescheduled or cancelled. Seton Social's existing cleaner journey is identity-coupled to Maya.", "conflict");
   }
   function persist(base: Context, candidate: ScheduleState) {
     need(base.clockWarning === null, "Current clock data is unreadable, so active attendance is unknown. Schedule changes are blocked and nothing was overwritten.", "storage");
@@ -385,7 +385,7 @@ export function createManagerPracticeAdapter(storage: StorageAdapter = practiceP
     need(!unverifiedWrite, "The prior schedule write was not verified. Inspect saved data and reload this page before attempting another edit.", "storage");
     const base = context();
     let media: MediaRecord[] | null = null;
-    // Non-Willow schedule revisions do not depend on unavailable cleaner media.
+    // Non-Seton Social schedule revisions do not depend on unavailable cleaner media.
     if (jobId === WILLOW) { try { media = await verifiedMedia(base.turnover); } catch { /* media errors remain visible in the returned snapshot */ } }
     const current = context();
     need(canonical(current) === canonical(base), "Practice data changed while reading evidence. Refresh before retrying.", "conflict");
@@ -399,7 +399,7 @@ export function createManagerPracticeAdapter(storage: StorageAdapter = practiceP
   return {
     getSnapshot: () => result(snapshot),
     assign: (input) => mutation(() => { object(input); activeCleaner(input.cleanerId); return change(input.jobId, input.expectedRevision, (job) => {
-      need(job.id !== WILLOW || input.cleanerId === MAYA, "Willow cannot be assigned to another cleaner: its existing cleaner journey, clock and frozen evidence are identity-coupled to Maya.");
+      need(job.id !== WILLOW || input.cleanerId === MAYA, "Seton Social cannot be assigned to another cleaner: its existing cleaner journey, clock and frozen evidence are identity-coupled to Maya.");
       if (job.cleanerId === input.cleanerId) return false;
       job.cleanerId = input.cleanerId; return true;
     }); }),
@@ -432,7 +432,7 @@ export function createManagerPracticeAdapter(storage: StorageAdapter = practiceP
       need(input.status === "approved" || input.status === "changes_requested", "Choose an explicit local practice review decision.");
       need(input.status !== "changes_requested" || input.note.trim().length > 0, "A reason is required when requesting changes. This does not unlock originals or create a resubmission.");
       const base = context();
-      need(input.jobId === WILLOW && base.turnover.finished !== null, "Only an actual frozen local Willow submission can be reviewed.");
+      need(input.jobId === WILLOW && base.turnover.finished !== null, "Only an actual frozen local Seton Social submission can be reviewed.");
       const media = await verifiedMedia(base.turnover);
       // Re-read all canonical state after the asynchronous original-Blob verification.
       online();

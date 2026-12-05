@@ -881,8 +881,8 @@ function ScheduleEditor({
         <div className="manager-notice">
           <InfoIcon size={18} />
           <p>
-            Willow is coupled to Maya’s existing cleaner journey. Reassignment is not supported. Active or
-            submitted Willow cannot be rescheduled or cancelled. Saved schedule changes do not change the
+            Seton Social is coupled to Maya’s existing cleaner journey. Reassignment is not supported. Active or
+            submitted Seton Social cannot be rescheduled or cancelled. Saved schedule changes do not change the
             cleaner screens.
           </p>
         </div>
@@ -1132,7 +1132,7 @@ function ManualForm({
           />
         </label>
         <p className="manager-form-wide manager-muted">
-          Times use the selected property’s time zone. This does not change the protected Willow cleaner
+          Times use the selected property’s time zone. This does not change the protected Seton Social cleaner
           workflow or enable cleaning screens for other practice appointments.
         </p>
         <div className="manager-form-wide">
@@ -1432,13 +1432,13 @@ function CalendarView({
                       {editing === job.id
                         ? "Hide schedule form"
                         : job.id === "practice-willow"
-                          ? "View Willow schedule constraints"
+                          ? "View Seton Social schedule constraints"
                           : "Assign or edit practice schedule"}
                     </button>
                   ) : (
                     <p className="manager-muted">
                       {job.id === "practice-willow"
-                        ? "Protected Willow practice workflow · active, submitted or cancelled records cannot be edited"
+                        ? "Protected Seton Social practice workflow · active, submitted or cancelled records cannot be edited"
                         : "This practice record cannot be edited"}
                     </p>
                   )}
@@ -1713,7 +1713,7 @@ function PropertyConfiguration({ property, navigate }: { property: ManagerProper
           <p>
             {property.heroMedia
               ? "Hero photograph saved on this device · not uploaded to OPS"
-              : "Illustrative stock hero photograph · not a verified property photograph"}
+              : "User supplied sample or stock hero · not a verified property photograph"}
           </p>
           <p>Fictional practice property · not verified RoyalSTR property records</p>
         </div>
@@ -1806,7 +1806,7 @@ function HomesView({ snapshot, navigate }: { snapshot: ManagerSnapshot; navigate
               <p className="manager-eyebrow">FICTIONAL PRACTICE PROPERTY</p>
               <h2>{property.name}</h2>
               <p>{property.address || "Address unavailable"}</p>
-              <p>{property.heroMedia ? "Hero saved on this device" : "Illustrative stock hero photograph"}</p>
+              <p>{property.heroMedia ? "Hero saved on this device" : "Sample or stock hero photograph"}</p>
               <p>
                 {zoneFor(property)} ·{" "}
                 {property.configurationAvailable
@@ -1826,8 +1826,8 @@ function HomesView({ snapshot, navigate }: { snapshot: ManagerSnapshot; navigate
       </div>
       {!snapshot.properties.length && <Empty>No practice properties available.</Empty>}
       <p className="manager-context-note">
-        Saved hero and reference photographs stay on this device. Stock fallbacks are illustrative only.
-        Willow photo controls remain in the existing management screen.
+        Saved hero and reference photographs stay on this device. Bundled samples and stock fallbacks are illustrative only.
+        Seton Social photo controls remain in the existing management screen.
       </p>
     </>
   );
@@ -2471,7 +2471,7 @@ export function ManagerWorkspace({
       </a>
       <aside className="manager-sidebar">
         <div className="manager-brand">
-          <img src="/clean/assets/royalclean-mark.svg" alt="" width="38" height="38" />
+          <img src="/clean/assets/royalclean-app-icon.webp" alt="" width="38" height="38" />
           <span>
             royal<b>clean</b>
             <i>.</i>

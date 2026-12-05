@@ -187,7 +187,7 @@ function Mark({ small = false }: { small?: boolean }) {
   return (
     <div className={`brand ${small ? "brand-small" : ""}`}>
       <img
-        src="/clean/assets/royalclean-mark.svg"
+        src="/clean/assets/royalclean-app-icon.webp"
         width="40"
         height="40"
         alt=""
@@ -845,7 +845,7 @@ export default function App() {
                         </div>
                         <button
                           className="circle-button"
-                          aria-label="Preview The Willow Loft job"
+                          aria-label="Preview Seton Social job"
                           onClick={() => navigate("/clean/job")}
                         >
                           <ArrowUpRightIcon size={21} />
@@ -912,7 +912,7 @@ export default function App() {
                     </div>
                   </article>
                   <p className="photo-credit">
-                    Fictional assignment · illustrative property photography
+                    Sample assignment · user supplied Seton Social photography
                   </p>
                 </section>
                 <aside className="up-next">
@@ -1370,7 +1370,7 @@ export default function App() {
                 </div>
               ) : finished ? (
                 <div className="flow-next">
-                  <h2>The Willow Loft</h2>
+                  <h2>Seton Social</h2>
                   <p>
                     Finished on this device ·{" "}
                     {turnover?.review?.status === "approved"
@@ -1430,7 +1430,7 @@ export default function App() {
                 <h2>Upcoming practice cleans</h2>
                 <div>
                   <span>
-                    The Willow Loft<small>Today · Cleaning</small>
+                    Seton Social<small>Today · Cleaning</small>
                   </span>
                   <strong>
                     $120.00<small>Estimated</small>
@@ -1622,9 +1622,13 @@ export default function App() {
             </>
           ) : modal === "about" ? (
             <>
-              <span className="dialog-symbol">
-                <SparkleIcon size={36} weight="duotone" />
-              </span>
+              <img
+                className="about-wordmark"
+                src="/clean/assets/royalclean-wordmark.webp"
+                alt="RoyalClean"
+                width="180"
+                height="120"
+              />
               <p className="eyebrow">WELCOME TO PRACTICE MODE</p>
               <h2 id="dialog-title">Make yourself at home.</h2>
               <p>

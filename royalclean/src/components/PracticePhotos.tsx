@@ -78,7 +78,7 @@ export function PracticePhotos(props: PracticePhotosProps) {
   if (props.jobId !== PRACTICE_MEDIA_JOB)
     return (
       <p className="practice-error" role="alert">
-        Photos are available only for the fictional Willow practice job.
+        Photos are available only for the fictional Seton Social practice job.
       </p>
     );
   const identity = JSON.stringify([props.jobId, props.scope, props.keyName]);
