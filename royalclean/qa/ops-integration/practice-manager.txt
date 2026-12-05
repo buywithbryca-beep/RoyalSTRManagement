@@ -1,0 +1,107 @@
+PASS New manager entry keeps existing practice photo controls
+PASS No synthetic completed reports before cleaner work
+PASS Manual appointment is durably saved, not a production job
+PASS Reassignment persists without inventing cleaner evidence
+PASS Reschedule saves a new revision
+PASS Cancellation preserves appointment identity and history
+PASS Calendar schedule survives refresh
+PASS Same-origin manager observes actual saved cleaner clock
+PASS Manager active timer advances without new clock records
+PASS Attendance remains explicitly unverified and no notification claimed
+PASS Arrival today is based on clock-in date, not scheduled date
+PASS Manager progress reflects actual saved eight rooms
+PASS Manager sees genuine saved shortages, maintenance and purchase records
+PASS Final checks still gate existing cleaner finish
+PASS Original cleaner evidence frozen with actual selected files
+PASS Manager detail contains each saved original and room notes
+PASS Manager opens retained full original image
+PASS Correction reason is required
+PASS Request changes preserves immutable submitted evidence
+PASS Cleaner completed card reports actual local correction request
+PASS Refreshed review does not silently adopt a newer revision for stale notes
+PASS Manager approval preserves originals and separate unknown readiness
+PASS Prior correction decision remains in review history
+PASS Detailed report becomes printable only after retained originals display
+PASS Detailed report printing excludes manager chrome and keeps evidence
+PASS Unverified review keeps exact note and blocks new decisions
+PASS Unverified review recovery remains reachable after detail re-entry
+PASS Explicit review retry saves original candidate once and preserves submitted originals
+PASS Manager QC unavailable offline
+PASS Reports include actual saved completed clean and unknown fees
+PASS CSV contains actual completion, local QC and no invented fee
+PASS Google Sheets stays explicitly unconfigured
+PASS Print hides manager navigation and exposes report context
+PASS 375px /home manager section loads
+PASS 375px /home no horizontal page overflow
+PASS 375px /calendar manager section loads
+PASS 375px /calendar no horizontal page overflow
+PASS 375px /cleaners manager section loads
+PASS 375px /cleaners no horizontal page overflow
+PASS 375px /homes manager section loads
+PASS 375px /homes no horizontal page overflow
+PASS 375px /quality manager section loads
+PASS 375px /quality no horizontal page overflow
+PASS 375px /reports manager section loads
+PASS 375px /reports no horizontal page overflow
+PASS 375px six manager navigation entries
+PASS 390px /home manager section loads
+PASS 390px /home no horizontal page overflow
+PASS 390px /calendar manager section loads
+PASS 390px /calendar no horizontal page overflow
+PASS 390px /cleaners manager section loads
+PASS 390px /cleaners no horizontal page overflow
+PASS 390px /homes manager section loads
+PASS 390px /homes no horizontal page overflow
+PASS 390px /quality manager section loads
+PASS 390px /quality no horizontal page overflow
+PASS 390px /reports manager section loads
+PASS 390px /reports no horizontal page overflow
+PASS 390px six manager navigation entries
+PASS 430px /home manager section loads
+PASS 430px /home no horizontal page overflow
+PASS 430px /calendar manager section loads
+PASS 430px /calendar no horizontal page overflow
+PASS 430px /cleaners manager section loads
+PASS 430px /cleaners no horizontal page overflow
+PASS 430px /homes manager section loads
+PASS 430px /homes no horizontal page overflow
+PASS 430px /quality manager section loads
+PASS 430px /quality no horizontal page overflow
+PASS 430px /reports manager section loads
+PASS 430px /reports no horizontal page overflow
+PASS 430px six manager navigation entries
+PASS 1440px /home manager section loads
+PASS 1440px /home no horizontal page overflow
+PASS 1440px /calendar manager section loads
+PASS 1440px /calendar no horizontal page overflow
+PASS 1440px /cleaners manager section loads
+PASS 1440px /cleaners no horizontal page overflow
+PASS 1440px /homes manager section loads
+PASS 1440px /homes no horizontal page overflow
+PASS 1440px /quality manager section loads
+PASS 1440px /quality no horizontal page overflow
+PASS 1440px /reports manager section loads
+PASS 1440px /reports no horizontal page overflow
+PASS 1440px six manager navigation entries
+PASS Inactive cleaner stays reachable without invented history
+PASS Inactive profile has honest empty history
+PASS No external application request attempts
+PASS No browser runtime errors
+PASS No browser console errors
+{
+  "checks_passed": 90,
+  "checks_total": 90,
+  "screenshots": [
+    "home-empty-390.png",
+    "calendar-390.png",
+    "review-390.png",
+    "home-375.png",
+    "calendar-375.png",
+    "home-1440.png",
+    "calendar-1440.png",
+    "reports-1440.png"
+  ],
+  "errors": [],
+  "console_errors": [],
+  "external_requests": []
+}

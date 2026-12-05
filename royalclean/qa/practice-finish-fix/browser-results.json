@@ -1,6 +1,6 @@
 {
   "title": "Practice finish wording and local-save finite browser regression",
-  "checked_at": "2026-12-05T10:56:02.672701+00:00",
+  "checked_at": "2026-12-05T12:19:43.201843+00:00",
   "scope": "Existing production build on owned loopback :3117; fictional local practice only, no camera/physical device/live provider/offline/PWA claims. Service workers blocked. No source, existing harness, documentation, Git, config or owner-state edits.",
   "fixture_disclosure": "Strict-compiled real service factory/config fixtures; eight actual IndexedDB originals are decoded bundled 192px icon PNG Blobs with SYNTHETIC metadata, not cleaning photographs.",
   "viewport": {
@@ -175,7 +175,7 @@
           "message": "Finish this practice clean? This stops your practice timer and saves the cleaning summary on this device only. No live property readiness update or management notification will be sent.",
           "action": "dismiss"
         },
-        "active_snapshot_sha256": "a7a7675ac9f0b4b67df3bec599cfbf2698726a34f9ab8ddb96940782b38bf199"
+        "active_snapshot_sha256": "0b1cf0e6468d3a8269166dd4531c3216296c42bc52262e585a4d52516e7c8968"
       }
     },
     {
@@ -203,12 +203,12 @@
       "name": "Finish timestamp is actual device time within accepted-operation interval",
       "pass": true,
       "evidence": {
-        "startedAt": "2026-12-05T09:56:09.692Z",
-        "endedAt": "2026-12-05T10:56:15.657Z",
-        "durationSeconds": 3605,
+        "startedAt": "2026-12-05T11:19:50.307Z",
+        "endedAt": "2026-12-05T12:19:56.637Z",
+        "durationSeconds": 3606,
         "accepted_operation_ms": [
-          1796468175586,
-          1796468175694
+          1796473196568,
+          1796473196673
         ]
       }
     },
@@ -312,7 +312,7 @@
       "name": "Summary reload preserves exact immutable persisted state, metadata and originals",
       "pass": true,
       "evidence": {
-        "snapshot_sha256": "9eb650c8febba4d1b59afda5dccd91cf9f02871f37aec28bbb91bf7f25f29c85"
+        "snapshot_sha256": "989c509261af20beb856f9c5462509fed1451a3d268f075f0f43209640caf9ff"
       }
     },
     {
@@ -325,8 +325,8 @@
       "name": "Actual practice timer is frozen at saved duration with no reset/start control",
       "pass": true,
       "evidence": {
-        "elapsed": "01:00:05",
-        "saved_duration_seconds": 3605
+        "elapsed": "01:00:06",
+        "saved_duration_seconds": 3606
       }
     },
     {
@@ -352,8 +352,8 @@
       "name": "Synthetic exact finish-write failure leaves durable active state unchanged",
       "pass": true,
       "evidence": {
-        "candidate_sha256": "c952af622ecffe5557d95bb617c2da39c89b55393d94e1a07e2c6f03e4613f98",
-        "candidate_endedAt": "2026-12-05T10:56:20.544Z"
+        "candidate_sha256": "017e8918c1ad0a1efbbab297aa25240e42779ddcd7e40fc6c5672a2fbcbffa59",
+        "candidate_endedAt": "2026-12-05T12:20:01.511Z"
       }
     },
     {
@@ -375,8 +375,8 @@
       "pass": true,
       "evidence": {
         "candidate_writes": 2,
-        "endedAt": "2026-12-05T10:56:20.544Z",
-        "candidate_sha256": "c952af622ecffe5557d95bb617c2da39c89b55393d94e1a07e2c6f03e4613f98"
+        "endedAt": "2026-12-05T12:20:01.511Z",
+        "candidate_sha256": "017e8918c1ad0a1efbbab297aa25240e42779ddcd7e40fc6c5672a2fbcbffa59"
       }
     },
     {
@@ -445,10 +445,12 @@
     "browser_closed": true
   },
   "build_hashes_before": {
+    "assets/OpsManagerPortal-CH-5N3An.js": "e09bfdbea5731843ccc836e0c6b20557d4f06900e2aa203bcc88be2faccba614",
+    "assets/OpsManagerPortal-CVZz1FtD.css": "1f8af0033164274fca3950363952ddbcb1d27fe85f70d5d74d852170143f82bd",
     "assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2": "a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49",
     "assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
-    "assets/index-Ce_qQmZl.js": "6b23d4c06176e7231c673a56310b277c25825359b03f57e1a2f04916321fd9a5",
     "assets/index-D5ZwpsDP.css": "a6b1fa6f36097225c2af9b089ddb26f2d64dae03248fd228a2b90d0e6e89128e",
+    "assets/index-Ds05b3N3.js": "3c8cb5da0042d693ed7d0094f984f1585567c2e9e7f80a285c3451a06136d0c7",
     "clean/assets/LICENSES.txt": "24e3906fe0307d09233dafec4f78372d0ea71564ddbde678e1303f0ab001c5aa",
     "clean/assets/cedar-house.webp": "5d0092122db55d750c9c5154e6f3224e642a74959b3a028291e3058e074d5dea",
     "clean/assets/icons/apple-touch-icon.png": "0cd42afe5549daaf9b18d1cb7e6bcd5309fa2e89765a73abc06e3d48468ebfa9",
@@ -470,19 +472,21 @@
     "clean/assets/seton-social/welcome-tray.webp": "e2faa4741983e5b97d0686fecf061b515491d69534e1aab7824e86a3def084ff",
     "clean/assets/willow-loft.webp": "89b1a75e9ff2139c1ecb2f93e23f1cd82c5282ee388212b3e5295acbc473ab33",
     "clean/manifest.webmanifest": "c582892ec267a1f8cea4fb9d8fa6b22980398081c0f727e8c5d58e76b7d628f1",
-    "clean/sw.js": "1ef6034552b4c13d1be4dadae52a97442ff8f0d13781e4f67ae95ef07fad8a18",
-    "index.html": "a6550866ed2919f3d05a9c851aad482f14dab34a4658529a76e2fc993863334e",
-    "manus-routes.json": "d2f66fc112ac9eb86a8e5886a2572273407064774e8af6bde7de5b3e1bb811f2"
+    "clean/sw.js": "a3d6377f0d1404fa757c8585a1e9dd7d723fd3588df854e9c15093f90cdcced2",
+    "index.html": "5d36e1a1c3a6cf3bba84fa872eb4da443314bcdd6027710de948a57c9fdf1eea",
+    "manus-routes.json": "61b9190d37f89d3974837a71fe68024ed61bbc81390c2941c039726bbc7b221a"
   },
   "fixture_png_sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381",
   "fixture_generation": "AST-extracted GENERATOR and make_fixtures strictly compile real factories to owned /tmp only; same compiled turnover factory creates zero-departure/missing-count initial variants; no-clock variant omits only clock key.",
-  "owned_server_pid": 53824,
+  "owned_server_pid": 63646,
   "browser": "Headless Chromium 156.0.8078.4",
   "build_hashes_after": {
+    "assets/OpsManagerPortal-CH-5N3An.js": "e09bfdbea5731843ccc836e0c6b20557d4f06900e2aa203bcc88be2faccba614",
+    "assets/OpsManagerPortal-CVZz1FtD.css": "1f8af0033164274fca3950363952ddbcb1d27fe85f70d5d74d852170143f82bd",
     "assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2": "a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49",
     "assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
-    "assets/index-Ce_qQmZl.js": "6b23d4c06176e7231c673a56310b277c25825359b03f57e1a2f04916321fd9a5",
     "assets/index-D5ZwpsDP.css": "a6b1fa6f36097225c2af9b089ddb26f2d64dae03248fd228a2b90d0e6e89128e",
+    "assets/index-Ds05b3N3.js": "3c8cb5da0042d693ed7d0094f984f1585567c2e9e7f80a285c3451a06136d0c7",
     "clean/assets/LICENSES.txt": "24e3906fe0307d09233dafec4f78372d0ea71564ddbde678e1303f0ab001c5aa",
     "clean/assets/cedar-house.webp": "5d0092122db55d750c9c5154e6f3224e642a74959b3a028291e3058e074d5dea",
     "clean/assets/icons/apple-touch-icon.png": "0cd42afe5549daaf9b18d1cb7e6bcd5309fa2e89765a73abc06e3d48468ebfa9",
@@ -504,11 +508,11 @@
     "clean/assets/seton-social/welcome-tray.webp": "e2faa4741983e5b97d0686fecf061b515491d69534e1aab7824e86a3def084ff",
     "clean/assets/willow-loft.webp": "89b1a75e9ff2139c1ecb2f93e23f1cd82c5282ee388212b3e5295acbc473ab33",
     "clean/manifest.webmanifest": "c582892ec267a1f8cea4fb9d8fa6b22980398081c0f727e8c5d58e76b7d628f1",
-    "clean/sw.js": "1ef6034552b4c13d1be4dadae52a97442ff8f0d13781e4f67ae95ef07fad8a18",
-    "index.html": "a6550866ed2919f3d05a9c851aad482f14dab34a4658529a76e2fc993863334e",
-    "manus-routes.json": "d2f66fc112ac9eb86a8e5886a2572273407064774e8af6bde7de5b3e1bb811f2"
+    "clean/sw.js": "a3d6377f0d1404fa757c8585a1e9dd7d723fd3588df854e9c15093f90cdcced2",
+    "index.html": "5d36e1a1c3a6cf3bba84fa872eb4da443314bcdd6027710de948a57c9fdf1eea",
+    "manus-routes.json": "61b9190d37f89d3974837a71fe68024ed61bbc81390c2941c039726bbc7b221a"
   },
-  "duration_seconds": 19.98,
+  "duration_seconds": 20.42,
   "checks_passed": 46,
   "checks_total": 46,
   "cases_passed": 4,

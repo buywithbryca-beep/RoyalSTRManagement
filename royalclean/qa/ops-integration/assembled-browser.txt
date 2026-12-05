@@ -1,0 +1,67 @@
+PASS 375 practice makes no OPS requests
+PASS 375 explicit entry is unauthenticated
+PASS 375 failed sign in never loads jobs
+PASS 375 actual assembled adapter shows fixture home
+PASS 375 live links keep live destinations
+PASS 375 Calendar route remains live
+PASS 375 Calendar has no horizontal overflow
+PASS 375 Cleaners route remains live
+PASS 375 Cleaners has no horizontal overflow
+PASS 375 Homes route remains live
+PASS 375 Homes has no horizontal overflow
+PASS 375 Quality Control route remains live
+PASS 375 Quality Control has no horizontal overflow
+PASS 375 Reports route remains live
+PASS 375 Reports has no horizontal overflow
+PASS 375 stored media loaded through private adapter
+PASS 375 live QC notes are disabled
+PASS 375 stored files not called device originals
+PASS 375 unsectioned arrival evidence is visible
+PASS 375 unlinked inventory evidence is visible
+PASS 375 native incomplete reason is retained
+PASS 375 cleaner readiness note remains separate
+PASS 375 private configuration renders Blob URLs only
+PASS 375 all private requests use no store
+PASS 375 additional evidence no longer blocks printing
+PASS 375 saved session reverified on reload
+PASS 375 role revocation removes private snapshot
+PASS 375 retry revalidates identity and creates fresh adapter
+PASS 375 media permission denial immediately removes private view
+PASS 375 media denial recovery loads a fresh authorized adapter
+PASS 375 sign out hides manager records
+PASS 375 return to practice stops OPS requests
+PASS 1440 practice makes no OPS requests
+PASS 1440 explicit entry is unauthenticated
+PASS 1440 failed sign in never loads jobs
+PASS 1440 actual assembled adapter shows fixture home
+PASS 1440 live links keep live destinations
+PASS 1440 Calendar route remains live
+PASS 1440 Calendar has no horizontal overflow
+PASS 1440 Cleaners route remains live
+PASS 1440 Cleaners has no horizontal overflow
+PASS 1440 Homes route remains live
+PASS 1440 Homes has no horizontal overflow
+PASS 1440 Quality Control route remains live
+PASS 1440 Quality Control has no horizontal overflow
+PASS 1440 Reports route remains live
+PASS 1440 Reports has no horizontal overflow
+PASS 1440 stored media loaded through private adapter
+PASS 1440 live QC notes are disabled
+PASS 1440 stored files not called device originals
+PASS 1440 unsectioned arrival evidence is visible
+PASS 1440 unlinked inventory evidence is visible
+PASS 1440 native incomplete reason is retained
+PASS 1440 cleaner readiness note remains separate
+PASS 1440 private configuration renders Blob URLs only
+PASS 1440 all private requests use no store
+PASS 1440 additional evidence no longer blocks printing
+PASS 1440 saved session reverified on reload
+PASS 1440 role revocation removes private snapshot
+PASS 1440 retry revalidates identity and creates fresh adapter
+PASS 1440 media permission denial immediately removes private view
+PASS 1440 media denial recovery loads a fresh authorized adapter
+PASS 1440 sign out hides manager records
+PASS 1440 return to practice stops OPS requests
+PASS No real or unexpected provider calls
+PASS No JavaScript runtime errors
+Evidence: /home/ubuntu/royalclean/qa/ops-integration/browser-results.json

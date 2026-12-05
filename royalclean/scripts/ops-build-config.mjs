@@ -27,7 +27,7 @@ export function inspectOpsBuildConfiguration(env = {}) {
   }
 
   if (mode !== "practice") {
-    errors.push("VITE_OPS_MODE: only practice is implemented. Live mode requires the approved existing OPS adapter, policies and test identities.");
+    errors.push("VITE_OPS_MODE: keep practice as the default. Explicit authenticated OPS manager reads use a separate entry; live cleaner writes still require verified contracts and test identities.");
   }
   if (url) {
     try {
@@ -51,6 +51,6 @@ export function inspectOpsBuildConfiguration(env = {}) {
     connected: false,
     publicInputs: url && key ? "staged" : url ? "url_only" : "absent",
     errors: Object.freeze(errors),
-    message: "Practice remains local. Public configuration is preparation only; no auth, OPS adapter or live synchronization is implemented.",
+    message: "Practice remains local. Configured public inputs permit separately entered existing-account manager reads, never automatic authorization or live synchronization.",
   });
 }
