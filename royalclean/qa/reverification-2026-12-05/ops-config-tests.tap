@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: no inputs means disconnected practice
+ok 1 - no inputs means disconnected practice
+  ---
+  duration_ms: 4.479632
+  type: 'test'
+  ...
+# Subtest: existing URL alone can be staged without a key or connection
+ok 2 - existing URL alone can be staged without a key or connection
+  ---
+  duration_ms: 1.282843
+  type: 'test'
+  ...
+# Subtest: staged publishable format never establishes authenticated live readiness
+ok 3 - staged publishable format never establishes authenticated live readiness
+  ---
+  duration_ms: 0.442514
+  type: 'test'
+  ...
+# Subtest: key without URL is rejected
+ok 4 - key without URL is rejected
+  ---
+  duration_ms: 0.585466
+  type: 'test'
+  ...
+# Subtest: different landing Supabase project is rejected
+ok 5 - different landing Supabase project is rejected
+  ---
+  duration_ms: 0.402727
+  type: 'test'
+  ...
+# Subtest: malformed and insecure targets are rejected
+ok 6 - malformed and insecure targets are rejected
+  ---
+  duration_ms: 1.112338
+  type: 'test'
+  ...
+# Subtest: same target trailing slash and surrounding whitespace are safe
+ok 7 - same target trailing slash and surrounding whitespace are safe
+  ---
+  duration_ms: 0.319823
+  type: 'test'
+  ...
+# Subtest: live mode is blocked even with well formatted public inputs
+ok 8 - live mode is blocked even with well formatted public inputs
+  ---
+  duration_ms: 0.33259
+  type: 'test'
+  ...
+# Subtest: unknown modes are rejected while blank defaults to practice
+ok 9 - unknown modes are rejected while blank defaults to practice
+  ---
+  duration_ms: 0.954225
+  type: 'test'
+  ...
+# Subtest: secret key format is rejected without leaking its value
+ok 10 - secret key format is rejected without leaking its value
+  ---
+  duration_ms: 1.171187
+  type: 'test'
+  ...
+# Subtest: legacy service role JWT is rejected under any Vite variable
+ok 11 - legacy service role JWT is rejected under any Vite variable
+  ---
+  duration_ms: 0.45863
+  type: 'test'
+  ...
+# Subtest: legacy anon JWT is not mistaken for an existing publishable key
+ok 12 - legacy anon JWT is not mistaken for an existing publishable key
+  ---
+  duration_ms: 0.301582
+  type: 'test'
+  ...
+# Subtest: known server credential names are rejected even for arbitrary token formats
+ok 13 - known server credential names are rejected even for arbitrary token formats
+  ---
+  duration_ms: 0.283555
+  type: 'test'
+  ...
+# Subtest: server-only variables are not exposed or treated as browser configuration
+ok 14 - server-only variables are not exposed or treated as browser configuration
+  ---
+  duration_ms: 0.176666
+  type: 'test'
+  ...
+# Subtest: empty commented-style server values and harmless public settings do not fail practice
+ok 15 - empty commented-style server values and harmless public settings do not fail practice
+  ---
+  duration_ms: 0.17784
+  type: 'test'
+  ...
+# Subtest: inspection does not mutate environment or return keys
+ok 16 - inspection does not mutate environment or return keys
+  ---
+  duration_ms: 0.306489
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139.084332

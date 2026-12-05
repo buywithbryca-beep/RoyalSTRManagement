@@ -1,0 +1,320 @@
+{
+  "title": "Synthetic-fixture local browser edge recovery and async race QA",
+  "scope": "Existing production build served locally; fictional practice records only. No camera, real-phone, production backend, upload, notifications, or providers. Service workers blocked to isolate app recovery; not offline/PWA QA.",
+  "checked_at": "2026-12-05T07:52:09.480375+00:00",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "cases": [
+    {
+      "name": "Synthetic issue COMMIT recovery + async busy guard",
+      "pass": true
+    },
+    {
+      "name": "Synthetic purchase COMMIT recovery",
+      "pass": true
+    },
+    {
+      "name": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "pass": true
+    },
+    {
+      "name": "Synthetic second-tab room uncheck during async finish",
+      "pass": true
+    }
+  ],
+  "checks": [
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 6732,
+        "records": 9
+      }
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Synthetic draft PNG thumbnail decodes in actual photo UI",
+      "pass": true
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Busy asynchronous issue verification disables every draft control",
+      "pass": true
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Held async verification has not committed or changed persisted draft",
+      "pass": true
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "SPA navigation stays on original route during async verification",
+      "pass": true,
+      "evidence": [
+        "Your current change is being verified. Keep this view open until it finishes."
+      ]
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Explicit release resumes real IndexedDB completion",
+      "pass": true
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Fault is at COMMIT, retains visible draft, and leaves zero durable records",
+      "pass": true
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "SPA navigation stays on original route during failed-save recovery",
+      "pass": true,
+      "evidence": [
+        "Some local edits could not be saved. Use Retry local save before leaving. Your edit is still visible."
+      ]
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Global Retry writes EXACT original pending commit candidate once",
+      "pass": true,
+      "evidence": {
+        "candidate_sha256": "c1327d0b1e36b0e8e36badce078df9f15184cf264a946c964c8d31271b72690e",
+        "createdAt": "2026-12-05T07:52:18.792Z",
+        "candidate_writes": 2
+      }
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Recovered commit clears durable draft and resets child to empty enabled form",
+      "pass": true
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "First edit after recovery persists fresh child draft ID, not committed ID",
+      "pass": true,
+      "evidence": {
+        "old_id": "synthetic-issue-original",
+        "fresh_id": "99a932ef-3e1a-49fd-be09-809eadc4ce6d"
+      }
+    },
+    {
+      "case": "Synthetic issue COMMIT recovery + async busy guard",
+      "name": "Refresh preserves single committed record and new draft identity",
+      "pass": true
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 6732,
+        "records": 9
+      }
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "Synthetic draft PNG thumbnail decodes in actual photo UI",
+      "pass": true
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "Fault is at COMMIT, retains visible draft, and leaves zero durable records",
+      "pass": true
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "SPA navigation stays on original route during failed-save recovery",
+      "pass": true,
+      "evidence": [
+        "Some local edits could not be saved. Use Retry local save before leaving. Your edit is still visible."
+      ]
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "Global Retry writes EXACT original pending commit candidate once",
+      "pass": true,
+      "evidence": {
+        "candidate_sha256": "4fecaf98a7932002b40360aac926352e623734c7b2dce5ea75e171ec1fb5bcc4",
+        "createdAt": "2026-12-05T07:52:22.135Z",
+        "candidate_writes": 2
+      }
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "Recovered commit clears durable draft and resets child to empty enabled form",
+      "pass": true
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "Recovered purchase records exact cents and absolute stock without adding twice",
+      "pass": true
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "First edit after recovery persists fresh child draft ID, not committed ID",
+      "pass": true,
+      "evidence": {
+        "old_id": "synthetic-purchase-original",
+        "fresh_id": "c165a1b6-4f56-4188-bf90-fa979dcf5de2"
+      }
+    },
+    {
+      "case": "Synthetic purchase COMMIT recovery",
+      "name": "Refresh preserves single committed record and new draft identity",
+      "pass": true
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 6732,
+        "records": 8
+      }
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Synthetic complete fixture enables actual Clock Out",
+      "pass": true
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Failed finish write leaves durable finished null and exact active state",
+      "pass": true
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Original pending finish includes clock, complete rooms, inventory, departure and real Blob-linked IDs",
+      "pass": true
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "SPA navigation stays on original route during failed-save recovery",
+      "pass": true,
+      "evidence": [
+        "Some local edits could not be saved. Use Retry local save before leaving. Your edit is still visible."
+      ]
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Recovered finish navigates to /clean/job/summary without refresh or extra finish",
+      "pass": true
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Recovered summary Started/Finished dates are readable and have no YYYY-MM-DD hyphens",
+      "pass": true,
+      "evidence": {
+        "Started": "December 5, 2026 at 6:52:16 a.m.",
+        "Finished": "December 5, 2026 at 7:52:25 a.m."
+      }
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Global Retry preserves EXACT original attempted finish timestamp and immutable snapshot",
+      "pass": true,
+      "evidence": {
+        "endedAt": "2026-12-05T07:52:25.496Z",
+        "startedAt": "2026-12-05T06:52:16.360Z",
+        "candidate_sha256": "8c9751816e08ef1cf6251727f4ec576269401ad58199770d207d1880e8c3f394"
+      }
+    },
+    {
+      "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+      "name": "Recovered immutable finish survives summary refresh unchanged",
+      "pass": true
+    },
+    {
+      "case": "Synthetic second-tab room uncheck during async finish",
+      "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+      "pass": true,
+      "evidence": {
+        "dimensions": {
+          "width": 192,
+          "height": 192
+        },
+        "blobSize": 6732,
+        "records": 8
+      }
+    },
+    {
+      "case": "Synthetic second-tab room uncheck during async finish",
+      "name": "Second real SPA tab sees synthetic saved Done room",
+      "pass": true
+    },
+    {
+      "case": "Synthetic second-tab room uncheck during async finish",
+      "name": "Finish is held in actual async Blob verification with duplicate finish disabled",
+      "pass": true
+    },
+    {
+      "case": "Synthetic second-tab room uncheck during async finish",
+      "name": "SPA navigation stays on original route during async verification",
+      "pass": true,
+      "evidence": [
+        "Your current change is being verified. Keep this view open until it finishes."
+      ]
+    },
+    {
+      "case": "Synthetic second-tab room uncheck during async finish",
+      "name": "Second-tab UI uncheck saves in_progress before held finish is released",
+      "pass": true
+    },
+    {
+      "case": "Synthetic second-tab room uncheck during async finish",
+      "name": "Async finish revalidation rejects stale room snapshot and leaves finished null",
+      "pass": true,
+      "evidence": {
+        "message": "The clock or room checklist changed in another view during verification. Check the current rooms before clock out.",
+        "room_status": "in_progress"
+      }
+    },
+    {
+      "case": "Synthetic second-tab room uncheck during async finish",
+      "name": "Revalidation rejection restores nonbusy finish control without creating summary",
+      "pass": true
+    },
+    {
+      "case": "Cross-case safety assertions",
+      "name": "No browser JavaScript runtime errors",
+      "pass": true
+    },
+    {
+      "case": "Cross-case safety assertions",
+      "name": "No browser console errors",
+      "pass": true
+    },
+    {
+      "case": "Cross-case safety assertions",
+      "name": "No external application requests (external attempts are blocked)",
+      "pass": true
+    }
+  ],
+  "runtime_errors": [],
+  "console_errors": [],
+  "external_requests": [],
+  "harness_errors": [],
+  "build_index_sha256": "6657db844c8922fc7bacead6eaf865a1c9ab4adb0b574553be407d4c6f212255",
+  "fixture_png_sha256": "d4a90927f2fd9b82cf34335c758d0f5cab4d44a6bbcd096f3ebb8d9540074c85",
+  "fixture_generation": "Strict tsc compiled real turnover/rooms/clock factories and config into /tmp; no source/build edits.",
+  "browser": "Headless Chromium 156.0.8078.4",
+  "duration_seconds": 20.46,
+  "checks_passed": 40,
+  "checks_total": 40,
+  "cases_passed": 4,
+  "pass": true
+}
