@@ -1,6 +1,12 @@
 # RoyalClean C1 asset sources
 
-All property photographs are illustrative stock images for fictional practice jobs, not real RoyalSTR properties. Optimized local WebP files are bundled in `public/clean/assets/`; no runtime image host or API is used. Original files were collected with image search and copied into the project after resizing without generative alteration.
+## December 5 supplied Seton Social photos and RoyalClean branding
+
+The user supplied eight property sample images and two RoyalClean logos. Seton Social at 12345 45 St SE, Calgary replaces the Willow sample display name/address. Its kitchen image is the main cover; the exterior, kitchen/fridge/welcome tray, living room, two bedrooms and bathroom are mapped to matching sample reference sections. These are not actual cleaner evidence or approved new checklist/inventory requirements. Supplied virtual staging labels are retained in the exterior, living room and primary bedroom images and captions.
+
+Byte-exact originals and SHA256 provenance are retained in `assets/source/seton-social/` and `assets/source/royalclean-brand/`. Full-frame WebP copies are bundled in `public/clean/assets/seton-social/` and `public/clean/assets/`; no image-generation service, cropping or remote runtime image host is used. The user-supplied square icon replaces cleaner/manager header marks, the browser favicon and install icons. The full supplied wordmark appears in the About panel. Maskable artwork is safely padded without removing content. Only builder project metadata references the existing CDN copy; app branding and sample photos remain locally hosted and independently deployable.
+
+The historical stock photographs below remain credited source assets. They are not verified RoyalSTR property photographs. Original C1 images were collected with image search and copied into the project after resizing without generative alteration.
 
 ## Willow Loft illustration
 

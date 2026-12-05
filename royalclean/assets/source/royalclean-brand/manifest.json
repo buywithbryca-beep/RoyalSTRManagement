@@ -1,0 +1,167 @@
+{
+  "asset_set": "RoyalClean supplied brand assets",
+  "prepared_at": "2026-12-05",
+  "originals": {
+    "wordmark": {
+      "input_name": "ChatGPTImageDec5,2026,04_05_41AM-1.png",
+      "preserved_path": "assets/source/royalclean-brand/wordmark.png",
+      "sha256": "d11d4c5829bf79eca2f54eb05b379eff366a203a300486c335fcae1a2040bf88",
+      "byte_size": 1297635,
+      "format": "PNG",
+      "dimensions_px": {
+        "width": 1536,
+        "height": 1024
+      },
+      "transparency": {
+        "has_alpha_channel": true,
+        "has_transparency_metadata": false,
+        "transparency_present": true,
+        "mode": "RGBA",
+        "alpha_extrema": [
+          0,
+          254
+        ],
+        "transparency_metadata_type": null
+      }
+    },
+    "app_icon": {
+      "input_name": "ChatGPTImageDec5,2026,04_05_42AM-2.png",
+      "preserved_path": "assets/source/royalclean-brand/app-icon.png",
+      "sha256": "943e9c815828abcf07600496573faa87c75a3ea04d4dd762c7e4c1b04a82fcf0",
+      "byte_size": 1301639,
+      "format": "PNG",
+      "dimensions_px": {
+        "width": 1254,
+        "height": 1254
+      },
+      "transparency": {
+        "has_alpha_channel": false,
+        "has_transparency_metadata": false,
+        "transparency_present": false,
+        "mode": "RGB",
+        "alpha_extrema": null,
+        "transparency_metadata_type": null
+      }
+    }
+  },
+  "outputs": {
+    "public/clean/assets/royalclean-wordmark.webp": {
+      "path": "public/clean/assets/royalclean-wordmark.webp",
+      "format": "WEBP",
+      "dimensions_px": {
+        "width": 1536,
+        "height": 1024
+      },
+      "byte_size": 165890,
+      "sha256": "759956c6ed1571516c509944553bcd1262d4aa21f1afa93dcb8d4f31f8b105f9",
+      "settings": {
+        "quality": 90,
+        "method": "Pillow image save",
+        "frame": "entire image; no crop",
+        "aspect_ratio": "preserved"
+      },
+      "decoded_mode": "RGBA"
+    },
+    "public/clean/assets/royalclean-app-icon.webp": {
+      "path": "public/clean/assets/royalclean-app-icon.webp",
+      "format": "WEBP",
+      "dimensions_px": {
+        "width": 1254,
+        "height": 1254
+      },
+      "byte_size": 62000,
+      "sha256": "2e41a92e5f575e2c7c4a7946415ea7bb33c6ede09c2dfc56be10d50f3c513b62",
+      "settings": {
+        "quality": 90,
+        "method": "Pillow image save",
+        "frame": "entire image; no crop",
+        "aspect_ratio": "preserved"
+      },
+      "decoded_mode": "RGB"
+    },
+    "public/clean/assets/icons/icon-192.png": {
+      "path": "public/clean/assets/icons/icon-192.png",
+      "format": "PNG",
+      "dimensions_px": {
+        "width": 192,
+        "height": 192
+      },
+      "byte_size": 37152,
+      "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381",
+      "settings": {
+        "resize": "LANCZOS",
+        "aspect_ratio": "preserved (square input/output)",
+        "frame": "entire image; no crop",
+        "background": "unchanged/source alpha preserved if present"
+      },
+      "decoded_mode": "RGB"
+    },
+    "public/clean/assets/icons/icon-512.png": {
+      "path": "public/clean/assets/icons/icon-512.png",
+      "format": "PNG",
+      "dimensions_px": {
+        "width": 512,
+        "height": 512
+      },
+      "byte_size": 223156,
+      "sha256": "42696fe4ff77bfea7f79b8a5c836413175a678d2e44822dfe1a388df435b040d",
+      "settings": {
+        "resize": "LANCZOS",
+        "aspect_ratio": "preserved (square input/output)",
+        "frame": "entire image; no crop",
+        "background": "unchanged/source alpha preserved if present"
+      },
+      "decoded_mode": "RGB"
+    },
+    "public/clean/assets/icons/apple-touch-icon.png": {
+      "path": "public/clean/assets/icons/apple-touch-icon.png",
+      "format": "PNG",
+      "dimensions_px": {
+        "width": 180,
+        "height": 180
+      },
+      "byte_size": 33583,
+      "sha256": "0cd42afe5549daaf9b18d1cb7e6bcd5309fa2e89765a73abc06e3d48468ebfa9",
+      "settings": {
+        "resize": "LANCZOS",
+        "aspect_ratio": "preserved (square input/output)",
+        "frame": "entire image; no crop",
+        "background": "unchanged/source alpha preserved if present"
+      },
+      "decoded_mode": "RGB"
+    },
+    "public/clean/assets/icons/icon-maskable-512.png": {
+      "path": "public/clean/assets/icons/icon-maskable-512.png",
+      "format": "PNG",
+      "dimensions_px": {
+        "width": 512,
+        "height": 512
+      },
+      "byte_size": 139162,
+      "sha256": "2ddacd919dd062cb04efecd3cc75b71c397a1926df1f8bc3f93ecaba975ab264",
+      "settings": {
+        "artwork_size_px": [
+          384,
+          384
+        ],
+        "position_px": [
+          64,
+          64
+        ],
+        "canvas_px": [
+          512,
+          512
+        ],
+        "background_hex": "#DDEFFA",
+        "resize": "LANCZOS",
+        "composition": "full supplied square icon centered; no crop/additional content"
+      },
+      "decoded_mode": "RGB"
+    }
+  },
+  "verification": {
+    "originals_copied_byte_exact": true,
+    "outputs_decoded_and_dimensions_checked": true,
+    "input_transparency_assessed_from_image_mode_and_metadata_only": true
+  }
+}
