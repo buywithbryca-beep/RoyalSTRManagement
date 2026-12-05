@@ -1,7 +1,7 @@
 {
   "id": "/clean/",
-  "name": "RoyalClean \u00b7 Cleaner",
-  "short_name": "RoyalClean",
+  "name": "TenOuttaTen Clean",
+  "short_name": "TenOuttaTen",
   "description": "Device-only fictional cleaning practice. Photos are stored locally, not uploaded.",
   "start_url": "/clean/",
   "scope": "/clean/",

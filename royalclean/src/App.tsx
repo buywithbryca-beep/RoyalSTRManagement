@@ -51,6 +51,7 @@ import {
 } from "./components/PracticeWorkflow";
 import { PracticeManagement } from "./components/PracticeManagement";
 import { InstallHelp } from "./components/InstallHelp";
+import { BrandWordmark } from "./components/BrandWordmark";
 import {
   getPracticeMediaStatus,
   hasPendingMedia,
@@ -194,10 +195,7 @@ function Mark({ small = false }: { small?: boolean }) {
         height="40"
         alt=""
       />
-      <span>
-        royal<span className="brand-light">clean</span>
-        <span className="brand-dot">.</span>
-      </span>
+      <BrandWordmark />
     </div>
   );
 }
@@ -571,7 +569,7 @@ export default function App() {
       navigate("/clean/job/summary");
   }, [finished, path, busy]);
   useEffect(() => {
-    document.title = `RoyalClean · ${section?.title || (isJob ? "Your clean" : activeTab)}`;
+    document.title = `TenOuttaTen Clean · ${section?.title || (isJob ? "Your clean" : activeTab)}`;
   }, [activeTab, isJob, section]);
   const clock = now.toLocaleTimeString("en-CA", {
     hour: "numeric",
@@ -1557,7 +1555,7 @@ export default function App() {
                 </button>
               )}
               <p className="profile-footer">
-                royalclean · Local Practice Mode
+                TenOuttaTen Clean · Local Practice Mode
                 <br />
                 Made for a simpler cleaning day.
               </p>
@@ -1573,7 +1571,7 @@ export default function App() {
               "/clean/management",
             ].includes(path) && (
               <>
-                <PageHeading eyebrow="ROYALCLEAN" title="Let’s head back." />
+                <PageHeading eyebrow="TENOUTTATEN CLEAN" title="Let’s head back." />
                 <button
                   className="primary-button"
                   onClick={() => navigate("/clean/")}
@@ -1637,17 +1635,11 @@ export default function App() {
             </>
           ) : modal === "about" ? (
             <>
-              <img
-                className="about-wordmark"
-                src="/clean/assets/royalclean-wordmark.webp"
-                alt="RoyalClean"
-                width="180"
-                height="120"
-              />
+              <div className="about-brand"><BrandWordmark /></div>
               <p className="eyebrow">WELCOME TO PRACTICE MODE</p>
               <h2 id="dialog-title">Make yourself at home.</h2>
               <p>
-                This is RoyalClean Practice Mode. Maya, the properties,
+                This is TenOuttaTen Clean Practice Mode. Maya, the properties,
                 addresses, schedules and amounts are fictional. Photography is
                 illustrative.
               </p>

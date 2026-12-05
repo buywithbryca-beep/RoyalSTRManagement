@@ -1,5 +1,9 @@
 # RoyalClean verification — December 5, 2026
 
+## Visible TenOuttaTen Clean name correction
+
+The user-reported old wordmark is corrected in cleaner/manager/About/print/browser/home-screen display names. Shared local `tenouttaten.` text and Clean label retain the supplied icon, exact palette/fonts, technical PWA/storage/auth identities, original records and current domain. Current 168 cleaner, 122 manager, 80 integration and eight sample tests plus TypeScript/build pass. The bounded synthetic naming/metadata regression passes at 375/390/430/1440px; exact counts/hashes and preserved non-name manifest fields are in [`brand-name/README.md`](brand-name/README.md), `browser-results.json` and `report.json`. Initial hidden-mobile-sidebar selector diagnostics are retained outside source; approved layout was not altered to satisfy a test. This is not a new full journey/physical-installation/live-turnover pass or publication. Preview and separately published/installed names remain distinct; never clear saved app data to force branding refresh.
+
 ## White and Electric Cobalt design milestone
 
 Exact local Google Sans Flex/Geist Serif/Geist Mono, the supplied White/Cobalt palette and all existing cleaner/six manager screens are implemented. Current unit suites pass 168 cleaner, 122 manager, 80 integration and eight sample tests. The fresh unchanged cleaner journey passes 129 checks/18 screenshots at 375/390/430px. The final synthetic visual pass records 310 checks over 56 screen/width snapshots at 375/390/430/1440px, 3,395 sampled rendered text nodes, decoded exact fonts, no overflow/runtime errors/unexpected-provider requests and preserved disabled QC. The final public-font-only worker change passes a separate actual-service-worker/offline-profile check, not mocked installation approval. See [`electric-cobalt/README.md`](electric-cobalt/README.md), exact JSON/TAP evidence and `report.json`.

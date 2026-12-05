@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftIcon, ShieldCheckIcon, SignOutIcon } from "@phosphor-icons/react";
+import { BrandWordmark } from "../components/BrandWordmark";
 import { ManagerWorkspace } from "./ManagerWorkspace";
 import { ManagerCleanDetail } from "./ManagerCleanDetail";
 import { createOpsManagerGateway } from "./opsGateway";
@@ -102,7 +103,10 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
   return <main className="ops-access-page">
     <button className="ops-back" type="button" disabled={busy} onClick={() => navigate("/clean/profile")}><ArrowLeftIcon size={19} />Back to Practice Mode</button>
     <section className="ops-access-card">
-      <img className="ops-access-logo" src="/clean/assets/royalclean-app-icon.webp" alt="RoyalClean" width="64" height="64" />
+      <div className="ops-access-brand">
+        <img className="ops-access-logo" src="/clean/assets/royalclean-app-icon.webp" alt="" width="64" height="64" />
+        <BrandWordmark />
+      </div>
       <p className="ops-eyebrow">EXISTING ROYALSTR OPS</p><h1>Manager access</h1>
       <p>Use your existing OPS administrator account. This is separate from device Practice Mode and does not create a new account.</p>
       <div className="ops-access-note"><ShieldCheckIcon size={22} /><span>Live records are read only here. Assignment changes and quality decisions remain unavailable until the existing retry and evidence protections are resolved.</span></div>

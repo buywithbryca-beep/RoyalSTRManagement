@@ -1,8 +1,8 @@
-# RoyalClean
+# TenOuttaTen Clean
 
 Portable React 19 / Vite 7 / TypeScript mobile cleaner utility. The isolated **Practice Mode** supports a complete fictional Seton Social clean from Clock In through room evidence, inventory, reports, receipts, final checks, Clock Out and a locked device summary. Practice management demonstrates photo controls and local QC without contacting OPS. A separate existing-account manager portal reads actual RoyalSTR OPS records. Approved layouts now use the supplied White and Electric Cobalt standards with locally bundled Google Sans Flex, Geist Serif and Geist Mono; no runtime font service is required.
 
-TenOuttaTen is the broader property services brand; Cleaning is its first application module. The user confirms tenouttaten.ca is the official brand domain. Development remains on the existing Manus application URL; no DNS, application/domain migration or final production routing change is included. The supplied app icon and RoyalClean/PWA identity remain unchanged.
+TenOuttaTen is the broader property services brand; Cleaning is its first application module, visibly named **TenOuttaTen Clean**. The user confirms tenouttaten.ca is the official brand domain. Development remains on the existing Manus application URL; no DNS, application/domain migration or final production routing change is included. The supplied icon and technical RoyalClean source/storage/auth/PWA ID/start URL/scope remain unchanged so existing drafts and sessions are retained. A saved development correction updates Preview, not the separately published site; installed home-screen labels may require a supported app update or shortcut recreation without clearing saved app data.
 
 ## Run independently
 

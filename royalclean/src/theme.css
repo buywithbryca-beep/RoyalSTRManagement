@@ -50,3 +50,48 @@
   --shadow-dialog: 0 24px 70px #1f242c25;
   --color-backdrop: #11151b80;
 }
+
+/* Display name only; technical app/storage identity and supplied icon stay intact. */
+.brand-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1;
+  color: var(--color-graphite);
+}
+.brand-wordmark-title {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.brand-wordmark-title .brand-dot {
+  color: var(--color-cobalt);
+  font-style: normal;
+}
+.brand-wordmark-module {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  line-height: 1.3;
+  margin-top: 3px;
+}
+.ops-access-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ops-access-brand .brand-wordmark-title {
+  font-size: 27px;
+}
+.ops-access-brand .ops-access-logo {
+  margin-bottom: 0;
+}
+.about-brand {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 30px;
+}

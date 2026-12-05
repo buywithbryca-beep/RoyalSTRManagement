@@ -121,3 +121,11 @@ December 5, 12:57 UTC: The user explicitly requests implementation of Electric C
 December 5 official-domain instruction: tenouttaten.ca is now live and is the official broader TenOuttaTen property services brand domain. Cleaning is the first application module, not the entire brand. Continue development on the existing Manus application URL. Do not change DNS or migrate the application; final production routing will be determined after the cleaning workflow and manager dashboard are fully functional and connected to RoyalSTR OPS. This adds no new development scope.
 
 * [ ] Final parent logo/tagline and proposed new Cleaning artwork approval, real iOS/Android installation verification and later approved production routing. Keep existing supplied RoyalClean icon/name/identity, PWA start URL/scope and development domain until those applicable decisions; no DNS or application migration is part of this visual milestone.
+
+## December 5 visible-name correction
+
+The user reports “it still says royalclean on my side.” This supersedes the previous visible-name-preserve assumption, not the no-DNS/migration/backend boundaries.
+
+* [x] Replace the visible RoyalClean wordmark with TenOuttaTen parent name and Clean module label, and update cleaner/manager/About/print/browser/home-screen display names to TenOuttaTen Clean. Keep the supplied icon and technical application identity, storage/event/auth keys, `/clean/` routes/PWA ID/start URL/scope, existing development domain and backend behavior unchanged. No new parent artwork/tagline or domain migration. Verify the longer name at 375/390/430px and affected metadata; distinguish development Preview from the separately published version.
+
+Evidence: 145 naming/metadata checks at 375/390/430/1440px, zero runtime/unexpected-provider errors, 168/122/80/eight unit passes and TypeScript/build. Non-name manifest identity/icon/routing fields and original artwork are unchanged. `qa/brand-name/` records the final naming-only evidence; earlier complete journeys and physical-phone/live-turnover limits remain separate.

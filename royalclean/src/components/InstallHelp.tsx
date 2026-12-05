@@ -21,7 +21,7 @@ export function InstallHelp() {
   };
   if (!visible) return storageNotice ? <p className="install-storage-notice" role="status">{storageNotice}</p> : null;
   return <aside className="install-help" aria-labelledby="install-help-title">
-    <div className="install-heading"><span className="tile-icon"><DeviceMobileIcon size={27} weight="duotone" /></span><div><p className="eyebrow">KEEP ROYALCLEAN HANDY</p><h2 id="install-help-title">Add to your home screen</h2></div></div>
+    <div className="install-heading"><span className="tile-icon"><DeviceMobileIcon size={27} weight="duotone" /></span><div><p className="eyebrow">KEEP TENOUTTATEN CLEAN HANDY</p><h2 id="install-help-title">Add to your home screen</h2></div></div>
     <p>Open the cleaner app at <strong>/clean/</strong> in your phone browser. Installation does not upload photos or enable production work.</p>
     <div className="install-instructions"><h3>iPhone or iPad · Safari</h3><p>Tap Share (the square with an upward arrow), then <strong>Add to Home Screen</strong>. If needed, scroll down the Share menu. Tap <strong>Add</strong> to confirm.</p><h3>Android · Chrome</h3><p>Open the three-dot menu, choose <strong>Install app</strong> or <strong>Add to Home screen</strong>, then confirm. Wording varies by browser.</p></div>
     <p className="install-offline-note">After the app shell is cached online, the cleaner app can reopen offline. Production sign-in, job sync, upload and server verification still need a connection and are not enabled in this local practice app.</p>

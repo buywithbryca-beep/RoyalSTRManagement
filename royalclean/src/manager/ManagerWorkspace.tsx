@@ -50,6 +50,7 @@ import {
 import type { MediaRecord } from "../services/practiceMedia";
 import { ManagerPropertyImage, ManagerRoomReferences } from "./ManagerPropertyMedia";
 import { isOpsReferenceSource, PrivateOpsMedia } from "./PrivateOpsMedia";
+import { BrandWordmark } from "../components/BrandWordmark";
 import "./manager.css";
 
 export interface ManagerWorkspaceProps {
@@ -2064,7 +2065,7 @@ function ReportsView({
         }
       />
       <div className="manager-print-label">
-        {snapshot.mode === "ops" ? "RoyalClean · Existing OPS records · current submitted timestamps and mutable media · CAD convention, not payroll" : "RoyalClean · Practice records on this device · RoyalSTR OPS not connected"}
+        {snapshot.mode === "ops" ? "TenOuttaTen Clean · Existing OPS records · current submitted timestamps and mutable media · CAD convention, not payroll" : "TenOuttaTen Clean · Practice records on this device · RoyalSTR OPS not connected"}
       </div>
       <Filters filters={filters} setFilters={setFilters} snapshot={snapshot} />
       <p className="manager-context-note">
@@ -2230,7 +2231,7 @@ export function ManagerWorkspace({
     if (!isDetail) lastListPath.current = route;
   }, [route, isDetail]);
   useEffect(() => {
-    const nextTitle = `RoyalClean · Manager ${isDetail ? "Job details" : title}`;
+    const nextTitle = `TenOuttaTen Clean · Manager ${isDetail ? "Job details" : title}`;
     let current = true;
     document.title = nextTitle;
     queueMicrotask(() => {
@@ -2521,10 +2522,7 @@ export function ManagerWorkspace({
       <aside className="manager-sidebar">
         <div className="manager-brand">
           <img src="/clean/assets/royalclean-app-icon.webp" alt="" width="38" height="38" />
-          <span>
-            royal<b>clean</b>
-            <i>.</i>
-          </span>
+          <BrandWordmark />
         </div>
         <p className="manager-sidebar-label">{live ? "OPERATIONS · OPS" : "OPERATIONS · PRACTICE"}</p>
         <nav aria-label="Manager sections">
@@ -2557,7 +2555,7 @@ export function ManagerWorkspace({
       <div className="manager-workspace">
         <header className="manager-header">
           <div>
-            <p className="manager-eyebrow">ROYALCLEAN OPERATIONS</p>
+            <p className="manager-eyebrow">TENOUTTATEN CLEAN OPERATIONS</p>
             <strong>{isDetail ? live ? "OPS job details" : "Practice job details" : title}</strong>
           </div>
           <div className="manager-header-actions">

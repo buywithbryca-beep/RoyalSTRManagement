@@ -98,7 +98,7 @@ self.addEventListener('install', (event) => {
       const type = icon.headers.get('content-type') || '';
       if (safeResponse(icon) && (/image\//i.test(type) || (SHELL_FONTS.includes(path) && /^font\/woff2(?:;|$)/i.test(type)))) await cache.put(path, icon);
     }
-    const safeShell = '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FFFFFF"><title>RoyalClean · Cleaner</title><link rel="manifest" href="/clean/manifest.webmanifest"><link rel="apple-touch-icon" href="/clean/assets/icons/apple-touch-icon.png">' + styles.map((url) => '<link rel="stylesheet" crossorigin href="' + url + '">').join('') + '</head><body><div id="root"></div>' + scripts.map((url) => '<script type="module" crossorigin src="' + url + '"></script>').join('') + '</body></html>';
+    const safeShell = '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FFFFFF"><title>TenOuttaTen Clean · Cleaner</title><link rel="manifest" href="/clean/manifest.webmanifest"><link rel="apple-touch-icon" href="/clean/assets/icons/apple-touch-icon.png">' + styles.map((url) => '<link rel="stylesheet" crossorigin href="' + url + '">').join('') + '</head><body><div id="root"></div>' + scripts.map((url) => '<script type="module" crossorigin src="' + url + '"></script>').join('') + '</body></html>';
     await cache.put(SHELL, new Response(safeShell, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } }));
     // No skipWaiting here. Existing tabs and their drafts keep their worker.
   })());
@@ -124,7 +124,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     if (!url.pathname.startsWith('/clean/')) return;
     // Online responses are not cached. Offline fallback is the empty static shell.
-    event.respondWith(fetch(request).catch(async () => (await caches.open(CACHE)).match(SHELL).then((response) => response || new Response('RoyalClean needs one successful online installation before opening offline.', { status: 503, headers: { 'Content-Type': 'text/plain' } }))));
+    event.respondWith(fetch(request).catch(async () => (await caches.open(CACHE)).match(SHELL).then((response) => response || new Response('TenOuttaTen Clean needs one successful online installation before opening offline.', { status: 503, headers: { 'Content-Type': 'text/plain' } }))));
     return;
   }
   if (!immutableAsset(url) && !(STATIC_PUBLIC_ASSETS.includes(url.pathname) && !url.search)) return;

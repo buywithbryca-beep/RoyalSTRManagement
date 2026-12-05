@@ -82,7 +82,9 @@ test('preserved property originals and browser copies match the recorded hashes'
 
 test('new header branding, wordmark and favicon remain local runtime assets', async () => {
   assert.match(await source('src/App.tsx'), /src="\/clean\/assets\/royalclean-app-icon\.webp"/);
-  assert.match(await source('src/App.tsx'), /src="\/clean\/assets\/royalclean-wordmark\.webp"/);
+  assert.match(await source('src/App.tsx'), /<BrandWordmark\s*\/>/);
+  assert.match(await source('src/components/BrandWordmark.tsx'), /tenouttaten/);
+  assert.match(await source('src/components/BrandWordmark.tsx'), /brand-wordmark-module">Clean/);
   assert.match(await source('src/manager/ManagerWorkspace.tsx'), /src="\/clean\/assets\/royalclean-app-icon\.webp"/);
   assert.match(await source('index.html'), /type="image\/png" href="\/clean\/assets\/icons\/icon-192\.png"/);
 });

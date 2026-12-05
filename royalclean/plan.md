@@ -1,5 +1,9 @@
 # RoyalClean current implementation plan
 
+## December 5 visible-name correction
+
+The user reports the interface still says RoyalClean. Replace the visible wordmark with TenOuttaTen and Clean module label, using shared locally styled text in the exact Google Sans Flex font. Update cleaner/manager/About/report/browser/home-screen display names to TenOuttaTen Clean. Preserve supplied icon, app ID/start URL/scope, technical storage/event/auth/source identities, actual records/backend behavior, approved layouts and current development domain. No new artwork, domain migration or publication is part of this correction. This supersedes the earlier visible-name-preserve assumption below, not the technical identity boundary.
+
 ## December 5 Electric Cobalt visual implementation
 
 Apply the supplied TENOUTTATEN_DESIGN_RULES.md without redesigning approved layouts or altering behavior. White first surfaces, Frost supporting panels and Silver dividers replace historical palettes. Centralize color, contrast variants and fonts in src/theme.css; existing cleaner and manager styles consume these tokens. Use Dark Cobalt for primary white text actions, Electric Cobalt for module icons/progress, and explicit labeled operational states. Locally bundle exact Google Sans Flex, Geist Serif Regular and Geist Mono Regular/Medium with their OFL licenses. Serif is selective editorial typography; Mono is for clocks and operational figures. Existing supplied icon, RoyalClean identity, navigation, data stores/auth/OPS contracts and PWA routing remain unchanged. Only launch surface colors change to White.

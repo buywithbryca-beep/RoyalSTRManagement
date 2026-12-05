@@ -2,7 +2,7 @@
   "routes": [
     {
       "path": "/",
-      "title": "RoyalClean Today"
+      "title": "TenOuttaTen Clean Today"
     },
     {
       "path": "/clean/",
