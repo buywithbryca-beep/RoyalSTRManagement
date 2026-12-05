@@ -1,0 +1,354 @@
+{
+  "at": "2026-12-05T14:03:19.721526+00:00",
+  "scope": "Synthetic local device-practice time-clock tests; no production auth/attendance/GPS/map/notification/physical phone claim",
+  "checks": [
+    {
+      "name": "375px dedicated check-in first, no menu dashboard",
+      "pass": true
+    },
+    {
+      "name": "375px assigned property and supplied photograph",
+      "pass": true
+    },
+    {
+      "name": "375px exact bundled Mono and White/Cobalt",
+      "pass": true
+    },
+    {
+      "name": "375px required location disclosure visible before clock in",
+      "pass": true
+    },
+    {
+      "name": "375px no location captured on entry",
+      "pass": true
+    },
+    {
+      "name": "375px no overflow",
+      "pass": true
+    },
+    {
+      "name": "375px short hold does not check in",
+      "pass": true
+    },
+    {
+      "name": "375px one second hold saves actual device-practice start",
+      "pass": true
+    },
+    {
+      "name": "375px fresh high accuracy request",
+      "pass": true
+    },
+    {
+      "name": "375px truthful active state with no fake map or notification",
+      "pass": true
+    },
+    {
+      "name": "375px new active entry hides check-in, prevents duplicates",
+      "pass": true
+    },
+    {
+      "name": "375px refresh resumes exact saved timestamp",
+      "pass": true
+    },
+    {
+      "name": "375px close and reopen resumes same session",
+      "pass": true
+    },
+    {
+      "name": "375px existing rooms and four tabs remain available",
+      "pass": true
+    },
+    {
+      "name": "390px dedicated check-in first, no menu dashboard",
+      "pass": true
+    },
+    {
+      "name": "390px assigned property and supplied photograph",
+      "pass": true
+    },
+    {
+      "name": "390px exact bundled Mono and White/Cobalt",
+      "pass": true
+    },
+    {
+      "name": "390px required location disclosure visible before clock in",
+      "pass": true
+    },
+    {
+      "name": "390px no location captured on entry",
+      "pass": true
+    },
+    {
+      "name": "390px no overflow",
+      "pass": true
+    },
+    {
+      "name": "390px short hold does not check in",
+      "pass": true
+    },
+    {
+      "name": "390px one second hold saves actual device-practice start",
+      "pass": true
+    },
+    {
+      "name": "390px fresh high accuracy request",
+      "pass": true
+    },
+    {
+      "name": "390px truthful active state with no fake map or notification",
+      "pass": true
+    },
+    {
+      "name": "390px new active entry hides check-in, prevents duplicates",
+      "pass": true
+    },
+    {
+      "name": "390px refresh resumes exact saved timestamp",
+      "pass": true
+    },
+    {
+      "name": "390px close and reopen resumes same session",
+      "pass": true
+    },
+    {
+      "name": "390px existing rooms and four tabs remain available",
+      "pass": true
+    },
+    {
+      "name": "430px dedicated check-in first, no menu dashboard",
+      "pass": true
+    },
+    {
+      "name": "430px assigned property and supplied photograph",
+      "pass": true
+    },
+    {
+      "name": "430px exact bundled Mono and White/Cobalt",
+      "pass": true
+    },
+    {
+      "name": "430px required location disclosure visible before clock in",
+      "pass": true
+    },
+    {
+      "name": "430px no location captured on entry",
+      "pass": true
+    },
+    {
+      "name": "430px no overflow",
+      "pass": true
+    },
+    {
+      "name": "430px short hold does not check in",
+      "pass": true
+    },
+    {
+      "name": "430px one second hold saves actual device-practice start",
+      "pass": true
+    },
+    {
+      "name": "430px fresh high accuracy request",
+      "pass": true
+    },
+    {
+      "name": "430px truthful active state with no fake map or notification",
+      "pass": true
+    },
+    {
+      "name": "430px new active entry hides check-in, prevents duplicates",
+      "pass": true
+    },
+    {
+      "name": "430px refresh resumes exact saved timestamp",
+      "pass": true
+    },
+    {
+      "name": "430px close and reopen resumes same session",
+      "pass": true
+    },
+    {
+      "name": "430px existing rooms and four tabs remain available",
+      "pass": true
+    },
+    {
+      "name": "1440px dedicated check-in first, no menu dashboard",
+      "pass": true
+    },
+    {
+      "name": "1440px assigned property and supplied photograph",
+      "pass": true
+    },
+    {
+      "name": "1440px exact bundled Mono and White/Cobalt",
+      "pass": true
+    },
+    {
+      "name": "1440px required location disclosure visible before clock in",
+      "pass": true
+    },
+    {
+      "name": "1440px no location captured on entry",
+      "pass": true
+    },
+    {
+      "name": "1440px no overflow",
+      "pass": true
+    },
+    {
+      "name": "1440px short hold does not check in",
+      "pass": true
+    },
+    {
+      "name": "1440px one second hold saves actual device-practice start",
+      "pass": true
+    },
+    {
+      "name": "1440px fresh high accuracy request",
+      "pass": true
+    },
+    {
+      "name": "1440px truthful active state with no fake map or notification",
+      "pass": true
+    },
+    {
+      "name": "1440px new active entry hides check-in, prevents duplicates",
+      "pass": true
+    },
+    {
+      "name": "1440px refresh resumes exact saved timestamp",
+      "pass": true
+    },
+    {
+      "name": "1440px close and reopen resumes same session",
+      "pass": true
+    },
+    {
+      "name": "1440px existing rooms and four tabs remain available",
+      "pass": true
+    },
+    {
+      "name": "Keyboard opens explicit second-step alternative without capture",
+      "pass": true
+    },
+    {
+      "name": "Accessible confirmation uses same fresh capture",
+      "pass": true
+    },
+    {
+      "name": "denied location failure never saves clock",
+      "pass": true
+    },
+    {
+      "name": "denied clear retry and management help",
+      "pass": true
+    },
+    {
+      "name": "stale location failure never saves clock",
+      "pass": true
+    },
+    {
+      "name": "stale clear retry and management help",
+      "pass": true
+    },
+    {
+      "name": "timeout location failure never saves clock",
+      "pass": true
+    },
+    {
+      "name": "timeout clear retry and management help",
+      "pass": true
+    },
+    {
+      "name": "unavailable location failure never saves clock",
+      "pass": true
+    },
+    {
+      "name": "unavailable clear retry and management help",
+      "pass": true
+    },
+    {
+      "name": "Revoked permission disables self-service clock in",
+      "pass": true
+    },
+    {
+      "name": "Window blur cancels continuous hold",
+      "pass": true
+    },
+    {
+      "name": "Pending capture disables duplicate check in",
+      "pass": true
+    },
+    {
+      "name": "Delayed capture completes only one request",
+      "pass": true
+    },
+    {
+      "name": "denied original ready clock and evidence remain present",
+      "pass": true
+    },
+    {
+      "name": "Denied departure preserves running time and unfinished record",
+      "pass": true
+    },
+    {
+      "name": "Departure denial provides retry and management assistance",
+      "pass": true
+    },
+    {
+      "name": "success original ready clock and evidence remain present",
+      "pass": true
+    },
+    {
+      "name": "Held departure records a separate capture and local finish",
+      "pass": true
+    },
+    {
+      "name": "Finished summary and duration survive refresh",
+      "pass": true
+    },
+    {
+      "name": "failed-save original ready clock and evidence remain present",
+      "pass": true
+    },
+    {
+      "name": "Failed finish does not stop clock or lose evidence",
+      "pass": true
+    },
+    {
+      "name": "Exact candidate retry retains departure and timestamp",
+      "pass": true
+    },
+    {
+      "name": "pending-revocation original ready clock and evidence remain present",
+      "pass": true
+    },
+    {
+      "name": "Late departure response after permission revocation never finishes",
+      "pass": true
+    },
+    {
+      "name": "Revoked pending departure offers explicit retry without losing time",
+      "pass": true
+    },
+    {
+      "name": "No runtime errors",
+      "pass": true
+    },
+    {
+      "name": "No external/provider requests",
+      "pass": true
+    }
+  ],
+  "runtime_errors": [],
+  "external_requests": [],
+  "screenshots": [
+    "qa/time-clock/375-before.png",
+    "qa/time-clock/375-active.png",
+    "qa/time-clock/390-before.png",
+    "qa/time-clock/390-active.png",
+    "qa/time-clock/430-before.png",
+    "qa/time-clock/430-active.png",
+    "qa/time-clock/1440-before.png",
+    "qa/time-clock/1440-active.png"
+  ]
+}

@@ -1,5 +1,9 @@
 # RoyalClean verification — December 5, 2026
 
+## Latest mandatory clock-first milestone
+
+`time-clock/README.md` and `time-clock/report.json` are the authoritative current entry/departure/native-map regression evidence. The new entry supersedes the older Today/optional-location/confirmation selectors below. Older naming, full-journey and visual results are historical, not a fresh whole-journey pass on this version. The core service suites remain applicable. Mandatory production attendance, actual notification/authorized exception/server-time/retention and physical iOS/Android acceptance remain open. Native cleaner entry is read only; no live attendance RPC, migration, data reset or publication was performed.
+
 ## Visible TenOuttaTen Clean name correction
 
 The user-reported old wordmark is corrected in cleaner/manager/About/print/browser/home-screen display names. Shared local `tenouttaten.` text and Clean label retain the supplied icon, exact palette/fonts, technical PWA/storage/auth identities, original records and current domain. Current 168 cleaner, 122 manager, 80 integration and eight sample tests plus TypeScript/build pass. The bounded synthetic naming/metadata regression passes at 375/390/430/1440px; exact counts/hashes and preserved non-name manifest fields are in [`brand-name/README.md`](brand-name/README.md), `browser-results.json` and `report.json`. Initial hidden-mobile-sidebar selector diagnostics are retained outside source; approved layout was not altered to satisfy a test. This is not a new full journey/physical-installation/live-turnover pass or publication. Preview and separately published/installed names remain distinct; never clear saved app data to force branding refresh.

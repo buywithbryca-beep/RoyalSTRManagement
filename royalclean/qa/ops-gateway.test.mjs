@@ -1,6 +1,6 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,18 +15,19 @@ after(() => rm(temporary, { recursive: true, force: true }));
 execFileSync(process.execPath, [join(project, 'node_modules/typescript/bin/tsc'), '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'Bundler', '--lib', 'ES2022,DOM', '--strict', '--verbatimModuleSyntax', '--noEmit', join(project, 'src/manager/opsGateway.ts')], { cwd: project, stdio: 'pipe' });
 const require = createRequire(join(project, 'package.json'));
 const { build } = require('esbuild');
-await build({ entryPoints: [join(project, 'src/manager/opsGateway.ts'), join(project, 'src/manager/opsMapping.ts')], outdir: temporary, bundle: true, platform: 'node', format: 'esm', outExtension: { '.js': '.mjs' }, logLevel: 'silent' });
+await build({ entryPoints: [join(project, 'src/manager/opsGateway.ts'), join(project, 'src/manager/opsMapping.ts'), join(project, 'src/manager/RecordedAttendanceMap.tsx')], outdir: temporary, bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', external: ['leaflet'], loader: { '.css': 'empty' }, outExtension: { '.js': '.mjs' }, logLevel: 'silent' });
 const { createOpsManagerGateway, OPS_MANAGER_UNAVAILABLE, OPS_MANAGER_AUTH_FAILURE: AUTH_FAILURE, OPS_STORAGE_ORIGIN: ORIGIN, OPS_READ_LIMITS: LIMITS } = await import(pathToFileURL(join(temporary, 'opsGateway.mjs')));
 const { majorToMinor } = await import(pathToFileURL(join(temporary, 'opsMapping.mjs')));
+const { recordedAttendanceMapData } = await import(pathToFileURL(join(temporary, 'RecordedAttendanceMap.mjs')));
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ADMIN = id(1), CLEANER = id(2), TEST = id(3), OTHER = id(4), PROPERTY = id(10), FOREIGN = id(11), TEMPLATE = id(20), SOURCE_SECTION = id(21), SOURCE_ITEM = id(22), SOURCE_PHOTO_ITEM = id(23), REFERENCE = id(24), JOB = id(30), SECTION = id(31), CHECK = id(32), PHOTO_ITEM = id(33), ISSUE = id(34), PHOTO = id(35), ISSUE_PHOTO = id(36), COUNT = id(37), SUPPLY = id(38), RUN = id(39), RESERVATION = id(40);
 const START = '2026-12-05T18:00:00.000Z', END = '2026-12-05T19:00:02.000Z';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aB6kAAAAASUVORK5CYII=', 'base64');
 const secret = 'jwt=DO-NOT-EXPOSE; token=SECRET; https://private.invalid/secret';
-function job(patch = {}) { return { id: JOB, property_id: PROPERTY, cleaner_id: CLEANER, status: 'awaiting_qc', scheduled_start: START, scheduled_end: END, next_guest_checkin_at: '2026-12-05T23:00:00Z', external_source: 'hospitable', external_id: 'booking-1', special_instructions: 'Native instructions', updated_at: END, checked_in_at: START, checked_out_at: END, checkin_verification: 'verified', checkout_verification: 'failed', arrival_confirmed_at: '2026-12-05T17:00:00Z', submitted_at: END, readiness: 'guest_ready_minor', readiness_note: 'Cleaner declaration, not QC note', incomplete_checkout: false, incomplete_reason: null, incomplete_open_rooms: null, incomplete_consent_at: null, fee: '65.10', pay_type: 'flat', additional_charges: '12.00', payment_status: 'unpaid', paid_at: null, offer_status: 'accepted', ...patch }; }
+function job(patch = {}) { return { id: JOB, property_id: PROPERTY, cleaner_id: CLEANER, status: 'awaiting_qc', scheduled_start: START, scheduled_end: END, next_guest_checkin_at: '2026-12-05T23:00:00Z', external_source: 'hospitable', external_id: 'booking-1', special_instructions: 'Native instructions', updated_at: END, checked_in_at: START, checked_out_at: END, checkin_lat: 51.0123, checkin_lng: -114.0456, checkin_accuracy_m: 12.5, checkin_distance_m: 18.25, checkout_lat: 51.0234, checkout_lng: -114.0567, checkout_accuracy_m: 21.75, checkout_distance_m: 1500.5, checkin_verification: 'verified', checkout_verification: 'failed', checkin_manual_reason: null, checkin_reviewed_by: null, checkin_reviewed_at: null, arrival_confirmed_at: '2026-12-05T17:00:00Z', submitted_at: END, readiness: 'guest_ready_minor', readiness_note: 'Cleaner declaration, not QC note', incomplete_checkout: false, incomplete_reason: null, incomplete_open_rooms: null, incomplete_consent_at: null, fee: '65.10', pay_type: 'flat', additional_charges: '12.00', payment_status: 'unpaid', paid_at: null, offer_status: 'accepted', ...patch }; }
 function fixture() { return {
   profiles: [{ id: ADMIN, role: 'admin', full_name: 'Native Admin', email: null, active: true, is_test: false }, { id: CLEANER, role: 'cleaner', full_name: 'Native Cleaner', email: null, active: true, is_test: false }, { id: TEST, role: 'cleaner', full_name: '', email: 'test@example.invalid', active: true, is_test: true }, { id: OTHER, role: 'cleaner', full_name: 'Historical', email: null, active: false, is_test: false }],
-  properties: [{ id: PROPERTY, name: 'OPS home', address: null, timezone: 'America/Edmonton', default_template_id: TEMPLATE, photo_path: `${PROPERTY}/hero.jpg` }, { id: FOREIGN, name: 'Different OPS property', address: '', timezone: 'America/Edmonton', default_template_id: null, photo_path: null }],
+  properties: [{ id: PROPERTY, name: 'OPS home', address: null, timezone: 'America/Edmonton', default_template_id: TEMPLATE, photo_path: `${PROPERTY}/hero.jpg`, lat: 51.0124, lng: -114.0457, checkin_radius_m: 95 }, { id: FOREIGN, name: 'Different OPS property', address: '', timezone: 'America/Edmonton', default_template_id: null, photo_path: null, lat: null, lng: null, checkin_radius_m: 100 }],
   templates: [{ id: TEMPLATE, kind: 'cleaning', property_id: PROPERTY, name: 'Native cleaning' }],
   template_sections: [{ id: SOURCE_SECTION, template_id: TEMPLATE, position: 0, title: 'Native kitchen', instructions: 'Saved template instructions', mandatory: true, allow_na: true }],
   template_items: [{ id: SOURCE_ITEM, section_id: SOURCE_SECTION, position: 0, kind: 'check', label: 'Native task', required: true, allow_gallery: false }, { id: SOURCE_PHOTO_ITEM, section_id: SOURCE_SECTION, position: 1, kind: 'photo', label: 'Required photo (not check)', required: true, allow_gallery: false }],
@@ -41,7 +42,7 @@ function fixture() { return {
   supply_runs: [{ id: RUN, cleaner_id: CLEANER, property_id: PROPERTY, job_id: JOB, amount: '1.15', store: 'Native store', note: 'Recorded receipt total', item_photo_path: `${CLEANER}/items.jpg`, receipt_photo_path: `${CLEANER}/receipt.jpg`, status: 'paid', created_at: END, paid_at: END }],
   notifications: [{ id: id(50), recipient_id: ADMIN, type: 'payment', title: 'Recorded notification', body: 'Not proof of delivery', job_id: null, read_at: END, created_at: END }, { id: id(51), recipient_id: CLEANER, type: 'offer', title: 'Not caller inbox', body: null, job_id: JOB, read_at: null, created_at: END }],
   reservations: [{ id: RESERVATION, property_id: PROPERTY, external_source: 'hospitable', external_id: 'booking-1', check_in: '2026-12-04', check_out: '2026-12-05', active: true }],
-  app_settings: [{ id: 1, late_grace_min: 17 }],
+  app_settings: [{ id: 1, late_grace_min: 17, max_gps_accuracy_m: 125 }],
 }; }
 function fake(tables = fixture(), options = {}) {
   const state = { userId: ADMIN, admin: true, authError: false, profileError: false, ...options };
@@ -433,4 +434,94 @@ test('normal disposal is silent and late in-flight errors never call the old hos
 test('host callback exceptions cannot leak strings or bypass permanent invalidation', async () => {
   let notified = 0; const f = fake(fixture(), { admin: false, onAuthFailure: () => { notified++; throw Error(secret); } });
   error(await f.api.getSnapshot(), 'auth'); error(await f.api.getMedia(JOB), 'auth'); assert.equal(notified, 1); f.api.dispose();
+});
+
+// Attendance fixtures are synthetic; no live GPS/provider/browser is used by these tests.
+test('private attendance projection uses exact native saved GPS, timestamps and review columns separately from current settings', async () => {
+  const f = fake(); Object.assign(f.tables.jobs[0], { checkin_manual_reason: 'Recorded manual reason', checkin_reviewed_by: ADMIN, checkin_reviewed_at: END });
+  const s = await snapshot(f), j = s.jobs[0], p = s.properties[0];
+  assert.deepEqual(j.recordedAttendance, {
+    checkin: { serverTimestamp: START, latitude: 51.0123, longitude: -114.0456, accuracyMetres: 12.5, distanceMetres: 18.25, verification: 'verified' },
+    checkout: { serverTimestamp: END, latitude: 51.0234, longitude: -114.0567, accuracyMetres: 21.75, distanceMetres: 1500.5, verification: 'failed' },
+    externalSource: 'hospitable', checkinManualReason: 'Recorded manual reason', checkinReviewedBy: ADMIN, checkinReviewedAt: END,
+  });
+  assert.deepEqual(p.currentLocationConfiguration, { latitude: 51.0124, longitude: -114.0457, checkinRadiusMetres: 95, maxGpsAccuracyMetres: 125 });
+  const reads = f.calls.reads.filter((r) => r.bounds);
+  assert.ok(reads.filter((r) => r.table === 'jobs').every((r) => ['checkin_lat', 'checkin_lng', 'checkin_accuracy_m', 'checkin_distance_m', 'checkout_lat', 'checkout_lng', 'checkout_accuracy_m', 'checkout_distance_m', 'checkin_manual_reason', 'checkin_reviewed_by', 'checkin_reviewed_at'].every((c) => r.columns.includes(c))));
+  assert.ok(reads.filter((r) => r.table === 'properties').every((r) => ['lat', 'lng', 'checkin_radius_m'].every((c) => r.columns.includes(c))));
+  assert.ok(reads.filter((r) => r.table === 'app_settings').every((r) => r.columns.includes('max_gps_accuracy_m')));
+  for (const read of reads) for (const absent of ['capture_timestamp', 'location_consent_at', 'checkin_radius_snapshot_m', 'checkout_exception_reason', 'incomplete_consent_at']) assert.equal(read.columns.includes(absent), false, `No invented/incorrect field ${absent}`);
+  assert.deepEqual(recordedAttendanceMapData(j, p), {
+    points: [{ kind: 'property', latitude: 51.0124, longitude: -114.0457 }, { kind: 'checkin', latitude: 51.0123, longitude: -114.0456 }, { kind: 'checkout', latitude: 51.0234, longitude: -114.0567 }],
+    circles: [{ kind: 'property', latitude: 51.0124, longitude: -114.0457, radiusMetres: 95, currentConfiguration: true }, { kind: 'checkin', latitude: 51.0123, longitude: -114.0456, radiusMetres: 12.5, currentConfiguration: false }, { kind: 'checkout', latitude: 51.0234, longitude: -114.0567, radiusMetres: 21.75, currentConfiguration: false }],
+  });
+  f.tables.properties[0].lat = 50; f.tables.properties[0].checkin_radius_m = 225; f.tables.app_settings[0].max_gps_accuracy_m = 300;
+  const newer = await snapshot(f);
+  assert.deepEqual(newer.jobs[0].recordedAttendance, j.recordedAttendance, 'Current configuration never rewrites saved GPS, distances, metadata or statuses');
+  assert.equal(newer.properties[0].currentLocationConfiguration.latitude, 50); assert.equal(newer.properties[0].currentLocationConfiguration.checkinRadiusMetres, 225);
+  assert.deepEqual(f.calls.writes, []); f.api.dispose();
+});
+test('nullable saved GPS never falls back to property coordinates, address or the other event; zero coordinates/accuracy remain exact', async () => {
+  const f = fake();
+  for (const field of ['checkin_lat', 'checkin_lng', 'checkin_accuracy_m', 'checkin_distance_m', 'checkout_lat', 'checkout_lng', 'checkout_accuracy_m', 'checkout_distance_m']) f.tables.jobs[0][field] = null;
+  let s = await snapshot(f), j = s.jobs[0];
+  assert.equal(j.recordedAttendance.checkin.latitude, null); assert.equal(j.recordedAttendance.checkout.longitude, null);
+  assert.equal(j.recordedAttendance.checkin.accuracyMetres, null); assert.equal(j.recordedAttendance.checkout.distanceMetres, null);
+  assert.deepEqual(recordedAttendanceMapData(j, s.properties[0]).points, [{ kind: 'property', latitude: 51.0124, longitude: -114.0457 }]);
+  Object.assign(f.tables.jobs[0], { checkin_lat: 0, checkin_lng: 0, checkin_accuracy_m: 0, checkin_distance_m: 0, checkout_lat: 1, checkout_lng: null });
+  s = await snapshot(f); j = s.jobs[0];
+  assert.deepEqual(j.recordedAttendance.checkin, { serverTimestamp: START, latitude: 0, longitude: 0, accuracyMetres: 0, distanceMetres: 0, verification: 'verified' });
+  assert.deepEqual(recordedAttendanceMapData(j).points, [{ kind: 'checkin', latitude: 0, longitude: 0 }]);
+  assert.deepEqual(recordedAttendanceMapData(j).circles, [], 'Zero accuracy is not replaced by a guessed radius');
+  f.tables.properties[0].lat = null; f.tables.properties[0].lng = null;
+  f.tables.jobs[0].checkin_lat = null;
+  s = await snapshot(f);
+  assert.deepEqual(recordedAttendanceMapData(s.jobs[0], s.properties[0]), { points: [], circles: [] });
+  assert.deepEqual(recordedAttendanceMapData({}), { points: [], circles: [] }, 'Optional practice metadata remains absent');
+  assert.deepEqual(f.calls.writes, []); f.api.dispose();
+});
+test('numeric GPS reads reject missing, nonnumeric and nonfinite data; invalid ranged GPS/negative radii are never plotted or clamped', async () => {
+  for (const field of ['checkin_lat', 'checkout_lng', 'checkin_accuracy_m', 'checkout_distance_m']) {
+    for (const value of [undefined, '51.01', NaN, Infinity, {}, true]) {
+      const f = fake(); f.tables.jobs[0][field] = value; error(await f.api.getSnapshot(), 'storage', /jobs contract/); f.api.dispose();
+    }
+  }
+  for (const [table, field] of [['properties', 'lat'], ['properties', 'checkin_radius_m'], ['app_settings', 'max_gps_accuracy_m']]) {
+    const f = fake(); delete f.tables[table][0][field]; error(await f.api.getSnapshot(), 'storage', /contract/); f.api.dispose();
+  }
+  const f = fake(); Object.assign(f.tables.jobs[0], { checkin_lat: 91, checkout_lng: 181 });
+  Object.assign(f.tables.properties[0], { checkin_radius_m: -1 });
+  const s = await snapshot(f), j = s.jobs[0];
+  assert.equal(j.recordedAttendance.checkin.latitude, 91); assert.equal(j.recordedAttendance.checkout.longitude, 181);
+  assert.deepEqual(recordedAttendanceMapData(j, s.properties[0]), { points: [{ kind: 'property', latitude: 51.0124, longitude: -114.0457 }], circles: [] });
+  f.api.dispose();
+});
+test('seed/test bypass keeps native saved results and missing GPS honest without conferring physical attendance verification', async () => {
+  for (const [source, cleaner] of [['seed', CLEANER], ['hospitable', TEST]]) {
+    const f = fake(); Object.assign(f.tables.jobs[0], { external_source: source, cleaner_id: cleaner, checkin_lat: null, checkin_lng: null });
+    const s = await snapshot(f), j = s.jobs[0];
+    assert.equal(j.native.isTest, true); assert.equal(j.attendance.verified, false);
+    assert.equal(j.recordedAttendance.checkin.verification, 'verified'); assert.equal(j.recordedAttendance.checkin.latitude, null);
+    assert.equal(recordedAttendanceMapData(j, s.properties[0]).points.some((p) => p.kind === 'checkin'), false);
+    f.api.dispose();
+  }
+});
+test('recorded map source is opt-in, dynamic/local, private-print excluded and never collects GPS or interpolates popup HTML', async () => {
+  const source = await readFile(join(project, 'src/manager/RecordedAttendanceMap.tsx'), 'utf8');
+  const detail = await readFile(join(project, 'src/manager/ManagerCleanDetail.tsx'), 'utf8');
+  const css = await readFile(join(project, 'src/manager/recordedAttendance.css'), 'utf8');
+  const auth = await readFile(join(project, 'src/manager/opsAuth.ts'), 'utf8');
+  const workspace = await readFile(join(project, 'src/manager/ManagerWorkspace.tsx'), 'utf8');
+  assert.match(source, /useState\(false\)/); assert.match(source, /if \(!open/); assert.match(source, /View recorded map/);
+  assert.match(source, /import\("leaflet"\)/); assert.match(source, /import\("leaflet\/dist\/leaflet\.css"\)/); assert.match(source, /import\("\.\/recordedAttendance\.css"\)/);
+  assert.match(source, /https:\/\/tile\.openstreetmap\.org\/\{z\}\/\{x\}\/\{y\}\.png/);
+  assert.match(source, /OpenStreetMap.*contributors/); assert.match(source, /textContent =/); assert.match(source, /\.bindPopup\(popup\)/);
+  assert.doesNotMatch(source, /navigator\.geolocation|getCurrentPosition|watchPosition|localStorage|sessionStorage|indexedDB|innerHTML|dangerouslySetInnerHTML/);
+  assert.match(source, /map\.remove\(\)/); assert.match(source, /current = false/); assert.match(source, /beforeprint/);
+  assert.match(source, /Seed\/test attendance warning/); assert.match(source, /not captured event radius/); assert.match(source, /Not recorded/);
+  assert.match(detail, /\{live && <RecordedAttendanceMap/); assert.match(detail, /key=\{`\$\{job\.id\}:\$\{snapshot\.revision\}`\}/);
+  assert.match(css, /@media print\s*\{\s*\.rc-recorded-attendance\s*\{ display: none !important;/);
+  assert.match(auth, /cache: "no-store"/);
+  const csv = workspace.slice(workspace.indexOf('function exportCsv('), workspace.indexOf('function exportCsv(') + 5200);
+  assert.doesNotMatch(csv, /recordedAttendance|currentLocationConfiguration|checkin_lat|checkout_lat/);
 });

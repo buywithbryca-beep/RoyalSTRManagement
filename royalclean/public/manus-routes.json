@@ -127,6 +127,10 @@
     {
       "path": "/clean/ops/jobs/:jobId",
       "title": "OPS Cleaning Report"
+    },
+    {
+      "path": "/clean/worker",
+      "title": "Cleaner Check In"
     }
   ]
 }
