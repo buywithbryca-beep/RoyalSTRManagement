@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: sample name, address and kitchen cover are updated with stable job/cleaner identity
+ok 1 - sample name, address and kitchen cover are updated with stable job/cleaner identity
+  ---
+  duration_ms: 1.423226
+  type: 'test'
+  ...
+# Subtest: other sample properties and assignments are unchanged
+ok 2 - other sample properties and assignments are unchanged
+  ---
+  duration_ms: 1.733267
+  type: 'test'
+  ...
+# Subtest: eight rooms and existing check identities remain intact
+ok 3 - eight rooms and existing check identities remain intact
+  ---
+  duration_ms: 0.477017
+  type: 'test'
+  ...
+# Subtest: all eight supplied photos are read-only references, not cleaning evidence
+ok 4 - all eight supplied photos are read-only references, not cleaning evidence
+  ---
+  duration_ms: 0.862876
+  type: 'test'
+  ...
+# Subtest: turnover display name changes without altering inventory or final-check identities
+ok 5 - turnover display name changes without altering inventory or final-check identities
+  ---
+  duration_ms: 0.488612
+  type: 'test'
+  ...
+# Subtest: preserved property originals and browser copies match the recorded hashes
+ok 6 - preserved property originals and browser copies match the recorded hashes
+  ---
+  duration_ms: 31.118935
+  type: 'test'
+  ...
+# Subtest: new header branding, wordmark and favicon remain local runtime assets
+ok 7 - new header branding, wordmark and favicon remain local runtime assets
+  ---
+  duration_ms: 3.950494
+  type: 'test'
+  ...
+# Subtest: all new bundled photos and logos are in the explicit safe shell asset list
+ok 8 - all new bundled photos and logos are in the explicit safe shell asset list
+  ---
+  duration_ms: 1.797251
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1694.452292

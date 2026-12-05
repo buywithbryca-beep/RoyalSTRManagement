@@ -8,10 +8,15 @@ const SHELL_ICONS = [
   '/clean/assets/icons/icon-192.png', '/clean/assets/icons/icon-512.png',
   '/clean/assets/icons/icon-maskable-512.png', '/clean/assets/icons/apple-touch-icon.png',
 ];
+const SHELL_FONTS = [
+  '/clean/assets/fonts/GeistSerif-Regular.woff2',
+  '/clean/assets/fonts/GeistMono-Regular.woff2',
+  '/clean/assets/fonts/GeistMono-Medium.woff2',
+];
 // Explicit non-confidential, checked-in public practice fixtures only. Never add
 // guest/access/auth responses or user-selected photo URLs to this list.
 const STATIC_PUBLIC_ASSETS = [
-  ...SHELL_ICONS, '/clean/assets/royalclean-mark.svg',
+  ...SHELL_ICONS, ...SHELL_FONTS, '/clean/assets/royalclean-mark.svg',
   '/clean/assets/royalclean-app-icon.webp', '/clean/assets/royalclean-wordmark.webp',
   '/clean/assets/cedar-house.webp', '/clean/assets/parkview-suite.webp',
   '/clean/assets/seton-social/kitchen.webp',
@@ -90,9 +95,10 @@ self.addEventListener('install', (event) => {
     await cacheAssetTree(cache, [...scripts, ...styles].map((path) => new URL(path, self.location.origin).href));
     for (const path of STATIC_PUBLIC_ASSETS) {
       const icon = await fetch(path, { credentials: 'omit', cache: 'reload' });
-      if (safeResponse(icon) && /image\//i.test(icon.headers.get('content-type') || '')) await cache.put(path, icon);
+      const type = icon.headers.get('content-type') || '';
+      if (safeResponse(icon) && (/image\//i.test(type) || (SHELL_FONTS.includes(path) && /^font\/woff2(?:;|$)/i.test(type)))) await cache.put(path, icon);
     }
-    const safeShell = '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#DDEFFA"><title>RoyalClean · Cleaner</title><link rel="manifest" href="/clean/manifest.webmanifest"><link rel="apple-touch-icon" href="/clean/assets/icons/apple-touch-icon.png">' + styles.map((url) => '<link rel="stylesheet" crossorigin href="' + url + '">').join('') + '</head><body><div id="root"></div>' + scripts.map((url) => '<script type="module" crossorigin src="' + url + '"></script>').join('') + '</body></html>';
+    const safeShell = '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FFFFFF"><title>RoyalClean · Cleaner</title><link rel="manifest" href="/clean/manifest.webmanifest"><link rel="apple-touch-icon" href="/clean/assets/icons/apple-touch-icon.png">' + styles.map((url) => '<link rel="stylesheet" crossorigin href="' + url + '">').join('') + '</head><body><div id="root"></div>' + scripts.map((url) => '<script type="module" crossorigin src="' + url + '"></script>').join('') + '</body></html>';
     await cache.put(SHELL, new Response(safeShell, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } }));
     // No skipWaiting here. Existing tabs and their drafts keep their worker.
   })());

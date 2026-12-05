@@ -1,5 +1,11 @@
 # RoyalClean current implementation plan
 
+## December 5 Electric Cobalt visual implementation
+
+Apply the supplied TENOUTTATEN_DESIGN_RULES.md without redesigning approved layouts or altering behavior. White first surfaces, Frost supporting panels and Silver dividers replace historical palettes. Centralize color, contrast variants and fonts in src/theme.css; existing cleaner and manager styles consume these tokens. Use Dark Cobalt for primary white text actions, Electric Cobalt for module icons/progress, and explicit labeled operational states. Locally bundle exact Google Sans Flex, Geist Serif Regular and Geist Mono Regular/Medium with their OFL licenses. Serif is selective editorial typography; Mono is for clocks and operational figures. Existing supplied icon, RoyalClean identity, navigation, data stores/auth/OPS contracts and PWA routing remain unchanged. Only launch surface colors change to White.
+
+The user confirms tenouttaten.ca is the official broader property services brand domain. Continue using the existing Manus application URL during development; no DNS/app migration, production routing decision, new module or publication is included. Automated infrastructure remains deferred. Existing manager and cleaner implementation below is historical context, not authority to retain its old baby blue palette.
+
 ## December 5 manager workspace
 
 Implement the exact Home Dashboard, Calendar, Cleaners, Homes, Quality Control and Reports request in MANAGER_IMPLEMENTATION_REQUEST.md, using the two manager specifications as the contract starting point. Preserve existing cleaner layout, routes and cleaning workflow. No provider change, competing database, new auth, new Hospitable engine or automated backup work.

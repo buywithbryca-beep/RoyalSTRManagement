@@ -6,8 +6,8 @@
   "start_url": "/clean/",
   "scope": "/clean/",
   "display": "standalone",
-  "background_color": "#EFF7FC",
-  "theme_color": "#3D4640",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "lang": "en",
   "icons": [
     {

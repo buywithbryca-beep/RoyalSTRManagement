@@ -31,10 +31,10 @@
 .flow-field select {
   min-height: 48px;
   width: 100%;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
   border-radius: 12px;
-  color: var(--graphite);
-  background: var(--white);
+  color: var(--color-graphite);
+  background: var(--color-white);
   padding: 12px;
   font: inherit;
   font-size: 16px;
@@ -47,12 +47,12 @@
 .flow-field input:focus-visible,
 .flow-field textarea:focus-visible,
 .flow-field select:focus-visible {
-  outline: 2px solid var(--graphite);
+  outline: 2px solid var(--color-dark-cobalt);
   outline-offset: 2px;
 }
 .inventory-card {
   padding: 18px;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
   border-radius: 18px;
   display: grid;
   gap: 14px;
@@ -76,7 +76,7 @@
   gap: 12px;
 }
 .flow-status {
-  background: var(--frost);
+  background: var(--color-frost);
   border-radius: 12px;
   padding: 12px 14px;
   font-size: 12px;
@@ -85,7 +85,7 @@
 .flow-next {
   margin: 18px 0;
   padding: 20px;
-  background: var(--sage);
+  background: var(--color-frost);
   border-radius: 20px;
   display: grid;
   gap: 12px;
@@ -115,7 +115,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--sage);
+  border-bottom: 1px solid var(--color-silver);
   font-size: 13px;
 }
 .flow-summary dt,
@@ -132,7 +132,7 @@
   gap: 12px;
   min-height: 52px;
   padding: 14px;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
   border-radius: 12px;
   font-size: 13px;
   line-height: 1.6;
@@ -141,10 +141,10 @@
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-  accent-color: var(--graphite);
+  accent-color: var(--color-action);
 }
 .flow-record {
-  background: var(--frost);
+  background: var(--color-frost);
   padding: 16px;
   border-radius: 16px;
   display: grid;
@@ -152,7 +152,7 @@
   overflow-wrap: anywhere;
 }
 .flow-danger {
-  border: 2px solid var(--graphite);
+  border: 2px solid var(--color-alert);
 }
 .flow-controls {
   display: flex;
@@ -183,7 +183,7 @@
   gap: 12px;
 }
 .photo-card {
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
   border-radius: 14px;
   overflow: hidden;
   min-width: 0;
@@ -194,7 +194,7 @@
   object-fit: cover;
 }
 .photo-card button {
-  background: var(--white);
+  background: var(--color-white);
   min-height: 44px;
 }
 .photo-card p {
@@ -207,7 +207,7 @@
   min-height: 44px;
   padding: 10px;
   font: inherit;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
 }
 .install-help {
   margin-top: 20px;
@@ -215,8 +215,8 @@
   line-height: 1.8;
 }
 .offline-status {
-  background: var(--sage);
-  color: var(--graphite);
+  background: var(--color-frost);
+  color: var(--color-graphite);
   padding: 10px 16px;
   font-size: 12px;
   line-height: 1.6;
@@ -269,7 +269,7 @@
 }
 .media-card {
   margin: 0;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
   border-radius: 16px;
   overflow: hidden;
   min-width: 0;
@@ -277,7 +277,7 @@
 .media-thumbnail {
   width: 100%;
   display: grid;
-  background: var(--frost);
+  background: var(--color-frost);
   padding: 0;
   text-align: left;
 }
@@ -317,7 +317,7 @@
   font: inherit;
   font-size: 16px;
   padding: 8px;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
   border-radius: 10px;
   margin-top: 6px;
 }
@@ -338,12 +338,12 @@
 }
 .media-drafts {
   padding: 15px;
-  border: 2px solid var(--graphite);
+  border: 2px solid var(--color-warning);
   border-radius: 16px;
 }
 .media-draft {
   padding: 12px;
-  background: var(--frost);
+  background: var(--color-frost);
   border-radius: 12px;
 }
 .media-draft-thumbnail {
@@ -384,7 +384,28 @@
   margin: 15px 0;
 }
 .install-help {
-  background: var(--white);
+  background: var(--color-white);
   border-radius: 20px;
   padding: 22px;
+}
+
+.flow-field input,
+.flow-field textarea,
+.flow-field select,
+.photo-card input,
+.media-caption-editor textarea {
+  border-color: var(--color-control-border);
+}
+.flow-field input[type="number"],
+.flow-summary dd {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.offline-status {
+  color: var(--color-warning-text);
+  border-bottom: 1px solid var(--color-warning);
+}
+.media-draft-warning {
+  color: var(--color-warning-text);
 }

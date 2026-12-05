@@ -1,0 +1,52 @@
+/* TENOUTTATEN_DESIGN_RULES.md is the visual authority.
+ * Color-only aliases live in component styles; actual values are centralized here.
+ * Dark Cobalt is the action fill: White on Electric Cobalt is only 4.4988:1.
+ */
+@font-face {
+  font-family: "Geist Serif";
+  src: url("/clean/assets/fonts/GeistSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/clean/assets/fonts/GeistMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/clean/assets/fonts/GeistMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --color-white: #ffffff;
+  --color-frost: #f6f8fb;
+  --color-silver: #e8edf5;
+  --color-graphite: #1f242c;
+  --color-deep-graphite: #11151b;
+  --color-cobalt: #2f6bff;
+  --color-bright-cobalt: #4a7dff;
+  --color-ice-blue: #dce7ff;
+  --color-dark-cobalt: #1f4fd6;
+  --color-action: var(--color-dark-cobalt);
+  --color-success: #1fa971;
+  --color-warning: #e7a93b;
+  --color-alert: #e55353;
+  /* Accessible variants for normal status text on White/Frost surfaces. */
+  --color-success-text: #13754f;
+  --color-warning-text: #805a0a;
+  --color-alert-text: #b02a2a;
+  --color-muted: #596474;
+  --color-control-border: var(--color-muted);
+  --font-ui: "Google Sans Flex Variable", "Google Sans Flex", sans-serif;
+  --font-editorial: "Geist Serif", serif;
+  --font-mono: "Geist Mono", monospace;
+  --shadow-card: 0 5px 25px #1f242c08;
+  --shadow-dialog: 0 24px 70px #1f242c25;
+  --color-backdrop: #11151b80;
+}

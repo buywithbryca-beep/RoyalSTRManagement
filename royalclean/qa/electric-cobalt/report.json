@@ -1,0 +1,208 @@
+{
+  "milestone": "White and Electric Cobalt visual implementation",
+  "at": "2026-12-05T13:16:29.135362+00:00",
+  "scope": "Existing cleaner and six manager screens; exact local fonts; no domain migration or live writes",
+  "previous_checkpoint": "7d8114742df219f9c4caa97aa958e6b22e59eee1",
+  "unit_tests": {
+    "services": {
+      "passed": 168,
+      "failed": 0
+    },
+    "manager": {
+      "passed": 122,
+      "failed": 0
+    },
+    "integration": {
+      "passed": 80,
+      "failed": 0
+    },
+    "sample": {
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "typecheck": "passed",
+  "production_build": "passed; existing large-chunk warning retained",
+  "visual": {
+    "passed": 310,
+    "failed": 0,
+    "errors": [],
+    "external_requests": [],
+    "snapshots": 56,
+    "widths": [
+      375,
+      390,
+      430,
+      1440
+    ],
+    "sampled_rendered_text_nodes": 3395,
+    "screenshots": 13,
+    "all_exact_fonts_decoded": true,
+    "qc_writes_disabled": true
+  },
+  "before": {
+    "passed": 118,
+    "failed": 0,
+    "errors": [],
+    "external_requests": [],
+    "source": "Exact previous checkpoint built separately with same supplied public inputs; valid actual routes"
+  },
+  "cleaner_journey": {
+    "passed": 129,
+    "failed": 0,
+    "errors": [],
+    "external_requests": [],
+    "screenshots": 18,
+    "widths": [
+      375,
+      390,
+      430
+    ],
+    "note": "Fresh unchanged full journey precedes final public-font-only worker update; app JS/CSS unchanged, affected worker separately verified"
+  },
+  "offline_fonts": {
+    "passed": 18,
+    "failed": 0,
+    "errors": [],
+    "external_requests": [],
+    "online_fonts": [
+      {
+        "request": "400 16px \"Google Sans Flex Variable\"",
+        "decoded": true
+      },
+      {
+        "request": "700 16px \"Google Sans Flex Variable\"",
+        "decoded": true
+      },
+      {
+        "request": "400 24px \"Geist Serif\"",
+        "decoded": true
+      },
+      {
+        "request": "400 16px \"Geist Mono\"",
+        "decoded": true
+      },
+      {
+        "request": "500 16px \"Geist Mono\"",
+        "decoded": true
+      }
+    ],
+    "offline_fonts": [
+      {
+        "request": "400 16px \"Google Sans Flex Variable\"",
+        "decoded": true
+      },
+      {
+        "request": "700 16px \"Google Sans Flex Variable\"",
+        "decoded": true
+      },
+      {
+        "request": "400 24px \"Geist Serif\"",
+        "decoded": true
+      },
+      {
+        "request": "400 16px \"Geist Mono\"",
+        "decoded": true
+      },
+      {
+        "request": "500 16px \"Geist Mono\"",
+        "decoded": true
+      }
+    ],
+    "cache_asset_count": 33,
+    "actual_service_worker": true,
+    "physical_device_installation": false
+  },
+  "contrast_examples": {
+    "white_on_electric_cobalt": 4.498767138616866,
+    "white_on_dark_cobalt": 6.671618368791619,
+    "dark_cobalt_on_ice_blue": 5.3746221865409884,
+    "normal_text_minimum": 4.5,
+    "note": "Electric Cobalt is below normal AA; use Dark Cobalt for normal white text. Do not round a near miss up."
+  },
+  "code_font_license_hashes": {
+    "src/theme.css": "1d6eb2695653b27fdbafc0d1cebb7e700092be6da262275e6dbc551b91eda3cb",
+    "src/main.tsx": "f6451610ed479f4ebd4fb857410ae3e16a08dfbe431366107624fb76f674c4c0",
+    "src/styles.css": "a738a68a94aa88fa89f1b996010fcdb4278cc8e4b330c6810be76b0d03d1aa11",
+    "src/workflow.css": "c66bca2aff12bd82c41fc26c108337b4f851d779eaa688c832a8374af15fe407",
+    "src/manager/manager.css": "17d65e8ae5fc761d874157413eef2ed7b62407cfc91efc3c6a3002f9107529ee",
+    "src/manager/managerDetail.css": "a40919f44938cb685fc78565e057f481643408327d4fda632e3f711f6fb8f481",
+    "src/manager/opsPortal.css": "3a22a72231a7813563c4076f1517f6da1c1c80c5092fcd79d93c922d3df92f38",
+    "src/pwa.ts": "6bd4aae667e95bdf67da305c45422b01cde088af6042710e515b5e76c44cf9ca",
+    "public/clean/sw.js": "6b3e29ab478c9c44ee35603b0c001cba8f7ea37082e3494e2c315732a009eb23",
+    "public/clean/manifest.webmanifest": "0c2f812458ef122e7d996fec0819a5bfcfd2df6efe4f41dd5ba8655cefbc473c",
+    "package.json": "0d6be6f4666876d7fec64c7c8bc52dab0a3c31886bd344de4bf4c34bf5c6a6a4",
+    "package-lock.json": "547b64bb72d2ec045648aa83640b62b84c00bec61cf63450cf08c4a9a85e2388",
+    "TENOUTTATEN_DESIGN_RULES.md": "b17081ef2b3431b381a06859423097a5d9e6b1d037f50edda616fbb03303c9d4",
+    "public/clean/assets/fonts/GeistSerif-Regular.woff2": "98979c19f111bc48d731702d40b8707845b667def7f722ee1b49346a75151dad",
+    "public/clean/assets/fonts/GeistMono-Regular.woff2": "9f1fb60a7c2b9320990c8703c347508e814e010a5958cc610be4b020d18bb0c8",
+    "public/clean/assets/fonts/GeistMono-Medium.woff2": "247179b5a0a8baca5f46fd0e031bb7af475a5293ccbaeee21920ecab29806846",
+    "public/clean/assets/fonts/GEIST-OFL.txt": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
+    "public/clean/assets/fonts/GOOGLE-SANS-FLEX-OFL.txt": "7168a081fbcea8dbe975e3a015c4e340761b3b4ddf8de0c8a818543f773a29e0",
+    "public/clean/assets/fonts/README.md": "19f426e22a76741b65fe7d296145a51307990406b600f9ba8f172bace532f440"
+  },
+  "final_build_hashes": {
+    "assets/OpsManagerPortal-CmFBSwwy.css": "aa6996b369a9be949c6a1d6fb322716706a06006c4d0f80d0181fbfb84e4259f",
+    "assets/OpsManagerPortal-DCH4Pqdn.js": "1694f9d8a39a72d4cfa34683d581364de8119af39eb1e094406e0ee9d348874a",
+    "assets/google-sans-flex-latin-ext-wght-normal-DdjLUfE3.woff2": "db584cd05c9d3857245ea8c0ac9272a93c7e08fb038feace3f621d698e3147b1",
+    "assets/google-sans-flex-latin-wght-normal-CRMKv9uI.woff2": "4f2ce47af77a0bb9ec3dbd2e81bab7eb97fbcfcd94e47fa63510bb4271b09113",
+    "assets/google-sans-flex-math-wght-normal-D2ofpfms.woff2": "f266d6cc9d343ae3da3de6ee68a772a76a27277ba864a1a07f8bc7ec4bcfd68d",
+    "assets/google-sans-flex-nushu-wght-normal-BbUpkz49.woff2": "d877cbd19ac97d8baa047ef544d92cbf7254ff7eeb4195f022dc068210823141",
+    "assets/google-sans-flex-symbols-wght-normal-D5nm3B0V.woff2": "bd180e400d337693ff3880c95acbd9e7a44848ab89839e4c384911aad663b8ae",
+    "assets/google-sans-flex-syriac-wght-normal-CspMfZeP.woff2": "c782c559ee388463d30b7cf138116d29b19bf8f51922eafe3061437ddac40d23",
+    "assets/google-sans-flex-vietnamese-wght-normal-BYkxoBzi.woff2": "c3c9f394ebb84e5a77df8e7bae973035114f852986810435775007137cdddebe",
+    "assets/index-BjihM9RJ.css": "b547c64cc8bdd7aee0aa447a22e33dbc7d76e3f6a726001071ef0634ff8f4211",
+    "assets/index-BziRRaJ8.js": "f6614a014869d3f856dbeb1e4c0d14be77f34f6855c33289b6a7eaaec52cc88d",
+    "clean/assets/LICENSES.txt": "24e3906fe0307d09233dafec4f78372d0ea71564ddbde678e1303f0ab001c5aa",
+    "clean/assets/cedar-house.webp": "5d0092122db55d750c9c5154e6f3224e642a74959b3a028291e3058e074d5dea",
+    "clean/assets/fonts/GEIST-OFL.txt": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
+    "clean/assets/fonts/GOOGLE-SANS-FLEX-OFL.txt": "7168a081fbcea8dbe975e3a015c4e340761b3b4ddf8de0c8a818543f773a29e0",
+    "clean/assets/fonts/GeistMono-Medium.woff2": "247179b5a0a8baca5f46fd0e031bb7af475a5293ccbaeee21920ecab29806846",
+    "clean/assets/fonts/GeistMono-Regular.woff2": "9f1fb60a7c2b9320990c8703c347508e814e010a5958cc610be4b020d18bb0c8",
+    "clean/assets/fonts/GeistSerif-Regular.woff2": "98979c19f111bc48d731702d40b8707845b667def7f722ee1b49346a75151dad",
+    "clean/assets/fonts/README.md": "19f426e22a76741b65fe7d296145a51307990406b600f9ba8f172bace532f440",
+    "clean/assets/icons/apple-touch-icon.png": "0cd42afe5549daaf9b18d1cb7e6bcd5309fa2e89765a73abc06e3d48468ebfa9",
+    "clean/assets/icons/icon-192.png": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381",
+    "clean/assets/icons/icon-512.png": "42696fe4ff77bfea7f79b8a5c836413175a678d2e44822dfe1a388df435b040d",
+    "clean/assets/icons/icon-maskable-512.png": "2ddacd919dd062cb04efecd3cc75b71c397a1926df1f8bc3f93ecaba975ab264",
+    "clean/assets/parkview-suite.webp": "3f932604a64f62dbf12ea388b36dfe05e85ef1427f0764e25b2efff3b8d431df",
+    "clean/assets/royalclean-app-icon.webp": "2e41a92e5f575e2c7c4a7946415ea7bb33c6ede09c2dfc56be10d50f3c513b62",
+    "clean/assets/royalclean-icon.svg": "453dde9f9b50131a974e81fe30ba452191d6706a135c66b99dd399b6beb3b655",
+    "clean/assets/royalclean-mark.svg": "b94345a3c1b8f6174ba95536299b67e922c5fcd45e1302c966e3f8bbb0c1d16f",
+    "clean/assets/royalclean-wordmark.webp": "759956c6ed1571516c509944553bcd1262d4aa21f1afa93dcb8d4f31f8b105f9",
+    "clean/assets/seton-social/bathroom.webp": "a398327a30d14fe2c7a53303233e5959d8a6b3ac93c9ddb3c20e33a3799d8f62",
+    "clean/assets/seton-social/bedroom-2.webp": "f910491c843a76936d8959af9c3e051d6bb134ddeb626e7a79c675c1583712d3",
+    "clean/assets/seton-social/exterior.webp": "149db125e2711c81b7bc257f79e1831b140788e665308232b05263db0e531f12",
+    "clean/assets/seton-social/kitchen.webp": "9bb88b8c9675cb714fed34d062188b6da13ffb2a00dfbfd5a07a119061a45603",
+    "clean/assets/seton-social/living-room.webp": "37f98baf914eb8d903efd79018e3ef5cd8c4039739880ea23c0da6df0d5ee56e",
+    "clean/assets/seton-social/primary-bedroom.webp": "0e45422548367d4123c07ddd6a6f8379d542b203dd76777540b1c894eeaee042",
+    "clean/assets/seton-social/refrigerator.webp": "cc04edca2545663fdbf2e19b828a685bc5ac4037ef8cb2f1aeabb4c6359197f3",
+    "clean/assets/seton-social/welcome-tray.webp": "e2faa4741983e5b97d0686fecf061b515491d69534e1aab7824e86a3def084ff",
+    "clean/assets/willow-loft.webp": "89b1a75e9ff2139c1ecb2f93e23f1cd82c5282ee388212b3e5295acbc473ab33",
+    "clean/manifest.webmanifest": "0c2f812458ef122e7d996fec0819a5bfcfd2df6efe4f41dd5ba8655cefbc473c",
+    "clean/sw.js": "e7a1e05c5ef534f5622ca8070fa25d9c3708b304f1ed2f1f2c4ce50fc2416855",
+    "index.html": "2a3c06b178c8f7dfda6293575df909ec369ee7a9475505fcaf04d4325d14461f",
+    "manus-routes.json": "61b9190d37f89d3974837a71fe68024ed61bbc81390c2941c039726bbc7b221a"
+  },
+  "preserved": [
+    "approved layouts/workflow/four tabs",
+    "supplied icon/app identity/start URL/scope",
+    "existing Manus development URL",
+    "native OPS auth/backend/read-only writes",
+    "private cache exclusions and explicit waiting updates",
+    "unrelated routes and protected GitHub main"
+  ],
+  "not_completed": [
+    "physical iOS/Android camera/GPS/installation",
+    "live cleaner writes/remote queue/notification/submission",
+    "full reservation-to-shared-history turnover/QC correction acceptance",
+    "historical real storage HTTP 400 cause/receipt binary access",
+    "new parent logo/tagline/Cleaning artwork approval",
+    "DNS/app migration/final production routing"
+  ],
+  "publication": {
+    "auto_publish": false,
+    "new_publication": false
+  },
+  "source_sync": "Final external full-source manifest/tree verification supplies actual commit and count; not predicted by this report."
+}

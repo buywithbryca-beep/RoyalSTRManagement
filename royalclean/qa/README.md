@@ -1,5 +1,11 @@
 # RoyalClean verification — December 5, 2026
 
+## White and Electric Cobalt design milestone
+
+Exact local Google Sans Flex/Geist Serif/Geist Mono, the supplied White/Cobalt palette and all existing cleaner/six manager screens are implemented. Current unit suites pass 168 cleaner, 122 manager, 80 integration and eight sample tests. The fresh unchanged cleaner journey passes 129 checks/18 screenshots at 375/390/430px. The final synthetic visual pass records 310 checks over 56 screen/width snapshots at 375/390/430/1440px, 3,395 sampled rendered text nodes, decoded exact fonts, no overflow/runtime errors/unexpected-provider requests and preserved disabled QC. The final public-font-only worker change passes a separate actual-service-worker/offline-profile check, not mocked installation approval. See [`electric-cobalt/README.md`](electric-cobalt/README.md), exact JSON/TAP evidence and `report.json`.
+
+Before screenshots use a clean build of the exact preceding checkpoint; initial route/parser/worker-fixture diagnostics are retained outside source and excluded from final claims. No owner state/private media, real phone camera/GPS/installation, new live writes/full turnover, DNS migration or publication is inferred. The official broader brand domain is recorded but the existing Manus development URL/icon/name/PWA identity are retained. The actual manager-read results and unresolved historical HTTP 400 below remain unchanged.
+
 ## Actual existing manager read check
 
 The user signed in on December 5. Real read verification at approximately 12:35–12:44 UTC loaded the six native sections, selected table/count contracts, existing imported Hospitable reservations, roster, properties/configuration and saved test reports. One report loaded eleven actual stored evidence photographs and eight current references as decoded Blob images; its full size viewer and print readiness gate worked. Normal session reload reauthorized successfully. These observations supersede the manager sign in/no real business read blocker below, but are not a rerun of the fictional 66/11 checks or full cleaner/policy/turnover acceptance.

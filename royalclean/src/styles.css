@@ -1,14 +1,9 @@
 :root {
-  font-family: "DM Sans Variable", "DM Sans", sans-serif;
-  color: #3d4640;
-  background: #eff7fc;
+  font-family: var(--font-ui);
+  color: var(--color-graphite);
+  background: var(--color-white);
   font-synthesis: none;
   font-weight: 400;
-  --frost: #eff7fc;
-  --sage: #c4dff1;
-  --slate: #778280;
-  --graphite: #3d4640;
-  --white: #ffffff;
   --radius: 24px;
 }
 * {
@@ -43,7 +38,7 @@ a {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--graphite);
+  outline: 3px solid var(--color-dark-cobalt);
   outline-offset: 4px;
 }
 button:active {
@@ -93,8 +88,8 @@ body:has(dialog[open]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--sage);
-  background: var(--frost);
+  border-bottom: 1px solid var(--color-silver);
+  background: var(--color-white);
 }
 .brand {
   display: flex;
@@ -111,7 +106,7 @@ body:has(dialog[open]) {
   font-weight: 500;
 }
 .brand-dot {
-  color: var(--slate);
+  color: var(--color-cobalt);
 }
 .brand img {
   border-radius: 13px;
@@ -132,15 +127,15 @@ body:has(dialog[open]) {
   font-weight: 600;
   border-radius: 20px;
   padding: 9px 11px;
-  background: var(--white);
-  border: 1px solid var(--sage);
+  background: var(--color-white);
+  border: 1px solid var(--color-silver);
   white-space: nowrap;
   min-height: 36px;
 }
 .practice-badge > span {
   width: 6px;
   height: 6px;
-  background: var(--graphite);
+  background: var(--color-graphite);
   border-radius: 50%;
 }
 .main-content {
@@ -169,7 +164,7 @@ body:has(dialog[open]) {
   margin: 9px 0;
 }
 .greeting-dot {
-  color: var(--slate);
+  color: var(--color-cobalt);
 }
 .welcome-copy {
   font-size: 13px;
@@ -206,7 +201,7 @@ body:has(dialog[open]) {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--graphite);
+  background: var(--color-graphite);
 }
 .today-layout {
   display: grid;
@@ -231,10 +226,10 @@ body:has(dialog[open]) {
   letter-spacing: 0.3px;
 }
 .property-card {
-  background: var(--white);
+  background: var(--color-white);
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: 0 5px 25px #3d464008;
+  box-shadow: var(--shadow-card);
 }
 .property-photo {
   position: relative;
@@ -248,7 +243,7 @@ body:has(dialog[open]) {
   position: absolute;
   left: 16px;
   top: 16px;
-  background: var(--white);
+  background: var(--color-white);
   padding: 7px 10px;
   border-radius: 18px;
   display: flex;
@@ -283,8 +278,8 @@ body:has(dialog[open]) {
 .circle-button {
   width: 44px;
   height: 44px;
-  border: 1px solid var(--sage);
-  background: var(--white);
+  border: 1px solid var(--color-silver);
+  background: var(--color-white);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -292,7 +287,7 @@ body:has(dialog[open]) {
   flex-shrink: 0;
 }
 .circle-button:hover {
-  background: var(--frost);
+  background: var(--color-frost);
 }
 .property-features {
   display: flex;
@@ -311,7 +306,7 @@ body:has(dialog[open]) {
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: var(--slate);
+  background: var(--color-muted);
 }
 .assignment-status {
   margin-left: auto;
@@ -321,11 +316,11 @@ body:has(dialog[open]) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  border-top: 1px solid var(--frost);
+  border-top: 1px solid var(--color-frost);
   padding-top: 17px;
 }
 .time-details > div + div {
-  border-left: 1px solid var(--frost);
+  border-left: 1px solid var(--color-frost);
   padding-left: 20px;
 }
 .time-label {
@@ -351,7 +346,7 @@ body:has(dialog[open]) {
   margin: 19px 0 17px;
   padding: 12px 13px;
   border-radius: 11px;
-  background: var(--frost);
+  background: var(--color-frost);
 }
 .scheduled-row > span {
   display: flex;
@@ -371,8 +366,8 @@ body:has(dialog[open]) {
   justify-content: center;
   gap: 10px;
   border-radius: 13px;
-  background: var(--graphite);
-  color: var(--white);
+  background: var(--color-action);
+  color: var(--color-white);
   font-size: 15px;
   font-weight: 500;
   padding: 13px 18px;
@@ -385,8 +380,8 @@ body:has(dialog[open]) {
   margin-right: auto;
 }
 .primary-button:hover {
-  background: var(--graphite);
-  box-shadow: 0 0 0 3px var(--sage);
+  background: var(--color-action);
+  box-shadow: 0 0 0 3px var(--color-ice-blue);
 }
 .action-caption {
   text-align: center;
@@ -422,7 +417,7 @@ body:has(dialog[open]) {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--white);
+  background: var(--color-white);
   text-align: left;
   padding: 12px;
   border-radius: 17px;
@@ -430,7 +425,7 @@ body:has(dialog[open]) {
   border: 1px solid transparent;
 }
 .upcoming-card:hover {
-  border-color: var(--sage);
+  border-color: var(--color-silver);
 }
 .upcoming-card > img {
   width: 79px;
@@ -466,7 +461,7 @@ body:has(dialog[open]) {
   margin-top: 23px;
   display: flex;
   gap: 13px;
-  background: var(--sage);
+  background: var(--color-frost);
   padding: 24px 20px;
   border-radius: 18px;
 }
@@ -503,8 +498,8 @@ body:has(dialog[open]) {
   right: 0;
   z-index: 20;
   display: flex;
-  background: var(--white);
-  border-top: 1px solid var(--sage);
+  background: var(--color-white);
+  border-top: 1px solid var(--color-silver);
   padding: 9px 10px calc(10px + env(safe-area-inset-bottom));
 }
 .nav-link {
@@ -516,7 +511,7 @@ body:has(dialog[open]) {
   justify-content: center;
   gap: 4px;
   font-size: 10px;
-  color: var(--graphite);
+  color: var(--color-graphite);
   position: relative;
 }
 .nav-link svg {
@@ -524,6 +519,7 @@ body:has(dialog[open]) {
 }
 .nav-link.selected {
   font-weight: 700;
+  color: var(--color-dark-cobalt);
 }
 .nav-link.selected svg {
   opacity: 1;
@@ -537,7 +533,7 @@ body:has(dialog[open]) {
   left: 50%;
   transform: translateX(-50%);
   border-radius: 15px;
-  background: var(--frost);
+  background: var(--color-ice-blue);
   z-index: -1;
 }
 .page-heading {
@@ -574,8 +570,8 @@ body:has(dialog[open]) {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  background: var(--frost);
-  border: 1px solid var(--sage);
+  background: var(--color-frost);
+  border: 1px solid var(--color-silver);
   border-radius: 20px;
   padding: 5px 9px;
   font-size: 9px;
@@ -585,7 +581,7 @@ body:has(dialog[open]) {
 .compact-property {
   display: flex;
   gap: 20px;
-  background: var(--white);
+  background: var(--color-white);
   padding: 17px;
   border-radius: 20px;
   align-items: center;
@@ -612,7 +608,7 @@ body:has(dialog[open]) {
 }
 .clean-progress-card {
   padding: 25px 23px;
-  background: var(--white);
+  background: var(--color-white);
   margin-top: 15px;
   border-radius: 20px;
   display: flex;
@@ -632,7 +628,7 @@ body:has(dialog[open]) {
   white-space: nowrap;
 }
 .elapsed-block strong > span {
-  color: var(--slate);
+  color: var(--color-muted);
   padding: 0 2px;
 }
 .progress-block {
@@ -646,7 +642,7 @@ body:has(dialog[open]) {
 }
 .progress-track {
   height: 7px;
-  background: var(--frost);
+  background: var(--color-frost);
   margin: 12px 0;
   border-radius: 5px;
   overflow: hidden;
@@ -655,7 +651,7 @@ body:has(dialog[open]) {
   display: block;
   width: 37.5%;
   height: 100%;
-  background: var(--sage);
+  background: var(--color-cobalt);
   border-radius: 5px;
 }
 .progress-block p {
@@ -673,7 +669,7 @@ body:has(dialog[open]) {
 .section-tile {
   min-height: 155px;
   border-radius: 20px;
-  background: var(--white);
+  background: var(--color-white);
   padding: 22px;
   display: flex;
   align-items: flex-start;
@@ -683,12 +679,13 @@ body:has(dialog[open]) {
   text-align: left;
 }
 .section-tile:hover {
-  border-color: var(--sage);
+  border-color: var(--color-silver);
 }
 .tile-icon {
   width: 57px;
   height: 57px;
-  background: var(--frost);
+  background: var(--color-cobalt);
+  color: var(--color-white);
   border-radius: 17px;
   display: flex;
   align-items: center;
@@ -739,7 +736,7 @@ body:has(dialog[open]) {
   font-size: 11px;
   border-radius: 13px;
   background: transparent;
-  border: 1px solid var(--sage);
+  border: 1px solid var(--color-silver);
 }
 .sample-elapsed {
   display: flex;
@@ -754,7 +751,7 @@ body:has(dialog[open]) {
 }
 .section-preview {
   padding: 25px;
-  background: var(--white);
+  background: var(--color-white);
   margin-top: 20px;
   border-radius: 20px;
 }
@@ -790,7 +787,7 @@ body:has(dialog[open]) {
   justify-content: center;
   gap: 10px;
   min-height: 125px;
-  background: var(--frost);
+  background: var(--color-frost);
   border-radius: 14px;
   padding: 16px;
 }
@@ -806,10 +803,12 @@ body:has(dialog[open]) {
   top: 10px;
 }
 .room-tile.sample-done {
-  background: var(--sage);
+  background: var(--color-frost);
+  border: 1px solid var(--color-success);
+  color: var(--color-success-text);
 }
 .section-fields {
-  border-top: 1px solid var(--frost);
+  border-top: 1px solid var(--color-frost);
 }
 .section-fields > div {
   padding: 18px 0;
@@ -817,11 +816,11 @@ body:has(dialog[open]) {
   align-items: center;
   gap: 12px;
   font-size: 13px;
-  border-bottom: 1px solid var(--frost);
+  border-bottom: 1px solid var(--color-frost);
 }
 .segmented {
   display: flex;
-  background: var(--sage);
+  background: var(--color-frost);
   padding: 4px;
   border-radius: 14px;
   max-width: 340px;
@@ -835,8 +834,9 @@ body:has(dialog[open]) {
   font-size: 12px;
 }
 .segmented .active {
-  background: var(--white);
+  background: var(--color-white);
   font-weight: 600;
+  color: var(--color-dark-cobalt);
 }
 .jobs-list {
   display: grid;
@@ -844,7 +844,7 @@ body:has(dialog[open]) {
 }
 .job-list-card {
   border-radius: 20px;
-  background: var(--white);
+  background: var(--color-white);
   overflow: hidden;
   display: grid;
   grid-template-columns: 220px 1fr;
@@ -875,7 +875,7 @@ body:has(dialog[open]) {
 }
 .empty-card {
   text-align: center;
-  background: var(--white);
+  background: var(--color-white);
   border-radius: 24px;
   padding: 60px 20px;
 }
@@ -889,16 +889,16 @@ body:has(dialog[open]) {
   line-height: 1.8;
 }
 .earnings-hero {
-  background: var(--graphite);
-  color: var(--white);
+  background: var(--color-graphite);
+  color: var(--color-white);
   padding: 32px;
   border-radius: 24px;
 }
 .wallet-circle {
   width: 57px;
   height: 57px;
-  background: var(--sage);
-  color: var(--graphite);
+  background: var(--color-cobalt);
+  color: var(--color-white);
   border-radius: 17px;
   display: flex;
   align-items: center;
@@ -924,11 +924,11 @@ body:has(dialog[open]) {
 }
 .earnings-hero .sample-pill {
   background: transparent;
-  color: var(--white);
+  color: var(--color-white);
   font-size: 9px;
 }
 .earnings-list {
-  background: var(--white);
+  background: var(--color-white);
   border-radius: 22px;
   margin-top: 20px;
   padding: 25px;
@@ -943,7 +943,7 @@ body:has(dialog[open]) {
   align-items: center;
   justify-content: space-between;
   padding: 20px 0;
-  border-bottom: 1px solid var(--frost);
+  border-bottom: 1px solid var(--color-frost);
   font-size: 13px;
 }
 .earnings-list small {
@@ -962,7 +962,7 @@ body:has(dialog[open]) {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  border-bottom: 1px solid var(--sage);
+  border-bottom: 1px solid var(--color-silver);
   padding: 18px 0;
   font-size: 11px;
 }
@@ -971,7 +971,7 @@ body:has(dialog[open]) {
 }
 .profile-card {
   text-align: center;
-  background: var(--white);
+  background: var(--color-white);
   padding: 35px 20px;
   border-radius: 24px;
 }
@@ -979,7 +979,8 @@ body:has(dialog[open]) {
   width: 39px;
   height: 39px;
   border-radius: 50%;
-  background: var(--sage);
+  background: var(--color-ice-blue);
+  color: var(--color-dark-cobalt);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1002,7 +1003,7 @@ body:has(dialog[open]) {
   margin: 8px 0 18px;
 }
 .profile-settings {
-  background: var(--white);
+  background: var(--color-white);
   border-radius: 20px;
   padding: 0 20px;
   margin-top: 20px;
@@ -1015,7 +1016,7 @@ body:has(dialog[open]) {
   gap: 13px;
   align-items: center;
   padding: 23px 0;
-  border-bottom: 1px solid var(--frost);
+  border-bottom: 1px solid var(--color-frost);
   background: transparent;
   font-size: 13px;
 }
@@ -1036,18 +1037,18 @@ body:has(dialog[open]) {
 }
 .preview-dialog {
   border: 0;
-  background: var(--white);
-  color: var(--graphite);
+  background: var(--color-white);
+  color: var(--color-graphite);
   border-radius: 26px;
   width: calc(100% - 36px);
   max-width: 430px;
   max-height: 85dvh;
   padding: 0;
   overflow: auto;
-  box-shadow: 0 24px 70px #3d464025;
+  box-shadow: var(--shadow-dialog);
 }
 .preview-dialog::backdrop {
-  background: #3d464080;
+  background: var(--color-backdrop);
   backdrop-filter: blur(4px);
 }
 .dialog-content {
@@ -1064,7 +1065,7 @@ body:has(dialog[open]) {
   width: 70px;
   height: 70px;
   border-radius: 22px;
-  background: var(--frost);
+  background: var(--color-frost);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1105,9 +1106,9 @@ body:has(dialog[open]) {
 .practice-location,
 .practice-session-summary,
 .practice-error {
-  background: var(--frost);
-  color: var(--graphite);
-  border: 1px solid var(--sage);
+  background: var(--color-frost);
+  color: var(--color-graphite);
+  border: 1px solid var(--color-silver);
   border-radius: 18px;
   padding: 18px;
   font-size: 13px;
@@ -1120,7 +1121,7 @@ body:has(dialog[open]) {
   margin: 8px 0;
 }
 .practice-location .time-label {
-  color: var(--graphite);
+  color: var(--color-graphite);
   font-weight: 600;
 }
 .practice-location .secondary-button {
@@ -1141,7 +1142,8 @@ body:has(dialog[open]) {
   margin-top: 16px;
 }
 .practice-error {
-  border: 2px solid var(--graphite);
+  border: 2px solid var(--color-alert);
+  color: var(--color-alert-text);
   margin-bottom: 18px;
 }
 button:disabled {
@@ -1161,10 +1163,10 @@ button:disabled {
     inset: 0 auto 0 0;
     display: flex;
     flex-direction: column;
-    background: var(--white);
+    background: var(--color-white);
     padding: 35px 24px;
     z-index: 30;
-    border-right: 1px solid var(--sage);
+    border-right: 1px solid var(--color-silver);
   }
   .sidebar-caption {
     font-size: 8px;
@@ -1182,18 +1184,19 @@ button:disabled {
     margin-bottom: 9px;
   }
   .side-link.selected {
-    background: var(--frost);
+    background: var(--color-ice-blue);
+    color: var(--color-dark-cobalt);
     font-weight: 600;
   }
   .nav-dot {
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: var(--graphite);
+    background: var(--color-cobalt);
     margin-left: auto;
   }
   .side-link:hover {
-    background: var(--frost);
+    background: var(--color-frost);
   }
   .sidebar-bottom {
     margin-top: auto;
@@ -1216,7 +1219,7 @@ button:disabled {
     width: 100%;
     text-align: left;
     background: transparent;
-    border-top: 1px solid var(--frost);
+    border-top: 1px solid var(--color-frost);
   }
   .side-profile strong {
     font-size: 11px;
@@ -1243,7 +1246,7 @@ button:disabled {
     font-size: 11px;
   }
   .desktop-breadcrumb > span {
-    color: var(--slate);
+    color: var(--color-muted);
   }
   .desktop-breadcrumb strong {
     font-weight: 500;
@@ -1824,7 +1827,7 @@ button:disabled {
   }
 }
 
-/* Local practice room workflow, no additional interface colors. */
+/* Existing local room workflow; semantic colors only reflect existing states. */
 .room-workflow h2 {
   font-size: 25px;
   font-weight: 600;
@@ -1843,15 +1846,15 @@ button:disabled {
   min-width: 0;
 }
 .practice-room-tile:hover {
-  border-color: var(--graphite);
+  border-color: var(--color-graphite);
 }
 .practice-room-tile strong {
   line-height: 1.5;
 }
 .room-guidance {
-  background: var(--frost);
-  color: var(--graphite);
-  border: 1px solid var(--sage);
+  background: var(--color-frost);
+  color: var(--color-graphite);
+  border: 1px solid var(--color-silver);
   border-radius: 14px;
   padding: 15px;
   font-size: 13px;
@@ -1877,8 +1880,8 @@ button:disabled {
 .room-reference button {
   width: 100%;
   overflow: hidden;
-  background: var(--frost);
-  border: 1px solid var(--sage);
+  background: var(--color-frost);
+  border: 1px solid var(--color-silver);
   border-radius: 18px;
 }
 .room-reference img {
@@ -1918,14 +1921,14 @@ button:disabled {
   font-size: 15px;
   line-height: 1.65;
   padding: 12px 0;
-  border-bottom: 1px solid var(--frost);
+  border-bottom: 1px solid var(--color-frost);
   cursor: pointer;
 }
 .room-check input {
   width: 23px;
   height: 23px;
   flex-shrink: 0;
-  accent-color: var(--graphite);
+  accent-color: var(--color-action);
 }
 .room-checklist:disabled .room-check {
   cursor: default;
@@ -1951,18 +1954,18 @@ button:disabled {
   resize: vertical;
   padding: 15px;
   border-radius: 14px;
-  border: 1px solid var(--sage);
-  background: var(--white);
-  color: var(--graphite);
+  border: 1px solid var(--color-control-border);
+  background: var(--color-white);
+  color: var(--color-graphite);
   font: inherit;
   font-size: 16px;
   line-height: 1.7;
 }
 .room-notes textarea::placeholder {
-  color: var(--graphite);
+  color: var(--color-graphite);
 }
 .room-notes textarea:disabled {
-  background: var(--frost);
+  background: var(--color-frost);
 }
 .room-note-count {
   display: block;
@@ -1974,7 +1977,7 @@ button:disabled {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: var(--frost);
+  background: var(--color-frost);
   padding: 17px;
   border-radius: 14px;
   font-size: 12px;
@@ -2028,4 +2031,46 @@ button:disabled {
   .practice-room-tile > span {
     font-size: 12px;
   }
+}
+
+/* Exact requested typography: Serif ships at Regular only, without faux bold. */
+.welcome-row h1,
+.property-title-row h2,
+.compact-property h1,
+.page-heading h1,
+.job-list-card h2 {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.04em;
+}
+.clock-time,
+.clock-date,
+.elapsed-block strong,
+.sample-elapsed strong,
+.time-details strong,
+.scheduled-row strong,
+.earnings-hero h2,
+.earnings-list strong,
+.room-note-count {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.text-button,
+.back-button,
+.secondary-button {
+  color: var(--color-dark-cobalt);
+}
+.secondary-button {
+  background: var(--color-ice-blue);
+  border-color: var(--color-dark-cobalt);
+}
+.circle-button {
+  border-color: var(--color-control-border);
+}
+.dialog-close {
+  width: 44px;
+  height: 44px;
 }
