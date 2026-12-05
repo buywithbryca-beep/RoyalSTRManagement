@@ -1,0 +1,66 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const temp = await mkdtemp(join(tmpdir(), 'royalclean-manager-helpers-'));
+after(() => rm(temp, { recursive: true, force: true }));
+execFileSync(join(root, 'node_modules/.bin/tsc'), ['--target','ES2022','--module','ES2022','--moduleResolution','bundler','--strict','--skipLibCheck','--rootDir',join(root,'src'),'--outDir',temp,join(root,'src/manager/helpers.ts')], { cwd: root, stdio: 'pipe' });
+const source = await readFile(join(temp, 'manager/helpers.js'), 'utf8');
+await writeFile(join(temp, 'helpers.mjs'), source);
+const h = await import(pathToFileURL(join(temp, 'helpers.mjs')));
+const base = { id:'practice-willow', propertyId:'willow', cleanerId:'maya', scheduledStartAt:'2026-12-05T18:00:00.000Z', cancelled:false, attendance:null, submission:null, review:null };
+const snapshot = (jobs) => ({ jobs, properties:[{id:'willow',timeZone:'America/Edmonton'}] });
+const filter = (overrides = {}) => ({cleanerId:'',propertyId:'',from:'',to:'',status:'',...overrides});
+
+test('zero duration is recorded, not unknown', () => assert.equal(h.formatManagerDuration(0),'00:00:00'));
+test('unknown duration stays unknown', () => assert.equal(h.formatManagerDuration(null),'Not recorded'));
+test('invalid negative duration is not displayed', () => assert.equal(h.formatManagerDuration(-1),'Not recorded'));
+test('nonfinite duration is not displayed', () => assert.equal(h.formatManagerDuration(Infinity),'Not recorded'));
+test('duration includes complete seconds without submission delay', () => assert.equal(h.formatManagerDuration(3662),'01:01:02'));
+test('unknown cleaning fee is not illustrative estimated earnings', () => assert.equal(h.formatManagerMoney(null,'CAD'),'Not connected'));
+test('exact CAD minor units are formatted correctly', () => assert.match(h.formatManagerMoney(1234,'CAD'),/12\.34/));
+test('zero-decimal currency uses currency precision', () => assert.match(h.formatManagerMoney(1234,'JPY'),/1,234/));
+test('invalid amount is flagged', () => assert.equal(h.formatManagerMoney(1.1,'CAD'),'Invalid recorded amount'));
+test('bad currency is not silently changed to CAD', () => assert.equal(h.formatManagerMoney(1,'INVALID'),'Unknown currency'));
+test('property date uses its local day, not UTC day', () => assert.equal(h.managerDateKey('2026-12-06T02:00:00.000Z','America/Edmonton'),'2026-12-05'));
+test('unknown timestamp is not replaced with current time', () => assert.equal(h.formatManagerTime(null,'America/Edmonton'),'Not recorded'));
+test('invalid timestamp is visible', () => assert.equal(h.formatManagerTime('bad','UTC'),'Invalid recorded time'));
+test('invalid timezone gets explicitly labelled UTC fallback', () => assert.match(h.formatManagerTime('2026-12-05T18:00:00.000Z','Bad/Zone'),/UTC fallback/));
+test('historical winter time conversion is property local', () => assert.equal(h.managerLocalInputToIso('2025-12-05T11:00','America/Edmonton'),'2025-12-05T18:00:00.000Z'));
+test('calendar summer conversion accounts for DST', () => assert.equal(h.managerLocalInputToIso('2026-07-05T11:00','America/Edmonton'),'2026-07-05T17:00:00.000Z'));
+test('nonexistent DST time is rejected', () => assert.throws(() => h.managerLocalInputToIso('2026-03-08T02:30','America/Edmonton'),/does not exist/));
+test('historical ambiguous DST time is rejected', () => assert.throws(() => h.managerLocalInputToIso('2025-11-02T01:30','America/Edmonton'),/occurs twice/));
+test('nonexistent calendar date is rejected', () => assert.throws(() => h.managerLocalInputToIso('2026-02-30T11:00','UTC'),/does not exist/));
+test('invalid local time hour is rejected', () => assert.throws(() => h.managerLocalInputToIso('2026-12-05T25:00','UTC'),/valid date/));
+test('unknown timezone is rejected for scheduling', () => assert.throws(() => h.managerLocalInputToIso('2026-12-05T11:00','Bad/Zone')));
+test('scheduled work never implies submission', () => assert.equal(h.managerWorkStatus(base),'Scheduled'));
+test('clock out without submission stays distinct', () => assert.equal(h.managerWorkStatus({...base,attendance:{endedAt:'2026-12-05T19:00:00.000Z'}}),'Clocked out, submission pending'));
+test('cancelled record is explicitly cancelled', () => assert.equal(h.managerWorkStatus({...base,cancelled:true}),'Cancelled'));
+test('local completion is never described as OPS approval', () => assert.equal(h.managerWorkStatus({...base,submission:{id:'s'}}),'Completed locally'));
+test('lateness is provisional when scheduled assigned but not arrived', () => assert.equal(h.isManagerLate(base,Date.parse(base.scheduledStartAt)+1),true));
+test('arrival clears provisional lateness', () => assert.equal(h.isManagerLate({...base,attendance:{startedAt:base.scheduledStartAt}},Date.parse(base.scheduledStartAt)+1),false));
+test('cancelled assignment never counts as late', () => assert.equal(h.isManagerLate({...base,cancelled:true},Date.parse(base.scheduledStartAt)+1),false));
+test('unassigned appointment is not a late cleaner', () => assert.equal(h.isManagerLate({...base,cleanerId:null},Date.parse(base.scheduledStartAt)+1),false));
+test('combined property/cleaner/status filters use intersection', () => {
+ const jobs=[{...base,submission:{firstSubmittedAt:'2026-12-06T02:00:00.000Z'},review:{status:'approved'}},{...base,id:'other',cleanerId:'alex',submission:{firstSubmittedAt:'2026-12-06T02:00:00.000Z'},review:{status:'approved'}}];
+ assert.deepEqual(h.filterManagerJobs(snapshot(jobs),filter({cleanerId:'maya',propertyId:'willow',status:'approved',from:'2026-12-05',to:'2026-12-05'})).map(x=>x.id),['practice-willow']);
+});
+test('completion date is first saved submission, not schedule date', () => {
+ const job={...base,scheduledStartAt:'2026-12-01T18:00:00.000Z',submission:{firstSubmittedAt:'2026-12-06T02:00:00.000Z'}};
+ assert.equal(h.filterManagerJobs(snapshot([job]),filter({from:'2026-12-05',to:'2026-12-05'})).length,1);
+ assert.equal(h.filterManagerJobs(snapshot([job]),filter({from:'2026-12-05',to:'2026-12-05'}),'schedule').length,0);
+});
+test('schedule filtering uses schedule rather than completion', () => assert.equal(h.filterManagerJobs(snapshot([base]),filter({from:'2026-12-05',to:'2026-12-05'}),'schedule').length,1));
+test('unsubmitted work has no completion date', () => assert.equal(h.filterManagerJobs(snapshot([base]),filter({from:'2026-12-05'})).length,0));
+test('needs review does not include changes requested', () => {
+ const jobs=[{...base,submission:{firstSubmittedAt:'2026-12-05T18:00:00.000Z'},review:{status:'pending'}},{...base,id:'correction',submission:{firstSubmittedAt:'2026-12-05T18:00:00.000Z'},review:{status:'changes_requested'}}];
+ assert.deepEqual(h.filterManagerJobs(snapshot(jobs),filter({status:'pending'})).map(x=>x.id),['practice-willow']);
+});
+test('history ordering has deterministic job ID tie breaker', () => {
+ const jobs=['z','a'].map(id=>({...base,id,submission:{firstSubmittedAt:'2026-12-05T18:00:00.000Z'}}));
+ assert.deepEqual(h.filterManagerJobs(snapshot(jobs),filter()).map(x=>x.id),['a','z']);
+});
