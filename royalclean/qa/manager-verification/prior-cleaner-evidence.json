@@ -1,0 +1,876 @@
+[
+  {
+    "path": "qa/full-journey-results.json",
+    "prior_checkpoint": "2efa1edba0aca83b0f5de65ea974bf79132bca7b",
+    "sha256": "d188dea100b9d28ba211722235ca8397676982f52ae58c8a904b9dd201ad7b9c",
+    "prior_result": {
+      "scope": "Assembled fictional local practice only. No production uploads, notifications, auth or real-phone camera.",
+      "checked_at": "2026-12-05T07:51:10.138243+00:00",
+      "checks": [
+        {
+          "name": "375px without clock room edits and Done disabled",
+          "pass": true
+        },
+        {
+          "name": "375px no fake evidence from reference photographs",
+          "pass": true
+        },
+        {
+          "name": "375px actual device clock stored durably",
+          "pass": true
+        },
+        {
+          "name": "375px notification is honestly not sent",
+          "pass": true
+        },
+        {
+          "name": "375px worker scope cleaner only",
+          "pass": true
+        },
+        {
+          "name": "375px duplicate Clock In replaced with Continue",
+          "pass": true
+        },
+        {
+          "name": "375px incomplete clean cannot clock out",
+          "pass": true
+        },
+        {
+          "name": "375px missing mandatory room photo blocks Done",
+          "pass": true
+        },
+        {
+          "name": "375px actual original photo thumbnail decoded",
+          "pass": true
+        },
+        {
+          "name": "375px full photo opens native modal",
+          "pass": true
+        },
+        {
+          "name": "375px unsaved caption blocks accidental app navigation",
+          "pass": true
+        },
+        {
+          "name": "375px caption saved locally",
+          "pass": true
+        },
+        {
+          "name": "375px Done returns to room grid only after photo verification",
+          "pass": true
+        },
+        {
+          "name": "375px close and reopen restores timestamp note checklist and photo",
+          "pass": true
+        },
+        {
+          "name": "375px offline deep route and local photo resume",
+          "pass": true
+        },
+        {
+          "name": "375px offline edits save without pretending upload",
+          "pass": true
+        },
+        {
+          "name": "375px revisiting Done can reopen unfinished room",
+          "pass": true
+        },
+        {
+          "name": "375px all eight rooms have actual photos and saved Done states",
+          "pass": true
+        },
+        {
+          "name": "375px incorrect count is retained with correction guidance",
+          "pass": true
+        },
+        {
+          "name": "375px invalid count survives refresh rather than coercion",
+          "pass": true
+        },
+        {
+          "name": "375px inventory photo links to its saved count",
+          "pass": true
+        },
+        {
+          "name": "375px urgent issue records but final finish requires safety",
+          "pass": true
+        },
+        {
+          "name": "375px urgent report is local and does not blame or notify",
+          "pass": true
+        },
+        {
+          "name": "375px saved issue Add/Delete corrections reconcile required evidence",
+          "pass": true
+        },
+        {
+          "name": "375px purchase without actual receipt cannot commit",
+          "pass": true
+        },
+        {
+          "name": "375px purchase records exact cents and absolute updated inventory once",
+          "pass": true
+        },
+        {
+          "name": "375px committed form resets to a fresh empty draft",
+          "pass": true
+        },
+        {
+          "name": "375px required final checks prevent incomplete clock out",
+          "pass": true
+        },
+        {
+          "name": "375px complete rooms counts report receipt and final checks enable clock out",
+          "pass": true
+        },
+        {
+          "name": "375px cancelled finish leaves active record untouched",
+          "pass": true
+        },
+        {
+          "name": "375px finish stores actual start end duration full rooms records and linked photos",
+          "pass": true
+        },
+        {
+          "name": "375px finished summary has locked actual photos and no false server success",
+          "pass": true
+        },
+        {
+          "name": "375px repeated summary refresh preserves immutable finish timestamp",
+          "pass": true
+        },
+        {
+          "name": "375px finished room checklist and photo mutations disabled",
+          "pass": true
+        },
+        {
+          "name": "375px QC note persists before approval and remains pending",
+          "pass": true
+        },
+        {
+          "name": "375px local review approval preserves immutable cleaner evidence",
+          "pass": true
+        },
+        {
+          "name": "375px /clean/ no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "375px /clean/job/summary no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "375px /clean/job/inventory no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "375px /clean/profile no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "390px without clock room edits and Done disabled",
+          "pass": true
+        },
+        {
+          "name": "390px no fake evidence from reference photographs",
+          "pass": true
+        },
+        {
+          "name": "390px actual device clock stored durably",
+          "pass": true
+        },
+        {
+          "name": "390px notification is honestly not sent",
+          "pass": true
+        },
+        {
+          "name": "390px worker scope cleaner only",
+          "pass": true
+        },
+        {
+          "name": "390px duplicate Clock In replaced with Continue",
+          "pass": true
+        },
+        {
+          "name": "390px incomplete clean cannot clock out",
+          "pass": true
+        },
+        {
+          "name": "390px missing mandatory room photo blocks Done",
+          "pass": true
+        },
+        {
+          "name": "390px actual original photo thumbnail decoded",
+          "pass": true
+        },
+        {
+          "name": "390px full photo opens native modal",
+          "pass": true
+        },
+        {
+          "name": "390px unsaved caption blocks accidental app navigation",
+          "pass": true
+        },
+        {
+          "name": "390px caption saved locally",
+          "pass": true
+        },
+        {
+          "name": "390px Done returns to room grid only after photo verification",
+          "pass": true
+        },
+        {
+          "name": "390px close and reopen restores timestamp note checklist and photo",
+          "pass": true
+        },
+        {
+          "name": "390px offline deep route and local photo resume",
+          "pass": true
+        },
+        {
+          "name": "390px offline edits save without pretending upload",
+          "pass": true
+        },
+        {
+          "name": "390px revisiting Done can reopen unfinished room",
+          "pass": true
+        },
+        {
+          "name": "390px all eight rooms have actual photos and saved Done states",
+          "pass": true
+        },
+        {
+          "name": "390px incorrect count is retained with correction guidance",
+          "pass": true
+        },
+        {
+          "name": "390px invalid count survives refresh rather than coercion",
+          "pass": true
+        },
+        {
+          "name": "390px inventory photo links to its saved count",
+          "pass": true
+        },
+        {
+          "name": "390px failed count save retains draft and freezes subsequent edits",
+          "pass": true
+        },
+        {
+          "name": "390px failed inventory save blocks leaving",
+          "pass": true
+        },
+        {
+          "name": "390px explicit retry confirms visible count and unfreezes edits",
+          "pass": true
+        },
+        {
+          "name": "390px urgent issue records but final finish requires safety",
+          "pass": true
+        },
+        {
+          "name": "390px urgent report is local and does not blame or notify",
+          "pass": true
+        },
+        {
+          "name": "390px saved issue Add/Delete corrections reconcile required evidence",
+          "pass": true
+        },
+        {
+          "name": "390px purchase without actual receipt cannot commit",
+          "pass": true
+        },
+        {
+          "name": "390px interrupted local replacement preserves original and visible failed selection",
+          "pass": true
+        },
+        {
+          "name": "390px failed media navigation guarded",
+          "pass": true
+        },
+        {
+          "name": "390px replacement retry succeeds without duplicate receipt",
+          "pass": true
+        },
+        {
+          "name": "390px purchase records exact cents and absolute updated inventory once",
+          "pass": true
+        },
+        {
+          "name": "390px committed form resets to a fresh empty draft",
+          "pass": true
+        },
+        {
+          "name": "390px required final checks prevent incomplete clock out",
+          "pass": true
+        },
+        {
+          "name": "390px complete rooms counts report receipt and final checks enable clock out",
+          "pass": true
+        },
+        {
+          "name": "390px denied one-time location remains optional and truthful",
+          "pass": true
+        },
+        {
+          "name": "390px cancelled finish leaves active record untouched",
+          "pass": true
+        },
+        {
+          "name": "390px finish stores actual start end duration full rooms records and linked photos",
+          "pass": true
+        },
+        {
+          "name": "390px finished summary has locked actual photos and no false server success",
+          "pass": true
+        },
+        {
+          "name": "390px repeated summary refresh preserves immutable finish timestamp",
+          "pass": true
+        },
+        {
+          "name": "390px finished room checklist and photo mutations disabled",
+          "pass": true
+        },
+        {
+          "name": "390px QC note persists before approval and remains pending",
+          "pass": true
+        },
+        {
+          "name": "390px local review approval preserves immutable cleaner evidence",
+          "pass": true
+        },
+        {
+          "name": "390px /clean/ no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "390px /clean/job/summary no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "390px /clean/job/inventory no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "390px /clean/profile no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "430px without clock room edits and Done disabled",
+          "pass": true
+        },
+        {
+          "name": "430px no fake evidence from reference photographs",
+          "pass": true
+        },
+        {
+          "name": "430px actual device clock stored durably",
+          "pass": true
+        },
+        {
+          "name": "430px notification is honestly not sent",
+          "pass": true
+        },
+        {
+          "name": "430px worker scope cleaner only",
+          "pass": true
+        },
+        {
+          "name": "430px duplicate Clock In replaced with Continue",
+          "pass": true
+        },
+        {
+          "name": "430px incomplete clean cannot clock out",
+          "pass": true
+        },
+        {
+          "name": "430px missing mandatory room photo blocks Done",
+          "pass": true
+        },
+        {
+          "name": "430px actual original photo thumbnail decoded",
+          "pass": true
+        },
+        {
+          "name": "430px full photo opens native modal",
+          "pass": true
+        },
+        {
+          "name": "430px unsaved caption blocks accidental app navigation",
+          "pass": true
+        },
+        {
+          "name": "430px caption saved locally",
+          "pass": true
+        },
+        {
+          "name": "430px Done returns to room grid only after photo verification",
+          "pass": true
+        },
+        {
+          "name": "430px close and reopen restores timestamp note checklist and photo",
+          "pass": true
+        },
+        {
+          "name": "430px offline deep route and local photo resume",
+          "pass": true
+        },
+        {
+          "name": "430px offline edits save without pretending upload",
+          "pass": true
+        },
+        {
+          "name": "430px revisiting Done can reopen unfinished room",
+          "pass": true
+        },
+        {
+          "name": "430px all eight rooms have actual photos and saved Done states",
+          "pass": true
+        },
+        {
+          "name": "430px incorrect count is retained with correction guidance",
+          "pass": true
+        },
+        {
+          "name": "430px invalid count survives refresh rather than coercion",
+          "pass": true
+        },
+        {
+          "name": "430px inventory photo links to its saved count",
+          "pass": true
+        },
+        {
+          "name": "430px urgent issue records but final finish requires safety",
+          "pass": true
+        },
+        {
+          "name": "430px urgent report is local and does not blame or notify",
+          "pass": true
+        },
+        {
+          "name": "430px saved issue Add/Delete corrections reconcile required evidence",
+          "pass": true
+        },
+        {
+          "name": "430px purchase without actual receipt cannot commit",
+          "pass": true
+        },
+        {
+          "name": "430px purchase records exact cents and absolute updated inventory once",
+          "pass": true
+        },
+        {
+          "name": "430px committed form resets to a fresh empty draft",
+          "pass": true
+        },
+        {
+          "name": "430px required final checks prevent incomplete clock out",
+          "pass": true
+        },
+        {
+          "name": "430px complete rooms counts report receipt and final checks enable clock out",
+          "pass": true
+        },
+        {
+          "name": "430px cancelled finish leaves active record untouched",
+          "pass": true
+        },
+        {
+          "name": "430px finish stores actual start end duration full rooms records and linked photos",
+          "pass": true
+        },
+        {
+          "name": "430px finished summary has locked actual photos and no false server success",
+          "pass": true
+        },
+        {
+          "name": "430px repeated summary refresh preserves immutable finish timestamp",
+          "pass": true
+        },
+        {
+          "name": "430px finished room checklist and photo mutations disabled",
+          "pass": true
+        },
+        {
+          "name": "430px QC note persists before approval and remains pending",
+          "pass": true
+        },
+        {
+          "name": "430px local review approval preserves immutable cleaner evidence",
+          "pass": true
+        },
+        {
+          "name": "430px /clean/ no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "430px /clean/job/summary no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "430px /clean/job/inventory no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "430px /clean/profile no horizontal overflow",
+          "pass": true
+        },
+        {
+          "name": "No external application requests",
+          "pass": true
+        },
+        {
+          "name": "No browser JavaScript runtime errors",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        "active-375.png",
+        "rooms-375.png",
+        "inventory-375.png",
+        "final-checks-375.png",
+        "summary-375.png",
+        "qc-375.png",
+        "active-390.png",
+        "rooms-390.png",
+        "inventory-390.png",
+        "final-checks-390.png",
+        "summary-390.png",
+        "qc-390.png",
+        "active-430.png",
+        "rooms-430.png",
+        "inventory-430.png",
+        "final-checks-430.png",
+        "summary-430.png",
+        "qc-430.png"
+      ],
+      "errors": [],
+      "external_requests": []
+    }
+  },
+  {
+    "path": "qa/edge-recovery-results.json",
+    "prior_checkpoint": "2efa1edba0aca83b0f5de65ea974bf79132bca7b",
+    "sha256": "3e7ed2d06e5b96572d2c2f5fb6dcb6d2b0e6a55995c61c37cdeb50cc243282ef",
+    "prior_result": {
+      "title": "Synthetic-fixture local browser edge recovery and async race QA",
+      "scope": "Existing production build served locally; fictional practice records only. No camera, real-phone, production backend, upload, notifications, or providers. Service workers blocked to isolate app recovery; not offline/PWA QA.",
+      "checked_at": "2026-12-05T07:52:09.480375+00:00",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "cases": [
+        {
+          "name": "Synthetic issue COMMIT recovery + async busy guard",
+          "pass": true
+        },
+        {
+          "name": "Synthetic purchase COMMIT recovery",
+          "pass": true
+        },
+        {
+          "name": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "pass": true
+        },
+        {
+          "name": "Synthetic second-tab room uncheck during async finish",
+          "pass": true
+        }
+      ],
+      "checks": [
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+          "pass": true,
+          "evidence": {
+            "dimensions": {
+              "width": 192,
+              "height": 192
+            },
+            "blobSize": 6732,
+            "records": 9
+          }
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Synthetic draft PNG thumbnail decodes in actual photo UI",
+          "pass": true
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Busy asynchronous issue verification disables every draft control",
+          "pass": true
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Held async verification has not committed or changed persisted draft",
+          "pass": true
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "SPA navigation stays on original route during async verification",
+          "pass": true,
+          "evidence": [
+            "Your current change is being verified. Keep this view open until it finishes."
+          ]
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Explicit release resumes real IndexedDB completion",
+          "pass": true
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Fault is at COMMIT, retains visible draft, and leaves zero durable records",
+          "pass": true
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "SPA navigation stays on original route during failed-save recovery",
+          "pass": true,
+          "evidence": [
+            "Some local edits could not be saved. Use Retry local save before leaving. Your edit is still visible."
+          ]
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Global Retry writes EXACT original pending commit candidate once",
+          "pass": true,
+          "evidence": {
+            "candidate_sha256": "c1327d0b1e36b0e8e36badce078df9f15184cf264a946c964c8d31271b72690e",
+            "createdAt": "2026-12-05T07:52:18.792Z",
+            "candidate_writes": 2
+          }
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Recovered commit clears durable draft and resets child to empty enabled form",
+          "pass": true
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "First edit after recovery persists fresh child draft ID, not committed ID",
+          "pass": true,
+          "evidence": {
+            "old_id": "synthetic-issue-original",
+            "fresh_id": "99a932ef-3e1a-49fd-be09-809eadc4ce6d"
+          }
+        },
+        {
+          "case": "Synthetic issue COMMIT recovery + async busy guard",
+          "name": "Refresh preserves single committed record and new draft identity",
+          "pass": true
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+          "pass": true,
+          "evidence": {
+            "dimensions": {
+              "width": 192,
+              "height": 192
+            },
+            "blobSize": 6732,
+            "records": 9
+          }
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "Synthetic draft PNG thumbnail decodes in actual photo UI",
+          "pass": true
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "Fault is at COMMIT, retains visible draft, and leaves zero durable records",
+          "pass": true
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "SPA navigation stays on original route during failed-save recovery",
+          "pass": true,
+          "evidence": [
+            "Some local edits could not be saved. Use Retry local save before leaving. Your edit is still visible."
+          ]
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "Global Retry writes EXACT original pending commit candidate once",
+          "pass": true,
+          "evidence": {
+            "candidate_sha256": "4fecaf98a7932002b40360aac926352e623734c7b2dce5ea75e171ec1fb5bcc4",
+            "createdAt": "2026-12-05T07:52:22.135Z",
+            "candidate_writes": 2
+          }
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "Recovered commit clears durable draft and resets child to empty enabled form",
+          "pass": true
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "Recovered purchase records exact cents and absolute stock without adding twice",
+          "pass": true
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "First edit after recovery persists fresh child draft ID, not committed ID",
+          "pass": true,
+          "evidence": {
+            "old_id": "synthetic-purchase-original",
+            "fresh_id": "c165a1b6-4f56-4188-bf90-fa979dcf5de2"
+          }
+        },
+        {
+          "case": "Synthetic purchase COMMIT recovery",
+          "name": "Refresh preserves single committed record and new draft identity",
+          "pass": true
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+          "pass": true,
+          "evidence": {
+            "dimensions": {
+              "width": 192,
+              "height": 192
+            },
+            "blobSize": 6732,
+            "records": 8
+          }
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Synthetic complete fixture enables actual Clock Out",
+          "pass": true
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Failed finish write leaves durable finished null and exact active state",
+          "pass": true
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Original pending finish includes clock, complete rooms, inventory, departure and real Blob-linked IDs",
+          "pass": true
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "SPA navigation stays on original route during failed-save recovery",
+          "pass": true,
+          "evidence": [
+            "Some local edits could not be saved. Use Retry local save before leaving. Your edit is still visible."
+          ]
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Recovered finish navigates to /clean/job/summary without refresh or extra finish",
+          "pass": true
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Recovered summary Started/Finished dates are readable and have no YYYY-MM-DD hyphens",
+          "pass": true,
+          "evidence": {
+            "Started": "December 5, 2026 at 6:52:16 a.m.",
+            "Finished": "December 5, 2026 at 7:52:25 a.m."
+          }
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Global Retry preserves EXACT original attempted finish timestamp and immutable snapshot",
+          "pass": true,
+          "evidence": {
+            "endedAt": "2026-12-05T07:52:25.496Z",
+            "startedAt": "2026-12-05T06:52:16.360Z",
+            "candidate_sha256": "8c9751816e08ef1cf6251727f4ec576269401ad58199770d207d1880e8c3f394"
+          }
+        },
+        {
+          "case": "Synthetic Clock Out write recovery + original snapshot/navigation",
+          "name": "Recovered immutable finish survives summary refresh unchanged",
+          "pass": true
+        },
+        {
+          "case": "Synthetic second-tab room uncheck during async finish",
+          "name": "Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores",
+          "pass": true,
+          "evidence": {
+            "dimensions": {
+              "width": 192,
+              "height": 192
+            },
+            "blobSize": 6732,
+            "records": 8
+          }
+        },
+        {
+          "case": "Synthetic second-tab room uncheck during async finish",
+          "name": "Second real SPA tab sees synthetic saved Done room",
+          "pass": true
+        },
+        {
+          "case": "Synthetic second-tab room uncheck during async finish",
+          "name": "Finish is held in actual async Blob verification with duplicate finish disabled",
+          "pass": true
+        },
+        {
+          "case": "Synthetic second-tab room uncheck during async finish",
+          "name": "SPA navigation stays on original route during async verification",
+          "pass": true,
+          "evidence": [
+            "Your current change is being verified. Keep this view open until it finishes."
+          ]
+        },
+        {
+          "case": "Synthetic second-tab room uncheck during async finish",
+          "name": "Second-tab UI uncheck saves in_progress before held finish is released",
+          "pass": true
+        },
+        {
+          "case": "Synthetic second-tab room uncheck during async finish",
+          "name": "Async finish revalidation rejects stale room snapshot and leaves finished null",
+          "pass": true,
+          "evidence": {
+            "message": "The clock or room checklist changed in another view during verification. Check the current rooms before clock out.",
+            "room_status": "in_progress"
+          }
+        },
+        {
+          "case": "Synthetic second-tab room uncheck during async finish",
+          "name": "Revalidation rejection restores nonbusy finish control without creating summary",
+          "pass": true
+        },
+        {
+          "case": "Cross-case safety assertions",
+          "name": "No browser JavaScript runtime errors",
+          "pass": true
+        },
+        {
+          "case": "Cross-case safety assertions",
+          "name": "No browser console errors",
+          "pass": true
+        },
+        {
+          "case": "Cross-case safety assertions",
+          "name": "No external application requests (external attempts are blocked)",
+          "pass": true
+        }
+      ],
+      "runtime_errors": [],
+      "console_errors": [],
+      "external_requests": [],
+      "harness_errors": [],
+      "build_index_sha256": "6657db844c8922fc7bacead6eaf865a1c9ab4adb0b574553be407d4c6f212255",
+      "fixture_png_sha256": "d4a90927f2fd9b82cf34335c758d0f5cab4d44a6bbcd096f3ebb8d9540074c85",
+      "fixture_generation": "Strict tsc compiled real turnover/rooms/clock factories and config into /tmp; no source/build edits.",
+      "browser": "Headless Chromium 156.0.8078.4",
+      "duration_seconds": 20.46,
+      "checks_passed": 40,
+      "checks_total": 40,
+      "cases_passed": 4,
+      "pass": true
+    }
+  }
+]

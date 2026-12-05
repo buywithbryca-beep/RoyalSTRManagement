@@ -1,0 +1,1778 @@
+.manager-shell {
+  --manager-frost: #eff7fc;
+  --manager-blue: #c4dff1;
+  --manager-graphite: #3d4640;
+  --manager-muted: #63716f;
+  --manager-line: #dbe9f1;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: var(--manager-frost);
+  color: var(--manager-graphite);
+  font-family: "DM Sans Variable", "DM Sans", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+.manager-shell *,
+.manager-shell *::before,
+.manager-shell *::after {
+  box-sizing: border-box;
+}
+.manager-shell h1,
+.manager-shell h2,
+.manager-shell h3,
+.manager-shell p,
+.manager-shell figure {
+  margin: 0;
+}
+.manager-shell h1 {
+  font-size: clamp(27px, 3vw, 35px);
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+  font-weight: 600;
+}
+.manager-shell h2 {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.manager-shell h3 {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+.manager-shell a {
+  color: inherit;
+  text-decoration: none;
+}
+.manager-shell button,
+.manager-shell input,
+.manager-shell select,
+.manager-shell textarea {
+  font: inherit;
+}
+.manager-shell button,
+.manager-shell a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.manager-shell button {
+  color: inherit;
+  cursor: pointer;
+}
+.manager-shell button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.manager-shell button:active {
+  transform: none;
+}
+.manager-shell button:focus-visible,
+.manager-shell a:focus-visible,
+.manager-shell input:focus-visible,
+.manager-shell select:focus-visible,
+.manager-shell textarea:focus-visible {
+  outline: 3px solid var(--manager-graphite);
+  outline-offset: 3px;
+}
+.manager-shell svg {
+  flex-shrink: 0;
+}
+.manager-shell img {
+  display: block;
+  max-width: 100%;
+}
+.manager-shell .manager-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.manager-shell .manager-skip-link {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  z-index: 80;
+  padding: 12px 18px;
+  background: #fff;
+  border: 2px solid var(--manager-graphite);
+  border-radius: 12px;
+}
+.manager-shell .manager-skip-link:focus {
+  top: 12px;
+}
+.manager-shell .manager-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 18px 20px;
+  border-right: 1px solid var(--manager-blue);
+  background: #f7fbfe;
+}
+.manager-shell .manager-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 7px;
+}
+.manager-shell .manager-brand img {
+  border-radius: 12px;
+}
+.manager-shell .manager-brand > span {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1.25px;
+  white-space: nowrap;
+}
+.manager-shell .manager-brand b {
+  font-weight: 500;
+}
+.manager-shell .manager-brand i {
+  font-style: normal;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-sidebar-label {
+  margin: 37px 12px 15px;
+  font-size: 10px;
+  letter-spacing: 1.25px;
+  font-weight: 700;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-sidebar nav {
+  display: grid;
+  gap: 6px;
+}
+.manager-shell .manager-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 47px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 550;
+  background: transparent;
+  text-align: left;
+}
+.manager-shell .manager-nav-link:hover {
+  background: #e6f1f8;
+}
+.manager-shell .manager-nav-link.manager-nav-active {
+  background: var(--manager-blue);
+  color: var(--manager-graphite);
+  font-weight: 700;
+}
+.manager-shell .manager-sidebar-bottom {
+  margin-top: auto;
+  padding-top: 28px;
+}
+.manager-shell .manager-sidebar-bottom > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 11px;
+  margin-bottom: 10px;
+  border-top: 1px solid var(--manager-line);
+}
+.manager-shell .manager-sidebar-bottom p {
+  font-size: 11px;
+  font-weight: 650;
+}
+.manager-shell .manager-sidebar-bottom p span {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-sidebar-bottom button {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.manager-shell .manager-workspace {
+  min-width: 0;
+}
+.manager-shell .manager-header {
+  min-height: 82px;
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 17px 32px;
+  background: #f7fbfe;
+  border-bottom: 1px solid var(--manager-blue);
+}
+.manager-shell .manager-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.55px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-header > div > strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.manager-shell .manager-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.manager-shell .manager-header-clock {
+  display: grid;
+  text-align: right;
+}
+.manager-shell .manager-header-clock time {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.manager-shell .manager-header-clock small {
+  font-size: 9px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--manager-blue);
+  background: #fff;
+  padding: 7px 11px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.manager-shell .manager-source-badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--manager-muted);
+}
+.manager-shell .manager-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--manager-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.manager-shell .manager-icon-button:hover {
+  background: #e6f1f8;
+}
+.manager-shell .manager-mobile-exit {
+  display: none;
+}
+.manager-shell .manager-practice-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: sticky;
+  top: 82px;
+  z-index: 24;
+  min-height: 36px;
+  padding: 8px 20px;
+  background: var(--manager-blue);
+  border-bottom: 1px solid #b4d1e3;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+.manager-shell .manager-mobile-nav {
+  display: none;
+}
+.manager-shell .manager-main {
+  max-width: 1530px;
+  margin: 0 auto;
+  padding: 22px 32px 48px;
+  outline: none;
+}
+.manager-shell .manager-freshness {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin-bottom: 24px;
+  font-size: 10px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 26px 0;
+}
+.manager-shell .manager-page-heading .manager-eyebrow {
+  margin-bottom: 8px;
+}
+.manager-shell .manager-page-heading h1 + p {
+  margin-top: 10px;
+  color: var(--manager-muted);
+  font-size: 13px;
+  max-width: 720px;
+}
+.manager-shell .manager-page-heading > .manager-button {
+  flex-shrink: 0;
+}
+.manager-shell .manager-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--manager-graphite);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-align: center;
+}
+.manager-shell .manager-button:hover {
+  background: #526059;
+}
+.manager-shell .manager-button-quiet {
+  background: #f6fafc;
+  border-color: var(--manager-blue);
+  color: var(--manager-graphite);
+}
+.manager-shell .manager-button-quiet:hover {
+  background: #e5f0f8;
+}
+.manager-shell .manager-button-danger {
+  background: #fff;
+  border-color: #d1c7bc;
+  color: #79624e;
+}
+.manager-shell .manager-button-danger:hover {
+  background: #faf5ef;
+}
+.manager-shell .manager-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.manager-shell .manager-text-link:hover,
+.manager-shell .manager-job-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.manager-shell .manager-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.manager-shell .manager-panel {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--manager-line);
+  border-radius: 20px;
+  padding: 22px;
+}
+.manager-shell .manager-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 19px;
+}
+.manager-shell .manager-panel-heading p {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 18px;
+}
+.manager-shell .manager-metrics-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.manager-shell .manager-metric {
+  min-width: 0;
+  padding: 21px 20px;
+  border: 1px solid var(--manager-line);
+  background: #fff;
+  border-radius: 18px;
+}
+.manager-shell .manager-metric-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.manager-shell .manager-metric > strong {
+  display: block;
+  font-size: 31px;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  overflow-wrap: anywhere;
+}
+.manager-shell .manager-metric > p {
+  font-size: 10px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-metric > a {
+  margin-top: 11px;
+}
+.manager-shell .manager-context-note {
+  margin: 12px 0 24px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-muted {
+  font-size: 11px;
+  color: var(--manager-muted);
+  line-height: 1.6;
+}
+.manager-shell .manager-stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.manager-shell .manager-home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin: 20px 0;
+}
+.manager-shell .manager-job-list {
+  display: grid;
+  gap: 14px;
+}
+.manager-shell .manager-job-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--manager-line);
+  border-radius: 15px;
+  background: #fff;
+}
+.manager-shell .manager-job-cancelled {
+  background: #f8fafb;
+}
+.manager-shell .manager-job-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.manager-shell .manager-job-top > div {
+  min-width: 0;
+}
+.manager-shell .manager-job-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.manager-shell .manager-job-top p {
+  color: var(--manager-muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+.manager-shell .manager-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #eff4f7;
+  color: #52615f;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.manager-shell .manager-job-top > .manager-status {
+  flex-shrink: 0;
+  max-width: 135px;
+}
+.manager-shell .manager-status-active {
+  background: #dceef9;
+  color: #365e70;
+}
+.manager-shell .manager-status-warning {
+  background: #faf0e2;
+  color: #79624e;
+}
+.manager-shell .manager-status-inactive {
+  background: #f0f1f0;
+  color: #68726c;
+}
+.manager-shell .manager-job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  font-size: 10px;
+  color: var(--manager-muted);
+  margin-top: 12px;
+}
+.manager-shell .manager-job-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.manager-shell .manager-provisional {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  margin-top: 12px;
+  color: #79624e;
+  font-size: 11px;
+}
+.manager-shell .manager-active-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding: 12px;
+  margin-top: 13px;
+  border-radius: 10px;
+  background: var(--manager-frost);
+}
+.manager-shell .manager-active-row > span:last-child {
+  font-size: 10px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-timer {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.manager-shell .manager-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.manager-shell .manager-progress progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--manager-frost);
+  color: #87b4d2;
+  accent-color: #87b4d2;
+}
+.manager-shell .manager-progress progress::-webkit-progress-bar {
+  background: var(--manager-frost);
+  border-radius: 8px;
+}
+.manager-shell .manager-progress progress::-webkit-progress-value {
+  background: #87b4d2;
+  border-radius: 8px;
+}
+.manager-shell .manager-progress progress::-moz-progress-bar {
+  background: #87b4d2;
+  border-radius: 8px;
+}
+.manager-shell .manager-progress span {
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-job-card > .manager-muted {
+  margin-top: 12px;
+}
+.manager-shell .manager-dimensions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--manager-line);
+  padding-top: 13px;
+  margin-top: 15px;
+}
+.manager-shell .manager-dimensions > span {
+  font-size: 11px;
+}
+.manager-shell .manager-dimensions small {
+  display: block;
+  font-size: 9px;
+  color: var(--manager-muted);
+  margin-bottom: 3px;
+}
+.manager-shell .manager-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px 5px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-empty p {
+  font-size: 12px;
+  line-height: 1.75;
+  max-width: 640px;
+}
+.manager-shell .manager-record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.manager-shell .manager-record-list li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 16px 0;
+  border-top: 1px solid var(--manager-line);
+}
+.manager-shell .manager-record-list li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.manager-shell .manager-record-list li:last-child {
+  padding-bottom: 0;
+}
+.manager-shell .manager-record-list li > svg {
+  margin-top: 3px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-record-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+.manager-shell .manager-record-list li > div > strong {
+  font-size: 12px;
+}
+.manager-shell .manager-record-list li p {
+  font-size: 11px;
+  color: var(--manager-muted);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.manager-shell .manager-record-list li > a {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 10px;
+  min-height: 44px;
+}
+.manager-shell .manager-observations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+  align-items: start;
+}
+.manager-shell .manager-observations .manager-record-list li {
+  flex-wrap: wrap;
+}
+.manager-shell .manager-observations .manager-record-list li > div {
+  flex-basis: calc(100% - 32px);
+}
+.manager-shell .manager-observations .manager-record-list li > a {
+  min-height: 30px;
+  margin-left: 30px;
+}
+.manager-shell .manager-observation-counts {
+  display: grid;
+  gap: 11px;
+  padding: 20px;
+  background: #e5f1f9;
+  border: 1px solid var(--manager-blue);
+  border-radius: 18px;
+}
+.manager-shell .manager-observation-counts span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+}
+.manager-shell .manager-observation-counts strong {
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 600;
+}
+.manager-shell .manager-observation-counts p {
+  font-size: 10px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-notice,
+.manager-shell .manager-stale-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid var(--manager-blue);
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: #e7f3fb;
+  margin-bottom: 20px;
+}
+.manager-shell .manager-notice > svg,
+.manager-shell .manager-stale-alert > svg {
+  margin-top: 2px;
+}
+.manager-shell .manager-notice strong,
+.manager-shell .manager-stale-alert strong {
+  font-size: 12px;
+}
+.manager-shell .manager-notice p,
+.manager-shell .manager-stale-alert p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--manager-muted);
+  margin-top: 4px;
+}
+.manager-shell .manager-stale-alert {
+  background: #faf5ed;
+  border-color: #dfd4c5;
+}
+.manager-shell .manager-stale-alert > div {
+  flex: 1;
+}
+.manager-shell .manager-data-warning {
+  display: flex;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.65;
+  margin-bottom: 12px;
+  color: #79624e;
+}
+.manager-shell label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 0;
+}
+.manager-shell input,
+.manager-shell select,
+.manager-shell textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 11px;
+  border: 1px solid var(--manager-blue);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--manager-graphite);
+  font-size: 12px;
+  font-weight: 400;
+}
+.manager-shell select {
+  padding-right: 28px;
+}
+.manager-shell textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.manager-shell input::placeholder,
+.manager-shell textarea::placeholder {
+  color: #7c8987;
+}
+.manager-shell input:disabled,
+.manager-shell select:disabled,
+.manager-shell textarea:disabled {
+  background: #f5f7f8;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px;
+  border: 1px solid var(--manager-line);
+  background: #fff;
+  border-radius: 16px;
+  margin: 20px 0;
+}
+.manager-shell .manager-filters > label {
+  flex: 1 1 140px;
+}
+.manager-shell .manager-date-range {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 270px;
+  flex: 1 1 300px;
+}
+.manager-shell .manager-date-range legend {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 0 7px;
+}
+.manager-shell .manager-date-range > label {
+  min-width: 115px;
+  flex: 1;
+}
+.manager-shell .manager-date-range > span {
+  font-size: 10px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+.manager-shell .manager-calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.manager-shell .manager-calendar-controls .manager-button {
+  padding: 10px 12px;
+}
+.manager-shell .manager-calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  font-size: 10px;
+  color: var(--manager-muted);
+  margin-bottom: 8px;
+}
+.manager-shell .manager-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.manager-shell .manager-calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 83px;
+  padding: 8px;
+  border: 1px solid var(--manager-line);
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  font-size: 12px;
+}
+.manager-shell .manager-calendar-day small {
+  font-size: 9px;
+  line-height: 1.25;
+  color: var(--manager-muted);
+  white-space: nowrap;
+}
+.manager-shell .manager-calendar-day:hover {
+  background: var(--manager-frost);
+}
+.manager-shell .manager-calendar-outside {
+  background: #f8fafb;
+  color: #83918d;
+}
+.manager-shell .manager-calendar-selected {
+  border-color: #8db8d4;
+  background: #dceef9;
+  box-shadow: inset 0 0 0 1px #8db8d4;
+  font-weight: 700;
+}
+.manager-shell .manager-calendar-dots {
+  display: flex;
+  flex-direction: row;
+  gap: 3px;
+  margin-top: auto;
+}
+.manager-shell .manager-calendar-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #adc7d8;
+}
+.manager-shell .manager-calendar-dots i.active {
+  background: #48697b;
+}
+.manager-shell .manager-calendar-dots i.submitted {
+  background: #82988b;
+}
+.manager-shell .manager-calendar-dots i.cancelled {
+  background: #aaa;
+}
+.manager-shell .manager-calendar-layout .manager-job-card > .manager-button {
+  width: 100%;
+  margin-top: 14px;
+}
+.manager-shell .manager-calendar-layout .manager-panel-heading {
+  align-items: flex-start;
+}
+.manager-shell .manager-job-note {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--manager-muted);
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.manager-shell .manager-schedule-editor {
+  margin-top: 17px;
+  padding-top: 17px;
+  border-top: 1px solid var(--manager-blue);
+}
+.manager-shell .manager-schedule-editor .manager-panel-heading {
+  margin-bottom: 10px;
+  align-items: center;
+}
+.manager-shell .manager-inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.manager-shell .manager-inline-form > label {
+  flex: 1 1 180px;
+}
+.manager-shell .manager-inline-form > button {
+  flex: 1 1 130px;
+}
+.manager-shell .manager-schedule-editor .manager-notice {
+  flex-direction: column;
+  margin-top: 13px;
+  padding: 13px;
+}
+.manager-shell .manager-manual-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+.manager-shell .manager-form-wide {
+  grid-column: 1 / -1;
+}
+.manager-shell .manager-form-error,
+.manager-shell .manager-form-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 12px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.manager-shell .manager-form-error {
+  color: #7d5c43;
+}
+.manager-shell .manager-form-success {
+  color: #406457;
+}
+.manager-shell .manager-form-error > svg,
+.manager-shell .manager-form-success > svg {
+  margin-top: 2px;
+}
+.manager-shell .manager-cleaner-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.manager-shell .manager-cleaner-card {
+  padding: 23px;
+  border: 1px solid var(--manager-line);
+  border-radius: 20px;
+  background: #fff;
+}
+.manager-shell .manager-cleaner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 17px;
+}
+.manager-shell .manager-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #b7d2e4;
+  border-radius: 16px;
+  background: #deedf7;
+  color: #4e6876;
+  font-size: 17px;
+  font-weight: 650;
+  flex-shrink: 0;
+}
+.manager-shell .manager-cleaner-card h2 {
+  margin-bottom: 7px;
+}
+.manager-shell .manager-cleaner-card > p {
+  font-size: 12px;
+  color: var(--manager-muted);
+  min-height: 38px;
+}
+.manager-shell .manager-cleaner-stats {
+  display: flex;
+  gap: 20px;
+  margin: 19px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--manager-line);
+  border-bottom: 1px solid var(--manager-line);
+}
+.manager-shell .manager-cleaner-stats span {
+  font-size: 10px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-cleaner-stats strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--manager-graphite);
+}
+.manager-shell .manager-cleaner-card > a {
+  width: 100%;
+}
+.manager-shell .manager-profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 22px;
+  margin-bottom: 22px;
+  border: 1px solid var(--manager-line);
+  border-radius: 18px;
+  background: #fff;
+}
+.manager-shell .manager-profile-summary p {
+  font-size: 12px;
+  color: var(--manager-muted);
+  margin: 7px 0;
+}
+.manager-shell .manager-profile-summary .manager-avatar {
+  width: 66px;
+  height: 66px;
+  font-size: 24px;
+}
+.manager-shell .manager-history-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 25px;
+  border-top: 1px solid var(--manager-line);
+  margin-top: 15px;
+  padding-top: 14px;
+  font-size: 10px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-history-times strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--manager-graphite);
+}
+.manager-shell .manager-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.manager-shell .manager-home-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--manager-line);
+  border-radius: 20px;
+  background: #fff;
+}
+.manager-shell .manager-home-card > img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+.manager-shell .manager-home-card > div:not(.manager-image-placeholder) {
+  padding: 21px;
+}
+.manager-shell .manager-home-card h2 {
+  margin: 9px 0;
+}
+.manager-shell .manager-home-card p:not(.manager-eyebrow) {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--manager-muted);
+  margin-top: 4px;
+}
+.manager-shell .manager-home-card a {
+  margin-top: 18px;
+  width: 100%;
+}
+.manager-shell .manager-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 190px;
+  background: #e1eff8;
+  color: var(--manager-muted);
+  font-size: 11px;
+}
+.manager-shell .manager-property-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  margin-bottom: 22px;
+  border: 1px solid var(--manager-line);
+  border-radius: 20px;
+  background: #fff;
+}
+.manager-shell .manager-property-hero > img {
+  width: 100%;
+  height: 290px;
+  object-fit: cover;
+}
+.manager-shell .manager-property-hero > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 27px;
+  gap: 8px;
+}
+.manager-shell .manager-property-hero p {
+  font-size: 12px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-property-hero ~ .manager-panel {
+  margin-bottom: 22px;
+}
+.manager-shell .manager-room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+.manager-shell .manager-room-card {
+  padding: 19px;
+  background: #f9fcfe;
+  border: 1px solid var(--manager-line);
+  border-radius: 14px;
+}
+.manager-shell .manager-room-card > p {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-check-list {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.manager-shell .manager-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.manager-shell .manager-check-list svg {
+  margin-top: 2px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.manager-shell .manager-reference-grid img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.manager-shell .manager-reference-grid figcaption {
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--manager-muted);
+  margin-top: 7px;
+}
+.manager-shell .manager-quality-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.manager-shell .manager-quality-footer {
+  border-top: 1px solid var(--manager-line);
+  margin-top: 15px;
+  padding-top: 14px;
+}
+.manager-shell .manager-quality-footer p {
+  font-size: 10px;
+  color: var(--manager-muted);
+  margin-bottom: 12px;
+}
+.manager-shell .manager-quality-footer a {
+  width: 100%;
+}
+.manager-shell .manager-table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.manager-shell .manager-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+.manager-shell .manager-table th {
+  padding: 12px 10px;
+  background: #f3f8fb;
+  border-bottom: 1px solid var(--manager-blue);
+  color: var(--manager-muted);
+  font-size: 10px;
+  font-weight: 650;
+}
+.manager-shell .manager-table td {
+  padding: 16px 10px;
+  border-bottom: 1px solid var(--manager-line);
+  vertical-align: top;
+}
+.manager-shell .manager-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.manager-shell .manager-table td > span,
+.manager-shell .manager-table td > small {
+  display: block;
+  margin-top: 5px;
+}
+.manager-shell .manager-table td > small {
+  font-size: 9px;
+  color: var(--manager-muted);
+}
+.manager-shell .manager-report-table {
+  min-width: 890px;
+  font-size: 10px;
+}
+.manager-shell .manager-report-table .manager-text-link {
+  font-size: 11px;
+}
+.manager-shell .manager-report-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.manager-shell .manager-sheets-notice {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 19px 22px;
+  border: 1px solid var(--manager-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.manager-shell .manager-sheets-notice > div {
+  flex: 1;
+}
+.manager-shell .manager-sheets-notice strong {
+  font-size: 12px;
+}
+.manager-shell .manager-sheets-notice p {
+  font-size: 11px;
+  color: var(--manager-muted);
+  margin-top: 4px;
+}
+.manager-shell .manager-print-label {
+  display: none;
+}
+.manager-shell .manager-load-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 17px;
+  padding: 50px 26px;
+  background: #fff;
+  border: 1px solid var(--manager-line);
+  border-radius: 20px;
+}
+.manager-shell .manager-load-state h1 {
+  font-size: 25px;
+}
+.manager-shell .manager-load-state p {
+  font-size: 13px;
+  color: var(--manager-muted);
+  max-width: 620px;
+}
+.manager-shell .manager-spin {
+  opacity: 0.55;
+}
+.manager-shell .manager-save-notice {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.manager-shell .manager-save-notice > p {
+  flex: 1;
+}
+
+@media (min-width: 1650px) {
+  .manager-shell {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+  .manager-shell .manager-sidebar {
+    padding-left: 23px;
+    padding-right: 23px;
+  }
+  .manager-shell .manager-main {
+    padding: 24px 42px 56px;
+  }
+}
+@media (max-width: 1250px) {
+  .manager-shell {
+    grid-template-columns: 208px minmax(0, 1fr);
+  }
+  .manager-shell .manager-sidebar {
+    padding: 25px 13px 16px;
+  }
+  .manager-shell .manager-brand > span {
+    font-size: 22px;
+  }
+  .manager-shell .manager-brand img {
+    width: 34px;
+    height: 34px;
+  }
+  .manager-shell .manager-main {
+    padding: 20px 22px 40px;
+  }
+  .manager-shell .manager-header {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .manager-shell .manager-home-layout,
+  .manager-shell .manager-calendar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .manager-home-layout > .manager-stack:last-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manager-shell .manager-observation-counts {
+    grid-column: 1 / -1;
+  }
+  .manager-shell .manager-observations,
+  .manager-shell .manager-cleaner-grid,
+  .manager-shell .manager-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manager-shell .manager-metric {
+    padding: 18px 15px;
+  }
+  .manager-shell .manager-report .manager-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .manager-shell .manager-calendar-day {
+    min-height: 92px;
+  }
+}
+@media (max-width: 900px) {
+  .manager-shell {
+    display: block;
+  }
+  .manager-shell .manager-sidebar {
+    display: none;
+  }
+  .manager-shell .manager-mobile-exit {
+    display: inline-flex;
+  }
+  .manager-shell .manager-header {
+    min-height: 72px;
+    height: 72px;
+    padding: 12px 20px;
+  }
+  .manager-shell .manager-practice-banner {
+    top: 72px;
+    min-height: 36px;
+  }
+  .manager-shell .manager-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+    position: sticky;
+    top: 108px;
+    z-index: 23;
+    padding: 7px 15px;
+    background: #f7fbfe;
+    border-bottom: 1px solid var(--manager-blue);
+  }
+  .manager-shell .manager-mobile-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 53px;
+    padding: 7px 3px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 550;
+  }
+  .manager-shell .manager-mobile-nav-link.manager-nav-active {
+    background: var(--manager-blue);
+    font-weight: 700;
+  }
+  .manager-shell .manager-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manager-shell .manager-metrics-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .manager-shell .manager-header-clock time {
+    font-size: 17px;
+  }
+  .manager-shell .manager-header-clock small {
+    font-size: 8px;
+  }
+  .manager-shell .manager-main {
+    padding: 18px 20px 36px;
+  }
+}
+@media (max-width: 620px) {
+  .manager-shell .manager-header {
+    padding: 10px 14px;
+    gap: 7px;
+  }
+  .manager-shell .manager-header .manager-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .manager-shell .manager-header > div > strong {
+    font-size: 12px;
+  }
+  .manager-shell .manager-header-actions {
+    gap: 7px;
+  }
+  .manager-shell .manager-header-clock {
+    display: none;
+  }
+  .manager-shell .manager-source-badge {
+    font-size: 9px;
+    padding: 6px 9px;
+  }
+  .manager-shell .manager-header .manager-icon-button {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+  }
+  .manager-shell .manager-practice-banner {
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 9px;
+  }
+  .manager-shell .manager-mobile-nav {
+    padding: 6px 9px;
+    gap: 2px;
+  }
+  .manager-shell .manager-mobile-nav-link {
+    font-size: 9px;
+  }
+  .manager-shell .manager-main {
+    padding: 16px 14px 32px;
+  }
+  .manager-shell .manager-freshness {
+    margin-bottom: 19px;
+    font-size: 9px;
+  }
+  .manager-shell .manager-page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 17px;
+    margin: 21px 0;
+  }
+  .manager-shell .manager-page-heading h1 + p {
+    font-size: 12px;
+  }
+  .manager-shell .manager-page-heading > .manager-button {
+    width: 100%;
+  }
+  .manager-shell .manager-metrics {
+    gap: 10px;
+  }
+  .manager-shell .manager-metrics-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .manager-metric {
+    padding: 17px 13px;
+    border-radius: 15px;
+  }
+  .manager-shell .manager-metric-label {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .manager-shell .manager-metric > strong {
+    font-size: 29px;
+  }
+  .manager-shell .manager-metric > p {
+    font-size: 9px;
+  }
+  .manager-shell .manager-panel {
+    padding: 18px 15px;
+    border-radius: 17px;
+  }
+  .manager-shell .manager-panel-heading {
+    gap: 10px;
+  }
+  .manager-shell .manager-panel-heading h2 {
+    font-size: 15px;
+  }
+  .manager-shell .manager-job-card {
+    padding: 14px;
+  }
+  .manager-shell .manager-job-title {
+    font-size: 14px;
+  }
+  .manager-shell .manager-job-top > .manager-status {
+    font-size: 9px;
+    max-width: 100px;
+  }
+  .manager-shell .manager-job-top p {
+    font-size: 10px;
+  }
+  .manager-shell .manager-dimensions {
+    gap: 10px;
+  }
+  .manager-shell .manager-dimensions > span {
+    font-size: 10px;
+  }
+  .manager-shell .manager-home-layout > .manager-stack:last-child,
+  .manager-shell .manager-observations,
+  .manager-shell .manager-cleaner-grid,
+  .manager-shell .manager-home-grid,
+  .manager-shell .manager-quality-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .manager-stale-alert {
+    flex-wrap: wrap;
+  }
+  .manager-shell .manager-stale-alert > div {
+    flex-basis: calc(100% - 33px);
+  }
+  .manager-shell .manager-filters {
+    padding: 15px;
+    gap: 12px;
+  }
+  .manager-shell .manager-filters > label {
+    flex-basis: calc(50% - 6px);
+    min-width: 0;
+  }
+  .manager-shell .manager-filters > label:nth-child(3) {
+    flex-basis: 100%;
+  }
+  .manager-shell .manager-filters > .manager-button {
+    flex: 1 1 100%;
+  }
+  .manager-shell .manager-date-range {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .manager-shell .manager-date-range > label {
+    min-width: 0;
+  }
+  .manager-shell .manager-date-range input {
+    padding-left: 7px;
+    padding-right: 7px;
+    font-size: 11px;
+  }
+  .manager-shell .manager-calendar-layout > .manager-panel {
+    padding: 16px 12px;
+  }
+  .manager-shell .manager-calendar-layout .manager-panel-heading {
+    flex-wrap: wrap;
+  }
+  .manager-shell .manager-calendar-controls {
+    margin-left: auto;
+  }
+  .manager-shell .manager-calendar-grid {
+    gap: 3px;
+  }
+  .manager-shell .manager-calendar-day {
+    min-height: 67px;
+    padding: 6px 4px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+  .manager-shell .manager-calendar-day small {
+    font-size: 8px;
+  }
+  .manager-shell .manager-calendar-day .manager-calendar-dots {
+    gap: 2px;
+  }
+  .manager-shell .manager-calendar-dots i {
+    width: 4px;
+    height: 4px;
+  }
+  .manager-shell .manager-manual-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .manager-inline-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .manager-shell .manager-inline-form > label,
+  .manager-shell .manager-inline-form > button {
+    flex: auto;
+  }
+  .manager-shell .manager-property-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .manager-property-hero > img {
+    height: 215px;
+  }
+  .manager-shell .manager-property-hero > div {
+    padding: 21px;
+  }
+  .manager-shell .manager-room-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .manager-reference-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manager-shell .manager-reference-grid img {
+    height: 200px;
+  }
+  .manager-shell .manager-report-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .manager-shell .manager-report-actions > button {
+    flex: 1 1 135px;
+  }
+  .manager-shell .manager-sheets-notice {
+    flex-wrap: wrap;
+    padding: 17px;
+  }
+  .manager-shell .manager-sheets-notice > button {
+    flex-basis: 100%;
+  }
+  .manager-shell .manager-load-state {
+    padding: 35px 20px;
+  }
+}
+@media print {
+  .manager-shell.manager-shell-report {
+    display: block;
+    min-height: 0;
+    background: #fff;
+    color: #222;
+    font-size: 10px;
+  }
+  .manager-shell.manager-shell-report .manager-sidebar,
+  .manager-shell.manager-shell-report .manager-header,
+  .manager-shell.manager-shell-report .manager-practice-banner,
+  .manager-shell.manager-shell-report .manager-mobile-nav,
+  .manager-shell.manager-shell-report .manager-skip-link,
+  .manager-shell.manager-shell-report .manager-main > :not(.manager-report),
+  .manager-shell.manager-shell-report .manager-report-actions,
+  .manager-shell.manager-shell-report .manager-report .manager-filters,
+  .manager-shell.manager-shell-report .manager-report .manager-sheets-notice {
+    display: none !important;
+  }
+  .manager-shell.manager-shell-report .manager-main {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-page-heading {
+    margin: 0 0 12px;
+  }
+  .manager-shell.manager-shell-report .manager-report h1 {
+    font-size: 25px;
+  }
+  .manager-shell.manager-shell-report .manager-report h2 {
+    font-size: 14px;
+  }
+  .manager-shell.manager-shell-report .manager-print-label {
+    display: block;
+    border: 1px solid #999;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-metric {
+    padding: 12px;
+    border-radius: 0;
+    border-color: #ccc;
+    break-inside: avoid;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-metric > strong {
+    font-size: 22px;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-panel {
+    border-radius: 0;
+    padding: 12px 0;
+    border: 0;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-table-wrap {
+    overflow: visible;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-table {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 8px;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-table th,
+  .manager-shell.manager-shell-report .manager-report .manager-table td {
+    padding: 8px 5px;
+    overflow-wrap: anywhere;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-table td > small {
+    font-size: 7px;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-table .manager-text-link {
+    font-size: 9px;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-table tr {
+    break-inside: avoid;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-table thead {
+    display: table-header-group;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-observations {
+    display: block;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-record-list li {
+    break-inside: avoid;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-record-list li > a {
+    display: none;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-record-list li > div {
+    flex-basis: auto;
+  }
+  .manager-shell.manager-shell-report .manager-report .manager-context-note {
+    margin: 10px 0 15px;
+    font-size: 9px;
+  }
+}

@@ -1,0 +1,47 @@
+PASS Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores
+PASS Synthetic draft PNG thumbnail decodes in actual photo UI
+PASS Busy asynchronous issue verification disables every draft control
+PASS Held async verification has not committed or changed persisted draft
+PASS SPA navigation stays on original route during async verification
+PASS Explicit release resumes real IndexedDB completion
+PASS Fault is at COMMIT, retains visible draft, and leaves zero durable records
+PASS SPA navigation stays on original route during failed-save recovery
+PASS Global Retry writes EXACT original pending commit candidate once
+PASS Recovered commit clears durable draft and resets child to empty enabled form
+PASS First edit after recovery persists fresh child draft ID, not committed ID
+PASS Refresh preserves single committed record and new draft identity
+PASS Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores
+PASS Synthetic draft PNG thumbnail decodes in actual photo UI
+PASS Fault is at COMMIT, retains visible draft, and leaves zero durable records
+PASS SPA navigation stays on original route during failed-save recovery
+PASS Global Retry writes EXACT original pending commit candidate once
+PASS Recovered commit clears durable draft and resets child to empty enabled form
+PASS Recovered purchase records exact cents and absolute stock without adding twice
+PASS First edit after recovery persists fresh child draft ID, not committed ID
+PASS Refresh preserves single committed record and new draft identity
+PASS Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores
+PASS Synthetic complete fixture enables actual Clock Out
+PASS Failed finish write leaves durable finished null and exact active state
+PASS Original pending finish includes clock, complete rooms, inventory, departure and real Blob-linked IDs
+PASS SPA navigation stays on original route during failed-save recovery
+PASS Recovered finish navigates to /clean/job/summary without refresh or extra finish
+PASS Recovered summary Started/Finished dates are readable and have no YYYY-MM-DD hyphens
+PASS Global Retry preserves EXACT original attempted finish timestamp and immutable snapshot
+PASS Recovered immutable finish survives summary refresh unchanged
+PASS Synthetic fixture uses decoded bundled PNG and actual metadata+Blob stores
+PASS Second real SPA tab sees synthetic saved Done room
+PASS Finish is held in actual async Blob verification with duplicate finish disabled
+PASS SPA navigation stays on original route during async verification
+PASS Second-tab UI uncheck saves in_progress before held finish is released
+PASS Async finish revalidation rejects stale room snapshot and leaves finished null
+PASS Revalidation rejection restores nonbusy finish control without creating summary
+PASS No browser JavaScript runtime errors
+PASS No browser console errors
+PASS No external application requests (external attempts are blocked)
+{
+  "pass": true,
+  "cases_passed": 4,
+  "checks_passed": 40,
+  "checks_total": 40,
+  "duration_seconds": 20.85
+}

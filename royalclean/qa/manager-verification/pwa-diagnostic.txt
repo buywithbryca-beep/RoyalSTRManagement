@@ -1,0 +1,51 @@
+REGISTRATION {'active': 'activated', 'installing': None, 'waiting': None, 'controller': None, 'cache': ['royalclean-shell-3e98cdfc1fdd250b']}
+PWA COPY cted setup
+
+No reference photo is configured for this practice room yet.
+
+Practice checklist
+Shake out the entry mat and remove loose dirt
+Wipe the entry shelf and door handles
+Vacuum and mop the entry floor
+Notes optional
+
+Use fictional practice notes only. Do not enter guest details or access codes. Dictation is not enabled.
+
+0 / 2000
+Your cleaning photographs
+
+Save at least one actual photo for this room before Done. Reference photos above do not count. Use fictional practice evidence only.
+
+Practice photos
+0 saved here
+
+Fictional practice only. Use no guest details, access codes or confidential photos.
+
+Read only. This job is locked or not active; photo changes are disabled.
+
+No saved practice photos in this section yet.
+
+Device-only photos · nothing uploaded
+
+Confirmed photos remain in this browser on this device across normal reloads. Clearing site data, browser eviction or private browsing can remove them. No remote backup exists.
+
+Management references
+Reference photos
+0 saved here
+
+Fictional practice only. Use no guest details, access codes or confidential photos.
+
+Reference photos are read only for cleaners, not cleaner evidence.
+
+No local reference photo is configured here.
+
+Device-only photos · nothing uploaded
+
+Confirmed photos remain in this browser on this device across normal reloads. Clearing site data, browser eviction or private browsing can remove them. No remote backup exists.
+
+No changes saved yet.
+
+Done
+
+Done verifies your checklist and at least one local photo, then returns to rooms. Reopen to correct before clock out. It does not submit to RoyalSTR.
+AFTER RELOAD {'active': 'activated', 'controller': 'activated'}

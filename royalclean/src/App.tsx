@@ -61,6 +61,9 @@ import {
 import type { MediaRecord } from "./services/practiceMedia";
 import type { PracticePhotoMetadata } from "./services/practiceTurnover";
 import { registerPwa, applyPwaUpdate, PWA_UPDATE_EVENT } from "./pwa";
+import { ManagerWorkspace } from "./manager/ManagerWorkspace";
+import { ManagerCleanDetail } from "./manager/ManagerCleanDetail";
+import { createManagerPracticeAdapter } from "./manager/practiceAdapter";
 
 // No backend adapter exists here. Storage access is deferred so browser
 // privacy restrictions are returned as visible failures by the local service.
@@ -69,6 +72,7 @@ const practiceClock = createPracticeClock(practicePersistence, {
 });
 const practiceRooms = createPracticeRooms(practicePersistence);
 const practiceTurnover = createPracticeTurnover(practicePersistence);
+const managerAdapter = createManagerPracticeAdapter();
 
 const tabs = [
   { label: "Today", path: "/clean/", icon: HouseIcon },
@@ -114,12 +118,14 @@ function useRoute(
   blocked: { current: boolean },
   discard: { current: (() => boolean) | null },
   busy: { current: boolean },
+  managerGuard: { current: (() => boolean) | null },
 ) {
   const [path, setPath] = useState(
     window.location.pathname.replace(/\/$/, "") || "/clean",
   );
   const currentPath = useRef(path);
   const canLeave = () => {
+    if (managerGuard.current && !managerGuard.current()) return false;
     if (busy.current) {
       window.alert(
         "Your current change is being verified. Keep this view open until it finishes.",
@@ -322,11 +328,16 @@ export default function App() {
     navigationBlocked.current = value;
     setUnsavedRoom(value);
   }, []);
+  const managerNavigationGuard = useRef<(() => boolean) | null>(null);
+  const registerManagerNavigationGuard = useCallback((guard: (() => boolean) | null) => {
+    managerNavigationGuard.current = guard;
+  }, []);
   const { path, navigate } = useRoute(
     unsavedRoom || mediaDirty || busy,
     navigationBlocked,
     discardBeforeNavigate,
     operationBusy,
+    managerNavigationGuard,
   );
   const [roomResult, setRoomResult] = useState(() =>
     practiceRooms.read(job.id),
@@ -517,11 +528,14 @@ export default function App() {
     };
   }, [job.id]);
   useEffect(() => {
-    if (path === "/clean/management") setManager(true);
+    if (path === "/clean/management" || path.startsWith("/clean/manager")) setManager(true);
     if (!navigationBlocked.current)
       setTurnoverResult(practiceTurnover.read(job.id));
     setClockResult(practiceClock.read());
   }, [path, job.id]);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("royalclean:practice-change"));
+  }, [turnoverResult, clockResult, roomResult]);
   useEffect(() => {
     const update = () => {
       if (navigationBlocked.current) return;
@@ -624,6 +638,30 @@ export default function App() {
     : session
       ? formatElapsed(elapsedSeconds(session, now.getTime()))
       : "00:00:00";
+
+  if (path === "/clean/manager" || path.startsWith("/clean/manager/")) {
+    return <ManagerWorkspace
+      path={path}
+      navigate={navigate}
+      now={now.getTime()}
+      adapter={managerAdapter}
+      registerNavigationGuard={registerManagerNavigationGuard}
+      onExit={() => {
+        if (managerNavigationGuard.current && !managerNavigationGuard.current()) return;
+        setManager(false);
+        navigate("/clean/profile");
+      }}
+      renderDetail={(selectedJob, snapshot, refresh) => <ManagerCleanDetail
+        key={selectedJob.id}
+        job={selectedJob}
+        snapshot={snapshot}
+        adapter={managerAdapter}
+        navigate={navigate}
+        refresh={refresh}
+        registerNavigationGuard={registerManagerNavigationGuard}
+      />}
+    />;
+  }
 
   return (
     <div className="app-shell">
@@ -1337,7 +1375,9 @@ export default function App() {
                     Finished on this device ·{" "}
                     {turnover?.review?.status === "approved"
                       ? "Approved in practice"
-                      : "Awaiting practice QC"}
+                      : turnover?.review?.status === "changes_requested"
+                        ? "Corrections requested locally"
+                        : "Awaiting practice QC"}
                   </p>
                   <button
                     className="primary-button"
@@ -1465,6 +1505,13 @@ export default function App() {
                   </span>
                 </div>
               </div>
+              <button
+                className="primary-button"
+                onClick={() => navigate("/clean/manager")}
+              >
+                Open manager dashboard
+                <ArrowRightIcon size={20} />
+              </button>
               <button
                 className="secondary-button"
                 onClick={() => {

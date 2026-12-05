@@ -1,0 +1,135 @@
+PASS 375px without clock room edits and Done disabled
+PASS 375px no fake evidence from reference photographs
+PASS 375px actual device clock stored durably
+PASS 375px notification is honestly not sent
+PASS 375px worker scope cleaner only
+PASS 375px duplicate Clock In replaced with Continue
+PASS 375px incomplete clean cannot clock out
+PASS 375px missing mandatory room photo blocks Done
+PASS 375px actual original photo thumbnail decoded
+PASS 375px full photo opens native modal
+PASS 375px unsaved caption blocks accidental app navigation
+PASS 375px caption saved locally
+PASS 375px Done returns to room grid only after photo verification
+PASS 375px close and reopen restores timestamp note checklist and photo
+PASS 375px offline deep route and local photo resume
+PASS 375px offline edits save without pretending upload
+PASS 375px revisiting Done can reopen unfinished room
+PASS 375px all eight rooms have actual photos and saved Done states
+PASS 375px incorrect count is retained with correction guidance
+PASS 375px invalid count survives refresh rather than coercion
+PASS 375px inventory photo links to its saved count
+PASS 375px urgent issue records but final finish requires safety
+PASS 375px urgent report is local and does not blame or notify
+PASS 375px saved issue Add/Delete corrections reconcile required evidence
+PASS 375px purchase without actual receipt cannot commit
+PASS 375px purchase records exact cents and absolute updated inventory once
+PASS 375px committed form resets to a fresh empty draft
+PASS 375px required final checks prevent incomplete clock out
+PASS 375px complete rooms counts report receipt and final checks enable clock out
+PASS 375px cancelled finish leaves active record untouched
+PASS 375px finish stores actual start end duration full rooms records and linked photos
+PASS 375px finished summary has locked actual photos and no false server success
+PASS 375px repeated summary refresh preserves immutable finish timestamp
+PASS 375px finished room checklist and photo mutations disabled
+PASS 375px QC note persists before approval and remains pending
+PASS 375px local review approval preserves immutable cleaner evidence
+PASS 375px /clean/ no horizontal overflow
+PASS 375px /clean/job/summary no horizontal overflow
+PASS 375px /clean/job/inventory no horizontal overflow
+PASS 375px /clean/profile no horizontal overflow
+PASS 390px without clock room edits and Done disabled
+PASS 390px no fake evidence from reference photographs
+PASS 390px actual device clock stored durably
+PASS 390px notification is honestly not sent
+PASS 390px worker scope cleaner only
+PASS 390px duplicate Clock In replaced with Continue
+PASS 390px incomplete clean cannot clock out
+PASS 390px missing mandatory room photo blocks Done
+PASS 390px actual original photo thumbnail decoded
+PASS 390px full photo opens native modal
+PASS 390px unsaved caption blocks accidental app navigation
+PASS 390px caption saved locally
+PASS 390px Done returns to room grid only after photo verification
+PASS 390px close and reopen restores timestamp note checklist and photo
+PASS 390px offline deep route and local photo resume
+PASS 390px offline edits save without pretending upload
+PASS 390px revisiting Done can reopen unfinished room
+PASS 390px all eight rooms have actual photos and saved Done states
+PASS 390px incorrect count is retained with correction guidance
+PASS 390px invalid count survives refresh rather than coercion
+PASS 390px inventory photo links to its saved count
+PASS 390px failed count save retains draft and freezes subsequent edits
+PASS 390px failed inventory save blocks leaving
+PASS 390px explicit retry confirms visible count and unfreezes edits
+PASS 390px urgent issue records but final finish requires safety
+PASS 390px urgent report is local and does not blame or notify
+PASS 390px saved issue Add/Delete corrections reconcile required evidence
+PASS 390px purchase without actual receipt cannot commit
+PASS 390px interrupted local replacement preserves original and visible failed selection
+PASS 390px failed media navigation guarded
+PASS 390px replacement retry succeeds without duplicate receipt
+PASS 390px purchase records exact cents and absolute updated inventory once
+PASS 390px committed form resets to a fresh empty draft
+PASS 390px required final checks prevent incomplete clock out
+PASS 390px complete rooms counts report receipt and final checks enable clock out
+PASS 390px denied one-time location remains optional and truthful
+PASS 390px cancelled finish leaves active record untouched
+PASS 390px finish stores actual start end duration full rooms records and linked photos
+PASS 390px finished summary has locked actual photos and no false server success
+PASS 390px repeated summary refresh preserves immutable finish timestamp
+PASS 390px finished room checklist and photo mutations disabled
+PASS 390px QC note persists before approval and remains pending
+PASS 390px local review approval preserves immutable cleaner evidence
+PASS 390px /clean/ no horizontal overflow
+PASS 390px /clean/job/summary no horizontal overflow
+PASS 390px /clean/job/inventory no horizontal overflow
+PASS 390px /clean/profile no horizontal overflow
+PASS 430px without clock room edits and Done disabled
+PASS 430px no fake evidence from reference photographs
+PASS 430px actual device clock stored durably
+PASS 430px notification is honestly not sent
+PASS 430px worker scope cleaner only
+PASS 430px duplicate Clock In replaced with Continue
+PASS 430px incomplete clean cannot clock out
+PASS 430px missing mandatory room photo blocks Done
+PASS 430px actual original photo thumbnail decoded
+PASS 430px full photo opens native modal
+PASS 430px unsaved caption blocks accidental app navigation
+PASS 430px caption saved locally
+PASS 430px Done returns to room grid only after photo verification
+PASS 430px close and reopen restores timestamp note checklist and photo
+PASS 430px offline deep route and local photo resume
+PASS 430px offline edits save without pretending upload
+PASS 430px revisiting Done can reopen unfinished room
+PASS 430px all eight rooms have actual photos and saved Done states
+PASS 430px incorrect count is retained with correction guidance
+PASS 430px invalid count survives refresh rather than coercion
+PASS 430px inventory photo links to its saved count
+PASS 430px urgent issue records but final finish requires safety
+PASS 430px urgent report is local and does not blame or notify
+PASS 430px saved issue Add/Delete corrections reconcile required evidence
+PASS 430px purchase without actual receipt cannot commit
+PASS 430px purchase records exact cents and absolute updated inventory once
+PASS 430px committed form resets to a fresh empty draft
+PASS 430px required final checks prevent incomplete clock out
+PASS 430px complete rooms counts report receipt and final checks enable clock out
+PASS 430px cancelled finish leaves active record untouched
+PASS 430px finish stores actual start end duration full rooms records and linked photos
+PASS 430px finished summary has locked actual photos and no false server success
+PASS 430px repeated summary refresh preserves immutable finish timestamp
+PASS 430px finished room checklist and photo mutations disabled
+PASS 430px QC note persists before approval and remains pending
+PASS 430px local review approval preserves immutable cleaner evidence
+PASS 430px /clean/ no horizontal overflow
+PASS 430px /clean/job/summary no horizontal overflow
+PASS 430px /clean/job/inventory no horizontal overflow
+PASS 430px /clean/profile no horizontal overflow
+PASS No external application requests
+PASS No browser JavaScript runtime errors
+{
+  "checks_passed": 129,
+  "screenshots": 18,
+  "errors": [],
+  "external_requests": []
+}
