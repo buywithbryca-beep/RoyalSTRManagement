@@ -30,7 +30,7 @@ try {
     assert.equal(layout.overflow, false, `Overflow at ${width}`);
     assert.ok(layout.images.every(i => i.loaded && i.fit === 'contain' && Math.abs(i.ratio - 850/1100) < .001));
     assert.ok(layout.targets.every(h => h >= 44));
-    assert.ok(layout.links.every(url => /(?:Currie|Radium)-Investor-Portfolio\.pdf/.test(url)));
+    assert.ok(layout.links.every(url => /(?:Currie|Radium)-Investor-Portfolio(?:-Updated)?\.pdf/.test(url)));
     assert.ok(layout.links.every(url => !url.includes('370Dieppe_Portfolio') && !url.includes('Radium_Portfolio.pdf')));
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').getAttribute('class'), 'skip');

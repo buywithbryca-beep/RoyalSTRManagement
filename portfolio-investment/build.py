@@ -16,6 +16,7 @@ def build():
         if not path.is_file() or path.stat().st_size == 0:
             raise SystemExit(f"Missing portable media file: {path}")
     html = SOURCE.read_text(encoding="utf-8").replace(PREFIX, "media/")
+    html = html.replace("media/Radium-Investor-Portfolio-Updated.pdf", "media/Radium-Investor-Portfolio.pdf")
     html = re.sub(r"\?download=(?:Currie|Radium)-Investor-Portfolio\.pdf", "", html)
     if PREFIX in html or "/manus-storage/" in html:
         raise SystemExit("Unexpected platform media dependency in portable output")
