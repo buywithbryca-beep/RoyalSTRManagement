@@ -1,10 +1,16 @@
-# RoyalClean verification — December 4, 2026
+# RoyalClean verification — December 5, 2026
+
+## Fresh December 5 reverification
+
+The requested claims were freshly verified: **168/168 service tests** (30 clock, 69 rooms, 69 turnover), **129/129 assembled checks** and **18 fresh screenshots**, plus **four recovery cases / 40 passed assertions**. TypeScript/build passed; both browser runs recorded zero runtime/console errors and external request attempts. The stored **41 media/PWA** and **seven hero guard** records matched the README but were inspected, not rerun. See `QA_REVIEW_2026-12-05.md` and `reverification-2026-12-05/report.json` for commands, timestamps, toolchain, prior evidence hashes and limits. Separate new OPS preflight tests pass 16 checks; they are not included in the 168 service count or a live connection claim.
+
+After an install warning, the exact Vite pin was updated to 7.3.8 within the same major. The final recheck with npm 10.8.2 again passed **168/129/40**, **16 OPS tests** and **eight CLI configuration cases**, with 18 current screenshots and zero browser errors/external attempts. npm audit reports zero known vulnerabilities after the update. `reverification-2026-12-05/postpatch/report.json` is the final patched-source evidence; the earlier independent report is preserved rather than relabeled.
 
 ## Current assembled local acceptance
 
 The production bundle passed **129 Chromium checks** at **375, 390 and 430px**, with **18 screenshots**, **zero JavaScript runtime errors** and **zero external application requests**. Evidence: `full-journey-results.json`, `full_journey.py` and `journey-screenshots/`. All records, notes, assignments and uploaded fixture images are fictional. This is an actual device-only cleaner workflow, not successful production attendance, notification, upload or submission.
 
-The suite exercises Clock In and duplicate protection, actual ticking timestamp, incomplete finish prevention, all eight rooms with required original images, missing-photo Done rejection, thumbnail/full viewing, caption navigation protection, Done returning to squares, saved note/checklist correction, and unchecking/reopening a completed room. It closes/reopens a persistent Chromium profile during the clean, reloads saved work and original photos, then reopens a scoped deep route offline after an online worker installation and edits a draft offline.
+The suite exercises Clock In and duplicate protection, the saved current timestamp and elapsed display, incomplete finish prevention, all eight rooms with required original images, missing-photo Done rejection, thumbnail/full viewing, caption navigation protection, Done returning to squares, saved note/checklist correction, and unchecking/reopening a completed room. It does not explicitly measure second-to-second timer ticking. It closes/reopens a persistent Chromium profile during the clean, reloads saved work and original photos, then reopens a scoped deep route offline after an online worker installation and edits a draft offline.
 
 It then verifies seven property-relevant inventory counts, invalid raw count persistence/recovery, low-stock/photo linkage, urgent issue acknowledgement and committed report Add/Delete linkage, required purchase receipts, exact CAD cents and absolute inventory count updated once. The 390px run injects local write and image replacement failures, guards navigation and explicitly retries without inventing a successful remote upload. Four final checks prevent premature Clock Out. Cancel leaves the clock running; actual local finish stores timestamps/duration/full records/11 linked original photos, locks cleaner evidence, and preserves the immutable finish on repeated reload. Local QC note drafting stays pending until an explicit local approval action, which preserves cleaner evidence. Main routes have no horizontal overflow at the three tested widths.
 
@@ -26,6 +32,7 @@ From the application root, with Node 22.12+ and npm 10.8.2:
 npm ci
 npm run check
 node --test qa/practice-clock.test.mjs qa/practice-rooms.test.mjs qa/practice-turnover.test.mjs
+npm run test:ops    # 16 additional offline config tests, not live OPS acceptance
 npm run build
 python3 -m pip install playwright
 python3 -m playwright install chromium

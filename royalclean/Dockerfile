@@ -3,6 +3,11 @@ WORKDIR /app
 RUN npm install --global npm@10.8.2
 COPY package.json package-lock.json ./
 RUN npm ci
+# Public build inputs only. ARG values and browser bundles are not secret stores.
+# No HOSPITABLE_TOKEN, service role key or database password belongs here.
+ARG VITE_OPS_MODE=practice
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_PUBLISHABLE_KEY
 COPY . .
 RUN npm run build
 

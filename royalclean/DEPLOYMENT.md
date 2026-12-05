@@ -1,5 +1,7 @@
 # RoyalClean independent deployment
 
+Reviewed December 5, 2026 against current official host/Vite/Supabase guidance. **Railway, Render and Vercel are supported independent hosting options**, not deployments made here. HOSTING_REVIEW.md records sources and provider caveats.
+
 ## Scope and approval boundary
 
 RoyalClean's current build is an **isolated fictional practice app**, not connected production operations. It implements a device-only end-to-end cleaner journey: actual unverified clock/time/location, room checklists and original photos, relevant supplies, issue reports, purchases/receipts, final checks, Clock Out/immutable summary and a local QC/photo-management role demonstration. No attendance, notification, upload, approval or readiness is sent to RoyalSTR.
@@ -17,13 +19,14 @@ The app-owned branded PWA starts/scopes at `/clean/`. Production builds include 
 - Repository: `https://github.com/buywithbryca-beep/RoyalSTRManagement`
 - Isolated source branch: `royalclean-c1`
 - Application/source root within the repository: `royalclean`
+- Last complete pre-review local milestone: managed checkpoint `9512c975d086a2440630a10151e63f217e507526`, 127-file byte-exact GitHub source at `998b3374f036c2d3245e2b2aa7e72e679c2c706a`. Use the current isolated branch tip for this review's later changes.
 - Verified foundation commit: `a88c473f9a8c8c9258c291b638c279128c5d5337`. This identifies the verified foundation, **not** a claimed final C1 release commit.
 - Complete C1 source commit: `fcfbe0ef6acace827106f41ec1fced030086ddb9`. All 51 files were verified byte-for-byte against local source, assets, lockfile and screenshot evidence. A subsequent documentation-only commit records this verification; use the current `royalclean-c1` tip for the latest notes.
 - The managed `main`/Manus checkpoint is separate; do not substitute it for this isolated source branch or merge it as part of deployment.
 - Node.js **22.12.0 or newer**; npm **10.8.2**. Use Node 22 on hosts for consistency. `package-lock.json` must be committed; do not replace `npm ci` with an unpinned install during deployment.
 - React 19, Vite 7, TypeScript; Vite base is `/`, build output is `dist`.
 
-No application environment variables or secrets are required for local practice. The optional `PORT` and `HOST` variables configure only the Node static server. Host build settings such as `NODE_VERSION` are infrastructure settings, not application credentials. `.env.example` documents all listener/toolchain variables and optional future `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` for the existing OPS project. These placeholders are not used by practice and do not activate a connection. No `.env` is required. VITE values are public bundle values; privileged keys must never be placed there.
+No credentials or environment file are required for practice. `VITE_OPS_MODE` defaults to `practice`; the new offline preflight rejects `live` or unknown modes because no live adapter is implemented. Optional `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` can be staged for the existing OPS project, but are not used by the practice app and never activate a connection. `.env.example` documents these public build inputs and the server/toolchain variables. `npm run check:ops`, `npm run build` and the development prehook validate known public credential names/formats and target isolation without contacting Supabase or printing values. This is not a comprehensive secret scanner or credential/RLS validation.
 
 ## Clone, build, and run
 
@@ -80,33 +83,34 @@ The supplied file rewrites `/clean` and `/clean/*` to `/index.html` with status 
 
 - Source branch: `royalclean-c1`; Root Directory: `royalclean`.
 - Framework: Vite; Node: 22.x (at least 22.12.0).
-- Install Command: `npm ci`.
+- Install Command: `npm install --global npm@10.8.2 && npm ci`.
 - Build Command: `npm run build`.
 - Output Directory: `dist`.
 - `royalclean/vercel.json` contains only the two SPA rewrite patterns `/clean` and `/clean/:path*`, both targeting `/index.html`.
 
-Configure the project root in Vercel's project settings; `vercel.json` does not select a monorepo root. Do not add a site-wide rewrite that could capture unrelated routes.
+Configure the project root and Production Branch `royalclean-c1` in Vercel settings; `vercel.json` cannot select them. Preserve the scoped rewrites. Explicit worker/manifest revalidation and hashed-asset headers are now supplied. Keep automatic Git deployments off during this preparation; do not connect an existing landing project. When staging optional public OPS values, set them in the intended build environment and redeploy only after release approval.
 
 ### Render — static site
 
 - Create a new **Static Site**, not a backend web service.
 - Source branch: `royalclean-c1`; Root Directory: `royalclean`.
-- Build Command: `npm ci && npm run build`.
+- Build Command: `npm install --global npm@10.8.2 && npm ci && npm run build`.
 - Publish Directory: `dist` (relative to that root).
 - Node: 22.12.0 or newer.
 - Rewrite `/clean` → `/index.html` and `/clean/*` → `/index.html`, action **Rewrite** (not Redirect).
 
-`render.yaml` provides an optional static-site blueprint with these settings. Automatic deploys are disabled in the blueprint; importing it or manually deploying still requires user approval. Existing static files should be served before route rewrites.
+For a manual site, set `NODE_VERSION=22.12.0`, `SKIP_INSTALL_DEPS=true` and `VITE_OPS_MODE=practice`, matching the supplied blueprint. This avoids Render's extra implicit dependency install; the build installs pinned npm and runs `npm ci`. For a Blueprint, specify **Blueprint Path `royalclean/render.yaml`**, relative to the repository root; `rootDir: royalclean` and `staticPublishPath: dist` then select the app correctly. `autoDeployTrigger: off` is preserved, but importing a Blueprint can create/deploy a site and still requires approval. Explicit HTML/cleaner route, worker/manifest and immutable hashed-asset headers are supplied. Optional public OPS values belong in build environment inputs, not committed YAML.
 
 ### Railway — Node static service
 
-- Create a new service from branch `royalclean-c1`; set service Root Directory to `royalclean`.
-- Use Node 22+ (at least 22.12.0) and npm 10.8.2.
-- Build Command: `npm ci && npm run build`.
-- Start Command: `npm start`.
+- After approval, start a **new empty service** so source/build settings can be set before the first deployment. Connect the existing repository and choose branch `royalclean-c1`; set service Root Directory to `/royalclean`.
+- Use the detected app-root `Dockerfile` as the chosen build path. It selects Node 22 and npm 10.8.2; leave a separate custom Build Command empty because the Dockerfile installs/builds.
+- Leave Start Command empty to use the image CMD `node serve.mjs`, or explicitly set that same command. Healthcheck Path: `/clean/`, which returns the local static shell; this is not OPS health.
 - Railway supplies `PORT`; leave `HOST` unset to use `0.0.0.0`. Do not hardcode the service port to 3000 when the platform provides one.
 
-The Node server provides the SPA fallback; no separate Railway rewrite file or backend service is needed. If Railway detects `Dockerfile`, either intentionally select Docker deployment or intentionally choose its Node builder. Do not assume both build paths run.
+Set only `VITE_OPS_MODE=practice` and, optionally, the two staged public OPS values under service Variables. The Dockerfile declares their ARGs in the build stage. No extra database/volume/backend service is needed. Keep automatic deploys disabled and review staged changes before any separately approved deployment/public domain. A native Node builder is an alternative only if intentionally configured instead of Docker detection: build `npm install --global npm@10.8.2 && npm ci && npm run build`, start `npm start`.
+
+No legacy `railway.json`/`railway.toml` is added: Railway now deprecates Config as Code in favor of IaC. Official pages disagree on the legacy cutoff date; the dashboard/Dockerfile recipe avoids that ambiguity and does not require adding project-wide IaC for this app.
 
 ### Docker — optional, app-root build context
 
@@ -118,6 +122,18 @@ docker run --rm -p 3000:3000 royalclean-c1
 ```
 
 The build context must be `royalclean`, not the repository root. The two-stage `node:22-alpine` image pins npm 10.8.2 for `npm ci` and `npm run build`; the runtime copies only `dist` and `serve.mjs`, runs as the non-root `node` user, exposes 3000, and defaults to `PORT=3000` / `HOST=0.0.0.0`. There are no runtime npm dependencies. `.dockerignore` excludes local environment files, credentials, dependency trees, and source-control metadata. Rebuild the image for source changes.
+
+To stage the user-selected public inputs from an already protected local environment, use `docker build --build-arg VITE_OPS_MODE=practice --build-arg VITE_SUPABASE_URL --build-arg VITE_SUPABASE_PUBLISHABLE_KEY -t royalclean-c1 .`. The bare build-arg names read local environment values without putting values in the shell command. Build arguments are **not secret storage**. Runtime `docker run -e VITE_...` cannot change a compiled Vite bundle. No Docker image build or provider deployment was performed during this review; local typecheck/build and offline preflight tests are the available evidence.
+
+## Prepare the existing live OPS integration
+
+Use only `https://gshyqoxhlzlcscvpecah.supabase.co`. A URL alone can be staged; when adding a key, use the existing `sb_publishable_` key through protected environment input. The offline preflight rejects another project (including the unrelated landing/lead project), endpoint paths/credentials, server-secret formats/names and unsupported live mode. It checks format/target, **not whether a key is authentic or belongs to that project**. Its deliberate publishable-key slot does not accept legacy JWTs; do not rotate/disable keys used by other apps.
+
+Set public values at **build time** on Vercel/Render or through Railway Docker ARGs. Rebuild after a public-value change; changing only runtime variables cannot modify an already built static bundle. Keep `HOSPITABLE_TOKEN` in the existing Supabase function secret store. Do not copy it, a service role key, secret key or database password into any frontend/host ARG. No new provider, SDK, key, database, auth system or synchronization engine was introduced.
+
+The next integration step requires the actual existing OPS source and PROJECT_STANDARDS.md, or relevant read-only migrations/policies/grants/RPC/Edge Function source export. Map assignment reads, attendance acknowledgement/management notification, media ownership/storage, inventory/issues/purchases, protected finish/QC and shared readiness to real contracts. Use the already deployed `hospitable-sync` for reservations/changes/cancellations/deduplication/rescheduling; do not call it to discover its contract.
+
+After that mapping and hostname approval, inspect persistent existing Supabase Auth sessions/refresh and cleaner/manager row/storage permissions with authorized test identities and an approved fictional assignment. Map the actual callback route before adding an exact cleaner redirect to the shared allowlist. **Preserve the existing Site URL, redirect entries, email defaults and landing-page consumers** unless a specific change is approved. Do not invent an auth callback or loosen policies to make a demo work. URL/key alone do not authenticate a cleaner or expose SQL/function definitions. No live integration is enabled by this configuration preparation.
 
 ## Verification before sharing any host
 

@@ -1,7 +1,7 @@
 {
   "title": "Synthetic-fixture local browser edge recovery and async race QA",
   "scope": "Existing production build served locally; fictional practice records only. No camera, real-phone, production backend, upload, notifications, or providers. Service workers blocked to isolate app recovery; not offline/PWA QA.",
-  "checked_at": "2026-12-04T18:43:10.939597+00:00",
+  "checked_at": "2026-12-05T07:52:09.480375+00:00",
   "viewport": {
     "width": 390,
     "height": 844
@@ -84,8 +84,8 @@
       "name": "Global Retry writes EXACT original pending commit candidate once",
       "pass": true,
       "evidence": {
-        "candidate_sha256": "a1990e2db6dcab62d3925bc354ea3d525366e2adb2e8a3fd237999bd7e56cb2d",
-        "createdAt": "2026-12-04T18:43:20.159Z",
+        "candidate_sha256": "c1327d0b1e36b0e8e36badce078df9f15184cf264a946c964c8d31271b72690e",
+        "createdAt": "2026-12-05T07:52:18.792Z",
         "candidate_writes": 2
       }
     },
@@ -100,7 +100,7 @@
       "pass": true,
       "evidence": {
         "old_id": "synthetic-issue-original",
-        "fresh_id": "54f3db49-3cb0-460d-add6-46a345e618e5"
+        "fresh_id": "99a932ef-3e1a-49fd-be09-809eadc4ce6d"
       }
     },
     {
@@ -144,8 +144,8 @@
       "name": "Global Retry writes EXACT original pending commit candidate once",
       "pass": true,
       "evidence": {
-        "candidate_sha256": "f796b568af510e75903244084965f61b921e471048eadba252b517ddbc423a6a",
-        "createdAt": "2026-12-04T18:43:23.502Z",
+        "candidate_sha256": "4fecaf98a7932002b40360aac926352e623734c7b2dce5ea75e171ec1fb5bcc4",
+        "createdAt": "2026-12-05T07:52:22.135Z",
         "candidate_writes": 2
       }
     },
@@ -165,7 +165,7 @@
       "pass": true,
       "evidence": {
         "old_id": "synthetic-purchase-original",
-        "fresh_id": "22f1d798-9a90-44c7-956c-9d476c0290e0"
+        "fresh_id": "c165a1b6-4f56-4188-bf90-fa979dcf5de2"
       }
     },
     {
@@ -219,8 +219,8 @@
       "name": "Recovered summary Started/Finished dates are readable and have no YYYY-MM-DD hyphens",
       "pass": true,
       "evidence": {
-        "Started": "December 4, 2026 at 5:43:17 p.m.",
-        "Finished": "December 4, 2026 at 6:43:26 p.m."
+        "Started": "December 5, 2026 at 6:52:16 a.m.",
+        "Finished": "December 5, 2026 at 7:52:25 a.m."
       }
     },
     {
@@ -228,9 +228,9 @@
       "name": "Global Retry preserves EXACT original attempted finish timestamp and immutable snapshot",
       "pass": true,
       "evidence": {
-        "endedAt": "2026-12-04T18:43:26.835Z",
-        "startedAt": "2026-12-04T17:43:17.767Z",
-        "candidate_sha256": "d588a1d0d98581eff0f9d2e2c14d7891e00ae515aaca39d2ac35dbdf4c19989b"
+        "endedAt": "2026-12-05T07:52:25.496Z",
+        "startedAt": "2026-12-05T06:52:16.360Z",
+        "candidate_sha256": "8c9751816e08ef1cf6251727f4ec576269401ad58199770d207d1880e8c3f394"
       }
     },
     {
@@ -308,11 +308,11 @@
   "console_errors": [],
   "external_requests": [],
   "harness_errors": [],
-  "build_index_sha256": "d14449b9ff84fd8df0ea542282cc41681acc655ed6e1054e507c01bc83b127e6",
+  "build_index_sha256": "6657db844c8922fc7bacead6eaf865a1c9ab4adb0b574553be407d4c6f212255",
   "fixture_png_sha256": "d4a90927f2fd9b82cf34335c758d0f5cab4d44a6bbcd096f3ebb8d9540074c85",
   "fixture_generation": "Strict tsc compiled real turnover/rooms/clock factories and config into /tmp; no source/build edits.",
   "browser": "Headless Chromium 156.0.8078.4",
-  "duration_seconds": 20.24,
+  "duration_seconds": 20.46,
   "checks_passed": 40,
   "checks_total": 40,
   "cases_passed": 4,

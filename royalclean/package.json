@@ -8,9 +8,13 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "predev": "node scripts/check-ops-env.mjs development",
     "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
     "check": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build && node scripts/finalize-pwa.mjs",
+    "check:ops": "node scripts/check-ops-env.mjs",
+    "test:ops": "node --test qa/ops-build-config.test.mjs",
+    "test:services": "node --test qa/practice-clock.test.mjs qa/practice-rooms.test.mjs qa/practice-turnover.test.mjs",
+    "build": "node scripts/check-ops-env.mjs && tsc --noEmit && vite build && node scripts/finalize-pwa.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "start": "node serve.mjs"
   },
@@ -26,6 +30,6 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.1",
     "typescript": "5.9.3",
-    "vite": "7.2.2"
+    "vite": "7.3.8"
   }
 }

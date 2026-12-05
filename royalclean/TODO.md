@@ -1,5 +1,11 @@
 # RoyalClean implementation roadmap
 
+## December 5 review outcomes
+
+* [x] Make the process used here into a reusable skill with skill-creator, including portable source delivery, existing backend reuse, honest persistence and failure recovery, and evidence-led QA. Validated portable-mobile-ops-workflow and tested its deterministic read-only manifest/tree scripts; full skill source is included in the repository.
+* [x] Review the deployment instructions for Railway, Render and Vercel and prepare configuration for the existing live OPS integration. Do not publish, migrate data, invoke hospitable-sync or invent unavailable backend contracts. Corrected host/Docker build/cache inputs and added tested offline fail-closed preflight; actual OPS adapter remains unconnected pending source/key/identity inputs.
+* [x] Examine the QA test results and device limitation details in the README to verify the 168 service tests and journey checks. Distinguish fresh runs from inspected historical records and physical phone/production requirements. Fresh 168/129/40 passes and 18 screenshots; historical 41/7 records only inspected. See qa/QA_REVIEW_2026-12-05.md and dated machine-readable evidence.
+
 ## Current authorization
 
 December 4, 2026 latest: Finish C2, C3 and C4 in sequence and continue independently within scope. Read LATEST_REQUIREMENTS.md for the exact request. Keep future infrastructure items deferred; do not turn backend inspection into another project. RoyalClean replaces Clocked N Loaded and must ultimately reuse RoyalSTR OPS for RoyalSTR/RoyalClean/KDABRA. Existing landing pages and GitHub main stay unchanged. Continue local build and read only integration preparation; actual production endpoint/schema access must be verified, not invented. Latest baby blue accents supersede historical colors without layout redesign. Automatic publication stays off.
