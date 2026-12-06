@@ -122,3 +122,7 @@
   .inv-row, .inv-lrow { grid-template-columns: 1fr 1fr; }
   .inv-th { display: none; }
 }
+.inv-head .secondary-button, .tot-actions .secondary-button, .inv-acts .secondary-button { width: auto; flex: 0 0 auto; padding: 0 16px; min-height: 44px; }
+.inv-row .ops-pill { justify-self: start; width: auto; }
+.inv-row > span:has(> .ops-pill) { justify-items: start; }
+.tot-add-room-form .flow-form { border: 0; padding: 0; margin: 0; }

@@ -69,7 +69,7 @@ export function InventoryPage({ client }: { client: SupabaseClient }) {
       client.from("supply_counts").select("supply_item_id,count,counted_at").order("counted_at", { ascending: false }).limit(2000),
       client.from("issues").select("id,property_id,supply_item_id,category,notes,status,created_at,resolved_at").not("supply_item_id", "is", null).order("created_at", { ascending: false }),
       client.from("supply_runs").select("id,store,note,amount,receipt_photo_path,item_photo_path,status,created_at,property_id").order("created_at", { ascending: false }).limit(300),
-      client.from("supply_run_lines").select("*").order("created_at"),
+      client.from("supply_run_lines").select("*").order("created_at").order("name"),
       client.from("inventory_audits").select("*").order("created_at", { ascending: false }),
     ]);
     setD({ homes: (h.data ?? []) as Home[], items: (i.data ?? []) as Item[], events: (e.data ?? []) as Event[], legacy: (c.data ?? []) as Legacy[], shortages: (s.data ?? []) as Shortage[], runs: (r.data ?? []) as Run[], lines: (l.data ?? []) as Line[], audits: (a.data ?? []) as Audit[] });
