@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { InventoryPage } from "./Inventory";
 import { CompanyPage, PersonPage, TeamPage, useTeam } from "./Team";
 import { QcClean, QcHistory, QcInspection, QualityPage } from "./Quality";
+import { ReportsHub } from "./ReportsHub";
 import { AddHome, HOME_FIELDS, HomeDetails, HomeIssues, HomeReport, type HomeRow } from "./HomeHub";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -99,7 +100,7 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   else if (parts[0] === "team" && parts[1]) body = <PersonPage key={parts[1]} client={client} id={parts[1]} go={go} />;
   else if (parts[0] === "team") body = <TeamPage client={client} go={go} />;
   else if (parts[0] === "inventory") body = <InventoryPage client={client} />;
-  else if (parts[0] === "reports") body = <Reports client={client} go={go} />;
+  else if (parts[0] === "reports") body = <ReportsHub client={client} />;
   else body = <OpsHome client={client} go={go} />;
   return (
     <div className="app-shell tot-cleaner tot-manager">
@@ -513,29 +514,6 @@ function ItemRow({ item, first, last, busy, onSave, onMove, onDelete }: { item: 
       </div>
     </div>
   );
-}
-
-// Reports: cleans in a date range, with a CSV download.
-function Reports({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
-  const [from, setFrom] = useState(new Date(Date.now() - 30 * 86400000).toLocaleDateString("en-CA"));
-  const [to, setTo] = useState(new Date().toLocaleDateString("en-CA"));
-  const { jobs, error } = useJobs(client, (q) => q.neq("status", "cancelled").gte("scheduled_start", `${from}T00:00:00`).lte("scheduled_start", `${to}T23:59:59`).order("scheduled_start", { ascending: false }), [client, from, to]);
-  const rows = jobs ?? [];
-  const done = rows.filter((j) => j.submitted_at);
-  const total = done.reduce((n, j) => n + (minutes(j.checked_in_at, j.checked_out_at) ?? 0), 0);
-  const csv = () => {
-    const head = ["Date", "Home", "Cleaner", "Status", "Started", "Finished", "Minutes", "Result", "Review note"];
-    const body = rows.map((j) => { const tz = j.properties?.timezone; return [day(j.scheduled_start, tz), j.properties?.name ?? "", who(j), STATUS[j.status] ?? j.status, j.checked_in_at ? time(j.checked_in_at, tz) : "", j.checked_out_at ? time(j.checked_out_at, tz) : "", String(minutes(j.checked_in_at, j.checked_out_at) ?? ""), j.readiness ? words(j.readiness) : "", j.qc_note ?? ""]; });
-    const text = [head, ...body].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = `TenOuttaTen cleans ${from} to ${to}.csv`; a.click();
-  };
-  return (<>
-    <div className="tot-pagehead"><div><p className="eyebrow">REPORTS</p><h1>Cleans</h1></div><button type="button" className="secondary-button" disabled={!rows.length} onClick={csv}>Download CSV</button></div>
-    <fieldset className="flow-form tot-two"><label>From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label><label>To<input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label></fieldset>
-    <Problem text={error} />
-    <div className="tot-stats"><div><strong>{rows.length}</strong><span>Cleans</span></div><div><strong>{done.length}</strong><span>Submitted</span></div><div><strong>{rows.filter((j) => j.status === "approved").length}</strong><span>Approved</span></div><div><strong>{hm(total)}</strong><span>Hours cleaned</span></div></div>
-    <div className="tot-rows">{rows.map((j) => <JobRow key={j.id} job={j} go={go} />)}</div>
-  </>);
 }
 
 // KDABRA Analyzer assessments made during this clean (Dec 6, 2026).

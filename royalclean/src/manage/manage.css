@@ -222,3 +222,20 @@
 .qc-own { display: grid; gap: 2px; }
 .qc-decide { border: 2px solid var(--color-ice, #DCE7FF); }
 @media (max-width: 640px) { .qc-compare { grid-template-columns: 1fr; } .qc-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* Reports (Dec 6, 2026) */
+.rep-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.rep-kinds button { text-align: left; display: grid; gap: 4px; padding: 14px; border-radius: 18px; border: 1px solid var(--color-silver, #E8EDF5); background: #fff; font: inherit; cursor: pointer; min-height: 84px; }
+.rep-kinds button small { color: #6b7280; font-size: 13px; }
+.rep-kinds button.on { border-color: var(--color-cobalt, #2F6BFF); box-shadow: 0 0 0 2px var(--color-ice, #DCE7FF); }
+.rep-preview h2 { margin-bottom: 2px; }
+.rep-sec { border-top: 1px solid var(--color-silver, #E8EDF5); padding: 12px 0; }
+.rep-sec.off { opacity: .6; }
+.rep-sec .inv-head small { color: #6b7280; }
+.rep-note { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--color-silver, #E8EDF5); padding: 0 12px; font: inherit; margin: 8px 0; }
+.rep-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.rep-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.rep-table th { text-align: left; font-size: 12px; color: #6b7280; padding: 6px 8px; border-bottom: 1px solid var(--color-silver, #E8EDF5); white-space: nowrap; }
+.rep-table td { padding: 8px; border-bottom: 1px solid #F1F3F6; vertical-align: top; }
+.rep-x { border: 0; background: none; color: #9AA3B0; min-width: 32px; min-height: 32px; cursor: pointer; }
+.rep-actions { position: sticky; bottom: 0; background: #fff; padding: 10px 0; }
