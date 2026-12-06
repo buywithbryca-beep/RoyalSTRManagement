@@ -2,8 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { readOpsManagerIdentity } from './opsAuth';
 import { OPS_UUID } from './opsReadTypes';
 
-// Contracts verified against native PropertySetupPage / ChecklistPage and live OPS
-// RLS, foreign keys, rs_save_room and rs_map_section_room (read-only inspection).
+// Existing configuration contracts were inspected against native OPS RLS/FKs.
+// Home recovery uses atomic activation, migration applied by the parent on
+// 2026-12-06 (see the master-property handoff). No legacy-link fallback.
 export interface PropertyConfigSection {
   id: string; template_id: string; position: number; title: string;
   instructions: string | null; mandatory: boolean; allow_na: boolean;
@@ -18,17 +19,18 @@ export interface PropertyConfigReference {
   caption: string | null; position: number; media_kind: 'photo' | 'video';
 }
 export interface PropertyConfigRoom { id: string; property_id: string; floor: string; name: string; sort: number }
+export interface PropertyConfigHome { id: string; name: string; address: string | null }
 export interface PropertyConfigMapping {
   property_id: string; template_section_id: string; rs_room_id: string; verified_by: string | null; verified_at: string;
 }
 interface Scope {
-  id: string; name: string; default_template_id: string | null; archived_at: string | null;
-  updated_at: string; rs_property_id: string | null;
+  id: string; name: string; address: string | null; default_template_id: string | null; archived_at: string | null;
+  updated_at: string; rs_property_id: string | null; timezone: string;
 }
 export interface NativePropertyConfigState {
   property: Scope; templateEditable: boolean; templateNotice: string;
   sections: PropertyConfigSection[]; items: PropertyConfigItem[]; supplies: PropertyConfigSupply[];
-  references: PropertyConfigReference[]; rooms: PropertyConfigRoom[]; mappings: PropertyConfigMapping[];
+  references: PropertyConfigReference[]; rooms: PropertyConfigRoom[]; mappings: PropertyConfigMapping[]; homes: PropertyConfigHome[];
 }
 const COLUMNS = {
   sections: 'id,template_id,position,title,instructions,mandatory,allow_na',
@@ -38,7 +40,8 @@ const COLUMNS = {
   rooms: 'id,property_id,floor,name,sort',
   mappings: 'property_id,template_section_id,rs_room_id,verified_by,verified_at',
 } as const;
-const SCOPE_COLUMNS = 'id,name,default_template_id,archived_at,updated_at,rs_property_id';
+const SCOPE_COLUMNS = 'id,name,address,default_template_id,archived_at,updated_at,rs_property_id,timezone';
+const HOME_COLUMNS = 'id,name,address'; // Never read canonical contact or other private Home fields.
 const CONFLICT = 'This configuration changed or is no longer accessible. Refresh before saving; no automatic retry runs.';
 export class PropertyConfigurationError extends Error {}
 function demand(ok: unknown, message = CONFLICT): asserts ok { if (!ok) throw new PropertyConfigurationError(message); }
@@ -56,6 +59,8 @@ async function scope(client: SupabaseClient, propertyId: string): Promise<Scope>
   uuid(propertyId);
   const row = checked(await client.from('properties').select(SCOPE_COLUMNS).eq('id', propertyId).limit(1).maybeSingle());
   demand(row && row.id === propertyId && typeof row.name === 'string' && typeof row.updated_at === 'string' &&
+    (row.address === null || typeof row.address === 'string') &&
+    typeof row.timezone === 'string' && row.timezone.trim().length > 0 && row.timezone.length <= 100 &&
     (row.default_template_id === null || OPS_UUID.test(row.default_template_id)) &&
     (row.rs_property_id === null || OPS_UUID.test(row.rs_property_id)), 'The native property configuration could not be verified.');
   demand(row.archived_at === null, 'Archived property configuration is not editable. Historical records remain unchanged.');
@@ -70,7 +75,9 @@ async function rows<T>(client: SupabaseClient, table: string, columns: string, f
     demand(Array.isArray(data) && Number.isSafeInteger(response.count) && response.count >= 0 && response.count <= 2000 && (total === null || total === response.count), 'Native configuration read was incomplete or exceeded its limit.');
     total = response.count;
     demand(data.length === Math.min(200, Math.max(0, total! - offset)), 'Native configuration was truncated. No edit is enabled.');
-    all.push(...data); if (all.length >= total!) return all;
+    all.push(...data);
+    demand(new Set(all.map(row => (row as { id: string }).id)).size === all.length, 'Native configuration pages repeated a row. Refresh before editing.');
+    if (all.length >= total!) return all;
   }
 }
 async function templatePermission(client: SupabaseClient, property: Scope) {
@@ -87,11 +94,13 @@ export async function readNativePropertyConfiguration(client: SupabaseClient, pr
   await admin(client);
   const property = await scope(client, propertyId);
   const permission = await templatePermission(client, property);
-  const [sections, supplies, rooms] = await Promise.all([
+  const [sections, supplies, rooms, homes] = await Promise.all([
     property.default_template_id ? rows<PropertyConfigSection>(client, 'template_sections', COLUMNS.sections, q => q.eq('template_id', property.default_template_id)) : [],
     rows<PropertyConfigSupply>(client, 'supply_items', COLUMNS.supplies, q => q.eq('property_id', propertyId)),
     property.rs_property_id ? rows<PropertyConfigRoom>(client, 'rs_rooms', COLUMNS.rooms, q => q.eq('property_id', property.rs_property_id)) : [],
+    rows<PropertyConfigHome>(client, 'rs_properties', HOME_COLUMNS, q => q),
   ]);
+  demand(homes.every(home => OPS_UUID.test(home.id) && typeof home.name === 'string' && (home.address === null || typeof home.address === 'string')), 'The canonical Home list could not be verified.');
   const items: PropertyConfigItem[] = [], references: PropertyConfigReference[] = [];
   // Small scoped batches avoid an unbounded URL and never query unrelated templates.
   for (let offset = 0; offset < sections.length; offset += 100) {
@@ -108,10 +117,11 @@ export async function readNativePropertyConfiguration(client: SupabaseClient, pr
   demand(Array.isArray(mappings) && Number.isSafeInteger(response.count) && response.count === mappings.length && mappings.length < 2000, 'Room mappings could not be read completely.');
   const byPosition = <T extends { position: number }>(a: T, b: T) => a.position - b.position;
   return { property, templateEditable: permission.editable, templateNotice: permission.notice,
-    sections: sections.sort(byPosition), items: items.sort(byPosition), supplies: supplies.sort(byPosition), references: references.sort(byPosition), rooms, mappings };
+    sections: sections.sort(byPosition), items: items.sort(byPosition), supplies: supplies.sort(byPosition), references: references.sort(byPosition), rooms, mappings, homes };
 }
 export type PropertyConfigurationChange =
   | { kind: 'initialize'; id: string }
+  | { kind: 'linkHome'; home: PropertyConfigHome; confirmed: boolean }
   | { kind: 'section'; id: string; expected?: PropertyConfigSection; title: string; instructions: string; mandatory: boolean; allow_na: boolean }
   | { kind: 'item'; id: string; sectionId: string; expected?: PropertyConfigItem; label: string; itemKind: 'check' | 'photo'; required: boolean; allow_gallery: boolean }
   | { kind: 'supply'; id: string; expected?: PropertyConfigSupply; name: string; par: number }
@@ -131,15 +141,18 @@ export function nativeReferencePath(propertyId: string, referenceId: string, mim
 }
 /** A single explicit user action. No invocation of this function happens during page load. */
 export async function changeNativePropertyConfiguration(client: SupabaseClient, opened: NativePropertyConfigState, change: PropertyConfigurationChange): Promise<string> {
+  demand(['initialize', 'linkHome', 'section', 'item', 'supply', 'reference', 'upload', 'map', 'createRoom', 'delete'].includes(change.kind),
+    'Unsupported configuration action. Create master Homes in RoyalSTR or promote a completed walkthrough there; TenOuttaTen only selects existing master Homes.');
   const current = await readNativePropertyConfiguration(client, opened.property.id);
-  demand(current.property.default_template_id === opened.property.default_template_id && current.property.updated_at === opened.property.updated_at);
+  demand(matches(current.property, opened.property));
+  const isHome = change.kind === 'linkHome';
   const isSupply = change.kind === 'supply' || (change.kind === 'delete' && change.table === 'supply_items');
-  if (!isSupply && change.kind !== 'initialize') demand(current.templateEditable, current.templateNotice);
+  if (!isHome && !isSupply && change.kind !== 'initialize') demand(current.templateEditable, current.templateNotice);
   const write = async <T,>(query: PromiseLike<{ data: T; error: { code?: string; message?: string } | null }> | (() => PromiseLike<{ data: T; error: { code?: string; message?: string } | null }>)) => {
     await admin(client); // Fresh getUser + active admin profile + is_admin before EVERY write.
     const latest = await scope(client, current.property.id);
     demand(matches(latest, current.property));
-    if (!isSupply && change.kind !== 'initialize') demand((await templatePermission(client, latest)).editable);
+    if (!isHome && !isSupply && change.kind !== 'initialize') demand((await templatePermission(client, latest)).editable);
     return checked(await (typeof query === 'function' ? query() : query));
   };
   const savedRow = async (query: any, id: string) => {
@@ -148,6 +161,35 @@ export async function changeNativePropertyConfiguration(client: SupabaseClient, 
   };
   const section = (id: string) => { const found = current.sections.find(s => s.id === uuid(id)); demand(found, 'Choose a section in this property checklist.'); return found; };
   const future = 'Saved property configuration. Checklist changes apply to future cleans when their native snapshot is first created. Existing job snapshots, original reports and evidence were not rewritten. Supply lists and reference media are current mutable configuration, not historical evidence.';
+  if (change.kind === 'linkHome') {
+    demand(!current.property.rs_property_id, 'This property already has a master Home link. Refresh; replacing an existing link is not supported here.');
+    demand(change.confirmed === true, 'Review the existing master Homes and explicitly confirm the same physical Home before linking.');
+    const homeId = uuid(change.home.id);
+    const requested = change.home;
+    const selected = current.homes.find(home => home.id === homeId);
+    demand(selected && matches(selected, requested), 'The selected master Home changed or is no longer visible. Refresh and confirm it again.');
+    const findHome = async () => checked(await client.from('rs_properties').select(HOME_COLUMNS).eq('id', homeId).limit(1).maybeSingle()) as PropertyConfigHome | null;
+    try {
+      const receipt = await write(async () => {
+        const selected = await findHome();
+        demand(selected && matches(selected, requested), 'The selected master Home changed. Refresh and confirm the physical Home again.');
+        // Recovery ONLY: the server must retain this exact historical OPS ID.
+        // No direct pointer UPDATE, master creation, name matching or fallback.
+        return client.rpc('tenouttaten_activate_cleaning_home', {
+          p_home: homeId, p_request_id: current.property.id, p_timezone: current.property.timezone,
+          p_existing_property: current.property.id,
+        });
+      });
+      demand(receipt && typeof receipt === 'object' && !Array.isArray(receipt) && receipt.ok === true &&
+        receipt.property_id === current.property.id && receipt.home_id === homeId && typeof receipt.reused === 'boolean',
+      'The activation receipt did not confirm this exact cleaning configuration and selected master Home.');
+      const linked = await scope(client, current.property.id);
+      demand(linked.rs_property_id === homeId, 'The native property link could not be read back.');
+    } catch {
+      throw new PropertyConfigurationError(`The Home link was not confirmed for cleaning configuration ${current.property.id} and master Home ${homeId}. Refresh current configuration to reconcile before another explicit action; retain request ID ${current.property.id}. No automatic retry runs. No master Home creation or fallback linking request was attempted.`);
+    }
+    return `Existing RoyalSTR master Home retained: ${requested.name} (${homeId}). This historical cleaning configuration was linked through tenouttaten_activate_cleaning_home and its pointer read back. Now map checklist sections to physical rooms below; a Home link alone does not make unmapped sections Analyzer-eligible. Existing mappings, snapshots, reports and evidence were not rewritten.`;
+  }
   if (change.kind === 'initialize') {
     demand(!current.property.default_template_id, 'This property already has a checklist. Refresh.'); uuid(change.id);
     const existing = checked(await client.from('templates').select('id,property_id,kind,archived_at').eq('id', change.id).limit(1).maybeSingle());
@@ -199,7 +241,7 @@ export async function changeNativePropertyConfiguration(client: SupabaseClient, 
   } else if (change.kind === 'map' || change.kind === 'createRoom') {
     section(change.sectionId); uuid(change.roomId);
     demand(change.confirmed === true, 'An administrator must explicitly confirm the physical room mapping. No name-based matching is performed.');
-    demand(current.property.rs_property_id, 'This property has no existing linked RoyalSTR Home. The checklist section remains unmapped; Analyzer uses Other. No competing home or room record was created.');
+    demand(current.property.rs_property_id, 'Analyzer needs a linked Home (HOME_LINK_MISSING), not an Other room. Use master Home link recovery above to select the correct existing RoyalSTR Home, then map physical rooms. New master Homes must be created in RoyalSTR or promoted from a completed walkthrough there. No competing Home or room record was created.');
     if (change.kind === 'createRoom') {
       demand(!current.rooms.some(r => r.id === change.roomId), 'This canonical room ID already exists. Refresh and select that room instead.');
       const name = text(change.name, 60), floor = text(change.floor, 40);
@@ -207,7 +249,7 @@ export async function changeNativePropertyConfiguration(client: SupabaseClient, 
       demand(id === change.roomId, 'Canonical room creation could not be confirmed. Refresh before trying again.');
     } else demand(current.rooms.some(r => r.id === change.roomId && r.property_id === current.property.rs_property_id), 'Choose an existing room of this linked RoyalSTR Home.');
     try { await write(client.rpc('rs_map_section_room', { p_property: current.property.id, p_section: change.sectionId, p_room: change.roomId, p_on: true })); }
-    catch { throw new PropertyConfigurationError('The canonical room may exist, but mapping was not confirmed. Refresh and select the existing room before retrying. Analyzer remains Other without a recorded mapping.'); }
+    catch { throw new PropertyConfigurationError('The canonical room may exist, but mapping was not confirmed. Refresh and verify the Home link and recorded room mapping before retrying. Analyzer requires a linked Home; an unmapped section is Other only after the Home link is valid.'); }
     return 'Explicit administrator-confirmed room mapping saved through native RoyalSTR RPCs. No job snapshot or physical attendance verification was changed.';
   } else if (change.kind === 'delete') {
     const collection = change.table === 'template_sections' ? current.sections : change.table === 'template_items' ? current.items : change.table === 'supply_items' ? current.supplies : current.references;

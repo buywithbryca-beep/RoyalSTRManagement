@@ -7,7 +7,7 @@ import type { OpsMediaPointer, OpsRows, OpsTable, OpsRow } from './opsReadTypes'
 import { decodeInternalManagerData, decorateInternalManagerSnapshot, fetchInternalManagerMedia, internalManagerMediaForJob, internalManagerResultData, mergeInternalManagerRows, validateInternalManagerSignedUrl } from '../internal/internalManagerAdapter';
 import type { InternalManagerData, InternalManagerMediaPointer } from '../internal/internalManagerAdapter';
 import type { RemoteResult } from '../internal/internalClient';
-import { archiveNativeProperty, createNativeCleaner, createNativeProperty, editNativeProperty, NativeManagementError, readNativeCleaners, readNativeProperties, readNativePropertyDetails, setNativeCleanerActive } from './nativeManagement';
+import { archiveNativeProperty, createNativeCleaner, createNativeProperty, deleteNativeEntity, editNativeProperty, NativeManagementError, readNativeCleaners, readNativeDeletionPreview, readNativeMasterHomes, readNativeProperties, readNativePropertyDetails, setNativeCleanerActive } from './nativeManagement';
 import type { NativeManagementAdapter, NativeManagementContext } from './nativeManagement';
 
 export const OPS_MANAGER_UNAVAILABLE = 'Live OPS manager operations require the existing configured, authenticated RoyalSTR OPS client. Sign in as an active admin. No separate backend or practice client is used.';
@@ -381,6 +381,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       run: async <T>(work: PromiseLike<T>, label: string): Promise<T> => { const response = await bounded(work, context.signal, label); checkPermission(response); checkOwner(context.caller, context.version, context.signal); return response; } };
   }
   const management: NativeManagementAdapter = {
+    getMasterHomes: () => operation((caller, version, signal) => readNativeMasterHomes(ops, managementContext({ caller, version, signal, saved() {} }))),
     getProperties: () => operation((caller, version, signal) => readNativeProperties(ops, managementContext({ caller, version, signal, saved() {} }))),
     getPropertyDetails: propertyId => operation((caller, version, signal) => readNativePropertyDetails(ops, propertyId, managementContext({ caller, version, signal, saved() {} }))),
     createProperty: input => writeOperation(context => createNativeProperty(ops, input, managementContext(context)), 'property'),
@@ -389,6 +390,8 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     getCleaners: () => operation((caller, version, signal) => readNativeCleaners(ops, managementContext({ caller, version, signal, saved() {} }))),
     createCleaner: (input, reveal) => writeOperation(context => createNativeCleaner(ops, input, managementContext(context), reveal), 'cleaner'),
     setCleanerActive: input => writeOperation(context => setNativeCleanerActive(ops, input, managementContext(context)), 'cleaner'),
+    previewDeletion: (kind, id) => operation((caller, version, signal) => readNativeDeletionPreview(ops, kind, id, managementContext({ caller, version, signal, saved() {} }))),
+    deleteEntity: input => writeOperation(context => deleteNativeEntity(ops, input, managementContext(context)), 'entity'),
   };
   async function download(pointer: OpsMediaPointer, remaining: number, caller: string, version: number, signal: AbortSignal): Promise<MediaRecord> {
     checkOwner(caller, version, signal);
@@ -505,7 +508,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       if (!openJob(row)) throw new OpsMutationError('Only unstarted, unsubmitted cleaning jobs can be rescheduled.');
       const start = timestamp(input.scheduledStartAt), duration = Date.parse(row.scheduled_end) - Date.parse(row.scheduled_start);
       if (duration < 60000 || duration > 24 * 60 * 60000) throw new OpsMutationError('The existing cleaning duration must be between 1 minute and 24 hours to preserve it.');
-      if (Date.parse(start) === Date.parse(row.scheduled_start)) return 'The current test start time already matches. Nothing was changed.';
+      if (Date.parse(start) === Date.parse(row.scheduled_start)) return 'The current cleaning start time already matches. Nothing was changed.';
       await updateJob(row, { scheduled_start: start, scheduled_end: new Date(Date.parse(start) + duration).toISOString() }, context, true);
       return 'Cleaning job rescheduled in RoyalSTR OPS, preserving its duration. Native cleaner change notices may run. No guest dates, reservations or payments were changed.';
     }),
@@ -538,7 +541,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       context.saved(row.id);
       return 'Native cleaning QC saved. Corrections reopen mandatory rooms and retain existing evidence and cleaner notes. Cleaner readiness, fees, payments and booking records are not edited.';
     }),
-    retryReview: async () => denied('No OPS review is queued. Refresh the current test job before an explicit native approval; no decision or offer is automatically retried.'), hasPendingReview: () => false,
+    retryReview: async () => denied('No OPS review is queued. Refresh the current cleaning job before an explicit native decision; no decision or offer is automatically retried.'), hasPendingReview: () => false,
     dispose,
   };
 }
