@@ -1,0 +1,688 @@
+TAP version 13
+# Subtest: context section DTOs are exact and both open-issue actions retain their distinct envelopes
+ok 1 - context section DTOs are exact and both open-issue actions retain their distinct envelopes
+  ---
+  duration_ms: 25.720974
+  type: 'test'
+  ...
+# Subtest: section precedence: Arrival, no room choice
+ok 2 - section precedence: Arrival, no room choice
+  ---
+  duration_ms: 5.139157
+  type: 'test'
+  ...
+# Subtest: section precedence: Kitchen, no room choice
+ok 3 - section precedence: Kitchen, no room choice
+  ---
+  duration_ms: 7.332301
+  type: 'test'
+  ...
+# Subtest: section precedence: Bathrooms, no room choice
+ok 4 - section precedence: Bathrooms, no room choice
+  ---
+  duration_ms: 2.936413
+  type: 'test'
+  ...
+# Subtest: section precedence: Bathrooms, selected room
+ok 5 - section precedence: Bathrooms, selected room
+  ---
+  duration_ms: 2.872248
+  type: 'test'
+  ...
+# Subtest: section precedence: Final inspection, no room choice
+ok 6 - section precedence: Final inspection, no room choice
+  ---
+  duration_ms: 3.569157
+  type: 'test'
+  ...
+# Subtest: room outside section and foreign section are rejected without consuming an attempt
+ok 7 - room outside section and foreign section are rejected without consuming an attempt
+  ---
+  duration_ms: 2.867702
+  type: 'test'
+  ...
+# Subtest: status is explicitly nullable before analysis and final corrections replace the analyzed section
+ok 8 - status is explicitly nullable before analysis and final corrections replace the analyzed section
+  ---
+  duration_ms: 4.652433
+  type: 'test'
+  ...
+# Subtest: notes-only analysis returns MEDIA_NOT_READY and counts no attempt
+ok 9 - notes-only analysis returns MEDIA_NOT_READY and counts no attempt
+  ---
+  duration_ms: 2.150354
+  type: 'test'
+  ...
+# Subtest: voice-only analysis returns MEDIA_NOT_READY and counts no attempt
+ok 10 - voice-only analysis returns MEDIA_NOT_READY and counts no attempt
+  ---
+  duration_ms: 3.91933
+  type: 'test'
+  ...
+# Subtest: adding/removing evidence invalidates the analysis; notes or rooms alone do not invalidate submit
+ok 11 - adding/removing evidence invalidates the analysis; notes or rooms alone do not invalidate submit
+  ---
+  duration_ms: 7.473086
+  type: 'test'
+  ...
+# Subtest: frames require every registered video, reject arrays and enforce 2M each/12M aggregate exactly
+ok 12 - frames require every registered video, reject arrays and enforce 2M each/12M aggregate exactly
+  ---
+  duration_ms: 119.015746
+  type: 'test'
+  ...
+# Subtest: legacy V2 frame arrays migrate atomically to maps without changing IDs, bytes or candidate fields
+ok 13 - legacy V2 frame arrays migrate atomically to maps without changing IDs, bytes or candidate fields
+  ---
+  duration_ms: 9.12266
+  type: 'test'
+  ...
+# Subtest: confirmed missing registered media is requeued under one new ID without changing receipt, request, bytes or final
+ok 14 - confirmed missing registered media is requeued under one new ID without changing receipt, request, bytes or final
+  ---
+  duration_ms: 5.510581
+  type: 'test'
+  ...
+# Subtest: never registered local/staged/error originals keep their stable capture IDs
+ok 15 - never registered local/staged/error originals keep their stable capture IDs
+  ---
+  duration_ms: 2.606785
+  type: 'test'
+  ...
+# Subtest: explicit removals and terminal/analyzing receipts do not requeue registered originals
+ok 16 - explicit removals and terminal/analyzing receipts do not requeue registered originals
+  ---
+  duration_ms: 8.286279
+  type: 'test'
+  ...
+# Subtest: remote capture without local bytes stays in the authoritative receipt without a fake local file
+ok 17 - remote capture without local bytes stays in the authoritative receipt without a fake local file
+  ---
+  duration_ms: 1.029171
+  type: 'test'
+  ...
+# Subtest: atomic reconciliation refusal retains original ID, pending candidate and original bytes
+ok 18 - atomic reconciliation refusal retains original ID, pending candidate and original bytes
+  ---
+  duration_ms: 2.724907
+  type: 'test'
+  ...
+# Subtest: reconciliation refuses cross-job receipts without changing device storage
+ok 19 - reconciliation refuses cross-job receipts without changing device storage
+  ---
+  duration_ms: 1.864124
+  type: 'test'
+  ...
+# Subtest: factory implements the fixed interface and the browser accessor is a singleton
+ok 20 - factory implements the fixed interface and the browser accessor is a singleton
+  ---
+  duration_ms: 4.174135
+  type: 'test'
+  ...
+# Subtest: context locks Seton Social and only supplies linked-home UUID rooms and final V2.3 MiB limits and checklist sections
+ok 21 - context locks Seton Social and only supplies linked-home UUID rooms and final V2.3 MiB limits and checklist sections
+  ---
+  duration_ms: 3.803104
+  type: 'test'
+  ...
+# Subtest: same-job open issues include clearly labeled sample Analyzer and Report Issue sources
+ok 22 - same-job open issues include clearly labeled sample Analyzer and Report Issue sources
+  ---
+  duration_ms: 19.798081
+  type: 'test'
+  ...
+# Subtest: start is stable and idempotent across clients sharing the persisted simulated server
+ok 23 - start is stable and idempotent across clients sharing the persisted simulated server
+  ---
+  duration_ms: 1.199421
+  type: 'test'
+  ...
+# Subtest: visual-evidence success preserves immutable sample separately from final corrections and writes once
+ok 24 - visual-evidence success preserves immutable sample separately from final corrections and writes once
+  ---
+  duration_ms: 3.3743
+  type: 'test'
+  ...
+# Subtest: all analysis/status payloads redact the management-only fields rather than returning the internal original
+ok 25 - all analysis/status payloads redact the management-only fields rather than returning the internal original
+  ---
+  duration_ms: 3.0957
+  type: 'test'
+  ...
+# Subtest: every analyze call consumes a new attempt, including identical payloads; status is recovery
+ok 26 - every analyze call consumes a new attempt, including identical payloads; status is recovery
+  ---
+  duration_ms: 5.386962
+  type: 'test'
+  ...
+# Subtest: concurrent analyses return IN_PROGRESS while two clients share the atomic state
+ok 27 - concurrent analyses return IN_PROGRESS while two clients share the atomic state
+  ---
+  duration_ms: 4.14065
+  type: 'test'
+  ...
+# Subtest: concurrent and repeated submits return one receipt and one set of counters
+ok 28 - concurrent and repeated submits return one receipt and one set of counters
+  ---
+  duration_ms: 4.076156
+  type: 'test'
+  ...
+# Subtest: attaching to an open existing issue adds evidence without a new issue
+ok 29 - attaching to an open existing issue adds evidence without a new issue
+  ---
+  duration_ms: 5.239859
+  type: 'test'
+  ...
+# Subtest: closed or other-job issue targets are refused without any partial writes
+ok 30 - closed or other-job issue targets are refused without any partial writes
+  ---
+  duration_ms: 3.90699
+  type: 'test'
+  ...
+# Subtest: two unavailable attempts transition open then failed, allowing a manual description submission
+ok 31 - two unavailable attempts transition open then failed, allowing a manual description submission
+  ---
+  duration_ms: 3.574047
+  type: 'test'
+  ...
+# Subtest: timeout commits exactly once, status and receipts recover after reopen, and retry uses that same receipt
+ok 32 - timeout commits exactly once, status and receipts recover after reopen, and retry uses that same receipt
+  ---
+  duration_ms: 5.145656
+  type: 'test'
+  ...
+# Subtest: offline throws connectivity error but drafts remain locally saveable for recovery
+ok 33 - offline throws connectivity error but drafts remain locally saveable for recovery
+  ---
+  duration_ms: 1.279207
+  type: 'test'
+  ...
+# Subtest: drafts revision-check concurrent edits and reopen with stable request IDs and pending recovery
+ok 34 - drafts revision-check concurrent edits and reopen with stable request IDs and pending recovery
+  ---
+  duration_ms: 1.73243
+  type: 'test'
+  ...
+# Subtest: draft identity, job, mode and receipt bindings cannot cross into another owner or production mode
+ok 35 - draft identity, job, mode and receipt bindings cannot cross into another owner or production mode
+  ---
+  duration_ms: 1.044826
+  type: 'test'
+  ...
+# Subtest: local media keeps original bytes and metadata atomically through stage, registration, and reopen
+ok 36 - local media keeps original bytes and metadata atomically through stage, registration, and reopen
+  ---
+  duration_ms: 2.779677
+  type: 'test'
+  ...
+# Subtest: media metadata cannot be forged and registration verifies staged path, size, type and existing bytes
+ok 37 - media metadata cannot be forged and registration verifies staged path, size, type and existing bytes
+  ---
+  duration_ms: 2.612496
+  type: 'test'
+  ...
+# Subtest: media count limits are six visuals combined and one voice, and allowed MIME types are enforced
+ok 38 - media count limits are six visuals combined and one voice, and allowed MIME types are enforced
+  ---
+  duration_ms: 3.980319
+  type: 'test'
+  ...
+# Subtest: file limits enforce exact 15/50/10 MiB boundaries without registering oversize metadata
+ok 39 - file limits enforce exact 15/50/10 MiB boundaries without registering oversize metadata
+  ---
+  duration_ms: 49.951876
+  type: 'test'
+  ...
+# Subtest: remove_media cleans up local and staged files idempotently, but submitted evidence is retained
+ok 40 - remove_media cleans up local and staged files idempotently, but submitted evidence is retained
+  ---
+  duration_ms: 7.236612
+  type: 'test'
+  ...
+# Subtest: capture IDs are request-bound and cannot be registered or uploaded through another request
+ok 41 - capture IDs are request-bound and cannot be registered or uploaded through another request
+  ---
+  duration_ms: 1.35344
+  type: 'test'
+  ...
+# Subtest: registration and submission fail closed when a persisted original/staged file is missing
+ok 42 - registration and submission fail closed when a persisted original/staged file is missing
+  ---
+  duration_ms: 2.210392
+  type: 'test'
+  ...
+# Subtest: frames are limited to four base64 JPEGs per registered video and voice must reference registered voice
+ok 43 - frames are limited to four base64 JPEGs per registered video and voice must reference registered voice
+  ---
+  duration_ms: 3.188649
+  type: 'test'
+  ...
+# Subtest: invalid notes, IDs, final values, room IDs, unknown actions and missing fields are rejected
+ok 44 - invalid notes, IDs, final values, room IDs, unknown actions and missing fields are rejected
+  ---
+  duration_ms: 4.083221
+  type: 'test'
+  ...
+# Subtest: wrong states include durable receipts; discard is idempotent and cannot discard submitted evidence
+ok 45 - wrong states include durable receipts; discard is idempotent and cannot discard submitted evidence
+  ---
+  duration_ms: 3.530732
+  type: 'test'
+  ...
+# Subtest: scenario home_not_linked maps to HOME_NOT_LINKED without creating a request
+ok 46 - scenario home_not_linked maps to HOME_NOT_LINKED without creating a request
+  ---
+  duration_ms: 0.487471
+  type: 'test'
+  ...
+# Subtest: scenario job_closed maps to JOB_NOT_ACTIVE without creating a request
+ok 47 - scenario job_closed maps to JOB_NOT_ACTIVE without creating a request
+  ---
+  duration_ms: 0.389427
+  type: 'test'
+  ...
+# Subtest: scenario sign_in maps to SIGN_IN without creating a request
+ok 48 - scenario sign_in maps to SIGN_IN without creating a request
+  ---
+  duration_ms: 0.644289
+  type: 'test'
+  ...
+# Subtest: scenario analyzer_off maps to ANALYZER_OFF without creating a request
+ok 49 - scenario analyzer_off maps to ANALYZER_OFF without creating a request
+  ---
+  duration_ms: 0.331055
+  type: 'test'
+  ...
+# Subtest: scenario not_a_cleaner maps to NOT_A_CLEANER without creating a request
+ok 50 - scenario not_a_cleaner maps to NOT_A_CLEANER without creating a request
+  ---
+  duration_ms: 0.351511
+  type: 'test'
+  ...
+# Subtest: scenario not_your_job maps to NOT_YOUR_JOB without creating a request
+ok 51 - scenario not_your_job maps to NOT_YOUR_JOB without creating a request
+  ---
+  duration_ms: 0.316475
+  type: 'test'
+  ...
+# Subtest: upload_refused and loss of job eligibility refuse staging without changing local metadata
+ok 52 - upload_refused and loss of job eligibility refuse staging without changing local metadata
+  ---
+  duration_ms: 0.923659
+  type: 'test'
+  ...
+# Subtest: historical status/receipts remain available after checkout, feature-off or unlinking but require current assignment
+ok 53 - historical status/receipts remain available after checkout, feature-off or unlinking but require current assignment
+  ---
+  duration_ms: 3.967027
+  type: 'test'
+  ...
+# Subtest: job eligibility is enforced for all media mutations, analysis and submit after checkout
+ok 54 - job eligibility is enforced for all media mutations, analysis and submit after checkout
+  ---
+  duration_ms: 2.509439
+  type: 'test'
+  ...
+# Subtest: authorization lost while sample analysis is running revokes the request and discards its result
+ok 55 - authorization lost while sample analysis is running revokes the request and discards its result
+  ---
+  duration_ms: 2.081841
+  type: 'test'
+  ...
+# Subtest: active role, corrections-required and cancellation eligibility are not inferred from the UI
+ok 56 - active role, corrections-required and cancellation eligibility are not inferred from the UI
+  ---
+  duration_ms: 2.855296
+  type: 'test'
+  ...
+# Subtest: authoritative practice signals cannot bypass visual evidence or write any requests or evidence
+ok 57 - authoritative practice signals cannot bypass visual evidence or write any requests or evidence
+  ---
+  duration_ms: 1.641648
+  type: 'test'
+  ...
+# Subtest: five submitted assessments per job are enforced, while repeated submits do not consume the limit
+ok 58 - five submitted assessments per job are enforced, while repeated submits do not consume the limit
+  ---
+  duration_ms: 31.778417
+  type: 'test'
+  ...
+# Subtest: fifteen analysis attempts per cleaner per day are durable and reset on a new UTC day
+ok 59 - fifteen analysis attempts per cleaner per day are durable and reset on a new UTC day
+  ---
+  duration_ms: 108.182457
+  type: 'test'
+  ...
+# Subtest: stalled analysis older than three minutes may be retried without allowing the old result to overwrite it
+ok 60 - stalled analysis older than three minutes may be retried without allowing the old result to overwrite it
+  ---
+  duration_ms: 2.484413
+  type: 'test'
+  ...
+# Subtest: browser persistence never silently substitutes memory when IndexedDB is unavailable
+ok 61 - browser persistence never silently substitutes memory when IndexedDB is unavailable
+  ---
+  duration_ms: 0.809098
+  type: 'test'
+  ...
+# Subtest: injected commit failure rolls back complete submission including its receipt and all counters
+ok 62 - injected commit failure rolls back complete submission including its receipt and all counters
+  ---
+  duration_ms: 2.640123
+  type: 'test'
+  ...
+# Subtest: injected media commit failure stores neither metadata nor original Blob
+ok 63 - injected media commit failure stores neither metadata nor original Blob
+  ---
+  duration_ms: 0.803264
+  type: 'test'
+  ...
+# Subtest: local adapter source has no production transport, external endpoints, environment secrets, or new service dependencies
+ok 64 - local adapter source has no production transport, external endpoints, environment secrets, or new service dependencies
+  ---
+  duration_ms: 28.854558
+  type: 'test'
+  ...
+# Subtest: a second stalled attempt becomes durably failed and can be manually submitted
+ok 65 - a second stalled attempt becomes durably failed and can be manually submitted
+  ---
+  duration_ms: 1.153471
+  type: 'test'
+  ...
+# Subtest: sign-in and assignment loss deny historical reads, and other-cleaner request IDs are never exposed
+ok 66 - sign-in and assignment loss deny historical reads, and other-cleaner request IDs are never exposed
+  ---
+  duration_ms: 1.172466
+  type: 'test'
+  ...
+# Subtest: submitted media rejects staging, metadata mutation, registration and deletion without changing original evidence
+ok 67 - submitted media rejects staging, metadata mutation, registration and deletion without changing original evidence
+  ---
+  duration_ms: 3.161071
+  type: 'test'
+  ...
+# Subtest: actual IndexedDB adapter waits for transaction completion and never confirms an aborted draft/media save
+ok 68 - actual IndexedDB adapter waits for transaction completion and never confirms an aborted draft/media save
+  ---
+  duration_ms: 2.544761
+  type: 'test'
+  ...
+# Subtest: synchronous getter fails closed outside DEV; factory rejects production, OPS, non-loopback and URL tricks
+ok 69 - synchronous getter fails closed outside DEV; factory rejects production, OPS, non-loopback and URL tricks
+  ---
+  duration_ms: 3.271193
+  type: 'test'
+  ...
+# Subtest: adapter exposes normalized methods, lazy fixture auth and a separate auth/database namespace
+ok 70 - adapter exposes normalized methods, lazy fixture auth and a separate auth/database namespace
+  ---
+  duration_ms: 66.576562
+  type: 'test'
+  ...
+# Subtest: context/issue/analysis normalization uses exact V2.3 fields and never leaks management analysis
+ok 71 - context/issue/analysis normalization uses exact V2.3 fields and never leaks management analysis
+  ---
+  duration_ms: 9.746182
+  type: 'test'
+  ...
+# Subtest: add_media omits phone size; analyze retains frame maps, omits explicit voice and sends job_id
+ok 72 - add_media omits phone size; analyze retains frame maps, omits explicit voice and sends job_id
+  ---
+  duration_ms: 2.319553
+  type: 'test'
+  ...
+# Subtest: real SDK auth and upload/function calls use one session, exact scoped path and no upsert or remote reads
+ok 73 - real SDK auth and upload/function calls use one session, exact scoped path and no upsert or remote reads
+  ---
+  duration_ms: 25.516526
+  type: 'test'
+  ...
+# Subtest: real HTTP error body preserves code, HTTP, message, retry and receipt; transport errors never fake receipts
+ok 74 - real HTTP error body preserves code, HTTP, message, retry and receipt; transport errors never fake receipts
+  ---
+  duration_ms: 10.114308
+  type: 'test'
+  ...
+# Subtest: identity mismatch refuses loading the durable draft and auth failure never substitutes a session
+ok 75 - identity mismatch refuses loading the durable draft and auth failure never substitutes a session
+  ---
+  duration_ms: 4.793866
+  type: 'test'
+  ...
+# Subtest: draft compare-and-increment prevents lost updates and mode/job/cleaner confusion
+ok 76 - draft compare-and-increment prevents lost updates and mode/job/cleaner confusion
+  ---
+  duration_ms: 8.512415
+  type: 'test'
+  ...
+# Subtest: status returns real stored corrections without overwriting a locally dirty final, note or room
+ok 77 - status returns real stored corrections without overwriting a locally dirty final, note or room
+  ---
+  duration_ms: 3.810226
+  type: 'test'
+  ...
+# Subtest: original and converted JPEG are distinct durable bytes; MIME and metadata describe the upload
+ok 78 - original and converted JPEG are distinct durable bytes; MIME and metadata describe the upload
+  ---
+  duration_ms: 15.983293
+  type: 'test'
+  ...
+# Subtest: empty MIME and voice codec parameters normalize without changing original bytes
+ok 79 - empty MIME and voice codec parameters normalize without changing original bytes
+  ---
+  duration_ms: 0.925949
+  type: 'test'
+  ...
+# Subtest: HEIC cannot be fake-converted, and conversion failure retains the selected original and previous durable media
+ok 80 - HEIC cannot be fake-converted, and conversion failure retains the selected original and previous durable media
+  ---
+  duration_ms: 9.309813
+  type: 'test'
+  ...
+# Subtest: photo original/converted, video and voice MiB limits and 6+1 counts are enforced atomically
+ok 81 - photo original/converted, video and voice MiB limits and 6+1 counts are enforced atomically
+  ---
+  duration_ms: 47.455492
+  type: 'test'
+  ...
+# Subtest: upload refused/network lost preserves originals; server state is read and never synthesized
+ok 82 - upload refused/network lost preserves originals; server state is read and never synthesized
+  ---
+  duration_ms: 18.76091
+  type: 'test'
+  ...
+# Subtest: 409 lost-response recovery checks status then add_media verifies the same path without SELECT/upsert/new capture
+ok 83 - 409 lost-response recovery checks status then add_media verifies the same path without SELECT/upsert/new capture
+  ---
+  duration_ms: 9.751089
+  type: 'test'
+  ...
+# Subtest: 409 verification rejection keeps original and real error receipt
+ok 84 - 409 verification rejection keeps original and real error receipt
+  ---
+  duration_ms: 6.391582
+  type: 'test'
+  ...
+# Subtest: submitted evidence remains immutable but confirmed registration metadata can finish after recovery
+ok 85 - submitted evidence remains immutable but confirmed registration metadata can finish after recovery
+  ---
+  duration_ms: 13.321738
+  type: 'test'
+  ...
+# Subtest: registered originals cannot be deleted until gateway confirms removal; revoked/failed paths preserve originals
+ok 86 - registered originals cannot be deleted until gateway confirms removal; revoked/failed paths preserve originals
+  ---
+  duration_ms: 4.092559
+  type: 'test'
+  ...
+# Subtest: prepareAnalyze extracts exact registered-video frames before pending commit, caches locally and never calls analyze
+ok 87 - prepareAnalyze extracts exact registered-video frames before pending commit, caches locally and never calls analyze
+  ---
+  duration_ms: 7.230885
+  type: 'test'
+  ...
+# Subtest: video decode failure never creates pending action or drops original; non-video or oversized frames refuse
+ok 88 - video decode failure never creates pending action or drops original; non-video or oversized frames refuse
+  ---
+  duration_ms: 4.276684
+  type: 'test'
+  ...
+# Subtest: real notes-only/voice-only rejection keeps typed observations and returns unchanged gateway attempts
+ok 89 - real notes-only/voice-only rejection keeps typed observations and returns unchanged gateway attempts
+  ---
+  duration_ms: 3.441746
+  type: 'test'
+  ...
+# Subtest: quota failure after real upload never loses committed original bytes or falsely marks the upload staged
+ok 90 - quota failure after real upload never loses committed original bytes or falsely marks the upload staged
+  ---
+  duration_ms: 6.434152
+  type: 'test'
+  ...
+# Subtest: original-only save is durable before conversion; refusal/reopen/retry keeps one capture and uploads actual JPEG
+ok 91 - original-only save is durable before conversion; refusal/reopen/retry keeps one capture and uploads actual JPEG
+  ---
+  duration_ms: 8.060119
+  type: 'test'
+  ...
+# Subtest: invalid JPEG placeholders never upload or become staged/registered, and callers cannot assert preparation
+ok 92 - invalid JPEG placeholders never upload or become staged/registered, and callers cannot assert preparation
+  ---
+  duration_ms: 10.019104
+  type: 'test'
+  ...
+# Subtest: older V2.1 local records without upload_prepared remain readable and upload their existing prepared copy
+ok 93 - older V2.1 local records without upload_prepared remain readable and upload their existing prepared copy
+  ---
+  duration_ms: 5.631437
+  type: 'test'
+  ...
+# Subtest: stale pending metadata cannot overwrite converted size, readiness or registered upload metadata
+ok 94 - stale pending metadata cannot overwrite converted size, readiness or registered upload metadata
+  ---
+  duration_ms: 7.352716
+  type: 'test'
+  ...
+# Subtest: refused atomic preparation commit retains original/placeholder and prevents upload until a successful same-ID retry
+ok 95 - refused atomic preparation commit retains original/placeholder and prevents upload until a successful same-ID retry
+  ---
+  duration_ms: 5.990906
+  type: 'test'
+  ...
+# Subtest: late successful or failed conversion cannot replace or downgrade a concurrently committed upload
+ok 96 - late successful or failed conversion cannot replace or downgrade a concurrently committed upload
+  ---
+  duration_ms: 13.622714
+  type: 'test'
+  ...
+# Subtest: IDB saves acknowledge completion only; abort/quota atomically retain committed original/upload/draft revision
+ok 97 - IDB saves acknowledge completion only; abort/quota atomically retain committed original/upload/draft revision
+  ---
+  duration_ms: 13.650258
+  type: 'test'
+  ...
+# Subtest: working IDB commits original before codec refusal, reloads its stable capture, then atomically commits real JPEG before upload
+ok 98 - working IDB commits original before codec refusal, reloads its stable capture, then atomically commits real JPEG before upload
+  ---
+  duration_ms: 8.112764
+  type: 'test'
+  ...
+# Subtest: IDB refusal before original commit is an explicit limitation, never conversion, upload or a memory-only save
+ok 99 - IDB refusal before original commit is an explicit limitation, never conversion, upload or a memory-only save
+  ---
+  duration_ms: 2.088315
+  type: 'test'
+  ...
+# Subtest: unavailable/blocked IndexedDB fails explicitly, never silently falls back to memory
+ok 100 - unavailable/blocked IndexedDB fails explicitly, never silently falls back to memory
+  ---
+  duration_ms: 1.539534
+  type: 'test'
+  ...
+# Subtest: browser-local decoder paths produce real JPEGs and clean image/video URLs on success and failure
+ok 101 - browser-local decoder paths produce real JPEGs and clean image/video URLs on success and failure
+  ---
+  duration_ms: 16.84909
+  type: 'test'
+  ...
+# Subtest: practice wire envelopes never manufacture a request receipt or fake contextual home
+ok 102 - practice wire envelopes never manufacture a request receipt or fake contextual home
+  ---
+  duration_ms: 0.295715
+  type: 'test'
+  ...
+# Subtest: assigned source files contain no local simulation fallback, OPS env, service secret or frontend response simulation
+ok 103 - assigned source files contain no local simulation fallback, OPS env, service secret or frontend response simulation
+  ---
+  duration_ms: 17.962454
+  type: 'test'
+  ...
+# Subtest: V2.3 wire carries job sections and sends only multi-section selected rooms to analyze and submit
+ok 104 - V2.3 wire carries job sections and sends only multi-section selected rooms to analyze and submit
+  ---
+  duration_ms: 4.419782
+  type: 'test'
+  ...
+# Subtest: V2.3 SDK submit transports job_section_id in final and omits single-section room IDs
+ok 105 - V2.3 SDK submit transports job_section_id in final and omits single-section room IDs
+  ---
+  duration_ms: 2.274286
+  type: 'test'
+  ...
+# Subtest: V2.3 frame maps enforce aggregate 12M boundary and reject legacy arrays at the live wire boundary
+ok 106 - V2.3 frame maps enforce aggregate 12M boundary and reject legacy arrays at the live wire boundary
+  ---
+  duration_ms: 59.653544
+  type: 'test'
+  ...
+# Subtest: V2.3 status preserves nullable typed server draft and normalized final section without changing dirty device draft
+ok 107 - V2.3 status preserves nullable typed server draft and normalized final section without changing dirty device draft
+  ---
+  duration_ms: 2.348911
+  type: 'test'
+  ...
+# Subtest: V2.3 cache namespace preserves V2.1 stores and legacy frame arrays migrate without changing candidate/original bytes
+ok 108 - V2.3 cache namespace preserves V2.1 stores and legacy frame arrays migrate without changing candidate/original bytes
+  ---
+  duration_ms: 6.931026
+  type: 'test'
+  ...
+# Subtest: V2.3 missing registered original requeues exact original/upload/provenance once, locally and atomically
+ok 109 - V2.3 missing registered original requeues exact original/upload/provenance once, locally and atomically
+  ---
+  duration_ms: 6.613189
+  type: 'test'
+  ...
+# Subtest: V2.3 reconciliation preserves never-registered pending and failed originals and excludes explicit removals
+ok 110 - V2.3 reconciliation preserves never-registered pending and failed originals and excludes explicit removals
+  ---
+  duration_ms: 8.941423
+  type: 'test'
+  ...
+# Subtest: V2.3 reconciliation does not requeue closed/analyzing requests or invent files for remote captures
+ok 111 - V2.3 reconciliation does not requeue closed/analyzing requests or invent files for remote captures
+  ---
+  duration_ms: 5.981577
+  type: 'test'
+  ...
+# Subtest: V2.3 reconciliation rollback cannot lose or duplicate original evidence and rejects cross-job receipts
+ok 112 - V2.3 reconciliation rollback cannot lose or duplicate original evidence and rejects cross-job receipts
+  ---
+  duration_ms: 5.552002
+  type: 'test'
+  ...
+# Subtest: V2.3 notes-only and voice-only preparation returns MEDIA_NOT_READY without making an analyze call or attempt
+ok 113 - V2.3 notes-only and voice-only preparation returns MEDIA_NOT_READY without making an analyze call or attempt
+  ---
+  duration_ms: 9.989573
+  type: 'test'
+  ...
+1..113
+# tests 113
+# suites 0
+# pass 113
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 834.208936
