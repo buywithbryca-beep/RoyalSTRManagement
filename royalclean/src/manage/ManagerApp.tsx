@@ -228,7 +228,7 @@ function NewClean({ client, go, homeId }: { client: SupabaseClient; go: (p?: str
 }
 
 // One clean: everything recorded, review, edit, delete.
-type Detail = { job: Job; sections: { id: string; title: string; status: string; not_applicable: boolean; notes: string | null; position: number }[]; photos: { id: string; job_section_id: string | null; issue_id: string | null; storage_path: string; caption: string | null }[];
+type Detail = { job: Job; sections: { id: string; title: string; status: string; not_applicable: boolean; notes: string | null; position: number; source_section_id: string | null }[]; photos: { id: string; job_section_id: string | null; issue_id: string | null; storage_path: string; caption: string | null }[];
   issues: { id: string; category: string; urgency: string; notes: string | null; section_label: string | null }[]; counts: { id: string; name: string; count: number; par: number }[]; runs: { id: string; amount: number; store: string | null; note: string | null; status: string; item_photo_path: string; receipt_photo_path: string }[] };
 function CleanDetail({ client, id, go, navigate }: { client: SupabaseClient; id: string; go: (p?: string) => void; navigate: Nav }) {
   const [d, setD] = useState<Detail | null>(null);
@@ -240,7 +240,7 @@ function CleanDetail({ client, id, go, navigate }: { client: SupabaseClient; id:
     setError("");
     const [j, s, p, i, c, r] = await Promise.all([
       client.from("jobs").select(JOB_FIELDS).eq("id", id).maybeSingle(),
-      client.from("job_sections").select("id,title,status,not_applicable,notes,position").eq("job_id", id).order("position"),
+      client.from("job_sections").select("id,title,status,not_applicable,notes,position,source_section_id").eq("job_id", id).order("position"),
       client.from("photos").select("id,job_section_id,issue_id,storage_path,caption").eq("job_id", id).order("uploaded_at"),
       client.from("issues").select("id,category,urgency,notes,section_label").eq("job_id", id).order("created_at"),
       client.from("supply_counts").select("id,name,count,par").eq("job_id", id).order("name"),
@@ -314,6 +314,7 @@ function CleanDetail({ client, id, go, navigate }: { client: SupabaseClient; id:
         {d.sections.length ? d.sections.map((s) => (
           <div className="tot-room-result" key={s.id}>
             <p><strong>{s.title}</strong> · {s.status === "completed" ? (s.not_applicable ? "Not needed" : "Done") : "Not done"}{s.notes ? ` · ${s.notes}` : ""}</p>
+            {!s.source_section_id && <button type="button" className="text-button" disabled={busy} onClick={() => void act(() => client.rpc("tot_room_make_permanent", { p_section: s.id }))}>Added during this clean. Keep this room for future cleans</button>}
             <div className="tot-thumbs">{d.photos.filter((p) => p.job_section_id === s.id && !p.issue_id).map((p) => <Photo key={p.id} client={client} bucket="job-photos" path={p.storage_path} alt={p.caption ?? s.title} />)}</div>
           </div>
         )) : <p className="section-description">The rooms are copied from the home when the clean starts.</p>}

@@ -33,3 +33,6 @@
 .tot-photo-actions .text-button { min-height: 36px; font-size: 14px; padding: 0 4px; }
 .tot-danger { color: var(--color-alert, #C8373A) !important; }
 .tot-analyzer-link { width: 100%; margin: 16px 0 4px; }
+.tot-add-room { border: 2px dashed var(--color-cobalt, #2F6BFF) !important; color: var(--color-cobalt-dark, #1F4FD6); background: #fff !important; }
+.tot-add-room-form { margin-top: 16px; padding: 16px; border-radius: 18px; border: 1px solid var(--color-silver, #E8EDF5); background: var(--color-frost, #F6F8FB); }
+.tot-assess { display: block; padding: 12px 14px; border-radius: 14px; background: var(--color-frost, #F6F8FB); color: inherit; text-decoration: none; }

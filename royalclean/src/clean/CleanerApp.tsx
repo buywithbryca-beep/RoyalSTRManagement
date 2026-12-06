@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  ArrowLeftIcon, ArrowRightIcon, CameraIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HouseIcon, MapPinIcon, ScanIcon, SquaresFourIcon,
+  ArrowLeftIcon, ArrowRightIcon, CameraIcon, PlusIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HouseIcon, MapPinIcon, ScanIcon, SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { getExplicitOpsClient } from "../manager/opsAuth";
 import { whoami } from "../auth/session";
@@ -269,7 +269,7 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
   }
   if (page && page !== "") {
     const body =
-      page === "rooms" ? <Rooms rooms={rooms} open={(id) => go(`rooms/${id}`)} /> :
+      page === "rooms" ? <Rooms rooms={rooms} open={(id) => go(`rooms/${id}`)} editable={editable} onAdd={async (title, items) => { let id = ""; const ok = await run(async () => { const { data, error } = await client.rpc("tot_add_room", { p_job: jobId, p_title: title, p_items: items }); if (error) throw new Error(error.message); id = data as string; }, "Room added."); if (ok && id) go(`rooms/${id}`); }} /> :
       page === "inventory" ? <Inventory api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
       page === "issues" ? <Issues api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
       page === "purchases" ? <Purchases api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
@@ -317,8 +317,11 @@ function Submitted({ snap, tz }: { snap: NativeSnapshot; tz?: string }) {
   );
 }
 
-function Rooms({ rooms, open }: { rooms: NativeSection[]; open: (id: string) => void }) {
+function Rooms({ rooms, open, editable, onAdd }: { rooms: NativeSection[]; open: (id: string) => void; editable: boolean; onAdd: (title: string, items: string[]) => void }) {
   const done = rooms.filter((r) => r.status === "completed").length;
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState("");
+  const [items, setItems] = useState("");
   return (
     <section className="section-preview room-workflow">
       <div className="section-preview-heading"><span className="tile-icon"><SquaresFourIcon size={32} weight="duotone" /></span><div><h2>Your rooms</h2></div></div>
@@ -331,7 +334,18 @@ function Rooms({ rooms, open }: { rooms: NativeSection[]; open: (id: string) => 
             {r.status === "completed" && <CheckCircleIcon size={19} weight="fill" />}
           </button>
         ))}
+        {editable && !adding && <button type="button" className="room-tile tot-add-room" onClick={() => setAdding(true)}><PlusIcon size={27} weight="bold" /><strong>Add room</strong><span>Not on the list</span></button>}
       </div>
+      {adding && (
+        <div className="tot-add-room-form">
+          <fieldset className="flow-form">
+            <label>Room name<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Basement storage" autoFocus /></label>
+            <label>Checklist (optional, one per line)<textarea rows={3} value={items} onChange={(e) => setItems(e.target.value)} placeholder={"Vacuum the floor\nWipe the shelves"} /></label>
+          </fieldset>
+          <div className="tot-actions"><button type="button" className="primary-button" disabled={!title.trim()} onClick={() => { onAdd(title.trim(), items.split("\n").map((x) => x.trim()).filter(Boolean)); setAdding(false); setTitle(""); setItems(""); }}>Add room</button><button type="button" className="text-button" onClick={() => setAdding(false)}>Cancel</button></div>
+          <p className="section-description">The room is added to this clean. Manager can keep it for future cleans.</p>
+        </div>
+      )}
     </section>
   );
 }
@@ -416,6 +430,7 @@ function Room({ client, api, snap, section, editable, busy, run, onDone, onAnaly
         <div className="tot-thumbs">{photos.filter((p) => !p.job_item_id).map((p) => <CleanPhoto key={p.id} client={client} api={api} photo={p} can={editable && !busy} run={run} />)}</div>
         <PhotoButton label="Add a photo" disabled={!can} onFile={(f) => void run(() => sendPhoto(api, f, { sectionId: section.id, itemId: null, issueId: null, type: "completed", caption: section.title }), "Photo saved.")} />
       </div>
+      <RoomAssessments client={client} sectionId={section.id} jobId={section.job_id} />
       <button type="button" className="secondary-button tot-photo-button" onClick={onAnalyzer}><ScanIcon size={20} weight="duotone" />Something looks wrong? KDABRA Analyzer</button>
       {!done && editable && (
         <>
@@ -548,5 +563,18 @@ function Finish({ api, snap, editable, busy, run, openRoom }: PageProps & { open
         <button type="button" className="secondary-button" disabled={busy || !consent || reason.trim().length < 10 || pending > 0} onClick={() => finish("incomplete")}>Submit as not finished</button>
       </details>
     </section>
+  );
+}
+
+// KDABRA assessments saved into this room (Dec 6, 2026).
+function RoomAssessments({ client, sectionId, jobId }: { client: SupabaseClient; sectionId: string; jobId: string }) {
+  const [list, setList] = useState<{ id: string; data: { condition?: string; urgency?: string } }[]>([]);
+  useEffect(() => { void client.from("rs_observations").select("id,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_section_id", sectionId).order("created_at").then(({ data }) => setList((data ?? []) as typeof list)); }, [client, sectionId]);
+  if (!list.length) return null;
+  return (
+    <div className="tot-photo-item">
+      <span>KDABRA assessments in this room</span>
+      <div className="tot-list">{list.map((a) => <a key={a.id} className="tot-assess" href={`/clean/analyzer/${a.id}?job=${jobId}&room=${sectionId}`}><strong>{a.data.condition ?? "Assessment"}</strong>{a.data.urgency ? ` · ${a.data.urgency} urgency` : ""}</a>)}</div>
+    </div>
   );
 }

@@ -24,7 +24,7 @@ export type Diagnosis = {
   video_notes: string | null
   engines: { diagnosis: string; media: string | null }
   followups?: { q: string; a: string; at: string }[]
-  tot?: { property_id?: string; property_name?: string; job_id?: string | null; job_section_id?: string | null; room?: string | null; note?: string | null }
+  tot?: { property_id?: string; property_name?: string; job_id?: string | null; job_section_id?: string | null; room?: string | null; note?: string | null; saved_to_room?: boolean }
 }
 export type Assessment = Observation & { data: Diagnosis }
 export type Media = { id: string; kind: 'photo' | 'video'; url: string; name: string }
@@ -84,6 +84,12 @@ export async function deleteAssessment(id: string) {
   if (error) throw new Error(error.message)
   const paths = ((data as { paths?: string[] } | null)?.paths ?? []).filter(Boolean)
   if (paths.length) await supabase.storage.from(BUCKET).remove(paths)
+}
+
+/** Saves the assessment into a room of a clean (TenOuttaTen). */
+export async function saveToRoom(id: string, jobId: string, sectionId: string) {
+  const { error } = await supabase.rpc('tot_assessment_room', { p_id: id, p_job: jobId, p_section: sectionId })
+  if (error) throw new Error(error.message)
 }
 
 /** The note on a TenOuttaTen assessment (the assessment itself stays as KDABRA wrote it). */

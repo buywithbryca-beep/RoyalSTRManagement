@@ -5,7 +5,7 @@ import {
   CheckCircle, WarningCircle, ShieldWarning, PaperPlaneRight, Play, FilePdf, Trash, NotePencil,
 } from '@phosphor-icons/react'
 import { supabase, useMediaUrl, rangeText } from './support'
-import { deleteAssessment, diagnose, followUp, saveNote, upload, useAssessment, useRecords, type Assessment, type CleanContext, type Diagnosis, type Media } from './api'
+import { deleteAssessment, diagnose, followUp, saveNote, saveToRoom, upload, useAssessment, useRecords, type Assessment, type CleanContext, type Diagnosis, type Media } from './api'
 import './os.css'
 import './walk.css'
 import { saveAssessmentPdf } from './pdf'
@@ -222,6 +222,7 @@ function Result({ id, navigate }: { id: string; navigate: Nav }) {
         <button className={tab === 'report' ? 'on' : ''} onClick={() => setTab('report')}>Full report</button>
       </div>
       {tab === 'outcome' ? <Outcome a={a} /> : <Report a={a} media={media} />}
+      <SaveToRoom a={a} navigate={navigate} onSaved={reload} />
       <Actions a={a} onChanged={reload} navigate={navigate} />
       <FollowUp a={a} onAnswer={(q, ans) => setA({ ...a, data: { ...d, followups: [...(d.followups ?? []), { q, a: ans, at: new Date().toISOString() }] } })} />
       {backTo && <Link to={backTo} navigate={navigate} className="kz-back press">Back to the clean</Link>}
@@ -412,6 +413,45 @@ function FollowUp({ a, onAnswer }: { a: Assessment; onAnswer: (q: string, ans: s
       </div>
       {busy && <p className="mut" style={{ fontSize: 13 }}>KDABRA is thinking</p>}
       {err && <p style={{ color: 'var(--os-bad)', fontSize: 13 }}><WarningCircle size={14} /> {err}</p>}
+    </section>
+  )
+}
+
+/** Save the assessment into a room of the clean it came from, then go back to that room (Dec 6, 2026). */
+function SaveToRoom({ a, navigate, onSaved }: { a: Assessment; navigate: Nav; onSaved: () => void }) {
+  const { clean } = useClean()
+  const t = a.data.tot
+  const job = clean?.jobId ?? t?.job_id ?? null
+  const [rooms, setRooms] = useState<{ id: string; title: string }[]>([])
+  const [room, setRoom] = useState<string>(clean?.sectionId ?? t?.job_section_id ?? '')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  useEffect(() => { setRoom(clean?.sectionId ?? t?.job_section_id ?? '') }, [clean?.sectionId, t?.job_section_id])
+  useEffect(() => {
+    if (!job) return
+    void supabase.from('job_sections').select('id, title').eq('job_id', job).order('position').then(({ data }) => setRooms((data ?? []) as { id: string; title: string }[]))
+  }, [job])
+  if (!job) return null
+  const name = rooms.find((r) => r.id === room)?.title ?? 'the room'
+  const saved = !!t?.saved_to_room && t?.job_section_id === room
+  async function save() {
+    setBusy(true); setErr('')
+    try { await saveToRoom(a.id, job!, room); onSaved(); navigate(`/clean/worker/${job}/rooms/${room}`) }
+    catch (e) { setErr((e as Error).message); setBusy(false) }
+  }
+  return (
+    <section className="kz-actions" style={{ marginTop: 18 }}>
+      {!clean?.sectionId && rooms.length > 0 && <>
+        <p className="w-label">Room</p>
+        <select className="w-input" value={room} onChange={(e) => setRoom(e.target.value)}>
+          <option value="">Pick a room</option>
+          {rooms.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+        </select>
+      </>}
+      {saved
+        ? <button className="w-primary press" style={{ marginTop: 10 }} onClick={() => navigate(`/clean/worker/${job}/rooms/${room}`)}>Saved to {name}. Back to {name}</button>
+        : <button className="w-primary press" style={{ marginTop: 10 }} disabled={busy || !room} onClick={() => void save()}>{busy ? 'Saving' : `Save to ${name}`}</button>}
+      {err && <p style={{ color: 'var(--os-bad)', fontSize: 13 }}>{err}</p>}
     </section>
   )
 }
