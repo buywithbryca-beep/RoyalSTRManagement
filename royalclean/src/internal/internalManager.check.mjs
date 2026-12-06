@@ -13,6 +13,8 @@ await require('esbuild').build({ entryPoints: [join(root, 'src/internal/internal
 const adapter = await import(pathToFileURL(join(temp, 'internal/internalManagerAdapter.mjs')));
 const mapping = await import(pathToFileURL(join(temp, 'manager/opsMapping.mjs')));
 const { OPS_READ_SCHEMA } = await import(pathToFileURL(join(temp, 'manager/opsReadTypes.mjs')));
+await require('esbuild').build({ entryPoints: [join(root, 'supabase/functions/tenouttaten-internal/manager.ts')], outfile: join(temp, 'manager-actions.mjs'), bundle: true, platform: 'node', format: 'esm', logLevel: 'silent' });
+const { createManagerActions } = await import(pathToFileURL(join(temp, 'manager-actions.mjs')));
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const T = '2026-12-06T07:00:00.000Z', END = '2026-12-06T08:00:00.000Z';
 const session = { id: id(9), job_id: id(3), cleaner_id: id(1), property_id: id(2), token: 'capability-not-a-jwt'.repeat(3) };
@@ -87,4 +89,141 @@ test('portal mounts native manager components, keeps all six apps and guards; no
   const portal = await readFile(join(root, 'src/internal/InternalTestingPortal.tsx'), 'utf8'), gateway = await readFile(join(root, 'src/manager/opsGateway.ts'), 'utf8'), detail = await readFile(join(root, 'src/manager/ManagerCleanDetail.tsx'), 'utf8');
   assert.match(portal, /<ManagerWorkspace/); assert.match(portal, /<ManagerCleanDetail/); assert.doesNotMatch(portal, /InternalTestReport|savedSessions|history\.(pushState|replaceState)/); assert.match(portal, /CleaningApplications/); assert.match(portal, /workflowGuard, analyzerGuard, managerGuard, detailGuard/); assert.match(portal, /await requestFreshLocation\(\)/); assert.match(portal, /captured_at: new Date\(fresh.value.capturedAt\).toISOString\(\)/);
   assert.match(gateway, /admin_manager_snapshot/); assert.match(gateway, /decorateInternalManagerSnapshot\(snapshot, internal\)/); assert.match(gateway, /tenouttaten_manager_review/); assert.match(detail, /KDABRA Analyzer findings and receipts/); assert.doesNotMatch(await readFile(join(root, 'src/internal/internalManagerAdapter.ts'), 'utf8'), /localStorage|indexedDB|setSession|createClient/);
+});
+
+// Exercise the deployed projection itself, not a frontend fallback or swallowed 409.
+function managerHarness({ links = [], profile = false, historical = false, failGuardAt = 0, linkError = null } = {}) {
+  const tables = fixture().rows, queries = [], lookups = [], calls = [], signs = [];
+  let guards = 0;
+  tables.profiles = profile ? [{ ...tables.profiles[0], email: 'service@fixture.invalid', full_name: 'Actual test fixture' }] : [];
+  tables.properties[0].default_template_id = id(4);
+  tables.templates = [row('templates', { id: id(4), property_id: id(2), kind: 'cleaning', name: 'Seton' }), row('templates', { id: id(5), property_id: null, kind: 'cleaning', name: 'Every clean: before you leave' })].map(value => ({ ...value, archived_at: null }));
+  tables.template_sections = [row('template_sections', { id: id(6), template_id: id(4) }), row('template_sections', { id: id(7), template_id: id(5) })];
+  tables.tenouttaten_internal_links = links;
+  tables.tenouttaten_internal_sessions = historical ? [{ id: id(9), link_id: id(8), job_id: id(3), expires_at: '2020-01-01T00:00:00Z', checked_in_at: null, checked_out_at: null, review_notes: [], created_at: T }] : [];
+  function query(table, columns) {
+    const filters = []; let start = 0, end = Infinity;
+    queries.push({ table, columns, filters });
+    const result = () => {
+      const rows = (tables[table] ?? []).filter(value => filters.every(([op, key, expected]) => op === 'in' ? expected.includes(value[key]) : op === 'not' ? value[key] !== expected : value[key] === expected)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      return { data: structuredClone(rows.slice(start, end + 1)), count: rows.length, error: table === 'tenouttaten_internal_links' ? linkError : null };
+    };
+    const q = {
+      eq(key, value) { filters.push(['eq', key, value]); return q; },
+      is(key, value) { filters.push(['is', key, value]); return q; },
+      not(key, operator, value) { assert.equal(operator, 'is'); filters.push(['not', key, value]); return q; },
+      in(key, values) { filters.push(['in', key, values]); return q; },
+      or() { assert.equal(table, 'reference_photos'); assert.equal(tables[table].length, 0); return q; },
+      order() { return q; }, range(first, last) { start = first; end = last; return q; },
+      limit(count) { end = count - 1; return q; }, abortSignal() { return q; },
+      async maybeSingle() { const r = result(); return { ...r, data: r.data[0] ?? null }; },
+      then(resolve, reject) { return Promise.resolve(result()).then(resolve, reject); },
+    };
+    return q;
+  }
+  const actions = createManagerActions({
+    svc: { from: table => ({ select: columns => query(table, columns) }), storage: { from: bucket => ({
+      async info(path) { const upload = tables.tenouttaten_internal_uploads?.find(value => value.bucket === bucket && value.path === path); return { data: upload ? { name: path, bucketId: bucket, size: upload.size_bytes, contentType: upload.content_type } : null, error: null }; },
+      async createSignedUrl(path, ttl) { signs.push({ bucket, path, ttl }); return { data: { signedUrl: 'https://fixture.invalid/private-media' }, error: null }; },
+    }) } },
+    async one(table, columns, filters) { lookups.push({ table, filters }); return (tables[table] ?? []).find(value => Object.entries(filters).every(([key, expected]) => value[key] === expected)) ?? null; },
+    async call(name, args) { calls.push({ name, args }); assert.equal(name, 'tenouttaten_internal_property_ok'); return true; },
+    demand(ok, message, code, status) { if (!ok) throw Object.assign(new Error(message), { code, status }); },
+    id: value => typeof value === 'string' && /^00000000-0000-4000-8000-\d{12}$/.test(value),
+    dbError(error) { throw Object.assign(new Error('Database failure'), error); },
+    currentHash() { throw Error('No current capability in the legacy admin path'); },
+    async download() { throw Error('No reference download in this fixture'); },
+    fields: { cleaner_analyzer_requests: 'id', cleaner_analyzer_media: 'capture_id', rs_observations: 'id', rs_captures: 'id' },
+    propertyId: id(2), homeId: id(12), templateId: id(4), cleanerEmail: 'service@fixture.invalid', cleanerName: 'Actual test fixture',
+  });
+  async function guard() { guards++; if (guards === failGuardAt) throw Object.assign(new Error('Fresh authorization failed'), { code: 'SIGN_IN', status: 401 }); }
+  return { actions, guard, queries, lookups, calls, signs, tables, get guards() { return guards; } };
+}
+const legacyLink = patch => ({ id: id(8), property_id: id(2), cleaner_id: null, active: false, expires_at: '2020-01-01T00:00:00Z', launch_kind: 'seton_invite', ...patch });
+function assertEmptyProjection(result) {
+  assert.equal(result.error, null);
+  assert.deepEqual(Object.keys(result.data.rows).sort(), Object.keys(OPS_READ_SCHEMA).sort());
+  for (const values of Object.values(result.data)) {
+    if (Array.isArray(values)) assert.deepEqual(values, []);
+    else for (const rows of Object.values(values)) assert.deepEqual(rows, []);
+  }
+}
+test('legacy inactive unbound tombstone with deleted service profile returns the authenticated empty projection', async () => {
+  const h = managerHarness({ links: [legacyLink()] });
+  assertEmptyProjection(await h.actions.snapshot(null, h.guard));
+  assert.equal(h.lookups.length, 0); assert.equal(h.calls.length, 0); assert.equal(h.guards, 3);
+});
+test('legacy active unbound invitation does not demand a service account or unrelated bound links', async () => {
+  const h = managerHarness({ links: [legacyLink({ active: true }), legacyLink({ id: id(18), property_id: id(22), cleaner_id: id(1) }), legacyLink({ id: id(19), cleaner_id: id(1), launch_kind: 'another_kind' })] });
+  assertEmptyProjection(await h.actions.snapshot(null, h.guard));
+  assert.equal(h.lookups.length, 0); assert.equal(h.calls.length, 0);
+});
+test('legacy inactive bound expired invitation retains its positively mapped historical report', async () => {
+  const h = managerHarness({ links: [legacyLink({ cleaner_id: id(1) })], profile: true, historical: true });
+  const result = await h.actions.snapshot(null, h.guard);
+  assert.equal(result.error, null); assert.deepEqual(result.data.rows.jobs.map(value => value.id), [id(3)]);
+  assert.deepEqual(result.data.internal_sessions.map(value => value.job_id), [id(3)]);
+  assert.equal(h.calls.filter(value => value.name === 'tenouttaten_internal_property_ok').length, 2);
+  assert.ok(h.queries.filter(value => value.table === 'tenouttaten_internal_links').every(value => !value.filters.some(([, key]) => key === 'active' || key === 'expires_at')));
+});
+test('a bound legacy link still demands the designated service profile rather than silently returning empty', async () => {
+  const h = managerHarness({ links: [legacyLink({ cleaner_id: id(1) })], historical: true });
+  await assert.rejects(() => h.actions.snapshot(null, h.guard), { code: 'NOT_PROVISIONED', status: 409 });
+  assert.equal(h.lookups.filter(value => value.table === 'profiles').length, 1);
+});
+test('legacy historical reports still require the exact native job to session provenance', async () => {
+  const h = managerHarness({ links: [legacyLink({ cleaner_id: id(1) })], profile: true, historical: true });
+  h.tables.jobs[0].external_id = id(999);
+  assertEmptyProjection(await h.actions.snapshot(null, h.guard));
+});
+test('legacy empty projection fails closed when fresh authorization or the binding lookup fails', async () => {
+  const revoked = managerHarness({ links: [legacyLink()], failGuardAt: 2 });
+  await assert.rejects(() => revoked.actions.snapshot(null, revoked.guard), { code: 'SIGN_IN', status: 401 });
+  const broken = managerHarness({ linkError: { code: 'DB_FAILURE' } });
+  await assert.rejects(() => broken.actions.snapshot(null, broken.guard), { code: 'DB_FAILURE' });
+});
+test('retired null-cleaner link preserves saved checkout-without-checkin jobs and exact internalJobIds', async () => {
+  const h = managerHarness({ links: [legacyLink()], profile: true, historical: true });
+  const result = await h.actions.snapshot(null, h.guard);
+  assert.deepEqual(result.data.rows.jobs.map(value => value.id), [id(3)]);
+  assert.equal(result.data.rows.jobs[0].checked_in_at, null); assert.equal(result.data.rows.jobs[0].checked_out_at, END);
+  assert.throws(() => mapping.createOpsGraph(result.data.rows), /timestamp relationship/);
+  const decoded = adapter.decodeInternalManagerData(result.data);
+  assert.deepEqual([...decoded.internalJobIds], [id(3)]);
+  assert.doesNotThrow(() => mapping.createOpsGraph(adapter.mergeInternalManagerRows(fixture().rows, decoded), decoded.internalJobIds));
+  assert.equal(h.tables.tenouttaten_internal_links[0].active, false); assert.equal(h.tables.tenouttaten_internal_links[0].cleaner_id, null);
+});
+test('bound invitation with no saved job returns empty before requiring the service profile', async () => {
+  const h = managerHarness({ links: [legacyLink({ cleaner_id: id(1) })] });
+  assertEmptyProjection(await h.actions.snapshot(null, h.guard));
+  assert.equal(h.lookups.length, 0); assert.equal(h.calls.length, 0);
+});
+for (const [name, change] of [
+  ['job external ID', h => { h.tables.jobs[0].external_id = id(999); }],
+  ['job property', h => { h.tables.jobs[0].property_id = id(999); }],
+  ['job source', h => { h.tables.jobs[0].external_source = 'hospitable'; }],
+  ['job service cleaner', h => { h.tables.jobs[0].cleaner_id = id(999); }],
+  ['link launch kind', h => { h.tables.tenouttaten_internal_links[0].launch_kind = 'another_kind'; }],
+  ['link property', h => { h.tables.tenouttaten_internal_links[0].property_id = id(999); }],
+  ['link cleaner conflict', h => { h.tables.tenouttaten_internal_links[0].cleaner_id = id(999); }],
+  ['session link', h => { h.tables.tenouttaten_internal_sessions[0].link_id = id(999); }],
+]) test(`retired-link history rejects mismatched ${name}, not a blanket seed exemption`, async () => {
+  const h = managerHarness({ links: [legacyLink()], profile: true, historical: true }); change(h);
+  assertEmptyProjection(await h.actions.snapshot(null, h.guard));
+});
+test('retired null-cleaner link permits only its positively mapped reserved historical media', async () => {
+  const h = managerHarness({ links: [legacyLink()], profile: true, historical: true }), path = `${id(3)}/${id(30)}.jpg`;
+  h.tables.tenouttaten_internal_uploads = [{ id: id(31), session_id: id(9), bucket: 'job-photos', path, size_bytes: 4, content_type: 'image/jpeg', request_id: null }];
+  const result = await h.actions.download({ bucket: 'job-photos', path }, null, h.guard);
+  assert.equal(result.data.signedUrl, 'https://fixture.invalid/private-media'); assert.equal(h.signs.length, 1);
+  h.tables.tenouttaten_internal_uploads[0].session_id = id(999);
+  await assert.rejects(() => h.actions.download({ bucket: 'job-photos', path }, null, h.guard), { code: 'NOT_ALLOWED', status: 403 });
+  assert.equal(h.signs.length, 1);
+});
+test('retired null-cleaner history does not restore review or write capability for an unexpired saved session', async () => {
+  const h = managerHarness({ links: [legacyLink({ expires_at: '2099-01-01T00:00:00Z' })], profile: true, historical: true });
+  h.tables.tenouttaten_internal_sessions[0].expires_at = '2099-01-01T00:00:00Z';
+  await assert.rejects(() => h.actions.review({ job_id: id(3), expected_updated_at: END, decision: 'approve' }, null, h.guard), { code: 'SIGN_IN', status: 401 });
+  assert.ok(h.calls.every(value => value.name === 'tenouttaten_internal_property_ok'));
+  assert.ok(!h.lookups.some(value => value.table === 'tenouttaten_internal_sessions'));
 });

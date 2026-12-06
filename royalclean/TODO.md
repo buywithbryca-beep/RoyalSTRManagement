@@ -1,3 +1,10 @@
+> **11:46 UTC live readback:** `manage-user` v19 and `tenouttaten-internal` v7 are ACTIVE. New/reset account credentials have no activation or forced-change step. The existing owner-created cleaner flag is cleared without changing its password. v7 restores exactly mapped legacy saved jobs/media behind retired NULL-cleaner links, keeping the link inactive and unable to authorize new work. Real native rows now pass graph and mapping with the three exact retained session jobs: 3 cleaning properties, 12 jobs, 4 profiles. Focused account tests 75/75, history 29/29 and production build passed. Endpoint OPTIONS200/204 accept www.tenouttaten.ca. Current source/backend receipt: `qa/shared-accounts/immediate-access-live.json`. Actual owner-device six-app/GPS/QC acceptance remains unclaimed.
+
+## Urgent live corrections — December 6, 11:40 UTC
+
+* [x] Owner order: no login activation for any account they create while testing. Accounts must be active and email confirmed on creation, with no forced first password change. Remove the existing owner-created cleaner password-change block without changing passwords, sending mail or enabling deliberately disabled identities.
+* [x] Repair normal manager snapshot dependence on retired unbound internal links; retain inactive bound historical reports and normal business records. Diagnose the reported empty dashboard using actual shared data, not reseeding. Current readback: 8 master homes, 3 active cleaning configurations, 12 jobs, 2 cleaner profiles; owner account is active admin. The retired service profile still exists at 11:39; do not claim it was deleted.
+
 # RoyalClean implementation roadmap
 
 ## Final checked normal-administrator source — December 6, 2026

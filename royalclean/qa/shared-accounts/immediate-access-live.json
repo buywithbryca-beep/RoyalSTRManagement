@@ -1,0 +1,50 @@
+{
+  "observed_at": "2026-12-06T11:46:37Z",
+  "manage_user": {
+    "version": 19,
+    "status": "ACTIVE",
+    "verify_jwt": true,
+    "source_sha256": "203ef6192a8111b595ae2e4f680a9ed082a6dc8874d8656ba34136bd03ae9824"
+  },
+  "internal_metadata": {
+    "version": 7,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "import_map": true,
+    "ezbr_sha256": "5c6ce8191e218c0f5301c021a1c19c39b04849d519633e88e3161615541e39bf"
+  },
+  "internal_deployed_source_hashes": {
+    "tenouttaten-internal/index.ts": "c6c38cb836b60f419d6063e84ba807fdb88977c2286a094d1471c42c995f2a50",
+    "_shared/sms.ts": "55590e185d2576c488593c814303b0f062bc8dc4a039e59eef0d43bebfc3bf85",
+    "tenouttaten-internal/manager.ts": "63923e9c0a97496ab76b11835f7d44db9b8d5315b2ce4cc62b5c998a7e2da250",
+    "tenouttaten-internal/reset.ts": "ee16507e9635dddc93c9bc31749139a7ff1e638350ed4753c9bb6d6095c36f28",
+    "tenouttaten-internal/adminLaunch.ts": "7763ad8ff99d1adb6890e6e9940ea154f865167ad463bacdf1db896754f5871b",
+    "tenouttaten-internal/delegatedManager.ts": "90ff68b191e27eb5ae38e93b20e33d4ddc11f2fba959f73b16fa5514e2e8aecd",
+    "tenouttaten-internal/deno.json": "61e1444630cd24df1c089856eceb53ccfc7994d5cbc7df3953ea7cd06a192443"
+  },
+  "account_change": {
+    "existing_owner_created_cleaner_forced_change_cleared": true,
+    "password_changed": false,
+    "email_sent": false,
+    "other_account_fields_changed": false
+  },
+  "real_database_diagnostic": {
+    "tables_decoded": 17,
+    "master_homes": 8,
+    "cleaning_properties": 3,
+    "jobs": 12,
+    "profiles": 4,
+    "saved_session_jobs": 3,
+    "before": "job timestamp relationship failure",
+    "after_exact_session_mapping": "graph and mapper valid",
+    "storage_signer": "local diagnostic stand-in only; no private URL or media acceptance claim",
+    "owner_browser_acceptance": false
+  },
+  "deleted_or_created_business_records": false,
+  "focused_checks": {
+    "immediate_account_and_shared_management": "75/75",
+    "retired_history": "29/29",
+    "build": "pass"
+  },
+  "deployment_note": "Initial metadata bundling rejected omitted Deno import config before deployment. Retry used existing pinned deno.json as explicit import_map_path; v7 source readback matches and OPTIONS204."
+}

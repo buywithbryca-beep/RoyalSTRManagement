@@ -356,10 +356,10 @@ test('native UI does not redirect management to legacy, export secrets or invent
   assert.match(helper, /tenouttaten_management_delete_preview/);
   assert.match(helper, /tenouttaten_management_delete/);
 });
-test('portable manage-user source matches the verified shared v18 account service and preserves native auth, bans and audit', async () => {
+test('portable manage-user source matches the verified shared v19 account service and preserves native auth, bans and audit', async () => {
   const portable = await readFile(join(project, 'supabase/functions/manage-user/index.ts'), 'utf8');
   const deployed = JSON.parse(await readFile(join(project, 'qa/shared-accounts/deployed-contract.json'), 'utf8'));
-  assert.equal(deployed.manage_user.version, 18);
+  assert.equal(deployed.manage_user.version, 19);
   assert.equal(deployed.manage_user.verify_jwt, true);
   assert.equal(createHash('sha256').update(portable).digest('hex'), deployed.source_sha256);
   assert.match(portable, /'https:\/\/royalstr-ops.netlify.app', 'http:\/\/localhost:5173', 'http:\/\/localhost:4173'/);

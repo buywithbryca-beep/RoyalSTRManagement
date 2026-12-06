@@ -1,6 +1,8 @@
 // manage-user: admin only. Adds people, edits their details and role, resets passwords, activates or deactivates
 // accounts, makes and revokes personal login links, emails a sign in invite, and removes a person after a preview.
 // Only the invite sends an email (through password-reset); otherwise the admin shares the password or link.
+// Owner testing policy (2026-12-06): created/reset credentials work immediately.
+// No activation, confirmation email or mandatory first password change. Restore onboarding only on owner instruction.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const ALLOWED_ORIGINS = ['https://royalstr-ops.netlify.app', 'http://localhost:5173', 'http://localhost:4173', 'https://www.tenouttaten.ca', 'https://tenouttaten.ca', 'https://royalstr.ca', 'https://www.royalstr.ca', 'https://royalstr.netlify.app']
@@ -90,7 +92,7 @@ Deno.serve(async (req) => {
 
     const { error: profileError } = await admin
       .from('profiles')
-      .update({ role, full_name: fullName, phone, pay_type: payType, hourly_rate: hourlyRate, minimum_hours: minimumHours, must_change_password: true })
+      .update({ role, full_name: fullName, phone, pay_type: payType, hourly_rate: hourlyRate, minimum_hours: minimumHours, active: true, must_change_password: false })
       .eq('id', created.user.id)
     if (profileError) return reply({ error: 'Account created but profile details failed to save. Please edit the person.' }, 500)
 
@@ -110,7 +112,7 @@ Deno.serve(async (req) => {
     const password = tempPassword()
     const { error } = await admin.auth.admin.updateUserById(id, { password })
     if (error) return reply({ error: 'Could not reset the password.' }, 400)
-    await admin.from('profiles').update({ must_change_password: true }).eq('id', id)
+    await admin.from('profiles').update({ must_change_password: false }).eq('id', id)
     await audit('password_reset', id, {})
     return reply({ temp_password: password })
   }

@@ -516,7 +516,7 @@ export async function createNativeCleaner(client: SupabaseClient, input: NativeC
   await context.beforeWrite();
   if (context.signal.aborted) throw new OpsReadError('OPS authentication changed before temporary credentials could be released.', 'auth');
   reveal({ id: response.id, name: fullName, email, temp_password: response.temp_password });
-  return `Cleaner “${fullName}” added. No invitation email or personal link was sent. Temporary credentials are available only in this form for optional manual sharing.`;
+  return `Cleaner “${fullName}” added and ready to sign in immediately. No activation or forced password change is required. No invitation email or personal link was sent. Credentials are available only in this form for manual sharing.`;
 }
 export async function setNativeCleanerActive(client: SupabaseClient, input: NativeCleanerActive, context: NativeManagementContext): Promise<string> {
   uuid(input.cleanerId);

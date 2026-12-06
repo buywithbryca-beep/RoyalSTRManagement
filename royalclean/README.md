@@ -1,3 +1,5 @@
+> **Current testing account policy (December 6):** Shared `manage-user` v19 creates email-confirmed, active accounts immediately with no forced password change or invitation requirement. Admin-issued password resets also have no mandatory first change. This is the owner's explicit temporary testing policy; restore onboarding only when instructed. Existing authentication and record permissions remain; outgoing cleaner link destinations are unchanged. No additional environment variables or hosting dependencies were introduced.
+
 # TenOuttaTen Clean
 
 ## Current normal production workflow — December 6, 2026

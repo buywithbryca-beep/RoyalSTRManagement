@@ -16,6 +16,7 @@ execFileSync(process.execPath, [join(project, 'node_modules/typescript/bin/tsc')
   '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'Bundler',
   '--lib', 'ES2022,DOM', '--strict', '--verbatimModuleSyntax', '--outDir', temporary,
   join(project, 'src/manager/practiceAdapter.ts'), join(project, 'src/manager/opsGateway.ts'),
+  join(project, 'src/vite-env.d.ts'),
 ], { cwd: project, stdio: 'pipe' });
 async function rewrite(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -134,7 +135,7 @@ test('strict manager sources import without browser globals or live calls', asyn
   const api = createOpsManagerGateway();
   assert.equal(api.hasPendingReview(), false);
   for (const [name, input] of [['getSnapshot'], ['assign', {}], ['createManual', {}], ['reschedule', {}], ['cancel', {}], ['review', {}], ['retryReview'], ['getMedia', JOB]]) {
-    error(await api[name](input), 'unsupported', /OPS source.*PROJECT_STANDARDS.*schema.*policies.*key.*test sessions/);
+    error(await api[name](input), 'unsupported', /existing configured, authenticated RoyalSTR OPS client.*active admin.*No separate backend or practice client/);
   }
 });
 test('read-only seed snapshots are fixed Calgary fixtures, detached and do not slide or write', async () => {

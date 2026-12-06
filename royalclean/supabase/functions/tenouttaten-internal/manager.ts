@@ -94,11 +94,31 @@ export function createManagerActions(d: Dependencies) {
     demand(guard, 'Fresh administrator authentication is required.', 'SIGN_IN', 401)
     await guard()
     // Reset removes test properties/links, not the ordinary manager's business data.
-    // A genuine absence of internal links is an empty internal projection, not a
-    // reason to make the authenticated production dashboard unavailable.
-    if (!s && !await one('tenouttaten_internal_links', 'id', { property_id: d.propertyId, launch_kind: 'seton_invite' })) {
-      await guard()
-      return { sessions: [], jobs: [], cleanerId: '', links: [], guard }
+    // Discover exact saved reports before requiring the service account. An unbound
+    // invitation alone is empty, but clearing a retired link's cleaner does not erase
+    // its saved session -> seeded job provenance. Never infer scope from seed alone.
+    if (!s) {
+      const b = budget()
+      const links = await read('tenouttaten_internal_links', LINK_FIELDS, q => q.eq('property_id', d.propertyId).eq('launch_kind', 'seton_invite'), b, MAX_SESSIONS)
+      const sessions = await readIds('tenouttaten_internal_sessions', SESSION_FIELDS, 'link_id', links.map(link => link.id), q => q, b)
+      demand(sessions.length <= MAX_SESSIONS, 'At most 500 internal sessions can be read. No partial snapshot was returned.', 'READ_LIMIT', 413)
+      const candidates = await readIds('jobs', COLUMNS.jobs, 'id', sessions.map(row => row.job_id), q => q.eq('property_id', d.propertyId).eq('external_source', 'seed'), b)
+      const byJob = new Map(candidates.map(job => [job.id, job])), byLink = new Map(links.map(link => [link.id, link]))
+      const mapped = sessions.filter(row => {
+        const job = byJob.get(row.job_id), link = byLink.get(row.link_id)
+        return id(row.id) && id(row.job_id) && job?.external_id === row.id && id(job.cleaner_id)
+          && link && (link.cleaner_id === null || link.cleaner_id === job.cleaner_id)
+      })
+      if (!mapped.length) {
+        await guard()
+        return { sessions: [], jobs: [], cleanerId: '', links: [], guard }
+      }
+      const person = await one('profiles', 'id,email,full_name,role,active,is_test', { email: d.cleanerEmail, full_name: d.cleanerName })
+      demand(person && id(person.id) && person.role === 'cleaner' && person.active && !person.is_test, 'The designated internal cleaner is not configured.', 'NOT_PROVISIONED', 409)
+      demand(await call('tenouttaten_internal_property_ok', { p_property: d.propertyId, p_cleaner: person.id }) === true, 'The verified isolated Seton property is not configured.', 'NOT_PROVISIONED', 409)
+      const authorized = mapped.filter(row => byJob.get(row.job_id)!.cleaner_id === person.id)
+      return { sessions: authorized, jobs: authorized.map(row => byJob.get(row.job_id)!), cleanerId: person.id,
+        links: links.filter(link => link.cleaner_id === null || link.cleaner_id === person.id), guard }
     }
     const person = await one('profiles', 'id,email,full_name,role,active,is_test', { email: d.cleanerEmail, full_name: d.cleanerName })
     demand(person && id(person.id) && person.role === 'cleaner' && person.active && !person.is_test && (!s || s.cleaner_id === person.id), 'The designated internal cleaner is not configured.', 'NOT_PROVISIONED', 409)
@@ -272,9 +292,9 @@ export function createManagerActions(d: Dependencies) {
     const [mappedSession, mappedJob, mappedLink] = await Promise.all([
       one('tenouttaten_internal_sessions', 'id', { id: session.id, link_id: session.link_id, job_id: job.id }),
       one('jobs', 'id', { id: job.id, property_id: d.propertyId, cleaner_id: c.cleanerId, external_source: 'seed', external_id: session.id }),
-      one('tenouttaten_internal_links', 'id', { id: session.link_id, property_id: d.propertyId, cleaner_id: c.cleanerId }),
+      one('tenouttaten_internal_links', 'id,cleaner_id', { id: session.link_id, property_id: d.propertyId, ...(s ? { cleaner_id: c.cleanerId } : { launch_kind: 'seton_invite' }) }),
     ])
-    demand(mappedSession && mappedJob && mappedLink, 'The stored media job mapping changed. Refresh before downloading.', 'NOT_ALLOWED', 403)
+    demand(mappedSession && mappedJob && mappedLink && (mappedLink.cleaner_id === c.cleanerId || !s && mappedLink.cleaner_id === null), 'The stored media job mapping changed. Refresh before downloading.', 'NOT_ALLOWED', 403)
     const signed = await svc.storage.from(body.bucket).createSignedUrl(body.path, 120)
     await c.guard()
     return { data: signed.data ? { signedUrl: signed.data.signedUrl } : null, error: signed.error }
@@ -287,6 +307,8 @@ export function createManagerActions(d: Dependencies) {
     const c = await context(s, adminGuard), session = c.sessions.find(row => row.job_id === body.job_id)
     demand(session, 'Only a positively mapped internal test job in the authorized scope may be reviewed.', 'NOT_YOUR_JOB', 403)
     demand(Date.parse(session.expires_at) > Date.now(), 'This earlier report remains readable, but its session has expired and cannot be reviewed.', 'SESSION_EXPIRED', 403)
+    const link = c.links.find(row => row.id === session.link_id)
+    demand(link && link.cleaner_id === c.cleanerId && link.active && Date.parse(link.expires_at) > Date.now(), 'This earlier report remains readable, but its invitation is inactive, unbound or expired and cannot be reviewed.', 'SIGN_IN', 401)
     // Retrieve only the selected session's hash after positive mapping. It remains
     // server-local and is never merged into any response, scope or log.
     const target = await one('tenouttaten_internal_sessions', 'token_hash', { id: session.id, link_id: session.link_id, job_id: body.job_id })

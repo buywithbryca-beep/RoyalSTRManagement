@@ -175,13 +175,12 @@ function CleanerControls({ management, snapshot, busy, stale, mutate, onDirtyCha
   }
   async function add() {
     if (locked || uncertain) return;
-    if (!window.confirm(`Create a real cleaner account for “${form.full_name.trim()}” (${form.email.trim()})?\n\nNo invitation email or personal link will be sent.`)) return;
     setSaving(true); setError(''); setNotice(''); setCredentials(null); setRevealed(false);
     let created = false;
     try {
       const result = await mutate(() => management.createCleaner(form, (value) => {
         created = true;
-        if (mounted.current) setCredentials(value);
+        if (mounted.current) { setCredentials(value); setRevealed(true); }
       }));
       if (!mounted.current) return;
       if (!result.ok) {
@@ -189,7 +188,7 @@ function CleanerControls({ management, snapshot, busy, stale, mutate, onDirtyCha
         setError(`${result.error}${created ? ' The account was created; do not add a replacement.' : ' Check current accounts before another creation attempt.'}`);
         return;
       }
-      setNotice(`Cleaner “${form.full_name.trim()}” created in the existing OPS backend. No email or link was sent. Temporary credentials are held only in this page; reveal them only if you want to share them manually.`);
+      setNotice(`Cleaner “${form.full_name.trim()}” created and ready to sign in immediately. No activation, confirmation email or forced password change is required. Credentials are shown below for manual sharing.`);
       setMode(null); setForm(emptyCleaner());
     } catch { if (mounted.current) { setUncertain(true); setError('Cleaner creation could not be confirmed. Check current accounts before trying again; do not automatically retry or create a replacement.'); } }
     finally { if (mounted.current) setSaving(false); }
@@ -238,7 +237,7 @@ function CleanerControls({ management, snapshot, busy, stale, mutate, onDirtyCha
     <ErrorMessage message={error} />
     {credentials && !stale && <div className="manager-panel manager-native-editor manager-native-credentials" aria-label="Temporary cleaner credentials">
       <h2>Temporary credentials for {credentials.name}</h2>
-      <p className="manager-context-note">No invitation was sent. These details exist only in this page and are cleared when dismissed, when this page is hidden, or when management is closed. Reveal only if you choose to share them manually with the cleaner. Do not include them in screenshots or reports.</p>
+      <p className="manager-context-note">Ready to sign in now. No activation or forced password change is required. No invitation was sent. These details exist only in this page and are cleared when dismissed, when this page is hidden, or when management is closed. Reveal only if you choose to share them manually with the cleaner. Do not include them in screenshots or reports.</p>
       {revealed ? <><label>Account email<input readOnly autoComplete="off" value={credentials.email} /></label><label>Temporary password<input readOnly autoComplete="off" spellCheck={false} value={credentials.temp_password} /></label></> : <button type="button" className="manager-button manager-button-quiet" disabled={locked} onClick={() => setRevealed(true)}>Reveal for manual sharing</button>}
       <button type="button" className="manager-button manager-button-quiet" disabled={saving} onClick={() => { setCredentials(null); setRevealed(false); }}>Dismiss and clear credentials</button>
     </div>}
