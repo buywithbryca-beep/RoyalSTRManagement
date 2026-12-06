@@ -1,5 +1,13 @@
 # RoyalClean development status
 
+## Verified live delivery — December 6, 2026, 08:19 UTC
+
+The existing public **https://www.tenouttaten.ca** deployment successfully published runtime checkpoint **`3a6574d8af5c81a0e2a679183c67c08c33decd1a`**. A fresh public metadata request matched that exact SHA; **23/23 static artifacts were byte-identical** to the checked production build, all **seven HTTPS entry/deep routes** passed including `/clean/try` and `/clean/ops`, and `/clean/manifest.json` served `application/json` with the preserved PWA identity. See `qa/internal-testing/published-release-check.json`. The private fragment invitation is delivered separately, never committed.
+
+Complete runtime source was verified as **617 exact files** at GitHub **`05b4b12521d925748414809ddb6e6b206962c37b`**, repository `buywithbryca-beep/RoyalSTRManagement`, branch `royalclean-c1`, folder `royalclean/`; protected GitHub main and outside-folder content were unchanged. This subsequent documentation/receipt-only update does not change or republish that runtime. Its final source synchronization is recorded by the following GitHub commit history. The dated prepublication sections below are historical snapshots, not current delivery blockers.
+
+The build, publication and scoped actual shared-record/media/KDABRA/QC receipts do **not** declare official launch or complete owner acceptance. Positive phone GPS/camera/authenticated-admin operations and a delivered test SMS are not claimed. No reset was approved or executed; the admin-only reset still requires exact preview and approval. Railway, Render and Vercel portability and existing Supabase independence are documented below/in `DEPLOYMENT.md`; suspension of Manus hosting can stop this www copy, while independent GitHub source and Supabase remain separate. No new host, provider or DNS change occurred.
+
 ## Release handoff — December 6, 2026, 08:17 UTC
 
 Final bounded release checks passed: **219/219** (95 internal/native checks plus 124 manager-helper/OPS gateway regressions), TypeScript, production build and actual Deno checking. `qa/internal-testing/release-build-check.json` records this source/build evidence. Subsequent checkpoint, full isolated GitHub source comparison and frontend publication are separate receipts in Version history/the release handoff; they are not inferred from tests. The following dated prepublication snapshots retain their then-current delivery state, not a claim that a later successful publication is still pending. Positive owner phone GPS and authenticated native administrator acceptance remain open; no internal reset is approved or executed.

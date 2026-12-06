@@ -1,0 +1,273 @@
+{
+  "checked_at_utc": "2026-12-06T08:19:20.352144+00:00",
+  "host": "https://www.tenouttaten.ca",
+  "expected_source": "3a6574d8af5c81a0e2a679183c67c08c33decd1a",
+  "scope": "Public metadata/static HTTP only. No invitation bootstrap, login, GPS, reset or business mutation.",
+  "published_source_matches": true,
+  "assets": [
+    {
+      "path": "/assets/AnalyzerPreview-DkQ96llR.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 84395,
+      "sha256": "5d4fd8d133464ab62bd076fb96674690e5010f98974f786b07aa820b29f7618b",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/InternalTestingPortal--AUXIvYt.css",
+      "http": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 1918,
+      "sha256": "ef619ce84473430dde61ae7d907f42d9cf3a6ee0bc5f85a1cc49cbe74e96a1a2",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/InternalTestingPortal-uF6eqVAa.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 21109,
+      "sha256": "000e43d44e20708cb75a33de40f8f621d4c63f79855ad0caa30b5aa29e2635fd",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/NativeCleanerWorkflow-DEa3oaHl.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 80452,
+      "sha256": "806894d96f2f5883f5ec57f87d8d11240ce75d42ea5e953c18d6c1aaec5dd8e8",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/NativeCleanerWorkflow-nGsrvrdZ.css",
+      "http": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 3785,
+      "sha256": "c6ae7d76383f2b5c4c5854b5980448c508fc7616aec60e8496aadd9225a172df",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/OpsCleanerPortal-Dh8e1JDR.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 26569,
+      "sha256": "376eb8492cfafd107a2bd9afad8483d09cfbeb7872a069798335a74665ca1a00",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/OpsManagerPortal-CmFBSwwy.css",
+      "http": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 3640,
+      "sha256": "aa6996b369a9be949c6a1d6fb322716706a06006c4d0f80d0181fbfb84e4259f",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/OpsManagerPortal-DzMi3X-I.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 5239,
+      "sha256": "4f7c43db71b4637d8861ff10f6fcc1c1da9dd7e724c33759cd7bc13c97daa4ef",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/SandboxAnalyzerPreview-D_Qq1yoS.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 517,
+      "sha256": "8d3afd1131e001ecbeaf344d0d6888adab39852f39308e4ef5f6cd11b6221660",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/analyzerPreview-CVurMNJ8.css",
+      "http": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 18425,
+      "sha256": "744f7eb4a21ec8fa2414915f7b1c505383f4298b92a4bbe249aa1c96bc8c7e27",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/analyzerPreview-DnIVAzBK.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 35229,
+      "sha256": "2b46091d244412b61fb0854f598f31b71fe78403fa35500f205bd5de36ef2c2b",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/heic2any-D-7tvwRU.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 1352899,
+      "sha256": "f494e27cb568ed53b58492ac51904684041c089558917b3a3677842691427648",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/index-CUewLxBL.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 1011049,
+      "sha256": "fec36f02ff90adab553250195713c3fd40c8c534b70f4686e2e9a6eb126cbe27",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/index-DCIB0p5G.css",
+      "http": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 114978,
+      "sha256": "fc91aa756ebd57fb27fa55f4e386e67cea8e9b243db8d87d63e88a9c6a7fbaf2",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/leaflet-CIGW-MKW.css",
+      "http": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 15607,
+      "sha256": "fcd9fbeec3e87013f776847f0e76395d4d7eba07d982964933a41bd07503e6fe",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/leaflet-src-DzsTUuh4.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 149901,
+      "sha256": "3ba8fc23abbd2e9104f637def3f3c8105b845aade047f92c5c786168dcaf2bf5",
+      "byte_identical": true
+    },
+    {
+      "path": "/assets/recordedAttendance-D1t0O1DP.css",
+      "http": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 3134,
+      "sha256": "3749ea93b3cf544d45396771061ccb276b00f7da91b1630fae700334ecc8c6ba",
+      "byte_identical": true
+    },
+    {
+      "path": "/clean/sw.js",
+      "http": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 8661,
+      "sha256": "0b3894654a335bf3ae22360e1901b52077e54b92a55eb4d781ae609d514dedf3",
+      "byte_identical": true
+    },
+    {
+      "path": "/clean/manifest.json",
+      "http": 200,
+      "mime": "application/json",
+      "bytes": 799,
+      "sha256": "36c0d567c7b5bcfe59c33c0e536611fe14b6ee31709bbb5b30cf8bccbe8a013b",
+      "byte_identical": true
+    },
+    {
+      "path": "/clean/manifest.webmanifest",
+      "http": 200,
+      "mime": "application/octet-stream",
+      "bytes": 799,
+      "sha256": "36c0d567c7b5bcfe59c33c0e536611fe14b6ee31709bbb5b30cf8bccbe8a013b",
+      "byte_identical": true
+    },
+    {
+      "path": "/clean/assets/icons/icon-192.png",
+      "http": 200,
+      "mime": "image/png",
+      "bytes": 37152,
+      "sha256": "95ed6fae2617c0d48024ad847366b4e6ac7c4860313d8243328379acd9fc8381",
+      "byte_identical": true
+    },
+    {
+      "path": "/clean/assets/icons/icon-512.png",
+      "http": 200,
+      "mime": "image/png",
+      "bytes": 223156,
+      "sha256": "42696fe4ff77bfea7f79b8a5c836413175a678d2e44822dfe1a388df435b040d",
+      "byte_identical": true
+    },
+    {
+      "path": "/manus-routes.json",
+      "http": 200,
+      "mime": "application/json",
+      "bytes": 3174,
+      "sha256": "9df1208da7310f1aa503cf101f706aa38cec7a20a0da78d4ca0b28853e1aadb4",
+      "byte_identical": true
+    }
+  ],
+  "routes": [
+    {
+      "path": "/clean/",
+      "http": 200,
+      "https": true,
+      "expected_entry": true,
+      "json_manifest_link": true
+    },
+    {
+      "path": "/clean/try",
+      "http": 200,
+      "https": true,
+      "expected_entry": true,
+      "json_manifest_link": true
+    },
+    {
+      "path": "/clean/worker",
+      "http": 200,
+      "https": true,
+      "expected_entry": true,
+      "json_manifest_link": true
+    },
+    {
+      "path": "/clean/ops",
+      "http": 200,
+      "https": true,
+      "expected_entry": true,
+      "json_manifest_link": true
+    },
+    {
+      "path": "/clean/ops/calendar",
+      "http": 200,
+      "https": true,
+      "expected_entry": true,
+      "json_manifest_link": true
+    },
+    {
+      "path": "/clean/ops/quality",
+      "http": 200,
+      "https": true,
+      "expected_entry": true,
+      "json_manifest_link": true
+    },
+    {
+      "path": "/clean/ops/reports",
+      "http": 200,
+      "https": true,
+      "expected_entry": true,
+      "json_manifest_link": true
+    }
+  ],
+  "manifest_identity": {
+    "id": "/clean/",
+    "scope": "/clean/",
+    "start_url": "/clean/"
+  },
+  "manifest_alias_identical": true,
+  "approved_public_supabase_inputs_present": true,
+  "new_internal_entry_bundle_present": true,
+  "limitations": [
+    "Static route delivery is not interactive phone acceptance.",
+    "No positive phone GPS or authenticated native administrator control operation was performed.",
+    "No reset or SMS executed.",
+    "Apex DNS unchanged; use www."
+  ],
+  "errors": [],
+  "publication_receipt": {
+    "status": "published",
+    "version_id": "3a6574d8af5c81a0e2a679183c67c08c33decd1a",
+    "visibility": "public"
+  },
+  "runtime_github_source_sync": {
+    "repository": "buywithbryca-beep/RoyalSTRManagement",
+    "branch": "royalclean-c1",
+    "folder": "royalclean",
+    "sha": "05b4b12521d925748414809ddb6e6b206962c37b",
+    "exact_files": 617,
+    "protected_main_unchanged": true
+  },
+  "actual_reset_executed": false
+}
