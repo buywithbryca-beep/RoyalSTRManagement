@@ -1,5 +1,7 @@
 # RoyalClean development status
 
+**December 6 publication correction:** Final documentation checkpoint `41773eb78f18f37c99b4411ddd758b1e84bf1bf1` unexpectedly reported automatic publication submitted despite the earlier accepted off setting. A fresh read showed it on; it was requested off again and a subsequent configuration read confirmed false. This does not cancel the already-submitted operation. No manual publish request or live completion is claimed. Earlier Preview-only statements describe the intended boundary, not proof that no publication started. Production Analyzer remains disabled in source. See `qa/profile-navigation/README.md`.
+
 **Milestone:** White and Electric Cobalt implementation with exact local fonts; isolated cleaner journey, six-section manager workspace and authenticated existing OPS manager reads. Selected real manager read verification is delivered. Full live cleaner turnover and physical phone acceptance remain open. Latest dated entries supersede historical missing-source/key/sign-in/font statements below.
 
 **Updated:** December 5, 2026. Independent project `/home/ubuntu/royalclean`.

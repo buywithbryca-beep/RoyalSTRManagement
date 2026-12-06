@@ -1,5 +1,7 @@
 # RoyalClean — Changelog
 
+**December 6 final publication correction:** Checkpoint `41773eb` reported automatic publication submitted unexpectedly after the earlier accepted off setting. Configuration was read as on, requested off again, and then read back false. No manual publication was requested; live completion is not confirmed. This supersedes Preview-only/no-publication assumptions below, not the preserved production Analyzer lock. No further publication was requested.
+
 ## 2026-12-06 — Compact profile access cards
 
 Replaced the six long profile access bars with compact responsive White/Cobalt navigation cards, recognizable action icons, shorter visible labels and clear live-account/device-practice descriptions. Grouped workspace access separately from Analyzer testing. Replaced Analyzer sparkle symbols with scan/test-tube icons and the decorative sidebar sparkle with a home. Retained existing accessible action labels, routes and protected navigation; no persistence, original media, auth, backend, cleaning-tile, production-lock or app-icon changes.
