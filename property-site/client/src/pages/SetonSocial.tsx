@@ -26,6 +26,7 @@ import {
   setonMapsUrl,
 } from "@/lib/setonSampleData";
 import { useRouteMetadata } from "@/hooks/useRouteMetadata";
+import SetonContactForm from "@/components/SetonContactForm";
 import "./SetonSocial.css";
 
 const metadata = {
@@ -825,6 +826,8 @@ export default function SetonSocial() {
         </div>
       </section>
 
+      <SetonContactForm />
+
       <footer className="ss-footer">
         <div className="ss-footer-top">
           <h2>
@@ -864,6 +867,10 @@ export default function SetonSocial() {
             </Link>
             <a href="/portfolio-investment">
               Currie + Radium portfolios
+              <ArrowUpRight size={14} />
+            </a>
+            <a href="#contact">
+              Contact RoyalSTR
               <ArrowUpRight size={14} />
             </a>
           </div>
@@ -911,6 +918,7 @@ export default function SetonSocial() {
               ["The home", "#the-home"],
               ["The neighbourhood", "#neighbourhood"],
               ["The gallery", "#gallery"],
+              ["Contact RoyalSTR", "#contact"],
             ].map(([label, url]) => (
               <a key={label} href={url} onClick={() => setMenuOpen(false)}>
                 {label}

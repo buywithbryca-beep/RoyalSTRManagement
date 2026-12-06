@@ -1,0 +1,202 @@
+.seton-social .ss-contact {
+  background: #fff;
+  border-top: 1px solid var(--ss-line);
+}
+.seton-social .ss-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 6vw, 96px);
+  padding-top: 38px;
+}
+.seton-social .ss-contact-copy h2 {
+  margin: 18px 0 24px;
+  font-size: clamp(34px, 3.6vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.seton-social .ss-contact-copy > p {
+  max-width: 430px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.seton-social .ss-contact-email {
+  display: inline-flex;
+  gap: 8px;
+  margin: 22px 0;
+  min-height: 44px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.seton-social .ss-contact-copy .ss-contact-small {
+  font-size: 12px;
+  color: #535353;
+}
+.seton-social .ss-contact-form {
+  min-width: 0;
+}
+.seton-social .ss-contact-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.seton-social .ss-contact-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 18px;
+}
+.seton-social .ss-contact-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.seton-social .ss-contact-fields input,
+.seton-social .ss-contact-fields textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 49px;
+  padding: 12px 13px;
+  border: 1px solid #919191;
+  border-radius: 0;
+  background: #fff;
+  color: #0b0b0b;
+  font:
+    400 16px/1.5 "Trebuchet MS",
+    Arial,
+    sans-serif;
+}
+.seton-social .ss-contact-fields textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+.seton-social .ss-contact-fields :is(input, textarea)::placeholder {
+  color: #686868;
+  opacity: 1;
+}
+.seton-social .ss-contact-wide {
+  grid-column: 1 / -1;
+}
+.seton-social .ss-contact-fields .ss-contact-optional,
+.seton-social .ss-contact-help {
+  color: #595959;
+  font-size: 11px;
+  font-weight: 400;
+}
+.seton-social .ss-contact-fields .ss-contact-optional {
+  display: inline;
+}
+.seton-social .ss-contact-fields .ss-contact-help {
+  margin-top: -3px;
+}
+.seton-social .ss-contact-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 20px;
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.7;
+  cursor: pointer;
+  min-height: 44px;
+}
+.seton-social .ss-contact-check input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: #0b0b0b;
+}
+.seton-social .ss-contact-check + .ss-contact-check {
+  margin-top: 9px;
+}
+.seton-social .ss-contact-form .ss-contact-small {
+  font-size: 11px;
+  line-height: 1.75;
+  color: #535353;
+  margin: 18px 0;
+}
+.seton-social .ss-contact :is(input, textarea, button, a):focus-visible {
+  outline: 3px solid #325ca0;
+  outline-offset: 3px;
+}
+.seton-social .ss-contact-submit {
+  width: 100%;
+  border-radius: 0;
+  justify-content: space-between;
+  min-height: 53px;
+}
+.seton-social .ss-contact-form :disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.seton-social .ss-contact-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.75;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.seton-social .ss-contact-status:empty {
+  margin: 0;
+}
+.seton-social .ss-contact-status-success {
+  padding: 15px;
+  border-left: 3px solid #0b0b0b;
+  background: #f1f1f1;
+}
+.seton-social .ss-contact-status-success svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.seton-social .ss-contact-status-error {
+  padding: 15px;
+  color: #812116;
+  border-left: 3px solid #812116;
+  background: #fff4f1;
+}
+.seton-social .ss-contact-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seton-social .ss-contact-spinner {
+    animation: ss-contact-spin 0.9s linear infinite;
+  }
+}
+@keyframes ss-contact-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 760px) {
+  .seton-social .ss-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 26px;
+    gap: 30px;
+  }
+  .seton-social .ss-contact-copy h2 {
+    font-size: clamp(32px, 8vw, 48px);
+  }
+  .seton-social .ss-contact-copy > p {
+    max-width: none;
+  }
+  .seton-social .ss-contact-email {
+    font-size: 13px;
+  }
+  .seton-social .ss-contact-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

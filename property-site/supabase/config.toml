@@ -1,0 +1,9 @@
+project_id = "royalstr-property-site"
+
+# Public contact endpoints validate routing keys, inputs and abuse limits internally.
+# Publishable keys are not visitor JWTs. Existing guest/owner functions are unchanged.
+[functions.seton-contact]
+verify_jwt = false
+
+[functions.royal-str-lead]
+verify_jwt = false

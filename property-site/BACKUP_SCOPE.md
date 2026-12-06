@@ -88,3 +88,9 @@ The copied `DEPLOYMENT.md` and `ENV_REFERENCE.md` are historical baseline docume
 - A source copy does not establish a database backup, successful frozen install, production build, independently functioning media, or a completed deployment.
 
 No production files, existing repository-root files, Git index, commit, remote or live deployment were modified by this preparation.
+
+## December 6 contact email release addendum
+
+The sections above describe the pre-form baseline preparation, not the current release. This directory now includes the Seton contact component/styles and scoped page integration, both email-enabled Supabase functions, shared helper/tests, initial company schema, two additive notification migrations, and `supabase/config.toml` for the two contact endpoints only. Existing guest functions/source remain unchanged. The current environment template is `.env.example`; current setup and notification operations are in `DEPLOYMENT.md`. Root and property-site email handler/helper sources are aligned.
+
+The two new migrations/functions were deployed to the existing approved project. Real labelled Seton and company tests returned provider acceptance; the owner confirmed both arrived. Same-ID retries did not resend. TypeScript, 33 backend tests, production build and scoped mocked mobile/desktop UI checks passed. These do not establish an independent clean-room frozen install or full media migration. Wi-Fi placeholders remain backup-only; the 166-path media limitation remains. No credentials, live database records or account backup are included.

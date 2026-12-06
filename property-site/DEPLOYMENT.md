@@ -1,198 +1,179 @@
 # RoyalSTR Deployment Guide
 
-## Architecture
+## Scope and release status
 
-RoyalSTR is a React and Vite application with an Express production server. The Express server serves the built website and injects route-specific metadata for the public Calgary pages before the React application loads. This route-aware server is required if the clean Calgary URLs must present their own social preview cards.
+RoyalSTR is a React/Vite website with an Express production server. The build also generates dedicated route HTML for crawler-visible metadata on static hosts. The scoped `/seton-social` contact form calls the separately deployed `seton-contact` Supabase Edge Function; the existing company form uses `royal-str-lead`, now with email notifications. Both use the approved RoyalSTR Supabase project **`xmyipuurzelvuzymimlq`** and Resend, not a Manus-hosted form backend.
 
-The protected Currie guest guide uses the separately owned Supabase project for server-side PIN and opaque-link-token validation, private storage, and short-lived image URLs. No building-access detail, Wi Fi credential, guide document, or token is part of the public build. The website contains only the Supabase publishable project key needed to call the Edge Function.
+The full production build-source baseline is backed up in the public GitHub repository [buywithbryca-beep/RoyalSTRManagement](https://github.com/buywithbryca-beep/RoyalSTRManagement), under **`property-site/`**. This release includes the Seton form, both notification handlers, shared mailer, migration source, environment reference and deployment settings. On December 6, 2026, the two additive email migrations and both contact functions were deployed to the existing Supabase project. One clearly labelled test per form returned `ok:true` after Resend acceptance; identical-ID retries also passed without resending. The owner separately confirmed that **both test emails arrived** at the recipient inbox. Acceptance alone is not inbox-delivery proof. GitHub synchronization and website publication are checked separately, not inferred from this guide.
 
-## Build and Run Locally
+The backup substitutes only the approved Copperfield WiFi values with `DEPLOY_REPLACE_WITH_COPPERFIELD_WIFI_SSID` and `DEPLOY_REPLACE_WITH_COPPERFIELD_WIFI_PASSWORD`. Production guest credentials are not changed by that copy. Resolve these backup-only placeholders through the owner's approved workflow before deploying the guide; do not commit real credentials to the public repository.
 
-Use Node.js 20 or newer and pnpm 10 or newer.
+### Existing access model stays intact
+
+Currie retains its protected guide: plain `/currie-guest-guide` shows Guest Sign In; a PIN or opaque `#guest=` token is validated server-side before private data and short-lived signed visuals are returned. The older Copperfield protected-guide function/migrations are retained as history, not deleted or repurposed. The current **Copperfield Welcome Guide** is intentionally unlisted but public; its owner editor uses Supabase Auth, an owner allowlist, RLS and Storage. Preserve all existing guest functions, grants, buckets and migrations.
+
+The Seton landing page, `/sample-guest-guide` and `/seton-investment-overview` retain `noindex, nofollow, noarchive`. Nonindexing is not access control. Investor access was explicitly unlocked on December 1, 2026; linked public reports and sample/example content must remain safe for public viewing. The sample guest guide uses illustrative details, not live stay credentials. Static service descriptions, calculations and media examples are not newly activated pricing, booking or messaging integrations.
+
+## Build root and toolchain
+
+Set the external host's repository/application root to **`property-site`**, not the repository root or its standalone Python applications. This is a build directory, not a URL prefix. For the managed working copy, run these commands from its project directory instead.
+
+Use **Node.js 22.12+ (or 20.19+)** and **pnpm 10.4.1**, matching `package.json`. Preserve the lockfile, `patches/` and overrides. Install **devDependencies for the build**: Vite, TypeScript and esbuild are required. Do not use a production-only install before building; on hosts that omit devDependencies, use `pnpm install --frozen-lockfile --prod=false`.
 
 ```bash
-pnpm install --frozen-lockfile
+corepack enable
+corepack prepare pnpm@10.4.1 --activate
+pnpm install --frozen-lockfile --prod=false
 pnpm check
 pnpm build
 pnpm start
 ```
 
-The build writes the client to `dist/public` and bundles the route-aware Express server to `dist/index.js`. The server listens on the `PORT` environment variable when supplied by the host, otherwise it uses port `3000`.
+Output is `dist/public` (client and generated route documents) and `dist/index.js` (Express). Express externalizes packages, so its runtime dependencies must remain installed. `pnpm start` sets production mode and listens on host-provided `PORT`, otherwise `3000`.
 
-## Required External Services
+## Environment configuration
 
-| Service          | Purpose                                                                                                                                            | Account ownership            | If unavailable                                                                                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Supabase         | Currie private guide validation, private guide data, signed visual delivery; Copperfield owner sign in, recommendations, and uploaded guide photos | RoyalSTR                     | The public website remains available, but the Currie private guide cannot unlock and the Copperfield owner editor cannot manage recommendations or upload photos |
-| GitHub           | Source-code backup and deployment connection                                                                                                       | RoyalSTR                     | Existing deployment continues, but source synchronization and automated host rebuilds stop                                                                       |
-| Public image CDN | Current public property photography delivery, including the Arbour Lake and Copperfield galleries                                                  | Manus hosted URLs at present | Public property imagery may not load after a Manus suspension until migrated to an independently owned CDN                                                       |
+The safe backup template is **`property-site/.env.example`**. It is documentation, not a file to upload wholesale as Supabase secrets. Do not edit the managed project's `.env` or `.env.example` for this release, copy live secrets into source, or add secret values to logs, screenshots or the browser bundle. Existing environment reference/backup-scope documents describe the earlier baseline; this guide covers the scoped email release.
 
-## Environment Variables
+### Website build and Express runtime
 
-The current production server has one optional hosting variable.
+| Variable                                                     | Use                                                                                                                                                                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VITE_SUPABASE_URL`                                          | Existing public project URL: `https://xmyipuurzelvuzymimlq.supabase.co`. Reused by the Seton form, Currie protected guide and Copperfield editor/recommendations.                                                        |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`                              | Existing browser-safe project publishable key. Set at build time; it is public routing configuration, not visitor authentication or a service-role key.                                                                  |
+| `PORT`, `NODE_ENV`                                           | Express runtime port and mode; hosts normally supply `PORT`, and `pnpm start` sets `NODE_ENV=production`.                                                                                                                |
+| `VITE_ANALYTICS_ENDPOINT`, `VITE_ANALYTICS_WEBSITE_ID`       | Optional existing analytics configuration. The HTML contains an analytics script tag; blank values alone do not guarantee that no request occurs. Verify or separately remove that integration if analytics is unwanted. |
+| `VITE_APP_ID`, `VITE_OAUTH_PORTAL_URL`                       | Existing legacy OAuth helper; not required by Seton or public listing routes.                                                                                                                                            |
+| `VITE_FRONTEND_FORGE_API_URL`, `VITE_FRONTEND_FORGE_API_KEY` | Existing unused map helper. Do not transplant platform credentials to an external host; separately approve any replacement.                                                                                              |
+| `BUILT_IN_FORGE_API_URL`, `BUILT_IN_FORGE_API_KEY`           | Managed development-only media proxy configuration; server-side only. These are not portable production media hosting. Leave unset on independent hosts.                                                                 |
 
-| Variable | Required by                   | Purpose                                        | Example | Default |
-| -------- | ----------------------------- | ---------------------------------------------- | ------- | ------- |
-| `PORT`   | Railway or Render Web Service | The HTTP port supplied by the host for Express | `3000`  | `3000`  |
+Set the two existing `VITE_SUPABASE_*` values in Railway/Render/Vercel **before building**; changing them requires rebuilding. No new Seton-specific frontend variable is needed. Never prefix a Resend, service-role or HMAC secret with `VITE_`.
 
-The Copperfield owner editor uses two browser-safe Supabase configuration values. The publishable key is safe in browser code only because Supabase Row Level Security policies restrict data changes and image uploads. Supabase service-role credentials are held only inside the Currie Edge Function environment and are never added to the website project, source repository, or browser bundle.
+### Supabase Edge runtime only
 
-| Variable                        | Required by                                                  | Purpose                                       |
-| ------------------------------- | ------------------------------------------------------------ | --------------------------------------------- |
-| `VITE_SUPABASE_URL`             | Copperfield owner editor and published-recommendation loader | RoyalSTR Supabase project URL                 |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Copperfield owner editor and published-recommendation loader | Browser-safe Supabase project publishable key |
+| Variable                                         | Setup and handling                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ROYALSTR_RESEND_API_KEY`                        | Dedicated Resend sending key, restricted to the approved `mail.royalstr.ca` domain. Keep only in Supabase Edge secrets. Verify the domain/sender in the owner-controlled Resend account.                                                                                                                                        |
+| `ROYALSTR_CONTACT_HASH_SECRET`                   | Shared contact payload/rate-limit HMAC secret; generate a random 32-byte value (for example `openssl rand -hex 32`) and retain it securely across redeployments/retries.                                                                                                                                                        |
+| `ROYALSTR_CONTACT_ALLOWED_ORIGINS`               | Comma-separated **exact origins**, without paths or trailing slashes. Defaults: `https://premiumstays.vip,https://www.premiumstays.vip`. Add each approved external/preview origin or localhost origin deliberately; do not use `*`. Applies to Seton, not the existing company endpoint's public CORS behavior.                |
+| `ROYAL_STR_PUBLIC_KEY`, `ROYAL_STR_HASH_SECRET`  | **Preserve the existing company intake values.** The first matches its existing public routing key; the second protects existing company lead fingerprints. Do not replace these with the new shared contact secret.                                                                                                            |
+| `ROYALSTR_CONTACT_FROM`, `ROYALSTR_CONTACT_TO`   | Existing shared-mailer runtime override names. Leave unset to use the approved sender **`RoyalSTR <enquiries@mail.royalstr.ca>`** and fixed recipient **`tenouttaten.ca@gmail.com`**; if configured, keep exactly those approved values. No visitor-controlled recipient or sender is accepted. Visitor email becomes Reply-To. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`      | **Supabase platform-provided** in the deployed Edge runtime. Service-role access is server-only; never copy the real value into the website, backup, frontend build or host settings.                                                                                                                                           |
+| `SUPABASE_PUBLISHABLE_KEYS`, `SUPABASE_ANON_KEY` | **Supabase platform-provided**: the former is a JSON object of public key names to publishable-key values; the latter is the legacy anon-key fallback. Seton checks the request's `apikey` against these runtime values. Do not overwrite them via user secrets; check platform provisioning if absent.                         |
+| `SUPABASE_ACCESS_TOKEN`                          | Optional Supabase CLI authentication only, not a deployed website/function variable. Prefer `supabase login`; keep any automation token out of the repository.                                                                                                                                                                  |
 
-Set these in Railway, Render, or Vercel before building. Document a placeholder and explanation in `.env.example` through the environment configuration workflow before external deployment.
-
-## Railway Web Service
-
-Railway is the preferred external deployment target for the current source because it runs the existing Express server without architectural changes.
-
-1. Push the current repository to the RoyalSTR GitHub repository.
-2. In Railway, choose **New Project**, then **Deploy from GitHub Repo**.
-3. Select the repository and branch.
-4. Railway uses the committed `railway.toml` file. Its build command is `pnpm install --frozen-lockfile && pnpm build`, and its start command is `pnpm start`.
-5. Do not define `PORT` unless Railway requires an override. Railway normally injects it automatically.
-6. Wait for the `/` health check to report healthy.
-7. Add `premiumstays.vip` in Railway custom domains, then point the DNS record as Railway specifies.
-8. Before changing production DNS, run `curl -s https://YOUR-RAILWAY-DOMAIN/calgary-currie` and confirm the response contains the Currie title and Currie Open Graph image. Repeat for `/calgary-currie/neighbourhood` and `/copperfield`.
-
-Once the domain points to Railway, the Express server will supply crawler-visible metadata for both clean Calgary URLs ahead of the React application. The private guide continues to use Supabase unchanged.
-
-## Render Web Service
-
-Render can deploy the same Express server as a **Web Service**.
-
-1. In Render, choose **New**, then **Web Service**. Do not choose Static Site if you require route-specific Calgary social previews.
-2. Connect the GitHub repository and select the deployment branch.
-3. Set the build command to `pnpm install --frozen-lockfile && pnpm build`.
-4. Set the start command to `pnpm start`.
-5. Keep the service on a Node environment. Render supplies `PORT` automatically.
-6. Confirm `/` is healthy, then use the temporary Render URL to verify the Currie and Copperfield metadata responses before assigning the custom domain.
-7. Add the custom domain and complete the DNS instructions supplied by Render.
-
-## Vercel
-
-Vercel can deploy the client as a static Vite site, and the protected guest guide remains functional because access validation happens in Supabase. However, the current `server/index.ts` is a long-running Express server and does not run unchanged in Vercel’s serverless model.
-
-For the current source, Vercel can serve all generated property and sample sharing documents, including Currie, before the SPA fallback. Preserve these route files and use filesystem-first routing as shown in the Seton section below. The Copperfield guest guide is an unlisted public route and needs no authentication backend. The protected Currie guest guide remains functional through Supabase. Do not configure Vercel to run `pnpm start`; the client output directory is `dist/public`.
-
-## Static Hosts
-
-Any static host can serve the public React experience and the Supabase-backed guest guide after `pnpm build`. Preserve the generated per-route `index.html` documents and serve existing files before rewriting unknown routes to `/index.html`. These documents provide route-specific crawler metadata without running React. Railway and Render Web Service additionally support the existing Express metadata handler.
-
-## Supabase Guide Operations
-
-The portable database migration and Edge Function source are in the `supabase/` directory. These are required for the Currie private guide. Copperfield’s guest guide remains intentionally unlisted but public; its optional owner editor uses Supabase Auth, the `public.copperfield_guide_places` table, and the public `copperfield-guide-images` Storage bucket.
-
-For a clean Supabase project migration:
+Configure only the custom Edge variables through **Supabase Dashboard → Edge Functions → Secrets**, or through the CLI using an owner-controlled file outside the repository with restricted permissions:
 
 ```bash
-supabase db push
-supabase functions deploy currie-guide-access
+supabase secrets set --project-ref xmyipuurzelvuzymimlq --env-file /SECURE/OUTSIDE-REPO/royalstr-edge-secrets.env
 ```
 
-After migration, add an owner email to `public.copperfield_guide_owner_emails` and add the production `/copperfield-owner` address to Supabase Auth Redirect URLs. Full operational steps are in `COPPERFIELD_OWNER_EDITOR.md`. Include `20261103_copperfield_explore_photos.sql` after the owner and Explore editor migrations to enable the optional second image and caption fields on both recommendation tables. It has been applied to the existing RoyalSTR project; it does not change the Row Level Security policies. Transfer the intentionally public recommendation images into your independently owned Supabase Storage bucket and adjust their URLs when migrating projects.
+That file must contain only intended custom settings, not the entire template or platform-provided `SUPABASE_*` entries. Avoid literal credentials in shell commands/history. Preserve existing company/guest secrets; do not unset unrelated secrets or rotate hash secrets casually. A changed hash secret can break identical-payload retry matching for pending records.
 
-Create the private storage bucket `currie-guest-guide-private`, apply the schema migration, add the private guide content directly in Supabase, and use the Supabase-managed `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` inside the Edge Function runtime. The active guest PIN and opaque guest token must be generated and stored only as bcrypt hashes. See `GUEST_GUIDE_ADMIN.md` for rotation procedures.
+## Website hosting
 
-## Independence from This Workspace
+### Railway / Render: Express Node Web Service
 
-The source, Express metadata logic, and Supabase Edge Function source are portable. An external Railway or Render Web Service continues working after this workspace is suspended if the following remain active: the GitHub repository, the external deployment, the RoyalSTR Supabase project, the domain DNS, and the image origins.
+1. Connect the approved GitHub repository and branch, with root **`property-site`**. On Railway, select this directory's `railway.toml` as the configuration context, not a repository-root Dockerfile.
+2. Select the supported Node version and pinned pnpm above. Build with `pnpm install --frozen-lockfile --prod=false && pnpm build`; start with **`pnpm start`**. The existing Railway file uses `pnpm install --frozen-lockfile && pnpm build`; ensure it includes devDependencies or use the explicit override above.
+3. Set the two browser-safe Supabase build variables. Retain runtime dependencies and let the host supply `PORT`.
+4. Check `/` health and raw route metadata on the temporary hostname before assigning `premiumstays.vip` or changing DNS. Add that exact hostname to the Seton allowed-origin setting before testing its form.
+5. Supabase functions are deployed separately below; running the Express website does not deploy them or apply SQL.
 
-The present dependency to remove is the public Manus image CDN. Migrate public property images, including the Arbour Lake hero, gallery, community imagery, and the Copperfield public guest-guide visuals, to an independently owned CDN or Supabase Storage, update their URLs in the source, build, and deploy. Currie private guide images are isolated in the private Supabase bucket and are delivered only through short-lived signed URLs after server-side validation.
+### Vercel / static hosting
 
-## Pre-Production Checklist
+Root: **`property-site`**. Build: `pnpm install --frozen-lockfile --prod=false && pnpm build`. Output: **`dist/public`**. Do **not** run the long-lived Express `pnpm start` on Vercel. The Supabase backend remains separately deployed.
 
-| Check                                    | Expected result                                                                                                          |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm check`                             | TypeScript reports zero errors                                                                                           |
-| `pnpm build`                             | Client and Express bundle complete successfully                                                                          |
-| `/calgary-currie` response               | Contains Currie title, canonical URL, and Currie Open Graph image on the route-aware host                                |
-| `/calgary-currie/neighbourhood` response | Contains neighbourhood title, canonical URL, and Currie Open Graph image on the route-aware host                         |
-| `/copperfield` response                  | Contains Copperfield title, canonical URL, and Copperfield Open Graph image on the route-aware host                      |
-| Plain `/currie-guest-guide`              | Displays the manual Guest Sign In screen                                                                                 |
-| `/copperfield-guest-guide`               | Opens the complete unlisted public guest guide, including guest operational details, with `noindex, nofollow, noarchive` |
-| `/copperfield-owner` signed out          | Shows the passwordless owner sign in screen and `noindex, nofollow, noarchive`                                           |
-| `/copperfield-owner` approved owner      | Can create, update, reorder, publish, hide, delete, and upload an image for a guest recommendation                       |
-| `/currie-guest-guide`                    | Displays the manual Guest Sign In screen without an access link                                                          |
-| Currie opaque `#guest=` guide link       | Opens the protected Currie guide                                                                                         |
-| Private guide images                     | Are signed only after successful server-side validation                                                                  |
-
-## Static Sample Guest Guide
-
-`/sample-guest-guide` is a separate, presentation-only clone for **19826 45 St SE, Calgary**. It uses bundled static sample content, including sample-only WiFi and arrival details—not live guest credentials or access instructions. It performs no authentication or database reads or writes and adds no environment variables. Its photo uses the existing Manus media upload, not a new storage provider; typography uses system Georgia and Trebuchet MS with no new remote font dependency.
-
-Railway and Render run this sample with the existing build and start commands above. Vercel can serve it as a static route from `dist/public`: preserve the generated `/sample-guest-guide/index.html` and serve existing files before the SPA fallback so its `noindex, nofollow, noarchive` metadata is retained. The Express server applies the same nonindexing treatment. Nonindexing is not access control; keep all sample content safe for public viewing.
-
-Suspending this workspace stops the Manus preview, not an already running external deployment. External hosting remains subject to its existing service dependencies; in particular, existing Manus-hosted media may stop loading after suspension. Full GitHub synchronization remains blocked by the repository-not-found error. Login was explicitly deferred, so these local changes must not be treated as synced or externally deployed.
-
-## The Seton Social Sample Experience
-
-The separate sample comprises `/seton-social` (editorial landing page), `/sample-guest-guide` (interactive guest guide), and `/seton-investment-overview` (investor edition). The root and existing property routes are unchanged. All three sample routes use `noindex, nofollow, noarchive`; this discourages indexing, but is not authentication or confidentiality protection. The guest guide contains illustrative connection and arrival information only. Staged and proposed imagery is labelled.
-
-The landing and investor page are ordinary React components with scoped CSS. Their source, financial calculations, and route metadata are included in the repository. No new API, database, form submission, remote font, or platform-managed backend logic is required by this sample. New images use the existing approved project media delivery; originals are preserved outside the build directory. The shared image and PDF URL manifest is `client/src/lib/setonSampleData.ts`.
-
-**Railway:** use `pnpm install --frozen-lockfile && pnpm build` as the build command and `pnpm start` as the start command. **Render:** use the same commands in a Node Web Service. **Vercel:** use the same build command, set the output directory to `dist/public`, and preserve generated route files before the SPA fallback. A suitable filesystem-first rewrite is:
+Serve existing files first, map clean dedicated routes to their generated `index.html`, then apply the SPA fallback. This illustrative Vercel configuration is not a claim that a config file has already been installed:
 
 ```json
 {
-  "buildCommand": "pnpm install --frozen-lockfile && pnpm build",
+  "buildCommand": "pnpm install --frozen-lockfile --prod=false && pnpm build",
   "outputDirectory": "dist/public",
   "routes": [
     { "handle": "filesystem" },
+    {
+      "src": "/(seton-social|seton-investment-overview|sample-guest-guide|arbour-lake|investment-overview|calgary-currie|calgary-currie/neighbourhood|copperfield|copperfield-guest-guide|copperfield-owner|currie-guest-guide|page-hub|portfolio-investment)/?",
+      "dest": "/$1/index.html"
+    },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
 ```
 
-Verify `/seton-social/index.html` and `/seton-investment-overview/index.html` remain in the deployed output. For clean URLs on a host that does not resolve directory indexes automatically, explicitly rewrite each of these paths to its own generated file before the general fallback. Confirm `curl -s https://YOUR-HOST/seton-social` returns its Seton title and hero image rather than another property's metadata. Supabase configuration is needed only for the existing production guide/editor features, not these static sample pages.
+Preserve all generated route documents; update the dedicated-route list if routes are added. A blanket rewrite to `/index.html` loses per-route metadata/nonindexing for crawlers. Confirm clean `/seton-social` and `/seton-investment-overview` responses contain their own title/image and noindex directives, rather than another property's tags. Static hosting supports the same independently deployed email and protected-guide endpoints.
 
-The sample introduces **no new environment variables**. Full account independence still requires migrating existing `/manus-storage/` image and report URLs to the owner's approved Supabase Storage or another explicitly approved origin. Replace URLs in the manifest and any page-local image collections, including investor comparable/example imagery. Without that migration, externally hosted HTML and interactions survive a workspace suspension, but Manus-hosted photos and documents may become unavailable. GitHub sync is still deferred and must be completed before claiming a GitHub-connected external deployment.
+## Separately deploy the Supabase backend
 
-On December 1, 2026, the owner approved **unlocked investor access, like the existing investment overview**. The investor page and original BNBCalc/AirROI PDFs are therefore publicly readable by anyone opening their links, with no login required. This is not confidential access. The landing page prominently links the separate investor edition; search indexing is disabled on the sample pages. The PDFs are unmodified and have working original-view and fetch/blob download controls. BNBCalc remains the sole projection basis; AirROI is secondary context and is not blended into the calculations.
+Use the existing project; do not create a replacement provider/project. Deploying source or the website does not install database objects, private guide content, Auth configuration, Storage, runtime secrets or Edge Functions.
 
-### Remaining environment-template item
+### Migrations: inspect history, then apply only missing files
 
-No new configuration was added for Seton. A `.env.example` file was not present in the recovered project. Existing production variables are documented in this guide, but a managed configuration-generated `.env.example` is still required before treating the complete project as ready for a fresh external deployment. Do not copy live credentials into a source backup. This is a remaining portability item, alongside deferred GitHub synchronization and migration of Manus-hosted media.
+Paths below are relative to the **GitHub repository root**. For a fresh project, apply the existing guest migrations in dependency order, then the company base schema and email additions:
 
-### Seton service-value section and replacement Report 1
+1. `property-site/supabase/migrations/20260902_currie_guest_guide.sql`
+2. `property-site/supabase/migrations/20261027_copperfield_guest_guide.sql`
+3. `property-site/supabase/migrations/20261027_copperfield_owner_editor.sql`
+4. `property-site/supabase/migrations/20261027_copperfield_explore_editor.sql` (**after owner editor**, despite alphabetical order)
+5. `property-site/supabase/migrations/20261103_copperfield_explore_photos.sql`
+6. `property-site/supabase/migrations/20261103_copperfield_favourites_refresh.sql`
+7. `property-site/supabase/migrations/20261202_royal_str_leads.sql` — initial company migration, also retained at the repository root, required before the company email migration.
+8. `property-site/supabase/migrations/20261206_seton_contact.sql`
+9. `property-site/supabase/migrations/20261206_royal_str_lead_email.sql`
 
-The owner service narrative is a static React component in `client/src/components/SetonServicesSection.tsx` with scoped CSS and an ordinary asset manifest at `client/src/lib/setonServiceAssets.ts`. It introduces no backend, API, booking automation or environment variables. Custom websites, apps, guest communication, pricing and cleaning coordination describe the offered service scope, not newly activated integrations in this sample.
+Use Supabase SQL Editor to execute the reviewed missing files in this order, or the established CLI migration workflow after reconciling history/dependencies. Several legacy files share date-only version prefixes, so do not blindly run `supabase db push` against a fresh directory or rename/replay applied migrations. In the current project, confirm the company base already exists and apply only unapplied additions; its initial create-table migration must not be rerun. Do not replace guest schemas/policies or delete old functions to resolve a migration error.
 
-Report 1 now points to the owner-supplied `Seton-Report.pdf` through `setonSampleData.ts`; its browser download remains named `Seton_Report_1.pdf`. The unchanged headline CAD 45,606 annual gross projection remains the calculator basis. The original file is served without edits. The supplied licence, fire plan, garbage map and design/unique-feature photographs are separately labelled examples from other properties, not Seton approvals or guest directions. For independent hosting, migrate these new media URLs as well as the existing manifests. Railway, Render and Vercel instructions above are unchanged. Deferred GitHub synchronization and the missing managed `.env.example` remain unresolved; this revision does not claim those are complete.
+Retain the private Currie bucket `currie-guest-guide-private`, guide JSON, bcrypt PIN/token hashes and signed-image flow. Retain Copperfield owner allowlists, Supabase Auth redirect URLs, recommendation tables and image bucket. See `GUEST_GUIDE_ADMIN.md` and `COPPERFIELD_OWNER_EDITOR.md` for provisioning/rotation. Source backups do not contain these live private data or account settings.
 
-### Seton opportunity video and furniture example revision
+### Functions and gateway configuration
 
-The investor hero now reads **The Opportunity** and uses the owner-supplied `HeroVid.mp4` through the static `OpportunityVideo.tsx` component and `setonServiceAssets.ts` manifest. The published MP4 is a lossless stream-copy remux for fast-start playback, preserving the original 1280×720 video, 4.032-second duration and audio track. It plays muted and inline with native controls; reduced-motion viewers receive manual playback without looping, and a load failure shows the extracted poster with a direct video link. No video generation, streaming API or new provider is involved.
+The reviewed functions/shared mailer and scoped CLI configuration are included in `property-site/supabase/config.toml`:
 
-Service step 03 includes the supplied furniture-estimator screenshot as an uncropped, full-size-linked **other-project example**, not a live estimator or Seton quote. The indoor Before image is replaced by the supplied photograph with no obsolete blank-band mask. The owner cash-flow calculator and step 06 checkout-document example have been removed; the original report links, nine comparables and 0/5/7% five-year gross-revenue scenarios remain. The actual sample guest-guide checkout screen is unchanged.
+```toml
+[functions.seton-contact]
+verify_jwt = false
 
-For an independent deployment, migrate these video, poster and image URLs alongside the existing Manus-hosted assets. Original sources and delivery copies are retained outside the build in `/home/ubuntu/webdev-static-assets/seton-hero-update/`; export them before losing workspace access. Railway, Render and Vercel remain supported as documented above. This revision adds no environment variables or backend logic and does not resolve the previously deferred GitHub synchronization or managed `.env.example` item.
+[functions.royal-str-lead]
+verify_jwt = false
+```
 
-The “Think long term” image, now in Step 11, uses the unmodified owner-supplied `Marlu-Sold.webp` through `setonServiceAssets.realtor`. It is a static illustrative image, not evidence that the Seton property has sold. Its original is preserved outside the build in `/home/ubuntu/webdev-static-assets/seton-services/marlu-sold.webp`; migrate the new manifest URL along with the existing media for independent hosting. No backend, provider, dependency or environment variable was added.
+Do not change verification settings for `currie-guide-access`, `copperfield-guide-access` or any other existing function. Public publishable keys are not user JWTs; each contact handler performs its own routing-key/body validation. Origin/key checks are abuse friction, **not authentication**.
 
-### Creativity and pricing strategy
+From **`property-site/`**, after the missing migrations and custom secrets are configured:
 
-Step 07 emphasizes creativity in making the property unique. A dedicated Step 09, “Pricing strategy. Not just discounting.”, describes technology-supported pricing decisions in concise copy. Its image now uses the unchanged owner-supplied `Screenshot2026-12-01at5.24.08AM.webp`, replacing the earlier `Pricing-strategy.webp`. The service sequence has eleven steps: Grow is Step 10 and Think long term is Step 11. The pricing dashboard is an illustration, not a live dashboard, newly connected pricing service or verified Seton performance report. No pricing API/provider, automation or account integration was selected or activated. Migrate `setonServiceAssets.pricingStrategy` alongside the other media for independent hosting; its current source is preserved at `/home/ubuntu/webdev-static-assets/seton-services/pricing-strategy-replacement.webp`. Hosting commands and environment requirements remain unchanged.
+```bash
+supabase login
+supabase link --project-ref xmyipuurzelvuzymimlq
+supabase functions deploy seton-contact --project-ref xmyipuurzelvuzymimlq --no-verify-jwt
+supabase functions deploy royal-str-lead --project-ref xmyipuurzelvuzymimlq --no-verify-jwt
+```
 
-Step 10 now contains the supplied listing-recognition collage and guest-rating/review screenshot, moved together from Step 09. Both are unchanged, full-size linked examples from another property, not Seton ratings or evidence of a pricing outcome. Their originals are preserved outside the build as `listing-recognition-example.png` and `guest-feedback-example.png` under `/home/ubuntu/webdev-static-assets/seton-services/`; migrate `setonServiceAssets.listingRecognition` and `setonServiceAssets.guestFeedback` with the other media. The original group heading, disclosure, links, dimensions and differing recognition/rating badges are retained and not combined into a new claim.
+The repository-root company backend and `property-site` copy address the **same** `royal-str-lead` function name in this project. Sync the reviewed release copies before deployment; do not later overwrite the notification-enabled function with an older database-only copy. The company page design/intake contract and existing `ROYAL_STR_*` settings remain unchanged.
 
-Step 01 now includes the supplied `FP-planning.jpg` as a full-content, full-size-linked planning example, explicitly not the Seton layout. The original is retained at `/home/ubuntu/webdev-static-assets/seton-services/floor-plan-planning-example.jpg`. Migrate `setonServiceAssets.planning` with the existing media before independent hosting. This adds no generated architectural drawing, backend, API or environment variable.
+## Notification operations and safe retry
 
-### Comparable photo correction
+The service stores private enquiry/audit records before contacting Resend. Seton records are in `public.seton_contact_enquiries`; existing company leads are in `royal_str_private.leads`, with email audits in `royal_str_private.lead_email_notifications`. RLS/grants restrict these to server/admin access, not visitors or ordinary authenticated editors.
 
-The King Bed near South Health comparable uses the owner-supplied `KingBed,5minSouthHealth,LocalCoffee,Patio.avif`, unchanged, with its original preserved at `/home/ubuntu/webdev-static-assets/seton-services/king-bed-south-health-comparable.avif`. Its former photo is reassigned to the neighbouring The Zen Den comparable at the owner's direction. Both image references are in `SetonInvestmentOverview.tsx`; include the new AVIF URL when migrating existing project media for independent hosting. All nine listing identities, URLs and metrics are unchanged. No new provider, backend or environment variable is added.
+**Stored ≠ provider accepted ≠ delivered.** `notification_state=accepted` plus `provider_message_id` records Resend API acceptance, not inbox arrival. A database record can exist even if sending fails. Inspect `sending`/`failed`/`accepted`, `created_at`, `claimed_at`, `attempts`, `last_error_code` and provider ID in the owner dashboard; check Resend events/logs and the recipient inbox for delivery, bounces and spam. No webhook-driven delivery reconciliation, background email retry worker, automated SMS, autoresponder or newsletter subscription is introduced. Optional text permission records consent for manual follow-up only.
 
-Step 02's native “See licence + fire plan examples” disclosure starts expanded on fresh visits and reloads. Readers can still collapse/reopen it with pointer or keyboard. Existing example images, document links and other-property/not-Seton-approval disclaimers are unchanged; this is a frontend default-state change only.
+For an uncertain result, wait at least **60 seconds**, then retry the **same request ID and identical normalized payload**. Resend uses `royalstr-seton-<requestId>` or `royalstr-company-<requestId>` as its idempotency key. The database suppresses resends after durable acceptance and rejects conflicting payloads. The UI retains the request ID only for an unchanged pending submission in the current page instance; reloading, editing or starting over can generate a new ID and a duplicate enquiry.
 
-### Service copy and closer-look gallery cleanup
+Retry claims are limited to **five total attempts and a maximum 23-hour age** from the notification record's creation, inside Resend's **24-hour provider idempotency window**. These limits are safeguards, not a scheduled retry system. At the limit, on `manual_review`, or if provider acceptance/audit updates disagree, inspect both database and Resend before any manual resend. Never evade the limit with a fresh ID, delete an audit row, reset timestamps, or resend an accepted message blindly; uncertain delivery after the provider window can duplicate mail. Keep personal details in the restricted dashboards, not public support logs. Agree an owner retention/review policy; no automatic deletion or failure-monitoring job is configured.
 
-Visible service headings, chapter labels, paragraphs and captions no longer use hyphens or dash breaks. Sentence structure and punctuation preserve the service meaning and disclaimers; technical CSS classes, IDs, links and asset URLs are unchanged.
+## Portability, media and suspension
 
-The landing-page Take a closer look spread now displays only the welcome tray and styling detail, removing the repeated living, kitchen and bedroom previews. All six original images remain in the lightbox, including the original room-photo entry points. An Open full gallery button provides direct access. The visible pair stacks on mobile and sits side by side on desktop; images and staging/inspiration disclosures are unchanged. No new media, provider, backend or environment variable is introduced.
+The public GitHub baseline is a **full build-source backup**, not a database/account backup or fully media-independent archive. The existing assessment counted **166 distinct literal `/manus-storage/` media paths**; those images, PDFs and videos remain external dependencies. That count is not a downloaded-media inventory. The Express production server has no equivalent of the managed development media proxy; same-origin missing media can fall through to SPA HTML on another host. A successful build is not proof that media works independently.
 
-### Monochrome sample guest guide
+Migrate the approved media and rewire every affected URL through a separately authorized owner-controlled storage workflow before claiming media independence. Include Seton manifests, page-local galleries/comparables, reports, hero video/poster, public guide visuals and absolute `premiumstays.vip` asset links. Do not copy Manus runtime secrets as a workaround. Fonts, analytics, maps/outbound links, canonical/return URLs and DNS may also depend on external services.
 
-The `/sample-guest-guide` now matches the Seton magazine palette: white and neutral surfaces, black typography and inverse black panels, with black/white Lucide icons. Blue is limited to section accents, focus and return-link hover; burnt orange highlights the Maps action and concept notice. All utility colour slots use local CSS variables in `SampleGuestGuide.css`; source shadows are neutral. The active bottom tab and guide-menu tile have explicit monochrome states.
-This changes only the sample frontend styling and selected-state accessibility attributes. Existing sample content, images, disclosures, address, Maps destinations, copy logic, hash navigation and all production guides are unchanged. No new service, provider, backend, dependency or environment variable is needed. Railway, Render and Vercel deployment instructions remain applicable. Existing deferred GitHub synchronization, missing managed environment-template and Manus-media migration/suspension caveats remain unchanged; this update does not make those dependencies independent.
+**A Manus suspension stops the Manus-hosted site, preview and Manus media delivery.** An already externally hosted source deployment and separately deployed **Supabase + Resend** backend are not stopped merely by that suspension, but remain subject to their own active accounts, limits/billing, project/function/secrets, sender-domain verification, hosting and DNS. Manus-origin photos/documents and return links can still fail inside an external site. If Supabase or Resend is paused/unavailable, the static page may load but the form cannot confirm sending. GitHub availability alone does not keep a deployment or backend running.
+
+## Release checks (record results; do not assume completion)
+
+- Complete the new release's source sync without real credentials; retain the backup-only WiFi substitutions and all existing guide source/migrations.
+- Run a frozen install, `pnpm check`, shared contact tests with mocked provider calls, and `pnpm build` using the pinned toolchain. Do not treat mocked email tests as real sends.
+- Inspect raw clean-route HTML for Seton, Currie, Copperfield and investor/sample routes; verify correct social tags, dedicated generated files and retained nonindexing.
+- Verify the intended project, missing migration order, two deployed function versions, scoped no-JWT settings, preserved company secrets, Resend sender domain and exact Seton allowed origins.
+- Test missing configuration, invalid consent/fields, honeypot, disallowed origin, rate limit, provider failure, same-ID retry and conflicting payload behavior. Verify private tables remain unreadable by public/ordinary authenticated clients.
+- With explicit release/send authorization, make a clearly labelled test enquiry; separately verify the durable row, Resend acceptance and actual recipient delivery/Reply-To. Review failed/stuck records. Record evidence before claiming real sending or publication.
+- Recheck Currie PIN/opaque-link access and signed visuals, public Copperfield guide, owner editor and media/PDF/video responses on the actual target host. Confirm DNS and rollback plan before production cutover.

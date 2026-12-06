@@ -4,3 +4,7 @@ project_id = "royal-str-company-form"
 # New publishable keys are not user JWTs. No guest/owner function config is changed.
 [functions.royal-str-lead]
 verify_jwt = false
+
+# The separately scoped Seton form also validates its public key internally.
+[functions.seton-contact]
+verify_jwt = false

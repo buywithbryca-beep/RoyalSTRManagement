@@ -1,6 +1,6 @@
 # Royal STR private property enquiries
 
-This backend runs in the existing owner-controlled **RoyalSTR** Supabase project, reference `xmyipuurzelvuzymimlq`. It is separate from the Currie/Copperfield guest-guide tables, access functions, storage and policies. It creates only `royal_str_private.leads` and `public.royal_str_submit_lead`, plus the `royal-str-lead` Edge Function.
+This backend runs in the existing owner-controlled **RoyalSTR** Supabase project, reference `xmyipuurzelvuzymimlq`. It is separate from the Currie/Copperfield guest-guide tables, access functions, storage and policies. The original intake uses `royal_str_private.leads`, `public.royal_str_submit_lead` and `royal-str-lead`. The December 6, 2026 email release adds a private `lead_email_notifications` audit and shared Resend sender; company HTML/design and existing storage validation remain unchanged. Complete current setup, safe environment template and retry operations are documented in `../property-site/DEPLOYMENT.md` and `../property-site/.env.example`.
 
 ## Where to see enquiries
 
@@ -14,7 +14,7 @@ from royal_str_private.leads
 order by created_at desc;
 ```
 
-The `status` field accepts `new`, `contacted`, `closed` or `spam`. This build saves enquiries to the database only. It does not send owner notification emails or autoresponders, subscribe visitors to marketing or create Supabase Auth accounts.
+The `status` field accepts `new`, `contacted`, `closed` or `spam`. The current function saves enquiries and sends an owner notification to **tenouttaten.ca@gmail.com** from **RoyalSTR <enquiries@mail.royalstr.ca>**, with visitor Reply-To. `ok:true` requires Resend acceptance or an already accepted identical request. Check Resend/inbox separately for actual delivery. It does not send autoresponders or automated SMS, subscribe visitors to marketing or create Supabase Auth accounts.
 
 ## Redeploy or migrate
 
@@ -27,7 +27,7 @@ supabase link --project-ref YOUR_PROJECT_REF
 
 For a **fresh project**, run `migrations/20261202_royal_str_leads.sql` in Supabase SQL Editor, or apply it through your established migration workflow. Do not run the create-table migration again against the current project, where the objects already exist. Do not run broad migrations from another project or change existing guest-guide grants.
 
-Configure `ROYAL_STR_PUBLIC_KEY` to the project's publishable key. Configure `ROYAL_STR_HASH_SECRET` to a cryptographically random 32-byte secret through **Edge Functions > Secrets**. No extra provider or paid CAPTCHA service is required. Keep the existing hash secret when redeploying the current function.
+Apply `migrations/20261206_royal_str_lead_email.sql` only if missing, after the base. Preserve `ROYAL_STR_PUBLIC_KEY` and `ROYAL_STR_HASH_SECRET`. Configure the approved domain-restricted `ROYALSTR_RESEND_API_KEY` and dedicated `ROYALSTR_CONTACT_HASH_SECRET` only through **Edge Functions > Secrets**, not public config or HTML. The Seton handler additionally uses the exact-origin allowlist `ROYALSTR_CONTACT_ALLOWED_ORIGINS`. See the current guide for all names, migration ordering and bounded identical-ID retry rules. No paid CAPTCHA or SMS provider is introduced.
 
 ```bash
 supabase functions deploy royal-str-lead --project-ref YOUR_PROJECT_REF --no-verify-jwt
