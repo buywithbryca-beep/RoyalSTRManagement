@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#142b35" />
+    <title>Royal STR | Page Hub</title>
+    <meta
+      name="description"
+      content="Browse the Royal STR property pages, welcome guides, investment overviews and owner tools in one place."
+    />
+    <link rel="canonical" href="https://premiumstays.vip/page-hub" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Royal STR" />
+    <meta property="og:title" content="Royal STR | Page Hub" />
+    <meta
+      property="og:description"
+      content="Your property pages, guides and reports. All in one place."
+    />
+    <meta property="og:url" content="https://premiumstays.vip/page-hub" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Royal STR | Page Hub" />
+    <meta
+      name="twitter:description"
+      content="Your property pages, guides and reports. All in one place."
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --navy: #142b35;
+        --ink: #19272c;
+        --teal: #276b73;
+        --paper: #f3f6f7;
+        --line: #d7e0e3;
+        --muted: #55666d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.6;
+      }
+      a {
+        color: inherit;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      a,
+      select {
+        touch-action: manipulation;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #63b5c3;
+        outline-offset: 4px;
+      }
+      .hub-wrap {
+        width: min(1080px, calc(100% - 48px));
+        margin: auto;
+      }
+      .hub-skip {
+        position: absolute;
+        top: -90px;
+        left: 20px;
+        background: white;
+        color: var(--ink);
+        padding: 12px;
+        z-index: 3;
+      }
+      .hub-skip:focus {
+        top: 12px;
+      }
+      .hub-top {
+        background: var(--navy);
+        color: white;
+      }
+      .hub-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 25px 0;
+        border-bottom: 1px solid #ffffff26;
+      }
+      .hub-brand {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 29px;
+        line-height: 1;
+        text-decoration: none;
+      }
+      .hub-brand strong {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 20px;
+        color: #a8d7db;
+      }
+      .hub-main-link {
+        font-size: 13px;
+        color: #dcebed;
+        text-decoration: none;
+        border-bottom: 1px solid #8fbac0;
+        padding: 8px 0;
+      }
+      .hub-intro {
+        padding: 42px 0 38px;
+      }
+      .hub-eyebrow {
+        margin: 0 0 9px;
+        color: #a8d7db;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .hub-intro h1 {
+        font:
+          normal clamp(35px, 5vw, 54px) / 1.12 Georgia,
+          "Times New Roman",
+          serif;
+        margin: 0 0 16px;
+      }
+      .hub-intro h1 em {
+        color: #a8d7db;
+      }
+      .hub-intro p:not(.hub-eyebrow) {
+        margin: 0;
+        max-width: 610px;
+        color: #d2e0e4;
+        font-size: 15px;
+      }
+      .hub-toolbar {
+        padding: 25px 0 21px;
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 24px;
+      }
+      .hub-toolbar[hidden] {
+        display: none;
+      }
+      .hub-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 7px;
+      }
+      .hub-field input,
+      .hub-field select {
+        width: 100%;
+        min-height: 48px;
+        background: white;
+        border: 1px solid #a9bdc5;
+        border-radius: 6px;
+        padding: 10px 13px;
+        color: var(--ink);
+        min-width: 0;
+      }
+      .hub-jump-row {
+        display: flex;
+        gap: 9px;
+      }
+      .hub-jump-row select {
+        flex: 1;
+      }
+      .hub-jump-row button {
+        border: 1px solid var(--teal);
+        background: var(--teal);
+        color: white;
+        min-height: 48px;
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .hub-jump-row button:disabled {
+        background: #dee7ea;
+        color: #52666e;
+        border-color: #c3d3d9;
+        cursor: not-allowed;
+      }
+      .hub-status {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 18px;
+      }
+      .hub-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 19px;
+        padding-bottom: 26px;
+      }
+      .hub-card {
+        background: white;
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--teal);
+        border-radius: 8px;
+        padding: 24px;
+        box-shadow: 0 5px 16px #142b3505;
+      }
+      .hub-card[hidden] {
+        display: none;
+      }
+      .hub-card-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 18px;
+      }
+      .hub-number {
+        font:
+          normal 23px/1.3 Georgia,
+          "Times New Roman",
+          serif;
+        color: #748e98;
+        min-width: 31px;
+      }
+      .hub-card h2 {
+        font:
+          normal 26px/1.15 Georgia,
+          "Times New Roman",
+          serif;
+        margin: 0 0 7px;
+      }
+      .hub-location {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hub-page-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 49px;
+        text-decoration: none;
+        border: 1px solid #bed2d8;
+        background: #edf5f6;
+        border-radius: 5px;
+        padding: 11px 13px;
+        color: #174f59;
+        font-size: 14px;
+        font-weight: bold;
+      }
+      .hub-arrow {
+        font-size: 20px;
+        line-height: 1;
+        flex: none;
+      }
+      .hub-tools {
+        border-top: 1px solid var(--line);
+        margin-top: 18px;
+        padding-top: 12px;
+      }
+      .hub-tools summary {
+        cursor: pointer;
+        min-height: 44px;
+        padding: 8px 0;
+        font-size: 13px;
+        font-weight: bold;
+        color: var(--ink);
+      }
+      .hub-tools summary span {
+        font-weight: normal;
+        color: var(--muted);
+        margin-left: 5px;
+      }
+      .hub-tool-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-decoration: none;
+        min-height: 56px;
+        border-top: 1px solid #edf0f2;
+        padding: 11px 2px;
+        font-size: 13px;
+      }
+      .hub-tool-link strong {
+        display: block;
+        font-weight: normal;
+      }
+      .hub-tool-link small {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .hub-foot {
+        border-top: 1px solid var(--line);
+        padding: 19px 0 32px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hub-foot p {
+        margin: 0 0 6px;
+      }
+      .hub-empty {
+        border: 1px dashed #a9bdc5;
+        border-radius: 6px;
+        padding: 24px;
+        margin: 0 0 25px;
+        background: white;
+      }
+      .hub-empty[hidden] {
+        display: none;
+      }
+      @media (max-width: 650px) {
+        .hub-wrap {
+          width: calc(100% - 32px);
+        }
+        .hub-header {
+          padding: 20px 0;
+        }
+        .hub-brand {
+          font-size: 25px;
+        }
+        .hub-brand strong {
+          font-size: 18px;
+        }
+        .hub-main-link {
+          font-size: 11px;
+        }
+        .hub-intro {
+          padding: 30px 0;
+        }
+        .hub-intro p:not(.hub-eyebrow) {
+          font-size: 14px;
+        }
+        .hub-toolbar {
+          grid-template-columns: 1fr;
+          gap: 16px;
+          padding-top: 22px;
+        }
+        .hub-grid {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .hub-card {
+          padding: 20px;
+        }
+        .hub-card h2 {
+          font-size: 25px;
+        }
+        .hub-jump-row button {
+          padding: 10px 14px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .hub-page-link,
+        .hub-jump-row button,
+        .hub-tool-link {
+          transition:
+            background 160ms,
+            color 160ms,
+            transform 160ms;
+        }
+        .hub-page-link:hover {
+          background: #dcecef;
+        }
+        .hub-tool-link:hover {
+          color: var(--teal);
+        }
+        .hub-page-link:active,
+        .hub-jump-row button:active {
+          transform: scale(0.98);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="hub-skip" href="#pages">Skip to the page directory</a>
+    <div class="hub-top">
+      <header class="hub-header hub-wrap">
+        <a
+          class="hub-brand"
+          href="https://premiumstays.vip/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >ROYAL <strong>STR</strong></a
+        >
+        <a
+          class="hub-main-link"
+          href="https://premiumstays.vip/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Main website <span aria-hidden="true">↗</span></a
+        >
+      </header>
+      <div class="hub-intro hub-wrap">
+        <p class="hub-eyebrow">The complete collection</p>
+        <h1>Every page.<br /><em>One place.</em></h1>
+        <p>
+          Your property pages, welcome guides, investment overviews and owner
+          tools. Find your next stop below.
+        </p>
+      </div>
+    </div>
+    <main id="pages" class="hub-wrap">
+      <div class="hub-toolbar" id="hub-controls" hidden>
+        <div class="hub-field">
+          <label for="hub-search">Find a property or page</label
+          ><input
+            id="hub-search"
+            type="search"
+            placeholder="Try Currie, investor or guest guide"
+            autocomplete="off"
+          />
+        </div>
+        <form class="hub-field" id="hub-jump">
+          <label for="hub-select">Jump to any page</label>
+          <div class="hub-jump-row">
+            <select id="hub-select">
+              <option value="">Choose a page</option></select
+            ><button type="submit" id="hub-open" disabled>Open</button>
+          </div>
+        </form>
+      </div>
+      <p class="hub-status" id="hub-status" role="status" aria-live="polite">
+        5 properties · 13 pages. Links open in a new tab so your hub stays here.
+      </p>
+      <div class="hub-grid">
+        <section
+          class="hub-card"
+          data-property="Arbour Lake"
+          aria-labelledby="arbour-title"
+        >
+          <div class="hub-card-head">
+            <span class="hub-number" aria-hidden="true">01</span>
+            <div>
+              <h2 id="arbour-title">Arbour Lake</h2>
+              <p class="hub-location">Northwest Calgary</p>
+            </div>
+          </div>
+          <a
+            class="hub-page-link"
+            data-page-label="Arbour Lake — Landing page"
+            href="https://premiumstays.vip/arbour-lake"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Open landing page
+            <span class="hub-arrow" aria-hidden="true">↗</span></a
+          >
+          <details class="hub-tools">
+            <summary>Investment overview <span>1 page</span></summary>
+            <a
+              class="hub-tool-link"
+              data-page-label="Arbour Lake — Investment overview"
+              href="https://premiumstays.vip/investment-overview"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Investment overview</strong
+                ><small>Owner analysis and downloads</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            >
+          </details>
+        </section>
+        <section
+          class="hub-card"
+          data-property="Currie"
+          aria-labelledby="currie-title"
+        >
+          <div class="hub-card-head">
+            <span class="hub-number" aria-hidden="true">02</span>
+            <div>
+              <h2 id="currie-title">Currie</h2>
+              <p class="hub-location">Inner-city Calgary</p>
+            </div>
+          </div>
+          <a
+            class="hub-page-link"
+            data-page-label="Currie — Landing page"
+            href="https://premiumstays.vip/calgary-currie"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Open landing page
+            <span class="hub-arrow" aria-hidden="true">↗</span></a
+          >
+          <details class="hub-tools">
+            <summary>
+              Neighbourhood &amp; guest guide <span>2 pages</span>
+            </summary>
+            <a
+              class="hub-tool-link"
+              data-page-label="Currie — Neighbourhood guide"
+              href="https://premiumstays.vip/calgary-currie/neighbourhood"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Neighbourhood guide</strong
+                ><small>Currie, Marda Loop and the Rockies</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            ><a
+              class="hub-tool-link"
+              data-page-label="Currie — Guest-guide sign-in"
+              href="https://premiumstays.vip/currie-guest-guide"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Guest-guide sign-in</strong
+                ><small>Guest access required</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            >
+          </details>
+        </section>
+        <section
+          class="hub-card"
+          data-property="Copperfield"
+          aria-labelledby="copperfield-title"
+        >
+          <div class="hub-card-head">
+            <span class="hub-number" aria-hidden="true">03</span>
+            <div>
+              <h2 id="copperfield-title">Copperfield</h2>
+              <p class="hub-location">Southeast Calgary</p>
+            </div>
+          </div>
+          <a
+            class="hub-page-link"
+            data-page-label="Copperfield — Landing page"
+            href="https://premiumstays.vip/copperfield"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Open landing page
+            <span class="hub-arrow" aria-hidden="true">↗</span></a
+          >
+          <details class="hub-tools">
+            <summary>
+              Guest guide &amp; owner editor <span>2 pages</span>
+            </summary>
+            <a
+              class="hub-tool-link"
+              data-page-label="Copperfield — Guest guide"
+              href="https://premiumstays.vip/copperfield-guest-guide"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Guest guide</strong
+                ><small>For confirmed guests</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            ><a
+              class="hub-tool-link"
+              data-page-label="Copperfield — Owner editor"
+              href="https://premiumstays.vip/copperfield-owner"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Owner editor</strong
+                ><small>Owner sign-in required</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            >
+          </details>
+        </section>
+        <section
+          class="hub-card"
+          data-property="Vancouver Penthouse"
+          aria-labelledby="vancouver-title"
+        >
+          <div class="hub-card-head">
+            <span class="hub-number" aria-hidden="true">04</span>
+            <div>
+              <h2 id="vancouver-title">Vancouver Penthouse</h2>
+              <p class="hub-location">555 West 7th Avenue, Vancouver</p>
+            </div>
+          </div>
+          <a
+            class="hub-page-link"
+            data-page-label="Vancouver Penthouse — Landing page"
+            href="https://premiumstays.vip/vancouver-penthouse"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Open landing page
+            <span class="hub-arrow" aria-hidden="true">↗</span></a
+          >
+          <details class="hub-tools">
+            <summary>Owner report <span>1 page</span></summary>
+            <a
+              class="hub-tool-link"
+              data-page-label="Vancouver Penthouse — Owner report"
+              href="https://premiumstays.vip/owner-report"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Owner report</strong
+                ><small>Owner access required</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            >
+          </details>
+        </section>
+        <section
+          class="hub-card"
+          data-property="Seton"
+          aria-labelledby="seton-title"
+        >
+          <div class="hub-card-head">
+            <span class="hub-number" aria-hidden="true">05</span>
+            <div>
+              <h2 id="seton-title">The Seton Social</h2>
+              <p class="hub-location">Seton, Calgary · Concept edition</p>
+            </div>
+          </div>
+          <a
+            class="hub-page-link"
+            data-page-label="Seton Social — Landing page"
+            href="https://premiumstays.vip/seton-social"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Open landing page
+            <span class="hub-arrow" aria-hidden="true">↗</span></a
+          >
+          <details class="hub-tools">
+            <summary>
+              Sample guide &amp; investor edition <span>2 pages</span>
+            </summary>
+            <a
+              class="hub-tool-link"
+              data-page-label="Seton — Sample guest guide"
+              href="https://premiumstays.vip/sample-guest-guide"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Sample guest guide</strong
+                ><small>Concept welcome guide</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            ><a
+              class="hub-tool-link"
+              data-page-label="Seton — Investment overview"
+              href="https://premiumstays.vip/seton-investment-overview"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><span
+                ><strong>Investment overview</strong
+                ><small>Seton reports, comparables and services</small></span
+              ><span class="hub-arrow" aria-hidden="true">↗</span></a
+            >
+          </details>
+        </section>
+      </div>
+      <p class="hub-empty" id="hub-empty" hidden>
+        No matching pages. Try a property name, “guide” or “investment”.
+      </p>
+      <footer class="hub-foot">
+        <p>Bookmark this page to return to the full collection.</p>
+        <p>
+          Guest guides are for confirmed guests. Existing guest and owner access
+          requirements remain in place.
+        </p>
+      </footer>
+    </main>
+    <script>
+      (() => {
+        const links = [...document.querySelectorAll("a[data-page-label]")];
+        const select = document.getElementById("hub-select");
+        const button = document.getElementById("hub-open");
+        for (const card of document.querySelectorAll(".hub-card")) {
+          const group = document.createElement("optgroup");
+          group.label = card.dataset.property;
+          for (const link of card.querySelectorAll("a[data-page-label]")) {
+            const option = document.createElement("option");
+            option.value = link.href;
+            option.textContent = link.dataset.pageLabel;
+            group.append(option);
+          }
+          select.append(group);
+        }
+        document.getElementById("hub-controls").hidden = false;
+        select.addEventListener("change", () => {
+          button.disabled = !select.value;
+        });
+        document
+          .getElementById("hub-jump")
+          .addEventListener("submit", event => {
+            event.preventDefault();
+            if (!links.some(link => link.href === select.value)) return;
+            window.open(select.value, "_blank", "noopener,noreferrer");
+          });
+        const search = document.getElementById("hub-search");
+        const cards = [...document.querySelectorAll(".hub-card")];
+        const previousOpen = new Map(cards.map(card => [card, false]));
+        let searching = false;
+        search.addEventListener("input", () => {
+          const query = search.value.trim().toLowerCase();
+          if (query && !searching)
+            cards.forEach(card =>
+              previousOpen.set(card, card.querySelector("details").open)
+            );
+          let visible = 0;
+          for (const card of cards) {
+            const haystack =
+              card.innerText +
+              " " +
+              [...card.querySelectorAll("a[data-page-label]")]
+                .map(a => a.dataset.pageLabel + " " + new URL(a.href).pathname)
+                .join(" ");
+            const match = !query || haystack.toLowerCase().includes(query);
+            card.hidden = !match;
+            if (match) visible++;
+            if (query && match) card.querySelector("details").open = true;
+            if (!query && searching)
+              card.querySelector("details").open = previousOpen.get(card);
+          }
+          searching = Boolean(query);
+          document.getElementById("hub-status").textContent = query
+            ? visible +
+              (visible === 1 ? " matching property." : " matching properties.")
+            : "5 properties · 13 pages. Links open in a new tab so your hub stays here.";
+          document.getElementById("hub-empty").hidden = visible !== 0;
+        });
+      })();
+    </script>
+  </body>
+</html>

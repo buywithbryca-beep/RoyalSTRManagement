@@ -1,0 +1,288 @@
+/* Seton magazine palette, scoped to the sample guide only. */
+.sample-guest-guide {
+  --sample-ink: #0b0b0b;
+  --sample-paper: #ffffff;
+  --sample-soft: #f0f0f0;
+  --sample-muted: #666666;
+  --sample-line: #d4d4d4;
+  --sample-coral: #b94f39;
+  --sample-blue: #315d7a;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  background: var(--sample-paper);
+  color: var(--sample-ink);
+}
+/* Keep utility colour slots aligned with the sample's local palette. */
+.sample-guest-guide [class*="bg-[var(--sample-ink)]"] {
+  background: var(--sample-ink);
+}
+.sample-guest-guide [class*="bg-[var(--sample-paper)]"] {
+  background: var(--sample-paper);
+}
+.sample-guest-guide [class*="bg-[var(--sample-soft)]"],
+.sample-guest-guide [class*="bg-[radial-gradient"] {
+  background: var(--sample-soft);
+}
+.sample-guest-guide [class*="text-[var(--sample-ink)]"] {
+  color: var(--sample-ink);
+}
+.sample-guest-guide [class*="text-[var(--sample-paper)]"] {
+  color: var(--sample-paper);
+}
+.sample-guest-guide [class*="text-[var(--sample-soft)]"] {
+  color: var(--sample-muted);
+}
+.sample-guest-guide [class*="border-[var(--sample-paper)]"],
+.sample-guest-guide [class*="border-[var(--sample-soft)]"] {
+  border-color: var(--sample-line);
+}
+.sample-guest-guide .sample-menu-backdrop {
+  background: rgb(11 11 11 / 35%);
+}
+.sample-guest-guide svg[class] {
+  color: inherit;
+}
+.sample-guest-guide .sample-display {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.sample-guest-guide > header {
+  background: var(--sample-paper);
+  border-bottom-color: var(--sample-line);
+}
+.sample-guest-guide > header p {
+  color: var(--sample-ink);
+}
+.sample-guest-guide .sample-return-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  margin-right: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--sample-ink);
+  border-radius: 999px;
+  background: var(--sample-ink);
+  color: var(--sample-paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.sample-guest-guide .sample-return-link:hover {
+  background: var(--sample-blue);
+}
+.sample-guest-guide .sample-notice {
+  background: var(--sample-soft);
+  color: var(--sample-ink);
+  border: 1px solid var(--sample-line);
+  border-left: 3px solid var(--sample-coral);
+}
+.sample-guest-guide .sample-detail {
+  background: var(--sample-soft);
+  border: 1px solid var(--sample-line);
+}
+.sample-guest-guide .sample-welcome-panel,
+.sample-guest-guide .sample-wifi-panel {
+  background: var(--sample-ink);
+  color: var(--sample-paper);
+  box-shadow: 0 18px 38px rgb(11 11 11 / 12%);
+}
+.sample-guest-guide .sample-welcome-panel > div > div > p:first-child,
+.sample-guest-guide .sample-welcome-panel [class*="text-[var(--sample-soft)]"],
+.sample-guest-guide .sample-wifi-panel [class*="text-[var(--sample-soft)]"],
+.sample-guest-guide
+  [class*="bg-[var(--sample-ink)]"]
+  [class*="text-[var(--sample-soft)]"] {
+  color: #e5e5e5;
+}
+.sample-guest-guide .sample-welcome-panel svg[class],
+.sample-guest-guide
+  [class*="bg-[var(--sample-ink)]"]:not(.sample-menu-backdrop)
+  svg[class] {
+  color: var(--sample-paper);
+}
+.sample-guest-guide .sample-welcome-panel figure {
+  background: var(--sample-paper);
+  color: var(--sample-ink);
+}
+.sample-guest-guide .sample-welcome-panel figcaption {
+  border-top: 1px solid var(--sample-line);
+}
+.sample-guest-guide .sample-app-panel {
+  border-color: var(--sample-line);
+  box-shadow: 0 12px 30px rgb(11 11 11 / 6%);
+}
+.sample-guest-guide .sample-panel-heading {
+  background: var(--sample-soft);
+  border-bottom-color: var(--sample-line);
+  border-left: 3px solid var(--sample-blue);
+}
+.sample-guest-guide .sample-panel-heading > div > p:first-child,
+.sample-guest-guide .sample-panel-heading > span {
+  color: var(--sample-ink);
+}
+.sample-guest-guide .sample-app-tile {
+  background: var(--sample-paper);
+  border-color: var(--sample-line);
+  box-shadow: 0 6px 18px rgb(11 11 11 / 5%);
+}
+.sample-guest-guide .sample-app-tile:hover {
+  background: var(--sample-soft);
+  border-color: var(--sample-ink);
+}
+.sample-guest-guide .sample-app-tile[aria-current="page"] {
+  background: var(--sample-soft);
+  border-color: var(--sample-ink);
+}
+.sample-guest-guide .sample-tile-icon {
+  background: var(--sample-ink);
+  color: var(--sample-paper);
+  box-shadow: 0 7px 15px rgb(11 11 11 / 16%);
+}
+.sample-guest-guide .sample-maps-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--sample-coral);
+  color: var(--sample-paper);
+  border-color: var(--sample-coral);
+  box-shadow:
+    0 0 0 3px rgb(185 79 57 / 10%),
+    0 8px 22px rgb(11 11 11 / 12%);
+}
+.sample-guest-guide .sample-maps-cta:hover {
+  background: color-mix(in srgb, var(--sample-coral) 88%, var(--sample-ink));
+}
+.sample-guest-guide .sample-maps-cta::after {
+  content: "";
+  position: absolute;
+  inset: -50% auto -50% -55%;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgb(255 255 255 / 40%),
+    transparent
+  );
+  transform: skewX(-20deg) translateX(-150%);
+}
+.sample-guest-guide button,
+.sample-guest-guide a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sample-guest-guide :is(button, a):focus-visible {
+  outline: 3px solid var(--sample-blue);
+  outline-offset: 4px;
+}
+.sample-guest-guide .sample-welcome-panel :is(button, a):focus-visible,
+.sample-guest-guide .sample-wifi-panel :is(button, a):focus-visible {
+  outline-color: var(--sample-paper);
+}
+.sample-guest-guide .sample-welcome-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.sample-guest-guide .sample-gallery-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.sample-guest-guide .sample-gallery-heading p,
+.sample-guest-guide .sample-gallery-caption {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--sample-ink);
+}
+.sample-guest-guide .sample-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.sample-guest-guide .sample-gallery-card {
+  overflow: hidden;
+  border: 1px solid var(--sample-line);
+  border-radius: 1rem;
+  background: var(--sample-paper);
+}
+.sample-guest-guide .sample-gallery-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.sample-guest-guide .sample-gallery-card figcaption {
+  padding: 0.75rem;
+  border-top: 1px solid var(--sample-line);
+  color: var(--sample-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.sample-guest-guide .sample-gallery-card small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--sample-coral);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+.sample-guest-guide .sample-gallery-caption {
+  margin-top: 0.75rem;
+}
+@media (min-width: 640px) {
+  .sample-guest-guide .sample-gallery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.sample-guest-guide nav[aria-label="Mobile guest guide navigation"] {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--sample-paper);
+  border-color: var(--sample-line);
+  box-shadow: 0 10px 28px rgb(11 11 11 / 14%);
+}
+.sample-guest-guide nav[aria-label="Mobile guest guide navigation"] button {
+  color: var(--sample-ink);
+}
+.sample-guest-guide
+  nav[aria-label="Mobile guest guide navigation"]
+  button:hover {
+  background: var(--sample-soft);
+}
+.sample-guest-guide
+  nav[aria-label="Mobile guest guide navigation"]
+  button[aria-current="page"] {
+  background: var(--sample-ink);
+  color: var(--sample-paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sample-guest-guide .sample-maps-cta::after {
+    animation: sample-maps-shimmer 4s ease-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sample-guest-guide *,
+  .sample-guest-guide *::before,
+  .sample-guest-guide *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@keyframes sample-maps-shimmer {
+  0%,
+  35% {
+    transform: skewX(-20deg) translateX(-150%);
+  }
+  65%,
+  100% {
+    transform: skewX(-20deg) translateX(650%);
+  }
+}

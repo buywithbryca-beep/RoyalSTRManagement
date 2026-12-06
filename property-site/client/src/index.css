@@ -1,0 +1,377 @@
+/*
+ * DESIGN SYSTEM — 555 West 7th Avenue Penthouse
+ * Philosophy: "Ivory & Deep Teal" — Refined Coastal Modernism
+ * Palette: Warm ivory base · Deep teal structure · Warm gold accent
+ * Typography: Outfit (headings/body) + Lora italic (accents/prices)
+ * Motion: Ken Burns hero · fade-up sections · continuous ticker
+ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Custom design tokens */
+  --color-teal: var(--teal);
+  --color-teal-light: var(--teal-light);
+  --color-teal-muted: var(--teal-muted);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-ivory: var(--ivory);
+  --color-ink: var(--ink);
+}
+
+:root {
+  /* === Ivory & Deep Teal Palette === */
+  --teal: oklch(0.32 0.07 200);
+  --teal-light: oklch(0.42 0.07 200);
+  --teal-muted: oklch(0.88 0.04 200);
+  --gold: oklch(0.74 0.09 78);
+  --gold-light: oklch(0.85 0.07 78);
+  --ivory: oklch(0.97 0.008 85);
+  --ink: oklch(0.18 0.01 60);
+
+  /* Semantic tokens */
+  --radius: 0.5rem;
+  --background: oklch(0.97 0.008 85);       /* warm ivory */
+  --foreground: oklch(0.18 0.01 60);         /* near-black ink */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.01 60);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.01 60);
+  --primary: oklch(0.32 0.07 200);           /* deep teal */
+  --primary-foreground: oklch(0.97 0.005 200);
+  --secondary: oklch(0.88 0.04 200);         /* muted teal */
+  --secondary-foreground: oklch(0.32 0.07 200);
+  --muted: oklch(0.93 0.005 80);
+  --muted-foreground: oklch(0.52 0.015 60);
+  --accent: oklch(0.74 0.09 78);             /* warm gold */
+  --accent-foreground: oklch(0.18 0.01 60);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.88 0.01 80);
+  --input: oklch(0.88 0.01 80);
+  --ring: oklch(0.32 0.07 200);
+  --chart-1: oklch(0.32 0.07 200);
+  --chart-2: oklch(0.74 0.09 78);
+  --chart-3: oklch(0.42 0.07 200);
+  --chart-4: oklch(0.85 0.07 78);
+  --chart-5: oklch(0.52 0.015 60);
+  --sidebar: oklch(0.97 0.008 85);
+  --sidebar-foreground: oklch(0.18 0.01 60);
+  --sidebar-primary: oklch(0.32 0.07 200);
+  --sidebar-primary-foreground: oklch(0.97 0.005 200);
+  --sidebar-accent: oklch(0.88 0.04 200);
+  --sidebar-accent-foreground: oklch(0.32 0.07 200);
+  --sidebar-border: oklch(0.88 0.01 80);
+  --sidebar-ring: oklch(0.32 0.07 200);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Outfit', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [type="button"]:not(:disabled),
+  [type="submit"]:not(:disabled),
+  [type="reset"]:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    @apply cursor-pointer;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .flex {
+    min-height: 0;
+    min-width: 0;
+  }
+  @media (min-width: 640px) {
+    .container {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container {
+      padding-left: 2rem;
+      padding-right: 2rem;
+      max-width: 1280px;
+    }
+  }
+
+  /* Photo frame — white border with deep shadow */
+  .photo-frame {
+    border: 12px solid white;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  /* Gold rule opener */
+  .gold-rule::before {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 2px;
+    background: oklch(0.74 0.09 78);
+    margin-bottom: 1rem;
+  }
+
+  /* Lora italic accent */
+  .lora-italic {
+    font-family: 'Lora', Georgia, serif;
+    font-style: italic;
+  }
+
+  /* Teal panel with grain texture */
+  .teal-panel {
+    background: oklch(0.32 0.07 200);
+    color: oklch(0.95 0.005 200);
+    position: relative;
+  }
+  .teal-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* Ticker tape */
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .ticker-inner {
+    animation: ticker 40s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-inner:hover {
+    animation-play-state: paused;
+  }
+
+  /* Arbour Lake hero details: same continuous property ribbon behavior as the Vancouver penthouse. */
+  .arbour-ticker-inner {
+    animation: arbourTicker 40s linear infinite;
+    white-space: nowrap;
+  }
+  .arbour-ticker-inner:hover {
+    animation-play-state: paused;
+  }
+  .arbour-ticker-reduced {
+    animation: none;
+    justify-content: center;
+  }
+  @keyframes arbourTicker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Arbour Lake owner action: a mint invitation that remains refined against the hero. */
+  .arbour-investment-glow {
+    box-shadow: 0 0 0 1px rgb(220 255 242 / 0.38), 0 9px 22px rgb(5 37 42 / 0.3), 0 0 20px rgb(167 255 222 / 0.35);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .arbour-investment-glow { animation: arbourInvestmentGlow 2.2s ease-in-out infinite; }
+  }
+  @keyframes arbourInvestmentGlow {
+    0%, 100% { box-shadow: 0 0 0 1px rgb(220 255 242 / 0.38), 0 9px 22px rgb(5 37 42 / 0.3), 0 0 18px rgb(167 255 222 / 0.3); }
+    50% { box-shadow: 0 0 0 1px rgb(238 255 249 / 0.78), 0 11px 28px rgb(5 37 42 / 0.34), 0 0 36px rgb(167 255 222 / 0.86); }
+  }
+
+  /* Ken Burns */
+  @keyframes kenburns {
+    0% { transform: scale(1) translate(0, 0); }
+    50% { transform: scale(1.06) translate(-1%, -0.5%); }
+    100% { transform: scale(1) translate(0, 0); }
+  }
+  .ken-burns {
+    animation: kenburns 20s ease-in-out infinite;
+  }
+
+  /* Slideshow crossfade */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .slide-active {
+    animation: fadeIn 1.2s ease-in-out;
+  }
+
+  /* Currie primary guest action: a contained sienna sheen, never a disruptive glow. */
+  .guest-sign-in-shimmer {
+    background-color: #B55432;
+    background-image: linear-gradient(110deg, #B55432 28%, #DF8D69 48%, #B55432 68%);
+    background-size: 220% 100%;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 8px 24px rgb(181 84 50 / 0.42);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .guest-sign-in-shimmer { animation: currieShimmer 2.8s ease-in-out infinite; }
+  }
+  @keyframes currieShimmer {
+    0%, 38% { background-position: 120% 0; }
+    62%, 100% { background-position: -35% 0; }
+  }
+
+  /* Currie guest-guide return action: prominent but composed, with motion only when requested. */
+  .guest-home-shimmer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: #B55432;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.13), 0 8px 26px rgb(181 84 50 / 0.48), 4px 4px 0 rgb(244 239 232 / 0.18);
+  }
+  .guest-home-shimmer::before {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    content: "";
+    background: linear-gradient(110deg, transparent 26%, rgb(255 240 225 / 0.58) 48%, transparent 70%);
+    background-size: 220% 100%;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .guest-home-shimmer::before { animation: currieHomeShimmer 3.6s ease-in-out infinite; }
+  }
+  @keyframes currieHomeShimmer {
+    0%, 42% { background-position: 120% 0; }
+    64%, 100% { background-position: -35% 0; }
+  }
+
+  .guest-sign-in-loading-sheen {
+    background: linear-gradient(105deg, transparent 24%, rgb(255 255 255 / 0.16) 46%, transparent 68%);
+    background-size: 220% 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .guest-sign-in-loading-sheen { animation: guestSignInLoading 1.15s linear infinite; }
+  }
+  @keyframes guestSignInLoading {
+    from { background-position: 120% 0; }
+    to { background-position: -120% 0; }
+  }
+
+  /* Button active press */
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+/* Calgary Currie ticker scroll */
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+
+/* Copperfield: a slate blue continuous property ribbon and a restrained guest guide signal. */
+@keyframes copperfieldTicker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.copperfield-ticker {
+  animation: copperfieldTicker 42s linear infinite;
+  white-space: nowrap;
+}
+.copperfield-ticker:hover {
+  animation-play-state: paused;
+}
+.copperfield-guide-glow {
+  box-shadow: 0 0 0 1px rgb(229 244 255 / 0.3), 0 8px 22px rgb(7 20 35 / 0.28), 0 0 18px rgb(178 211 237 / 0.34);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copperfield-guide-glow { animation: copperfieldGuideGlow 2.8s ease-in-out infinite; }
+}
+@keyframes copperfieldGuideGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgb(229 244 255 / 0.3), 0 8px 22px rgb(7 20 35 / 0.28), 0 0 18px rgb(178 211 237 / 0.34); }
+  50% { box-shadow: 0 0 0 1px rgb(239 249 255 / 0.72), 0 11px 28px rgb(7 20 35 / 0.34), 0 0 34px rgb(178 211 237 / 0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copperfield-ticker { animation: none; justify-content: center; }
+}
+
+/* High contrast directions action, with nonessential motion disabled by default. */
+.copperfield-maps-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 0 0 4px rgb(210 239 255 / 0.17), 0 8px 20px rgb(7 32 53 / 0.25), 0 0 25px rgb(166 218 247 / 0.46);
+}
+.copperfield-maps-cta::after {
+  content: "";
+  position: absolute;
+  inset: -50% -30%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%);
+  opacity: 0;
+  transform: translateX(-90%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copperfield-maps-cta::after {
+    animation: copperfieldMapsSheen 4.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  }
+}
+@keyframes copperfieldMapsSheen {
+  0%, 16% { opacity: 0; transform: translateX(-90%); }
+  20% { opacity: 0.8; }
+  48% { opacity: 0.8; transform: translateX(90%); }
+  54%, 100% { opacity: 0; transform: translateX(90%); }
+}
