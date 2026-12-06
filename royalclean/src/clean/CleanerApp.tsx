@@ -398,8 +398,15 @@ function Room({ client, api, snap, section, editable, busy, run, onDone, onAnaly
   const done = section.status === "completed";
   const can = editable && !done && !busy;
   const saveNotes = () => { if (editable && !done && notes !== (section.notes ?? "")) void run(() => api.saveNotes(section.id, notes)); };
+  const [fix, setFix] = useState<string | null>(null);
+  useEffect(() => {
+    if (snap.job.status !== "corrections_required") { setFix(null); return; }
+    void client.from("qc_review_rooms").select("result,note,qc_reviews!inner(created_at)").eq("job_section_id", section.id).eq("result", "fix").order("created_at", { referencedTable: "qc_reviews", ascending: false }).limit(1)
+      .then(({ data }) => { const r = (data ?? [])[0] as { note: string | null } | undefined; setFix(r ? r.note || "Your reviewer asked for this room to be fixed." : null); });
+  }, [client, section.id, snap.job.status]);
   return (
     <section className="section-preview room-workflow room-editor">
+      {fix && <p className="tot-fix-note"><strong>To fix:</strong> {fix} Add new photos to show it. The earlier photos stay as they are.</p>}
       <div className="room-editor-heading"><div><p className="eyebrow">ROOM</p><h2>{section.title}</h2></div><span className="sample-pill">{done ? (section.not_applicable ? "Not needed" : "Done") : section.status === "in_progress" ? "In progress" : "Not started"}</span></div>
       {section.instructions && <p className="section-description">{section.instructions}</p>}
       <div className="room-reference-section"><h3>How it should look</h3>

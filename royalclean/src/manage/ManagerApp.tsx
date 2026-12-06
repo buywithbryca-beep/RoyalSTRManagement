@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { InventoryPage } from "./Inventory";
 import { CompanyPage, PersonPage, TeamPage, useTeam } from "./Team";
+import { QcClean, QcHistory, QcInspection, QualityPage } from "./Quality";
 import { AddHome, HOME_FIELDS, HomeDetails, HomeIssues, HomeReport, type HomeRow } from "./HomeHub";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -88,7 +89,9 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   if (parts[0] === "cleans" && parts[1] === "new") body = <NewClean client={client} go={go} homeId={new URLSearchParams(window.location.search).get("home") ?? ""} />;
   else if (parts[0] === "cleans" && parts[1]) body = <CleanDetail key={parts[1]} client={client} id={parts[1]} go={go} navigate={navigate} />;
   else if (parts[0] === "calendar") body = <OpsCalendar client={client} go={go} />;
-  else if (parts[0] === "review") body = <Review client={client} go={go} />;
+  else if (parts[0] === "review" && parts[1] === "clean" && parts[2]) body = <QcClean key={parts[2]} client={client} jobId={parts[2]} go={go} navigate={navigate} />;
+  else if (parts[0] === "review" && parts[1] === "inspection" && parts[2]) body = <QcInspection key={parts[2]} client={client} id={parts[2]} go={go} />;
+  else if (parts[0] === "review") body = <QualityPage client={client} go={go} />;
   else if (parts[0] === "homes" && parts[1] && parts[2] === "rooms" && parts[3]) body = <RoomEditor key={parts[3]} client={client} homeId={parts[1]} sectionId={parts[3]} go={go} />;
   else if (parts[0] === "homes" && parts[1]) body = <HomeView key={parts[1]} client={client} id={parts[1]} go={go} navigate={navigate} />;
   else if (parts[0] === "homes") body = <Homes client={client} go={go} />;
@@ -136,17 +139,6 @@ function JobRow({ job, go }: { job: Job; go: (p?: string) => void }) {
 function List({ title, jobs, go, empty }: { title: string; jobs: Job[]; go: (p?: string) => void; empty?: string }) {
   if (!jobs.length && !empty) return null;
   return <section className="tot-section"><h2>{title}</h2>{jobs.length ? <div className="tot-rows">{jobs.map((j) => <JobRow key={j.id} job={j} go={go} />)}</div> : <p className="section-description">{empty}</p>}</section>;
-}
-
-function Review({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
-  const { jobs, error } = useJobs(client, (q) => q.in("status", ["awaiting_qc", "not_guest_ready"]).order("submitted_at"), [client]);
-  const { jobs: recent } = useJobs(client, (q) => q.in("status", ["approved", "corrections_required"]).not("qc_at", "is", null).order("qc_at", { ascending: false }).limit(20), [client]);
-  return (<>
-    <div className="tot-pagehead"><div><p className="eyebrow">QUALITY CONTROL</p><h1>Review</h1></div></div>
-    <Problem text={error} />
-    <List title="Waiting for review" jobs={jobs ?? []} go={go} empty="Nothing waiting. Submitted cleans show up here." />
-    <List title="Recently reviewed" jobs={recent ?? []} go={go} />
-  </>);
 }
 
 function useHomes(client: SupabaseClient) {
@@ -261,15 +253,8 @@ function CleanDetail({ client, id, go, navigate }: { client: SupabaseClient; id:
           <p>{j.readiness ? words(j.readiness).replace("Guest ready minor", "Guest ready with minor issues") : "No result"}{j.readiness_note ? `: ${j.readiness_note}` : ""}</p>
           {j.incomplete_reason && <p>Not finished: {j.incomplete_reason}</p>}
           {j.qc_at && <p className="section-description">Reviewed {day(j.qc_at, tz)} at {time(j.qc_at, tz)}{j.qc_note ? `: ${j.qc_note}` : ""}</p>}
-          {reviewable && (
-            <>
-              <label className="tot-field">Note to the cleaner (needed to send back)<textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></label>
-              <div className="tot-actions">
-                {j.status !== "approved" && <button type="button" className="primary-button" disabled={busy} onClick={() => void act(() => client.rpc("tot_review_clean", { p_job_id: id, p_decision: "approve", p_note: note }))}>Approve</button>}
-                <button type="button" className="secondary-button" disabled={busy || !note.trim()} onClick={() => void act(() => client.rpc("tot_review_clean", { p_job_id: id, p_decision: "corrections", p_note: note }))}>Send back for corrections</button>
-              </div>
-            </>
-          )}
+          {reviewable && <div className="tot-actions"><button type="button" className="primary-button" onClick={() => go(`review/clean/${id}`)}>Review photo by photo</button></div>}
+          {!reviewable && j.qc_at && <button type="button" className="text-button" onClick={() => go(`review/clean/${id}`)}>See the review and history</button>}
         </section>
       )}
       <section className="section-preview flow-section">
@@ -400,6 +385,7 @@ function HomeView({ client, id, go, navigate }: { client: SupabaseClient; id: st
             <button type="button" className="tot-row" key={j.id} onClick={() => go(`cleans/${j.id}`)}><span><strong>{day(j.scheduled_start, home.timezone)} · {who(j)}</strong><small>{j.qc_note || "No review note"}</small></span><span className={`tot-chip s-${j.status}`}>{STATUS[j.status] ?? words(j.status)}</span><CaretRightIcon size={18} /></button>
           ))}</div></section>}
           <List title="History" jobs={history} go={go} empty="No past cleans yet." />
+          <QcHistory client={client} go={go} propertyId={id} />
           <div className="tot-delete"><p className="section-description">Clear removes every clean made in TenOuttaTen for this home, with its photos and KDABRA assessments. Hospitable and paid cleans stay.</p><Confirm label="Clear TenOuttaTen cleans for this home" disabled={busy} onConfirm={() => void clear()} /></div>
         </>
       )}

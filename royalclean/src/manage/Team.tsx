@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CameraIcon, CaretRightIcon, PlusIcon, UserIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
+import { QcHistory } from "./Quality";
 
 type Policy = { manage_cleaners: boolean; manage_companies: boolean; manage_admins: boolean; record_payments: boolean; signed_in_admin: boolean };
 export type Person = {
@@ -293,7 +294,7 @@ export function PersonPage({ client, id, go }: { client: SupabaseClient; id: str
       <div className="tot-seg hub-tabs">{PTABS.map(([k, label]) => <button key={k} type="button" className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>)}</div>
       {tab === "profile" && <PersonProfile client={client} team={team} person={person} can={can} onChanged={() => void load()} onGone={() => go("team")} go={go} />}
       {tab === "work" && (jobs ? <Work jobs={jobs} go={go} /> : <p className="section-description">Loading…</p>)}
-      {tab === "performance" && (jobs ? <Performance jobs={jobs} go={go} /> : <p className="section-description">Loading…</p>)}
+      {tab === "performance" && (jobs ? <><Performance jobs={jobs} go={go} /><QcHistory client={client} go={go} cleanerId={id} /></> : <p className="section-description">Loading…</p>)}
       {tab === "pay" && (jobs ? <PayRecords jobs={jobs} person={person} go={go} /> : <p className="section-description">Loading…</p>)}
     </>
   );
@@ -433,7 +434,7 @@ export function CompanyPage({ client, id, go }: { client: SupabaseClient; id: st
         </>}
       </section>}
       {tab === "work" && (jobs ? <Work jobs={jobs} go={go} showCleaner /> : <p className="section-description">Loading…</p>)}
-      {tab === "performance" && (jobs ? <Performance jobs={jobs} go={go} /> : <p className="section-description">Loading…</p>)}
+      {tab === "performance" && (jobs ? <><Performance jobs={jobs} go={go} /><QcHistory client={client} go={go} companyId={id} /></> : <p className="section-description">Loading…</p>)}
       {tab === "pay" && (jobs ? <PayRecords jobs={jobs} people={team.people} go={go} /> : <p className="section-description">Loading…</p>)}
     </>
   );
