@@ -1,0 +1,57 @@
+/* TenOuttaTen Manager (Dec 6, 2026). Shares the Cleaner's cobalt classes. */
+.tot-manager .topbar { gap: 16px; }
+.tot-tabs { display: flex; gap: 4px; overflow-x: auto; flex: 1; justify-content: center; }
+.tot-tabs button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 600; color: var(--color-graphite, #1F242C); cursor: pointer; white-space: nowrap; }
+.tot-tabs button.active { background: var(--color-ice, #DCE7FF); color: var(--color-cobalt-dark, #1F4FD6); }
+.tot-manager-main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+.tot-pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 12px 0 20px; }
+.tot-pagehead h1 { margin: 4px 0; }
+.tot-new { display: inline-flex; align-items: center; gap: 8px; width: auto; }
+.tot-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.tot-stats > * { text-align: left; padding: 18px; border-radius: 20px; border: 1px solid var(--color-silver, #E8EDF5); background: #fff; font: inherit; display: grid; gap: 4px; cursor: pointer; }
+.tot-stats strong { font-size: 32px; color: var(--color-cobalt-dark, #1F4FD6); }
+.tot-section { margin: 24px 0; }
+.tot-section h2 { margin-bottom: 10px; }
+.tot-rows { display: grid; gap: 8px; }
+.tot-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--color-silver, #E8EDF5); background: #fff; font: inherit; text-align: left; cursor: pointer; min-height: 60px; }
+.tot-row > span:first-child, .tot-row-main > span { display: grid; gap: 2px; flex: 1; }
+.tot-row small { color: #5b6472; }
+.tot-row-edit { cursor: default; padding: 0 8px 0 0; }
+.tot-row-main { display: flex; align-items: center; gap: 12px; flex: 1; padding: 14px 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.tot-order { display: inline-flex; gap: 4px; }
+.tot-order button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--color-silver, #E8EDF5); background: #fff; cursor: pointer; display: grid; place-items: center; }
+.tot-order button:disabled { opacity: .35; cursor: default; }
+.tot-chip { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--color-frost, #F6F8FB); border: 1px solid var(--color-silver, #E8EDF5); white-space: nowrap; }
+.tot-chip.s-in_progress, .tot-chip.s-corrections_required { background: #fff; border-color: #E7A93B; color: #8a5a00; }
+.tot-chip.s-awaiting_qc { background: var(--color-ice, #DCE7FF); color: var(--color-cobalt-dark, #1F4FD6); border-color: transparent; }
+.tot-chip.s-approved { background: #E3F6EE; color: #0f7a50; border-color: transparent; }
+.tot-chip.s-not_guest_ready { background: #fff; border-color: #E55353; color: #b3262a; }
+.tot-weeknav { display: flex; gap: 8px; flex-wrap: wrap; }
+.tot-weeknav .secondary-button { width: auto; min-height: 44px; padding: 0 14px; }
+.tot-day { margin: 16px 0; }
+.tot-day h3 { margin: 0 0 8px; font-size: 15px; }
+.tot-none { margin: 0; color: #8a93a1; font-size: 14px; }
+.tot-narrow { max-width: 560px; }
+.tot-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; border: 0; padding: 0; }
+.tot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.tot-actions > button { width: auto; padding: 0 20px; }
+.tot-field { display: grid; gap: 6px; font-weight: 600; margin: 10px 0; }
+.tot-field textarea { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--color-silver, #E8EDF5); }
+.tot-room-result { padding: 10px 0; border-top: 1px solid var(--color-silver, #E8EDF5); }
+.tot-room-result p { margin: 0 0 4px; }
+.tot-counts { display: grid; gap: 6px; }
+.tot-counts p { display: flex; justify-content: space-between; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--color-frost, #F6F8FB); }
+.tot-counts p.low strong { color: #b3262a; }
+.tot-delete { margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--color-silver, #E8EDF5); }
+.tot-armed { background: #fdecec !important; border-radius: 10px; padding: 0 12px !important; }
+.tot-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--color-frost, #F6F8FB); margin: 16px 0; }
+.tot-seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+.tot-seg button.active { background: #fff; box-shadow: 0 1px 3px rgba(17,21,27,.12); }
+.tot-items { display: grid; gap: 10px; margin-bottom: 16px; }
+.tot-item { display: grid; gap: 8px; padding: 12px; border-radius: 14px; border: 1px solid var(--color-silver, #E8EDF5); }
+.tot-item > input { min-height: 44px; font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--color-silver, #E8EDF5); }
+.tot-item-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tot-item-controls select { min-height: 40px; border-radius: 10px; border: 1px solid var(--color-silver, #E8EDF5); padding: 0 8px; font: inherit; }
+.tot-item-controls .room-check { min-height: 40px; }
+.tot-additem { margin-top: 8px; }
+@media (max-width: 720px) { .tot-manager .topbar { flex-wrap: wrap; height: auto; padding: 10px 14px; } .tot-tabs { order: 3; width: 100%; justify-content: flex-start; } }

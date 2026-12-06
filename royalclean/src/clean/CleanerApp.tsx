@@ -285,7 +285,7 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
       {job.special_instructions && <p className="room-guidance">{job.special_instructions}</p>}
       {open && (
         <div className="tot-start">
-          <p className="section-description">{rooms.length} rooms on the checklist. Starting records the time; nothing else is needed.</p>
+          <p className="section-description">Starting records the time and sets up the rooms for this clean.</p>
           <button type="button" className="primary-button" disabled={busy} onClick={() => void start()}><ClockIcon size={22} weight="duotone" />{busy ? "Starting…" : "Start clean"}<ArrowRightIcon size={20} /></button>
         </div>
       )}
@@ -310,7 +310,7 @@ function Submitted({ snap, tz }: { snap: NativeSnapshot; tz?: string }) {
       {j.submitted_at && <p>Submitted {day(j.submitted_at, tz)} at {time(j.submitted_at, tz)}.</p>}
       {j.readiness && <p>Marked {words(j.readiness).replace("Guest ready minor", "Guest ready with minor issues")}.</p>}
       {j.readiness_note && <p>{j.readiness_note}</p>}
-      <p>{snap.photos.length} photos · {snap.issues.length} issues reported</p>
+      <p>{snap.photos.length} photo{snap.photos.length === 1 ? "" : "s"} · {snap.issues.length} issue{snap.issues.length === 1 ? "" : "s"} reported</p>
       {j.status === "awaiting_qc" && <p className="section-description">Waiting for Manager review.</p>}
     </section>
   );
@@ -354,6 +354,25 @@ function Thumb({ client, bucket, path }: { client: SupabaseClient; bucket: strin
   const url = useSigned(client, bucket, path);
   return url ? <a href={url} target="_blank" rel="noreferrer" className="tot-thumb"><img src={url} alt="Saved photo" loading="lazy" /></a> : <span className="tot-thumb tot-thumb-loading" />;
 }
+// A photo taken during this clean, with Replace and Delete while the clean is in progress.
+function CleanPhoto({ client, api, photo, can, run }: { client: SupabaseClient; api: NativeCleanerApi; photo: NativeSnapshot["photos"][number]; can: boolean; run: Run }) {
+  const remove = async () => {
+    const { data, error } = await client.rpc("tot_delete_photo", { p_photo_id: photo.id });
+    if (error) throw new Error(error.message);
+    if (typeof data === "string") await client.storage.from("job-photos").remove([data]);
+  };
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <div className="tot-photo-tile">
+      <Thumb client={client} bucket="job-photos" path={photo.storage_path} />
+      {can && <div className="tot-photo-actions">
+        <button type="button" className="text-button" onClick={() => ref.current?.click()}>Replace</button>
+        <button type="button" className="text-button tot-danger" onClick={() => void run(remove, "Photo deleted.")}>Delete</button>
+        <input ref={ref} type="file" hidden accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void run(async () => { await sendPhoto(api, f, { sectionId: photo.job_section_id, itemId: photo.job_item_id, issueId: photo.issue_id, type: (photo.photo_type as "completed") || "completed", caption: photo.caption ?? "" }); await remove(); }, "Photo replaced."); }} />
+      </div>}
+    </div>
+  );
+}
 
 function Room({ client, api, snap, section, editable, busy, run, onDone }: PageProps & { client: SupabaseClient; section: NativeSection; onDone: () => void }) {
   const items = snap.items.filter((i) => i.job_section_id === section.id);
@@ -367,11 +386,10 @@ function Room({ client, api, snap, section, editable, busy, run, onDone }: PageP
     <section className="section-preview room-workflow room-editor">
       <div className="room-editor-heading"><div><p className="eyebrow">ROOM</p><h2>{section.title}</h2></div><span className="sample-pill">{done ? (section.not_applicable ? "Not needed" : "Done") : section.status === "in_progress" ? "In progress" : "Not started"}</span></div>
       {section.instructions && <p className="section-description">{section.instructions}</p>}
-      {refs.length > 0 && (
-        <div className="room-reference-section"><h3>How it should look</h3>
-          <div className="tot-thumbs">{refs.map((r) => <Thumb key={r.id} client={client} bucket="reference-photos" path={r.storage_path} />)}</div>
-        </div>
-      )}
+      <div className="room-reference-section"><h3>How it should look</h3>
+        {refs.length ? <div className="tot-thumbs">{refs.map((r) => <Thumb key={r.id} client={client} bucket="reference-photos" path={r.storage_path} />)}</div>
+          : <p className="room-guidance">No reference photo for this room yet. Add one in Manager under Homes.</p>}
+      </div>
       <fieldset className="room-checklist" disabled={!can}>
         <legend>Checklist</legend>
         {items.map((i) => i.kind === "check" ? (
@@ -382,7 +400,7 @@ function Room({ client, api, snap, section, editable, busy, run, onDone }: PageP
         ) : (
           <div className="tot-photo-item" key={i.id}>
             <span>{i.label}{i.required ? "" : " (optional)"}</span>
-            <div className="tot-thumbs">{photos.filter((p) => p.job_item_id === i.id).map((p) => <Thumb key={p.id} client={client} bucket="job-photos" path={p.storage_path} />)}</div>
+            <div className="tot-thumbs">{photos.filter((p) => p.job_item_id === i.id).map((p) => <CleanPhoto key={p.id} client={client} api={api} photo={p} can={editable && !busy} run={run} />)}</div>
             <PhotoButton label={photos.some((p) => p.job_item_id === i.id) ? "Add another photo" : "Take photo"} disabled={!can} gallery={i.allow_gallery}
               onFile={(f) => void run(() => sendPhoto(api, f, { sectionId: section.id, itemId: i.id, issueId: null, type: "completed", caption: i.label }), "Photo saved.")} />
           </div>
@@ -394,7 +412,7 @@ function Room({ client, api, snap, section, editable, busy, run, onDone }: PageP
       </div>
       <div className="tot-photo-item">
         <span>More photos of this room</span>
-        <div className="tot-thumbs">{photos.filter((p) => !p.job_item_id).map((p) => <Thumb key={p.id} client={client} bucket="job-photos" path={p.storage_path} />)}</div>
+        <div className="tot-thumbs">{photos.filter((p) => !p.job_item_id).map((p) => <CleanPhoto key={p.id} client={client} api={api} photo={p} can={editable && !busy} run={run} />)}</div>
         <PhotoButton label="Add a photo" disabled={!can} onFile={(f) => void run(() => sendPhoto(api, f, { sectionId: section.id, itemId: null, issueId: null, type: "completed", caption: section.title }), "Photo saved.")} />
       </div>
       {!done && editable && (
