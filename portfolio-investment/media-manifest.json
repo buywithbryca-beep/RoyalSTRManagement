@@ -7,8 +7,8 @@
     },
     {
       "filename": "Radium-Investor-Portfolio.pdf",
-      "bytes": 12125690,
-      "sha256": "4ff8160051cd4d2708a6b3c81fe09df6e43f69ba025f16a69e9f2e0b590dc626"
+      "bytes": 12060085,
+      "sha256": "750b76430ccc9a40d0a7bf99491a69fe6a83d116403a3437e9ebb351a7d8f639"
     },
     {
       "filename": "Currie-cover.webp",
@@ -21,6 +21,6 @@
       "sha256": "2d12ab96522e4c6be4191fd180379e84284281045a98924c6d1790ec0d1348db"
     }
   ],
-  "privacy": "Investor copies only; private appendices, embedded transaction-report attachment and profile details removed. Originals excluded.",
+  "privacy": "Investor copies only; private appendices, both embedded Radium transaction-report attachments and profile details removed. Originals excluded.",
   "financials": "Supplied figures preserved; not independently audited."
 }
