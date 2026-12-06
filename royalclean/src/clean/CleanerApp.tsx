@@ -30,7 +30,7 @@ const STATUS: Record<string, string> = {
 };
 const words = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 const plain = (e: unknown) => (e instanceof Error ? e.message : String(e ?? "Something went wrong.")).replace(/\bOPS\s*/g, "").replace(/native\s*/gi, "");
-const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", timeZone: tz });
+const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).replace(":00", "");
 const day = (iso: string, tz?: string) => new Date(iso).toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: tz });
 const elapsed = (from: string | null, to: number) => {
   if (!from) return "0:00";
@@ -117,7 +117,8 @@ function Today({ client, navigate }: { client: SupabaseClient; navigate: Nav }) 
   const hour = new Date(now).getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const active = jobs?.filter((j) => ACTIVE.includes(j.status)) ?? [];
-  const coming = jobs?.filter((j) => OPEN.includes(j.status)) ?? [];
+  const coming = jobs?.filter((j) => OPEN.includes(j.status) && Date.parse(j.scheduled_end) > now) ?? [];
+  const missed = jobs?.filter((j) => OPEN.includes(j.status) && Date.parse(j.scheduled_end) <= now).reverse() ?? [];
   const done = jobs?.filter((j) => !ACTIVE.includes(j.status) && !OPEN.includes(j.status)).reverse() ?? [];
   const next = active[0] ?? coming[0];
   return (
@@ -129,7 +130,7 @@ function Today({ client, navigate }: { client: SupabaseClient; navigate: Nav }) 
           <p className="welcome-copy">A fresh space. A happy guest. You've got this.</p>
         </div>
         <div className="live-clock">
-          <span className="clock-time">{new Date(now).toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" }).replace(/\s?[ap]\.?m\.?/i, "")}<small>{hour < 12 ? "AM" : "PM"}</small></span>
+          <span className="clock-time">{new Date(now).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/, "")}<small>{hour < 12 ? "AM" : "PM"}</small></span>
           <span className="clock-date">{new Date(now).toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" })}</span>
         </div>
       </section>
@@ -147,6 +148,7 @@ function Today({ client, navigate }: { client: SupabaseClient; navigate: Nav }) 
       <JobGroup title="In progress" jobs={active.slice(next === active[0] ? 1 : 0)} client={client} navigate={navigate} />
       <JobGroup title="Coming up" jobs={coming.filter((j) => j !== next)} client={client} navigate={navigate} />
       <JobGroup title="Submitted" jobs={done} client={client} navigate={navigate} />
+      <JobGroup title="Past, not started" jobs={missed} client={client} navigate={navigate} />
     </>
   );
 }
@@ -223,8 +225,9 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
   useEffect(() => { void load(); }, [load]);
 
   const refresh = useCallback(async () => { if (api) setSnap(await api.read()); }, [api]);
-  const run = useCallback(async (action: () => Promise<unknown>, done?: string) => {
-    if (busy) return false;
+  const run = useCallback(async (action: () => Promise<unknown>, done?: string, quick?: (s: NativeSnapshot) => NativeSnapshot) => {
+    if (busy && !quick) return false;
+    if (quick) { setSnap((s) => (s ? quick(s) : s)); setError(""); setNotice(""); try { await action(); return true; } catch (e) { setError(plain(e)); await refresh().catch(() => undefined); return false; } }
     setBusy(true); setError(""); setNotice("");
     try { await action(); await refresh(); if (done) setNotice(done); return true; }
     catch (e) { setError(plain(e)); try { await refresh(); } catch { /* keep the error */ } return false; }
@@ -332,7 +335,7 @@ function Rooms({ rooms, open }: { rooms: NativeSection[]; open: (id: string) => 
   );
 }
 
-type Run = (action: () => Promise<unknown>, done?: string) => Promise<boolean>;
+type Run = (action: () => Promise<unknown>, done?: string, quick?: (s: NativeSnapshot) => NativeSnapshot) => Promise<boolean>;
 type PageProps = { api: NativeCleanerApi; snap: NativeSnapshot; editable: boolean; busy: boolean; run: Run };
 
 async function sendPhoto(api: NativeCleanerApi, file: File, link: Parameters<NativeCleanerApi["preserveMedia"]>[2], bucket: "job-photos" | "receipts" = "job-photos") {
@@ -373,7 +376,7 @@ function Room({ client, api, snap, section, editable, busy, run, onDone }: PageP
         <legend>Checklist</legend>
         {items.map((i) => i.kind === "check" ? (
           <label className="room-check" key={i.id}>
-            <input type="checkbox" checked={i.checked} onChange={(e) => { const v = e.target.checked; void run(() => api.toggleItem(i.id, v)); }} />
+            <input type="checkbox" checked={i.checked} onChange={(e) => { const v = e.target.checked; void run(() => api.toggleItem(i.id, v), undefined, (sn) => ({ ...sn, items: sn.items.map((x) => (x.id === i.id ? { ...x, checked: v } : x)) })); }} />
             <span>{i.label}{i.required ? "" : " (optional)"}</span>
           </label>
         ) : (

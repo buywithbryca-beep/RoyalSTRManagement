@@ -127,8 +127,8 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
   }
   async function rows<T>(table: string, fields: string, column: string, value: string, order = 'id'): Promise<T[]> {
     const output: T[] = [];
+    // The caller authorizes once; row level security still scopes every read (Dec 6, 2026: no per page re-check).
     for (let offset = 0; offset < 10_000; offset += 200) {
-      await authorize();
       const query = client.from(table).select(fields).eq(column, value).order(order, { ascending: true });
       if (order !== 'id') query.order('id', { ascending: true });
       const data = checked<unknown>(await query.range(offset, offset + 199), `Read ${table}`);
@@ -159,9 +159,12 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     if (response.error) throw new NativeCleanerError(`${response.error.message}${ambiguous(response.error) ? ' The result is uncertain. Read OPS records before trying again; no automatic retry was made.' : ''}`, ambiguous(response.error));
     return response.data;
   }
+  // Saves run one at a time in the order they were made (Dec 6, 2026: a queue instead of refusing a second tap).
+  let queue: Promise<unknown> = Promise.resolve();
   async function exclusive<T>(action: () => Promise<T>): Promise<T> {
-    if (operation) throw new NativeCleanerError('Another native operation is still running.');
-    operation = true; try { return await action(); } finally { operation = false; }
+    const next = queue.then(async () => { operation = true; try { return await action(); } finally { operation = false; } });
+    queue = next.catch(() => undefined);
+    return next;
   }
   async function read(): Promise<NativeSnapshot> {
     const job = await authorize();
@@ -174,12 +177,10 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     if (items.some(i => !sectionIds.has(i.job_section_id)) || photos.some(p => p.property_id !== propertyId || (p.job_section_id && !sectionIds.has(p.job_section_id))) || issues.some(i => i.property_id !== propertyId || (i.job_section_id && !sectionIds.has(i.job_section_id))) || supplies.some(s => s.property_id !== propertyId || !UUID.test(s.id)) || purchases.some(p => (!administrator && p.cleaner_id !== cleanerId) || !UUID.test(p.cleaner_id) || p.property_id !== propertyId || p.job_id !== jobId || !UUID.test(p.id))) throw new NativeCleanerError('OPS returned inconsistent assignment links. No substitute records were used.');
     // Read other actors' job purchases without making their receipt namespace writable.
     for (const p of purchases) { pathSafe(p.item_photo_path, p.cleaner_id); pathSafe(p.receipt_photo_path, p.cleaner_id); }
-    const references: NativeReference[] = [];
-    for (const sourceId of new Set(sections.map(s => s.source_section_id).filter((s): s is string => !!s))) {
-      const refs = await rows<NativeReference>('reference_photos', 'id,section_id,property_id,storage_path,caption,media_kind,position', 'section_id', sourceId, 'position');
-      if (refs.some(r => r.section_id !== sourceId || (r.property_id && r.property_id !== propertyId))) throw new NativeCleanerError('A reference is not for this property checklist.');
-      references.push(...refs);
-    }
+    // One query for every room's reference photos (Dec 6, 2026), instead of one per room.
+    const sourceIds = [...new Set(sections.map(s => s.source_section_id).filter((s): s is string => !!s))];
+    const references: NativeReference[] = sourceIds.length ? checked<NativeReference[]>(await client.from('reference_photos').select('id,section_id,property_id,storage_path,caption,media_kind,position').in('section_id', sourceIds).order('position', { ascending: true }), 'Read reference photos') ?? [] : [];
+    if (references.some(r => !sourceIds.includes(r.section_id) || (r.property_id && r.property_id !== propertyId))) throw new NativeCleanerError('A reference is not for this property checklist.');
     await identity(); return { job, sections, items, photos, issues, supplies, counts, purchases, references };
   }
   async function checkLink(link: PhotoLink): Promise<void> {
