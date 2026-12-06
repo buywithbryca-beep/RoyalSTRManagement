@@ -1,6 +1,10 @@
+## Reported repeated loading message — December 6, 12:35 UTC
+
+- [ ] Replace the obsolete “Loading OPS records / authenticated admin session” wording with ordinary records-loading language. Preserve the public no-login entry and all shared data. Reuse an already successful in-memory gateway view when returning from a clean, refresh without blanking it, and clear that view on real identity invalidation/disposal. No persistent/offline record cache, auth loosening, backend writes, simulated data or new provider.
+
 ## Immediate owner override — December 6, 12:23 UTC
 
-- [ ] Remove sign-in for anyone entering the normal website during testing. No email, password, activation, enrollment or special URL. Automatically obtain the existing dedicated Test Mode Auth session server-side; real shared manager/property/cleaner/job/six-app/Analyzer/media operations remain native. Preserve valid personal accounts, actual actor attribution and retained work; do not revive the retired invitation or reassign jobs. Publish the actual change and verify a clean-device entry. Restore login only when the owner requests it.
+- [x] Remove sign-in for anyone entering the normal website during testing. No email, password, activation, enrollment or special URL. Automatically obtain the existing dedicated Test Mode Auth session server-side; real shared manager/property/cleaner/job/six-app/Analyzer/media operations remain native. Preserve valid personal accounts, actual actor attribution and retained work; do not revive the retired invitation or reassign jobs. Publish the actual change and verify a clean-device entry. Restore login only when the owner requests it.
 
 - [x] Owner requests a Google Maps location visual once actual GPS check-in is saved, as a visual location record. Render from persisted coordinates/server time with saved accuracy and honest verification in the existing private cleaner/manager attendance card. Do not infer GPS from an address, display before a genuine saved event, invent verification, claim a stored map screenshot, or add an API key/billing/builder map proxy. Standard Google embed plus external-link fallback implemented; focused122/122 checks passed. Final publication/owner-device acceptance is distinct.
 

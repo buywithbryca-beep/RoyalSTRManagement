@@ -670,3 +670,36 @@ test('native deletion preview and execution use the same fresh-admin authorizati
     }
   }
 });
+
+// Returning from the native cleaner screen reuses only this live gateway's last
+// successful records, never browser-persisted or another caller's data.
+test('last successful records are available only after a verified snapshot', async () => {
+  const f = fake();
+  assert.equal(f.api.getCachedSnapshot(), null);
+  const value = await snapshot(f);
+  assert.equal(f.api.getCachedSnapshot(), value);
+  assert.equal(fake().api.getCachedSnapshot(), null);
+  f.api.dispose();
+  assert.equal(f.api.getCachedSnapshot(), null);
+});
+test('sign out immediately clears the retained records view', async () => {
+  const f = fake(); await snapshot(f);
+  f.changeUser(null, 'SIGNED_OUT');
+  assert.equal(f.api.getCachedSnapshot(), null);
+});
+test('switching accounts never carries a loaded view to the new account', async () => {
+  const f = fake(); await snapshot(f);
+  f.changeUser(OTHER);
+  assert.equal(f.api.getCachedSnapshot(), null);
+});
+test('a failed administrator recheck clears the last successful view', async () => {
+  const f = fake(); await snapshot(f);
+  f.state.admin = false;
+  error(await f.api.getSnapshot(), 'auth');
+  assert.equal(f.api.getCachedSnapshot(), null);
+});
+test('failed first reads never become a retained empty dashboard', async () => {
+  const f = fake(fixture(), { failTable: 'jobs' });
+  error(await f.api.getSnapshot());
+  assert.equal(f.api.getCachedSnapshot(), null);
+});

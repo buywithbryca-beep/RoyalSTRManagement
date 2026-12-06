@@ -2247,7 +2247,7 @@ export function ManagerWorkspace({
   refreshVersion = 0,
   renderManagementContent,
 }: ManagerWorkspaceProps) {
-  const [snapshot, setSnapshot] = useState<ManagerSnapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<ManagerSnapshot | null>(() => sourceMode === "ops" ? adapter.getCachedSnapshot?.() ?? null : null);
   const live = (snapshot?.mode || sourceMode) === "ops";
   const internal = snapshot?.internalTesting === true || (!snapshot && internalTesting);
   const modeRef = useRef(snapshot?.mode || sourceMode);
@@ -2469,7 +2469,7 @@ export function ManagerWorkspace({
     content = readError ? (
       <div className="manager-load-state">
         <WarningCircleIcon size={34} />
-        <h1>{live ? "OPS records unavailable" : "Practice records unavailable"}</h1>
+        <h1>{live ? "Records could not be loaded" : "Practice records unavailable"}</h1>
         <p>{readError}</p>
         <button className="manager-button" type="button" onClick={() => void refresh()} disabled={loading}>
           <ArrowsClockwiseIcon size={18} />
@@ -2479,8 +2479,8 @@ export function ManagerWorkspace({
     ) : (
       <div className="manager-load-state" role="status">
         <SpinnerGapIcon className="manager-spin" size={32} />
-        <h1>{live ? "Loading OPS records" : "Loading practice records"}</h1>
-        <p>{internal ? "Reading shared native test records authorized by this invitation, directly from the server." : live ? "Reading existing OPS records with this authenticated admin session." : "Reading the records saved on this device."}</p>
+        <h1>{live ? "Loading your records" : "Loading practice records"}</h1>
+        <p>{live ? "Getting the latest properties, cleans and team details." : "Reading the records saved on this device."}</p>
       </div>
     );
   else if (isDetail) {

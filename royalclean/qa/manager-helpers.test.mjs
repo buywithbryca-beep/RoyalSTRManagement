@@ -148,9 +148,13 @@ test('existing manager live sections render shared native records without legacy
     const common = {snapshot:data,now:Date.parse('2026-12-05T20:00:00Z'),navigate:noop,filters:filter(),setFilters:noop,adapter,mutate:noop,busy:false,stale:false,day:'2026-12-05',setDay:noop,month:'2026-12',setMonth:noop,registerNavigationGuard:noop,search:'',setSearch:noop,rosterStatus:'',setRosterStatus:noop};
     const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
     const initial = render(views.ManagerWorkspace,{...common,path:'/clean/manager',sourceMode:'ops',renderDetail:noop,onExit:noop});
-    assert.match(initial,/Loading OPS records/);
+    assert.match(initial,/Loading your records/);
+    assert.doesNotMatch(initial,/Loading OPS records|authenticated admin session/);
     assert.doesNotMatch(initial,/Loading practice records|Local manager preview|OPERATIONS · PRACTICE/);
     assert.match(render(views.ManagerWorkspace,{...common,path:'/clean/manager',renderDetail:noop,onExit:noop}),/Loading practice records/);
+    const returned = render(views.ManagerWorkspace,{...common,path:'/clean/manager',sourceMode:'ops',adapter:{...adapter,getCachedSnapshot:()=>data},renderDetail:noop,onExit:noop});
+    assert.match(returned,/The day, at a glance/);
+    assert.doesNotMatch(returned,/Loading your records|authenticated admin session/);
     const home = render(views.HomeView,common);
     assert.match(home,/Caller journal/); assert.match(home,/recorded only/); assert.doesNotMatch(home,/\/jobs\/null|\/jobs\/undefined/);
     const calendar = render(views.CalendarView,common);

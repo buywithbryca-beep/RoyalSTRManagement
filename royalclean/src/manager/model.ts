@@ -125,6 +125,8 @@ export interface ManagerAdapter {
   management?: import('./nativeManagement').NativeManagementAdapter;
   /** Never exposed by invitation capability adapters. Host must retain live admin authorization. */
   nativeClient?: import('@supabase/supabase-js').SupabaseClient;
+  /** Same live gateway instance only; cleared on identity invalidation/disposal. */
+  getCachedSnapshot?(): ManagerSnapshot | null;
   getSnapshot(): Promise<ManagerResult<ManagerSnapshot>>;
   assign(input: ManagerAssignmentInput): Promise<ManagerResult<ManagerSnapshot>>;
   createManual(input: ManagerManualInput): Promise<ManagerResult<ManagerSnapshot>>;

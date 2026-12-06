@@ -62,10 +62,12 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   }
   const ops = client;
   let owner: string | null = null, invalid = false, generation = 0, disposed = false, authFailureNotified = false;
+  let lastSnapshot: ManagerSnapshot | null = null;
   const signedCache = new Map<string, { url: string; expires: number }>();
   const active = new Set<AbortController>();
   function invalidate(notify = true) {
     if (!invalid) { invalid = true; generation++; }
+    lastSnapshot = null;
     signedCache.clear();
     for (const controller of active) controller.abort();
     if (notify && !disposed && !authFailureNotified) {
@@ -339,6 +341,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   async function writeOperation(work: (context: WriteContext) => Promise<string>, entity = 'job'): Promise<ManagerResult<ManagerSnapshot>> {
     if (writing) return denied('An OPS save is already in progress. Wait before trying another operation.', 'conflict');
     writing = true;
+    lastSnapshot = null;
     const controller = new AbortController(); active.add(controller);
     const timer = setTimeout(() => controller.abort(), OPS_READ_LIMITS.operationMs);
     let savedId: string | undefined, caller: string | undefined;
@@ -351,6 +354,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       const snapshot = await snapshotFor(caller, version, controller.signal, notice);
       await authorize(controller.signal);
       checkOwner(caller, version, controller.signal);
+      lastSnapshot = snapshot;
       return { ok: true, value: snapshot };
     } catch (cause) {
       let error = cause;
@@ -467,7 +471,12 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   return {
     management,
     nativeClient: ops,
-    getSnapshot: () => operation<ManagerSnapshot>((caller, version, signal) => snapshotFor(caller, version, signal)),
+    getCachedSnapshot: () => invalid || disposed ? null : lastSnapshot,
+    getSnapshot: async () => {
+      const result = await operation<ManagerSnapshot>((caller, version, signal) => snapshotFor(caller, version, signal));
+      if (result.ok && !invalid && !disposed) lastSnapshot = result.value;
+      return result;
+    },
     getMedia: (jobId) => operation<MediaRecord[]>(async (caller, version, signal) => {
       if (typeof jobId !== 'string' || !OPS_UUID.test(jobId)) throw new OpsReadError('A valid current OPS job identity is required for stored media.', 'validation');
       // Re-read associations, never download from an earlier snapshot or caller cache.
