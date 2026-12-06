@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-12-06T11:10:16.567035+00:00",
+  "kind": "finite local actual HTTP probe of portable Node production server, no Auth/business mutations",
+  "checks": [
+    {
+      "route": "/reset-password",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store"
+    },
+    {
+      "route": "/clean/ops",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store"
+    },
+    {
+      "route": "/clean/ops/work/00000000-0000-4000-8000-000000000001",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store"
+    },
+    {
+      "route": "/clean/manifest.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "public, max-age=0, must-revalidate"
+    },
+    {
+      "route": "/manus-routes.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": "public, max-age=0, must-revalidate"
+    }
+  ]
+}

@@ -1,0 +1,2919 @@
+{
+  "project_ref": "gshyqoxhlzlcscvpecah",
+  "read_only_captured_at": "2026-12-06T10:36:58Z",
+  "sources": {
+    "functions": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-34-05.743952589_supabase_execute_sql_001bcff7.json",
+    "initial_functions": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-32-41.272101163_supabase_execute_sql_86bb11d6.json",
+    "columns": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-34-06.837407327_supabase_execute_sql_730209ac.json",
+    "triggers_and_indexes": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-34-07.684987179_supabase_execute_sql_42f8dae8.json",
+    "enums_and_dependencies": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-34-23.586879938_supabase_execute_sql_3278fcd3.json",
+    "extra_columns": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-36-37.532812887_supabase_execute_sql_7dd4475a.json",
+    "work_dependencies": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-36-38.378618368_supabase_execute_sql_28475ece.json",
+    "inventory_columns": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-36-57.528778980_supabase_execute_sql_fb0aaf1d.json",
+    "uuid_dependency": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-36-58.356361136_supabase_execute_sql_088fb92c.json"
+  },
+  "functions": [
+    {
+      "proname": "audit_row_change",
+      "signature": "audit_row_change()",
+      "definition": "CREATE OR REPLACE FUNCTION public.audit_row_change()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nbegin\n  insert into public.audit_log (actor_id, entity, entity_id, action, old_values, new_values)\n  values (\n    auth.uid(),\n    tg_table_name,\n    coalesce(new.id, old.id),\n    lower(tg_op),\n    case when tg_op in ('UPDATE', 'DELETE') then to_jsonb(old) end,\n    case when tg_op in ('INSERT', 'UPDATE') then to_jsonb(new) end\n  );\n  return coalesce(new, old);\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "0f6c1f0df42afc3bdc0662f6e0c7d4f8a66ee1ef2891e10d264a4dbf1095eb69"
+    },
+    {
+      "proname": "ca_add_media",
+      "signature": "ca_add_media(uuid,uuid,uuid,text,text,timestamp with time zone)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_add_media(p_request uuid, p_cleaner uuid, p_capture uuid, p_kind text, p_ext text, p_device_time timestamp with time zone)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare l record; o storage.objects; v_path text; v_size bigint; v_type text; n_vis int; n_voice int;\nbegin\n  select * into l from public.ca_lock(p_request, p_cleaner, array['open', 'analyzed']);\n  if l.code <> 'ok' then return jsonb_build_object('error', l.code, 'receipt', public.ca_receipt(p_request)); end if;\n  if exists (select 1 from public.cleaner_analyzer_media where capture_id = p_capture) then\n    if exists (select 1 from public.cleaner_analyzer_media where capture_id = p_capture and request_id = p_request) then\n      return jsonb_build_object('receipt', public.ca_receipt(p_request));\n    end if;\n    return jsonb_build_object('error', 'INVALID_REQUEST');\n  end if;\n  if p_kind not in ('photo', 'video', 'voice') or lower(p_ext) !~ '^(jpg|jpeg|png|webp|mp4|mov|webm|m4a)$' then return jsonb_build_object('error', 'MEDIA_TYPE'); end if;\n  v_path := 'cleaning/' || (l.r).job_id || '/' || p_cleaner || '/' || p_request || '/' || p_capture || '.' || lower(p_ext);\n  select * into o from storage.objects where bucket_id = 'rs-media' and name = v_path;\n  if o.id is null then return jsonb_build_object('error', 'MEDIA_NOT_READY'); end if;\n  v_size := coalesce((o.metadata->>'size')::bigint, 0);\n  v_type := lower(coalesce(o.metadata->>'mimetype', ''));\n  if not ((p_kind = 'photo' and v_type in ('image/jpeg', 'image/png', 'image/webp'))\n       or (p_kind = 'video' and v_type in ('video/mp4', 'video/quicktime'))\n       or (p_kind = 'voice' and v_type in ('audio/webm', 'audio/mp4', 'audio/m4a', 'audio/x-m4a', 'video/webm'))) then\n    return jsonb_build_object('error', 'MEDIA_TYPE', 'delete', v_path);\n  end if;\n  if v_size <= 0 or v_size > (case p_kind when 'photo' then 15 when 'video' then 50 else 10 end) * 1048576 then\n    return jsonb_build_object('error', 'MEDIA_TOO_LARGE', 'delete', v_path);\n  end if;\n  select count(*) filter (where kind in ('photo', 'video')), count(*) filter (where kind = 'voice') into n_vis, n_voice\n    from public.cleaner_analyzer_media where request_id = p_request;\n  if (p_kind = 'voice' and n_voice >= 1) or (p_kind <> 'voice' and n_vis >= 6) then return jsonb_build_object('error', 'MEDIA_TOO_LARGE', 'delete', v_path); end if;\n  insert into public.cleaner_analyzer_media (capture_id, request_id, kind, storage_path, content_type, size_bytes, device_time)\n  values (p_capture, p_request, p_kind, v_path, v_type, v_size, least(p_device_time, now()));\n  perform public.ca_invalidate(p_request);\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "ba918b0f967ddb6132238c9613efb7536a004dd36740dc9ae7854afcadaa9806"
+    },
+    {
+      "proname": "ca_analysis_begin",
+      "signature": "ca_analysis_begin(uuid,uuid,uuid,text,text,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_analysis_begin(p_request uuid, p_cleaner uuid, p_room uuid, p_room_label text, p_note text, p_section uuid DEFAULT NULL::uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare l record; r public.cleaner_analyzer_requests; s public.app_settings; n_day int; v_home public.rs_properties; v_room public.rs_rooms; v_res jsonb;\nbegin\n  select * into l from public.ca_lock(p_request, p_cleaner, array['open', 'analyzed', 'analyzing']);\n  if l.code <> 'ok' then return jsonb_build_object('error', l.code, 'receipt', public.ca_receipt(p_request)); end if;\n  r := l.r;\n  if r.state = 'analyzing' and r.analyzing_started_at > now() - interval '3 minutes' then\n    return jsonb_build_object('error', 'IN_PROGRESS', 'retry_after_seconds', greatest(5, 180 - extract(epoch from now() - r.analyzing_started_at)::int), 'receipt', public.ca_receipt(p_request));\n  end if;\n  select * into s from public.app_settings limit 1;\n  select coalesce(sum(analysis_attempts), 0) into n_day from public.cleaner_analyzer_requests where cleaner_id = p_cleaner and created_at > now() - interval '24 hours';\n  if r.analysis_attempts >= 2 then\n    -- No third analysis. A draft whose last analysis went out of date (files changed) would otherwise be stuck:\n    -- it becomes failed, so the cleaner can still send their own description with the files.\n    if r.state = 'open' then\n      update public.cleaner_analyzer_requests set state = 'failed', updated_at = now() where id = p_request;\n    end if;\n    return jsonb_build_object('error', 'LIMIT_REACHED', 'receipt', public.ca_receipt(p_request));\n  end if;\n  if n_day >= s.ca_max_per_day then return jsonb_build_object('error', 'LIMIT_REACHED', 'receipt', public.ca_receipt(p_request)); end if;\n  if not exists (select 1 from public.cleaner_analyzer_media where request_id = p_request and kind in ('photo', 'video')) then\n    return jsonb_build_object('error', 'MEDIA_NOT_READY', 'receipt', public.ca_receipt(p_request));\n  end if;\n  v_res := public.ca_resolve_room(p_request, p_section, p_room, p_room_label);\n  if v_res ? 'error' then return jsonb_build_object('error', v_res->>'error'); end if;\n  select * into v_home from public.rs_properties where id = r.home_id;\n  select * into v_room from public.rs_rooms where id = (v_res->>'room_id')::uuid;\n  update public.cleaner_analyzer_requests\n     set state = 'analyzing', analyzing_started_at = now(), analysis_attempts = analysis_attempts + 1,\n         job_section_id = p_section, room_id = (v_res->>'room_id')::uuid, room_label = v_res->>'room_label',\n         note = nullif(left(trim(p_note), 3000), ''), updated_at = now()\n   where id = p_request;\n  return jsonb_build_object(\n    'media_version', r.media_version, 'attempt', r.analysis_attempts + 1,\n    'home', jsonb_build_object('name', v_home.name, 'purpose', v_home.purpose),\n    'room', case when v_room.id is not null then jsonb_build_object('name', v_room.name, 'floor', v_room.floor)\n                 when v_res->>'room_label' is not null then jsonb_build_object('name', v_res->>'room_label', 'floor', 'unknown') end,\n    'note', nullif(left(trim(p_note), 3000), ''),\n    'media', (select jsonb_agg(jsonb_build_object('capture_id', capture_id, 'kind', kind, 'path', storage_path, 'content_type', content_type, 'size', size_bytes) order by created_at) from public.cleaner_analyzer_media where request_id = p_request));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "b6a60a124c34438d683300bd10660b473f1d0232de0743a33d95ae067cc5a8a3"
+    },
+    {
+      "proname": "ca_analysis_failed",
+      "signature": "ca_analysis_failed(uuid,uuid,integer)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_analysis_failed(p_request uuid, p_cleaner uuid, p_attempt integer DEFAULT NULL::integer)\n RETURNS jsonb\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  update public.cleaner_analyzer_requests\n     set state = case when analysis_attempts >= 2 then 'failed' else 'open' end, analyzing_started_at = null, updated_at = now()\n   where id = p_request and cleaner_id = p_cleaner and state = 'analyzing' and (p_attempt is null or p_attempt = analysis_attempts);\n  select jsonb_build_object('receipt', public.ca_receipt(p_request));\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "7f7a8a7ac64537dee2562f3f511bb2c14f618438232f97333f9978bd44f86834"
+    },
+    {
+      "proname": "ca_analysis_finish",
+      "signature": "ca_analysis_finish(uuid,uuid,integer,jsonb,jsonb,text,integer)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_analysis_finish(p_request uuid, p_cleaner uuid, p_media_version integer, p_analysis jsonb, p_view jsonb, p_model text, p_attempt integer DEFAULT NULL::integer)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare r public.cleaner_analyzer_requests; v text;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request for update;\n  if r.id is null or r.cleaner_id <> p_cleaner then return jsonb_build_object('error', 'REQUEST_NOT_FOUND'); end if;\n  -- A result from an earlier attempt that was treated as stalled is never saved over the newer attempt.\n  if p_attempt is not null and p_attempt <> r.analysis_attempts then\n    return jsonb_build_object('error', 'STALE', 'receipt', public.ca_receipt(p_request));\n  end if;\n  v := public.ca_eligible(r.job_id, p_cleaner);\n  if v <> 'ok' then\n    update public.cleaner_analyzer_requests set state = 'revoked', revoked_reason = v, updated_at = now() where id = p_request and state <> 'submitted';\n    return jsonb_build_object('error', case when v in ('NOT_YOUR_JOB', 'NOT_A_CLEANER') then v else 'JOB_NOT_ACTIVE' end, 'receipt', public.ca_receipt(p_request));\n  end if;\n  if r.state <> 'analyzing' or r.media_version <> p_media_version then\n    update public.cleaner_analyzer_requests\n       set state = case when state = 'analyzing' then 'open' else state end,\n           analysis_attempts = case when state = 'analyzing' then greatest(0, analysis_attempts - 1) else analysis_attempts end,\n           analyzing_started_at = null, updated_at = now()\n     where id = p_request;\n    return jsonb_build_object('error', 'MEDIA_CHANGED', 'receipt', public.ca_receipt(p_request));\n  end if;\n  update public.cleaner_analyzer_requests\n     set state = 'analyzed', analysis = p_analysis, cleaner_view = p_view, analysis_model = p_model,\n         analyzed_version = p_media_version, analyzed_at = now(), analyzing_started_at = null, updated_at = now()\n   where id = p_request;\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "a39f3718aaf3168cba51b88f7e1e392c0f466644ba0f1d7d1f9b3b5fec04b893"
+    },
+    {
+      "proname": "ca_cleanup_done",
+      "signature": "ca_cleanup_done(text[])",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_cleanup_done(p_paths text[])\n RETURNS integer\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  with d as (delete from public.cleaner_analyzer_media m using public.cleaner_analyzer_requests r\n             where r.id = m.request_id and r.state <> 'submitted' and m.storage_path = any (p_paths) returning 1)\n  select count(*)::int from d;\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "9a46043b626c6e915dd95b08bed4ecc95dd90b4356c720f504ad50518e09bb87"
+    },
+    {
+      "proname": "ca_cleanup_list",
+      "signature": "ca_cleanup_list()",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_cleanup_list()\n RETURNS text[]\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select coalesce(array_agg(o.name), '{}') from storage.objects o\n  where o.bucket_id = 'rs-media' and o.name like 'cleaning/%'\n    and not exists (select 1 from public.rs_captures c where c.storage_path = o.name)\n    and (\n      -- uploaded but never registered to a live request, older than 24 hours\n      (o.created_at < now() - interval '24 hours'\n        and not exists (select 1 from public.cleaner_analyzer_media m join public.cleaner_analyzer_requests r on r.id = m.request_id\n                        where m.storage_path = o.name and r.state in ('open', 'analyzing', 'analyzed', 'submitted')))\n      or\n      -- registered to a request that was discarded, revoked or failed, or left unsubmitted, 7 days after its last change\n      exists (select 1 from public.cleaner_analyzer_media m join public.cleaner_analyzer_requests r on r.id = m.request_id\n              where m.storage_path = o.name and r.state <> 'submitted' and r.updated_at < now() - interval '7 days')\n    );\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "6e581ba659f430e7cadfff0276d567cdc677fbdbdab3c6b3770521ca4be9f708"
+    },
+    {
+      "proname": "ca_context",
+      "signature": "ca_context(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_context(p_job uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v text := public.ca_eligible(p_job, p_cleaner); j public.jobs; h public.rs_properties; s public.app_settings;\nbegin\n  if v = 'PRACTICE_ONLY' then return jsonb_build_object('practice', true); end if;\n  if v <> 'ok' then return jsonb_build_object('error', v); end if;\n  select * into j from public.jobs where id = p_job;\n  select rp.* into h from public.properties p join public.rs_properties rp on rp.id = p.rs_property_id where p.id = j.property_id;\n  select * into s from public.app_settings limit 1;\n  return jsonb_build_object(\n    'practice', false,\n    'home', jsonb_build_object('name', h.name, 'locked', true),\n    'job', jsonb_build_object('id', j.id, 'date', (j.scheduled_start at time zone 'America/Edmonton')::date, 'status', j.status),\n    'rooms', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'name', r.name, 'floor', r.floor) order by r.sort, r.name) from public.rs_rooms r where r.property_id = h.id), '[]'::jsonb),\n    'sections', coalesce((select jsonb_agg(jsonb_build_object('job_section_id', js.id, 'title', js.title, 'rooms', public.ca_section_rooms(p_job, js.id)) order by js.position) from public.job_sections js where js.job_id = p_job), '[]'::jsonb),\n    'limits', jsonb_build_object('max_media', 6, 'max_voice', 1, 'max_mb', jsonb_build_object('photo', 15, 'video', 50, 'voice', 10),\n      'left_this_job', greatest(0, s.ca_max_per_job - (select count(*) from public.cleaner_analyzer_requests where job_id = p_job and cleaner_id = p_cleaner and state = 'submitted')),\n      'left_today', greatest(0, s.ca_max_per_day - (select coalesce(sum(analysis_attempts), 0) from public.cleaner_analyzer_requests where cleaner_id = p_cleaner and created_at > now() - interval '24 hours'))));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "5fe3edfb200ca6427808715027a40616d3d747f4d330775ca2343a83c861bbb3"
+    },
+    {
+      "proname": "ca_discard",
+      "signature": "ca_discard(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_discard(p_request uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare r public.cleaner_analyzer_requests; v_paths text[];\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request for update;\n  if r.id is null or r.cleaner_id <> p_cleaner or not public.ca_readable(r.job_id, p_cleaner) then return jsonb_build_object('error', 'REQUEST_NOT_FOUND'); end if;\n  if r.state = 'submitted' then return jsonb_build_object('error', 'WRONG_STATE', 'receipt', public.ca_receipt(p_request)); end if;\n  select array_agg(storage_path) into v_paths from public.cleaner_analyzer_media where request_id = p_request;\n  delete from public.cleaner_analyzer_media where request_id = p_request;\n  update public.cleaner_analyzer_requests set state = 'discarded', updated_at = now() where id = p_request;\n  return jsonb_build_object('receipt', public.ca_receipt(p_request), 'delete', coalesce(to_jsonb(v_paths), '[]'::jsonb));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "8f7704c3088092926324cd902337fdfb555b13a5bad82503cccb27438ac31944"
+    },
+    {
+      "proname": "ca_eligible",
+      "signature": "ca_eligible(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_eligible(p_job uuid, p_cleaner uuid)\n RETURNS text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v_role public.user_role; v_active boolean; j public.jobs; v_home uuid;\nbegin\n  if not coalesce((select cleaner_analyzer from public.app_settings limit 1), false) then return 'ANALYZER_OFF'; end if;\n  select role, active into v_role, v_active from public.profiles where id = p_cleaner;\n  if v_role is distinct from 'cleaner' or not coalesce(v_active, false) then return 'NOT_A_CLEANER'; end if;\n  select * into j from public.jobs where id = p_job;\n  if j.id is null or j.cleaner_id is distinct from p_cleaner or j.status = 'cancelled' then return 'NOT_YOUR_JOB'; end if;\n  if public.ca_practice(p_job) then return 'PRACTICE_ONLY'; end if;\n  if j.status not in ('in_progress', 'corrections_required') then return 'JOB_NOT_ACTIVE'; end if;\n  select rs_property_id into v_home from public.properties where id = j.property_id;\n  if v_home is null then return 'HOME_NOT_LINKED'; end if;\n  return 'ok';\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "21b014b72d1637cdb6a5b3ef5d0c8e7b854bc3460dc00fdb8eae5a8af7058fff"
+    },
+    {
+      "proname": "ca_invalidate",
+      "signature": "ca_invalidate(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_invalidate(p_request uuid)\n RETURNS void\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  update public.cleaner_analyzer_requests\n     set previous_analyses = case when analysis is null then previous_analyses\n                                  else previous_analyses || jsonb_build_array(jsonb_build_object('analysis', analysis, 'model', analysis_model, 'analyzed_at', analyzed_at, 'media_version', analyzed_version)) end,\n         analysis = null, cleaner_view = null, analyzed_version = null, analyzed_at = null,\n         state = case when state = 'analyzed' then 'open' else state end,\n         media_version = media_version + 1, updated_at = now()\n   where id = p_request;\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "097eba07b51079261beb780bb8994d195a1f9fa6e18c1b1c0e25ba498b9600ab"
+    },
+    {
+      "proname": "ca_lock",
+      "signature": "ca_lock(uuid,uuid,text[])",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_lock(p_request uuid, p_cleaner uuid, p_states text[], OUT r cleaner_analyzer_requests, OUT code text)\n RETURNS record\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request for update;\n  if r.id is null or r.cleaner_id <> p_cleaner then code := 'REQUEST_NOT_FOUND'; return; end if;\n  code := public.ca_eligible(r.job_id, p_cleaner);\n  if code <> 'ok' then return; end if;\n  if not (r.state = any (p_states)) then code := 'WRONG_STATE'; end if;\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "70febc08a2739a397e7770840da25a2ee544eb47309582a7842a4b3c3290a440"
+    },
+    {
+      "proname": "ca_open_issues",
+      "signature": "ca_open_issues(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_open_issues(p_job uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v text := public.ca_eligible(p_job, p_cleaner);\nbegin\n  if v <> 'ok' then return jsonb_build_object('error', v); end if;\n  return jsonb_build_object('issues', coalesce((\n    select jsonb_agg(jsonb_build_object('issue_id', i.id, 'job_section_id', i.job_section_id, 'room', coalesce(i.section_label, rr.room_label), 'category', i.category, 'urgency', i.urgency,\n      'title', left(coalesce(i.notes, replace(i.category::text, '_', ' ')), 120), 'created_at', i.created_at,\n      'from', case when rr.id is not null then 'analyzer' else 'report' end) order by i.created_at desc)\n    from public.issues i\n    left join public.cleaner_analyzer_requests rr on rr.issue_id = i.id and not rr.attached_to_existing\n    where i.job_id = p_job and i.status in ('open', 'in_progress')), '[]'::jsonb));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "2bff5192427f5ad3faab831b3a03b502ae10afbc0113e7c263dd6a2360ac9ac6"
+    },
+    {
+      "proname": "ca_practice",
+      "signature": "ca_practice(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_practice(p_job uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (\n    select 1 from public.jobs j join public.profiles p on p.id=j.cleaner_id\n    where j.id=p_job and (p.is_test or j.external_source='seed')\n      and not public.tenouttaten_internal_mapped_job(p_job)\n  );\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "b222bc0927a9d1009335736753adb480385eae6c1909fc033c3c2b0a12cd3a86"
+    },
+    {
+      "proname": "ca_readable",
+      "signature": "ca_readable(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_readable(p_job uuid, p_cleaner uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (select 1 from public.jobs j join public.profiles p on p.id = j.cleaner_id\n                 where j.id = p_job and j.cleaner_id = p_cleaner and j.status <> 'cancelled' and p.active);\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "ad84c1ac118e61b6d1d804df748da0132d9af2faaba5d8ffc3388df6226f889b"
+    },
+    {
+      "proname": "ca_receipt",
+      "signature": "ca_receipt(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_receipt(p_request uuid)\n RETURNS jsonb\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select jsonb_build_object(\n    'request_id', r.id, 'job_id', r.job_id, 'state', r.state,\n    'media', coalesce((select jsonb_agg(jsonb_build_object('capture_id', m.capture_id, 'kind', m.kind) order by m.created_at) from public.cleaner_analyzer_media m where m.request_id = r.id), '[]'::jsonb),\n    'analysis_current', r.state = 'analyzed' and r.analyzed_version = r.media_version,\n    'analysis_attempts', r.analysis_attempts, 'assessment_id', r.observation_id, 'issue_id', r.issue_id,\n    'attached_to_existing', r.attached_to_existing, 'created_at', r.created_at, 'updated_at', r.updated_at, 'submitted_at', r.submitted_at)\n  from public.cleaner_analyzer_requests r where r.id = p_request;\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "aaf8443ec096d4ed512f17681e7a3ef4e9c69239f210796256641e16e1a6f22a"
+    },
+    {
+      "proname": "ca_receipts",
+      "signature": "ca_receipts(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_receipts(p_job uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nbegin\n  if not public.ca_readable(p_job, p_cleaner) then return jsonb_build_object('error', 'NOT_YOUR_JOB'); end if;\n  return jsonb_build_object('receipts', coalesce((select jsonb_agg(public.ca_receipt(id) order by created_at) from public.cleaner_analyzer_requests where job_id = p_job and cleaner_id = p_cleaner), '[]'::jsonb));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "c7cbd5d92c45fe9d0fb6ea08d93355675f5cfefcd38e3aa2db6e5482bc599fae"
+    },
+    {
+      "proname": "ca_remove_media",
+      "signature": "ca_remove_media(uuid,uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_remove_media(p_request uuid, p_cleaner uuid, p_capture uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare l record; v_path text;\nbegin\n  select * into l from public.ca_lock(p_request, p_cleaner, array['open', 'analyzed']);\n  if l.code <> 'ok' then return jsonb_build_object('error', l.code, 'receipt', public.ca_receipt(p_request)); end if;\n  delete from public.cleaner_analyzer_media where capture_id = p_capture and request_id = p_request returning storage_path into v_path;\n  if v_path is not null then perform public.ca_invalidate(p_request); end if;\n  return jsonb_build_object('receipt', public.ca_receipt(p_request), 'delete', v_path);\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "a7b202d045d02d2d7e9497ef667a1e583cbcb6cd3c6fb5f535d9a89f6c8de6ab"
+    },
+    {
+      "proname": "ca_resolve_room",
+      "signature": "ca_resolve_room(uuid,uuid,uuid,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_resolve_room(p_request uuid, p_section uuid, p_room uuid, p_label text)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare r public.cleaner_analyzer_requests; v_rooms jsonb; v_title text;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request;\n  if p_section is not null then\n    v_rooms := public.ca_section_rooms(r.job_id, p_section);\n    if v_rooms is null then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;\n    select title into v_title from public.job_sections where id = p_section;\n    if p_room is not null then\n      if not exists (select 1 from jsonb_array_elements(v_rooms) e where (e->>'id')::uuid = p_room) then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;\n      return jsonb_build_object('room_id', p_room, 'room_label', null, 'section_title', v_title);\n    end if;\n    if jsonb_array_length(v_rooms) = 1 then return jsonb_build_object('room_id', v_rooms->0->>'id', 'room_label', null, 'section_title', v_title); end if;\n    return jsonb_build_object('room_id', null, 'room_label', left(v_title, 80), 'section_title', v_title);\n  end if;\n  if p_room is not null then\n    if not exists (select 1 from public.rs_rooms where id = p_room and property_id = r.home_id) then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;\n    return jsonb_build_object('room_id', p_room, 'room_label', null, 'section_title', null);\n  end if;\n  return jsonb_build_object('room_id', null, 'room_label', nullif(left(trim(coalesce(p_label, '')), 80), ''), 'section_title', null);\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "3028b1797d793b2539b60617fd086db014118b1ca19b9a47615e66b519ebd282"
+    },
+    {
+      "proname": "ca_section_rooms",
+      "signature": "ca_section_rooms(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_section_rooms(p_job uuid, p_section uuid)\n RETURNS jsonb\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select case when js.id is null then null else coalesce((\n    select jsonb_agg(jsonb_build_object('id', r.id, 'name', r.name, 'floor', r.floor) order by r.sort, r.name)\n    from public.cleaning_section_rooms m join public.rs_rooms r on r.id = m.rs_room_id\n    join public.jobs j on j.id = js.job_id join public.properties p on p.id = j.property_id\n    where m.property_id = j.property_id and m.template_section_id = js.source_section_id and r.property_id = p.rs_property_id), '[]'::jsonb) end\n  from (select 1) x left join public.job_sections js on js.id = p_section and js.job_id = p_job;\n$function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "10bd5efd6766bb44fa1c2d6a6ed81bf04c18a3475b4f9edbd7db0bd7fd0559a9"
+    },
+    {
+      "proname": "ca_start",
+      "signature": "ca_start(uuid,uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_start(p_request uuid, p_job uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v text; r public.cleaner_analyzer_requests; j public.jobs; v_home uuid;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request;\n  if r.id is not null then\n    if r.cleaner_id <> p_cleaner or r.job_id <> p_job then return jsonb_build_object('error', 'REQUEST_NOT_FOUND'); end if;\n    return jsonb_build_object('receipt', public.ca_receipt(p_request));\n  end if;\n  v := public.ca_eligible(p_job, p_cleaner);\n  if v <> 'ok' then return jsonb_build_object('error', v); end if;\n  -- At most 3 unfinished drafts per cleaner per clean, so abandoned drafts cannot pile up staged files.\n  if (select count(*) from public.cleaner_analyzer_requests where job_id = p_job and cleaner_id = p_cleaner\n      and state in ('open', 'analyzing', 'analyzed', 'failed')) >= 3 then\n    return jsonb_build_object('error', 'LIMIT_REACHED');\n  end if;\n  select * into j from public.jobs where id = p_job;\n  select rs_property_id into v_home from public.properties where id = j.property_id;\n  insert into public.cleaner_analyzer_requests (id, job_id, cleaner_id, property_id, home_id)\n  values (p_request, p_job, p_cleaner, j.property_id, v_home) on conflict (id) do nothing;\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "f6a8ddcfeafc127a3ab026a996e4953e188aef0d94a122ee1857cc6581ed2b02"
+    },
+    {
+      "proname": "ca_status",
+      "signature": "ca_status(uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_status(p_request uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare r public.cleaner_analyzer_requests;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request;\n  if r.id is null or r.cleaner_id <> p_cleaner or not public.ca_readable(r.job_id, p_cleaner) then return jsonb_build_object('error', 'REQUEST_NOT_FOUND'); end if;\n  return jsonb_build_object('receipt', public.ca_receipt(p_request), 'analysis', case when r.state in ('analyzed', 'submitted') then r.cleaner_view end, 'final', r.final,\n    'draft', jsonb_build_object('job_section_id', r.job_section_id, 'room_id', r.room_id, 'room_label', r.room_label, 'note', r.note));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "d15ec855ce1a267df778a748e5f01f11e9ee924cb934a585026edbf10b380e34"
+    },
+    {
+      "proname": "ca_submit",
+      "signature": "ca_submit(uuid,uuid,jsonb,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_submit(p_request uuid, p_cleaner uuid, p_final jsonb, p_attach_issue uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare l record; r public.cleaner_analyzer_requests; s public.app_settings; n_job int; v_obs uuid; v_issue uuid; m record; i public.issues; v_res jsonb; v_section_title text;\n  v_title text; v_desc text; v_cat public.issue_category; v_urg public.issue_urgency; v_first uuid; v_home_name text; v_name text; v_room text;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request for update;\n  if r.id is not null and r.cleaner_id = p_cleaner and r.state = 'submitted' then\n    return jsonb_build_object('receipt', public.ca_receipt(p_request));   -- repeat: same receipt, nothing new\n  end if;\n  select * into l from public.ca_lock(p_request, p_cleaner, array['analyzed', 'failed']);\n  if l.code <> 'ok' then return jsonb_build_object('error', l.code, 'receipt', public.ca_receipt(p_request)); end if;\n  r := l.r;\n  if r.state = 'analyzed' and (r.analyzed_version is distinct from r.media_version or r.analysis is null) then return jsonb_build_object('error', 'WRONG_STATE', 'receipt', public.ca_receipt(p_request)); end if;\n  select * into s from public.app_settings limit 1;\n  select count(*) into n_job from public.cleaner_analyzer_requests where job_id = r.job_id and cleaner_id = p_cleaner and state = 'submitted';\n  if n_job >= s.ca_max_per_job then return jsonb_build_object('error', 'LIMIT_REACHED', 'receipt', public.ca_receipt(p_request)); end if;\n\n  v_title := nullif(left(trim(coalesce(p_final->>'title', r.analysis->>'condition', '')), 120), '');\n  v_desc := nullif(left(trim(coalesce(p_final->>'description', '')), 3000), '');\n  if r.state = 'failed' and v_desc is null then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;  -- no analysis: the cleaner's own words are required\n  -- Section or room corrected on the review screen (same rules as analyze).\n  if coalesce(nullif(p_final->>'job_section_id', ''), nullif(p_final->>'room_id', ''), nullif(trim(p_final->>'room_label'), '')) is not null then\n    begin\n      v_res := public.ca_resolve_room(p_request, coalesce(nullif(p_final->>'job_section_id', '')::uuid, r.job_section_id),\n                                      nullif(p_final->>'room_id', '')::uuid, p_final->>'room_label');\n    exception when invalid_text_representation then return jsonb_build_object('error', 'INVALID_REQUEST');\n    end;\n    if v_res ? 'error' then return jsonb_build_object('error', v_res->>'error'); end if;\n    r.job_section_id := coalesce(nullif(p_final->>'job_section_id', '')::uuid, r.job_section_id);\n    r.room_id := (v_res->>'room_id')::uuid; r.room_label := v_res->>'room_label';\n  end if;\n  if v_title is null then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;\n  begin\n    v_cat := coalesce(p_final->>'category', 'maintenance')::public.issue_category;\n    v_urg := coalesce(p_final->>'urgency', case r.analysis->>'urgency' when 'low' then 'low' when 'high' then 'before_next_guest' when 'immediate' then 'critical' else 'needs_attention' end)::public.issue_urgency;\n  exception when others then return jsonb_build_object('error', 'INVALID_REQUEST');\n  end;\n  if v_cat not in ('maintenance', 'appliance', 'safety', 'broken_damaged') then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;\n  if p_attach_issue is not null then\n    select * into i from public.issues where id = p_attach_issue;\n    if i.id is null or i.job_id is distinct from r.job_id or i.status not in ('open', 'in_progress') then return jsonb_build_object('error', 'ISSUE_NOT_OPEN'); end if;\n  end if;\n\n  -- 1. Original evidence becomes Analyzer captures of the linked RoyalSTR Home (no walkthrough).\n  for m in select * from public.cleaner_analyzer_media where request_id = p_request order by created_at loop\n    insert into public.rs_captures (id, property_id, walkthrough_id, room_id, kind, storage_path, content_type, device_time, created_by)\n    values (m.capture_id, r.home_id, null, r.room_id, m.kind, m.storage_path, m.content_type, m.device_time, p_cleaner)\n    on conflict (id) do nothing;\n    if v_first is null and m.kind in ('photo', 'video') then v_first := m.capture_id; end if;\n  end loop;\n\n  -- 2. The Analyzer assessment on that home and room (only when the engine produced one; a failed request goes to\n  --    management as the cleaner's own report with its files). The engine output is kept as it was; the cleaner's review is\n  --    stored beside it in data.cleaner_report and never overwrites an engine field.\n  if r.analysis is not null then\n  insert into public.rs_observations (property_id, capture_id, room_id, kind, subject, text, data, model, created_by)\n  values (r.home_id, v_first, r.room_id, 'assessment', left(coalesce(r.analysis->>'component', ''), 80),\n          left(coalesce(r.analysis->>'condition', v_title) || ': ' || coalesce(r.analysis->>'visible_condition', ''), 2000),\n          r.analysis || jsonb_build_object(\n            'source', jsonb_build_object('app', 'tenouttaten', 'job_id', r.job_id, 'cleaner_id', p_cleaner, 'request_id', r.id,\n              'room_label', r.room_label, 'note', r.note, 'analyzed_at', r.analyzed_at, 'submitted_at', now(), 'model', r.analysis_model),\n            'cleaner_report', jsonb_build_object('title', v_title, 'description', v_desc, 'category', v_cat, 'urgency', v_urg,\n              'disagrees', coalesce((p_final->>'cleaner_disagrees')::boolean, false), 'note', nullif(left(trim(coalesce(p_final->>'cleaner_note', '')), 1000), ''))),\n          r.analysis_model, p_cleaner)\n  returning id into v_obs;\n  end if;\n\n  -- 3. One maintenance workflow: a new issue filed the way report_issue files it (job section and its title), or\n  --    evidence on the chosen open issue.\n  select coalesce(rr.name, r.room_label) into v_room from (select 1) x left join public.rs_rooms rr on rr.id = r.room_id;\n  select title into v_section_title from public.job_sections where id = r.job_section_id and job_id = r.job_id;\n  if p_attach_issue is null then\n    insert into public.issues (property_id, job_id, job_section_id, section_label, category, urgency, notes, reported_by)\n    values (r.property_id, r.job_id, r.job_section_id, coalesce(v_section_title, v_room), v_cat, v_urg,\n            left(v_title || coalesce(' (' || case when v_section_title is not null and v_room is distinct from v_section_title then v_room end || ')', '') || coalesce(': ' || v_desc, ''), 2000), p_cleaner)\n    returning id into v_issue;\n    -- Same as report_issue: the section shows it needs attention.\n    update public.job_sections set status = 'needs_attention' where id = r.job_section_id and job_id = r.job_id and status <> 'completed';\n  else\n    v_issue := p_attach_issue;\n  end if;\n  if v_obs is not null then\n    insert into public.issue_evidence (issue_id, observation_id, added_by) values (v_issue, v_obs, p_cleaner);\n  end if;\n\n  update public.cleaner_analyzer_requests\n     set state = 'submitted', observation_id = v_obs, job_section_id = r.job_section_id, room_id = r.room_id, room_label = r.room_label, issue_id = v_issue, attached_to_existing = p_attach_issue is not null,\n         final = jsonb_build_object('title', v_title, 'description', v_desc, 'category', v_cat, 'urgency', v_urg,\n           'disagrees', coalesce((p_final->>'cleaner_disagrees')::boolean, false)),\n         submitted_at = now(), updated_at = now()\n   where id = p_request;\n\n  -- 4. Management is told about every finding. No cost or trade in the alert.\n  select name into v_home_name from public.properties where id = r.property_id;\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = p_cleaner;\n  perform public.notify_admins('cleaner_finding',\n    case when p_attach_issue is not null then 'More evidence on an issue at ' when v_obs is null then 'Cleaner report (not analysed) at ' else 'Cleaner finding at ' end || coalesce(v_home_name, 'a home'),\n    coalesce(v_name, 'A cleaner') || case when v_obs is null then ' sent photos and a description' else ' sent an Analyzer finding' end || coalesce(' in ' || v_room, '') || ': ' || v_title || '.', r.job_id);\n\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "ce1a5ef39ca42f2b2e88b0c3fe6abd45e1bdcf097299e1f912891b6a20ac2ef8"
+    },
+    {
+      "proname": "ca_upload_allowed",
+      "signature": "ca_upload_allowed(text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_upload_allowed(p_name text)\n RETURNS boolean\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare parts text[] := string_to_array(p_name, '/'); v_job uuid; v_req uuid; n int;\nbegin\n  if array_length(parts, 1) <> 5 or parts[1] <> 'cleaning' then return false; end if;\n  if parts[3] is distinct from auth.uid()::text then return false; end if;\n  if parts[5] !~* '^[0-9a-f-]{36}\\.(jpg|jpeg|png|webp|mp4|mov|webm|m4a)$' then return false; end if;\n  begin v_job := parts[2]::uuid; v_req := parts[4]::uuid; exception when others then return false; end;\n  if public.ca_eligible(v_job, auth.uid()) <> 'ok' then return false; end if;\n  if not exists (select 1 from public.cleaner_analyzer_requests r where r.id = v_req and r.job_id = v_job\n                 and r.cleaner_id = auth.uid() and r.state in ('open', 'analyzed')) then return false; end if;\n  -- Count limit before the file is accepted: 6 photos or videos and 1 voice, so at most 7 files per request.\n  select count(*) into n from storage.objects where bucket_id = 'rs-media' and name like 'cleaning/' || parts[2] || '/' || parts[3] || '/' || parts[4] || '/%';\n  return n < 7;\nend $function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "0285bc0b4ce9b7f98c1a54b7c5f3d665c6af2e54a097f510179ded08a1beb340"
+    },
+    {
+      "proname": "can_see_template_section",
+      "signature": "can_see_template_section(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.can_see_template_section(p_section_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select public.is_admin() or exists (\n    select 1 from public.job_sections js\n    where js.source_section_id = p_section_id and public.is_assigned(js.job_id)\n  );\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "5d8b828a2243cf9c44a10370ddcec20a7a2d0ad2211003a01949a85018771f4d"
+    },
+    {
+      "proname": "check_in",
+      "signature": "check_in(uuid,double precision,double precision,double precision,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.check_in(p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_manual_reason text DEFAULT NULL::text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_s public.app_settings;\n  v_name text;\n  v_distance double precision;\n  v_verified boolean;\n  v_now timestamptz := now();\n  v_time text;\n  v_practice boolean;\nbegin\n  select * into v_job from public.jobs where id = p_job_id for update;\n  if v_job.id is null or not public.is_assigned(p_job_id) then\n    raise exception 'This job is not assigned to you.';\n  end if;\n  if v_job.status <> 'scheduled' then\n    raise exception 'This job has already been started or is not available.';\n  end if;\n\n  v_practice := coalesce(v_job.external_source = 'seed', false)\n    or exists (select 1 from public.profiles where id = v_job.cleaner_id and is_test);\n  select * into v_s from public.app_settings where id = 1;\n  if not v_practice and v_now < v_job.scheduled_start - make_interval(mins => v_s.access_opens_min_before) then\n    raise exception 'Check in opens % minutes before the scheduled start.', v_s.access_opens_min_before;\n  end if;\n  if not v_practice and v_now > v_job.scheduled_end then\n    raise exception 'The scheduled time for this job has passed. Please contact your manager.';\n  end if;\n\n  select * into v_prop from public.properties where id = v_job.property_id;\n  if v_prop.lat is not null and v_prop.lng is not null and p_lat is not null and p_lng is not null then\n    v_distance := public.distance_m(p_lat, p_lng, v_prop.lat, v_prop.lng);\n  end if;\n  v_verified := v_distance is not null\n    and v_distance <= v_prop.checkin_radius_m\n    and coalesce(p_accuracy, 99999) <= v_s.max_gps_accuracy_m;\n  if v_practice then v_verified := true; end if;\n\n  if not v_verified and nullif(trim(coalesce(p_manual_reason, '')), '') is null then\n    return jsonb_build_object('ok', false, 'verified', false, 'distance_m', round(v_distance::numeric),\n      'accuracy_m', round(p_accuracy::numeric), 'radius_m', v_prop.checkin_radius_m);\n  end if;\n\n  update public.jobs set\n    status = 'in_progress',\n    checked_in_at = v_now,\n    checkin_lat = p_lat,\n    checkin_lng = p_lng,\n    checkin_accuracy_m = p_accuracy,\n    checkin_distance_m = v_distance,\n    checkin_verification = case when v_verified then 'verified' else 'manual_pending' end::public.verification_status,\n    checkin_manual_reason = case when v_verified then null else trim(p_manual_reason) end\n  where id = p_job_id;\n\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n  v_time := to_char(v_now at time zone v_prop.timezone, 'FMHH12:MI AM');\n\n  if v_verified then\n    perform public.notify_admins('checked_in', v_name || ' checked in',\n      v_name || ' has checked in at ' || v_prop.name || ' at ' || v_time || case when v_practice then '. Practice clean.' else '. Location verified.' end, p_job_id);\n  else\n    perform public.notify_admins('manual_checkin', v_name || ' needs a manual check in',\n      v_name || ' checked in at ' || v_prop.name || ' at ' || v_time || ' but location could not be verified. Reason: ' || trim(p_manual_reason), p_job_id);\n  end if;\n\n  return jsonb_build_object('ok', true, 'verified', v_verified, 'checked_in_at', v_now);\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "11eb7d340f485908ae3f71db12602ff8c68fe4496734335a98663bfe2ace9115"
+    },
+    {
+      "proname": "clock_out_incomplete",
+      "signature": "clock_out_incomplete(uuid,double precision,double precision,double precision,text,boolean)",
+      "definition": "CREATE OR REPLACE FUNCTION public.clock_out_incomplete(p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_reason text, p_consent boolean)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_s public.app_settings;\n  v_name text;\n  v_distance double precision;\n  v_verified boolean;\n  v_now timestamptz := now();\n  v_minutes integer;\n  v_open text[];\n  v_reason text := trim(coalesce(p_reason, ''));\n  v_where text;\nbegin\n  select * into v_job from public.jobs where id = p_job_id for update;\n  if v_job.id is null or not public.is_assigned(p_job_id) then\n    raise exception 'This job is not assigned to you.';\n  end if;\n  if v_job.status not in ('in_progress', 'corrections_required') then\n    raise exception 'This job is not in progress.';\n  end if;\n  if coalesce(p_consent, false) is not true then\n    raise exception 'Please tick the box to agree before clocking out.';\n  end if;\n  if length(v_reason) < 10 then\n    raise exception 'Please write a few words about why the clean is not finished.';\n  end if;\n\n  select coalesce(array_agg(title order by position), '{}') into v_open\n  from public.job_sections where job_id = p_job_id and mandatory and status <> 'completed';\n\n  select * into v_s from public.app_settings where id = 1;\n  select * into v_prop from public.properties where id = v_job.property_id;\n  if v_prop.lat is not null and p_lat is not null then\n    v_distance := public.distance_m(p_lat, p_lng, v_prop.lat, v_prop.lng);\n  end if;\n  v_verified := v_distance is not null\n    and v_distance <= v_prop.checkin_radius_m\n    and coalesce(p_accuracy, 99999) <= v_s.max_gps_accuracy_m;\n\n  update public.jobs set\n    status = 'awaiting_qc',\n    checked_out_at = v_now,\n    submitted_at = v_now,\n    checkout_lat = p_lat,\n    checkout_lng = p_lng,\n    checkout_accuracy_m = p_accuracy,\n    checkout_distance_m = v_distance,\n    checkout_verification = case when v_verified then 'verified' else 'failed' end::public.verification_status,\n    readiness = 'not_guest_ready',\n    readiness_note = 'Clocked out before finishing. ' || v_reason,\n    incomplete_checkout = true,\n    incomplete_reason = left(v_reason, 2000),\n    incomplete_open_rooms = v_open,\n    incomplete_consent_at = v_now\n  where id = p_job_id;\n\n  v_minutes := round(extract(epoch from (v_now - v_job.checked_in_at)) / 60);\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n  v_where := case\n    when p_lat is null then ' Location was not available.'\n    when v_verified then ' Location: at the property.'\n    when v_distance is not null then ' Location: about ' || case when v_distance < 1000 then round(v_distance)::text || ' m' else round((v_distance / 1000)::numeric, 1)::text || ' km' end || ' from the property.'\n    else '' end;\n\n  perform public.notify_admins('not_guest_ready',\n    v_name || ' clocked out before finishing ' || v_prop.name,\n    v_name || ' clocked out at ' || to_char(v_now at time zone v_prop.timezone, 'FMHH12:MI AM')\n      || ' after ' || (v_minutes / 60) || ' h ' || (v_minutes % 60) || ' min without finishing.'\n      || case when array_length(v_open, 1) > 0 then ' Not done: ' || array_to_string(v_open, ', ') || '.' else '' end\n      || ' Reason: ' || left(v_reason, 500) || v_where,\n    p_job_id);\n\n  return jsonb_build_object('ok', true, 'minutes', v_minutes, 'open_rooms', v_open, 'verified', v_verified,\n    'distance_m', round(v_distance::numeric));\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "5e1e4f353dc72115cfca77051337800c30c4ba8c0b4ce62b46a1e652de3f8f33"
+    },
+    {
+      "proname": "finish_clean",
+      "signature": "finish_clean(uuid,double precision,double precision,double precision,readiness,text,jsonb)",
+      "definition": "CREATE OR REPLACE FUNCTION public.finish_clean(p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_readiness readiness, p_note text, p_checklist jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_s public.app_settings;\n  v_name text;\n  v_distance double precision;\n  v_verified boolean;\n  v_now timestamptz := now();\n  v_minutes integer;\n  v_open text[];\n  v_photos integer;\n  v_issues integer;\n  v_sections integer;\nbegin\n  select * into v_job from public.jobs where id = p_job_id for update;\n  if v_job.id is null or not public.is_assigned(p_job_id) then\n    raise exception 'This job is not assigned to you.';\n  end if;\n  if v_job.status not in ('in_progress', 'corrections_required') then\n    raise exception 'This job is not in progress.';\n  end if;\n\n  select coalesce(array_agg(title order by position), '{}') into v_open\n  from public.job_sections where job_id = p_job_id and mandatory and status <> 'completed';\n  if array_length(v_open, 1) > 0 then\n    raise exception 'Please finish these sections first: %', array_to_string(v_open, ', ');\n  end if;\n\n  if p_readiness = 'guest_ready' and exists (\n    select 1 from public.issues where job_id = p_job_id and urgency = 'critical' and status <> 'resolved'\n  ) then\n    raise exception 'A critical issue is still open, so the property cannot be marked guest ready.';\n  end if;\n  if p_readiness <> 'guest_ready' and nullif(trim(coalesce(p_note, '')), '') is null then\n    raise exception 'Please explain what is still not ready.';\n  end if;\n\n  select * into v_s from public.app_settings where id = 1;\n  select * into v_prop from public.properties where id = v_job.property_id;\n  if v_prop.lat is not null and p_lat is not null then\n    v_distance := public.distance_m(p_lat, p_lng, v_prop.lat, v_prop.lng);\n  end if;\n  v_verified := v_distance is not null\n    and v_distance <= v_prop.checkin_radius_m\n    and coalesce(p_accuracy, 99999) <= v_s.max_gps_accuracy_m;\n\n  update public.jobs set\n    status = 'awaiting_qc',\n    checked_out_at = v_now,\n    submitted_at = v_now,\n    checkout_lat = p_lat,\n    checkout_lng = p_lng,\n    checkout_accuracy_m = p_accuracy,\n    checkout_distance_m = v_distance,\n    checkout_verification = case when v_verified then 'verified' else 'failed' end::public.verification_status,\n    readiness = p_readiness,\n    readiness_note = nullif(trim(coalesce(p_note, '')), ''),\n    final_checklist = p_checklist\n  where id = p_job_id;\n\n  v_minutes := round(extract(epoch from (v_now - v_job.checked_in_at)) / 60);\n  select count(*) into v_photos from public.photos where job_id = p_job_id;\n  select count(*) into v_issues from public.issues where job_id = p_job_id;\n  select count(*) into v_sections from public.job_sections where job_id = p_job_id and status = 'completed';\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n\n  perform public.notify_admins(\n    case when p_readiness = 'not_guest_ready' then 'not_guest_ready' else 'checked_out' end,\n    case when p_readiness = 'not_guest_ready' then v_prop.name || ' is NOT guest ready' else v_name || ' finished ' || v_prop.name end,\n    v_name || ' checked out at ' || to_char(v_now at time zone v_prop.timezone, 'FMHH12:MI AM')\n      || ' after ' || (v_minutes / 60) || ' h ' || (v_minutes % 60) || ' min. '\n      || case p_readiness when 'guest_ready' then 'Guest ready.' when 'guest_ready_minor' then 'Guest ready with minor issues.' else 'Not guest ready.' end\n      || coalesce(' Note: ' || nullif(trim(coalesce(p_note, '')), ''), '')\n      || case when v_verified then '' else ' Check out location could not be verified.' end,\n    p_job_id);\n\n  return jsonb_build_object('ok', true, 'minutes', v_minutes, 'photos', v_photos, 'issues', v_issues, 'sections', v_sections, 'verified', v_verified);\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "b0d20f49a6016b95fe5cea31a2112adbf335323bdb17398d5a7312e23df5a60a"
+    },
+    {
+      "proname": "job_editable_by_me",
+      "signature": "job_editable_by_me(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.job_editable_by_me(p_job_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select public.is_assigned(p_job_id) and exists (\n    select 1 from public.jobs where id = p_job_id and status in ('in_progress', 'corrections_required')\n  );\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "c88690a9a3504294ffd0e9d9641151f1043092b3c18738e4e646c5d42d5d401b"
+    },
+    {
+      "proname": "submit_supply_run",
+      "signature": "submit_supply_run(numeric,text,text,text,text,uuid,uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.submit_supply_run(p_amount numeric, p_store text, p_note text, p_item_path text, p_receipt_path text, p_job_id uuid, p_message_id uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_id uuid;\n  v_prop uuid;\n  v_name text;\nbegin\n  if not public.is_active_user() then raise exception 'Your account is not active.'; end if;\n  if p_amount is null or p_amount <= 0 then raise exception 'Please enter the receipt total.'; end if;\n  if split_part(p_item_path, '/', 1) <> auth.uid()::text or split_part(p_receipt_path, '/', 1) <> auth.uid()::text then\n    raise exception 'Photo path does not match your account.';\n  end if;\n  if p_job_id is not null then\n    if not public.is_assigned(p_job_id) then raise exception 'This job is not yours.'; end if;\n    select property_id into v_prop from public.jobs where id = p_job_id;\n  end if;\n  if p_message_id is not null then\n    if not exists (select 1 from public.host_messages where id = p_message_id and cleaner_id = auth.uid()) then\n      raise exception 'Message not found.';\n    end if;\n    select coalesce(v_prop, property_id) into v_prop from public.host_messages where id = p_message_id;\n    update public.host_messages set read_at = coalesce(read_at, now()) where id = p_message_id;\n  end if;\n  insert into public.supply_runs (cleaner_id, property_id, job_id, message_id, amount, store, note, item_photo_path, receipt_photo_path)\n  values (auth.uid(), v_prop, p_job_id, p_message_id, round(p_amount, 2), nullif(trim(p_store), ''), nullif(trim(p_note), ''), p_item_path, p_receipt_path)\n  returning id into v_id;\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n  perform public.notify_admins('supply_run', 'Supply run: $' || to_char(round(p_amount, 2), 'FM9999990.00') || ' from ' || v_name,\n    coalesce(nullif(trim(p_store), '') || '. ', '') || 'Item photo and receipt saved. Approve to add it to their pay.', p_job_id);\n  return v_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "definition_sha256": "908b552723bf504e227c9f4621c5eedb012f77baa2f517d5c87e811e27eed74d"
+    }
+  ],
+  "initial_functions": [
+    {
+      "proname": "ca_add_media",
+      "arguments": "p_request uuid, p_cleaner uuid, p_capture uuid, p_kind text, p_ext text, p_device_time timestamp with time zone",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_add_media(p_request uuid, p_cleaner uuid, p_capture uuid, p_kind text, p_ext text, p_device_time timestamp with time zone)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare l record; o storage.objects; v_path text; v_size bigint; v_type text; n_vis int; n_voice int;\nbegin\n  select * into l from public.ca_lock(p_request, p_cleaner, array['open', 'analyzed']);\n  if l.code <> 'ok' then return jsonb_build_object('error', l.code, 'receipt', public.ca_receipt(p_request)); end if;\n  if exists (select 1 from public.cleaner_analyzer_media where capture_id = p_capture) then\n    if exists (select 1 from public.cleaner_analyzer_media where capture_id = p_capture and request_id = p_request) then\n      return jsonb_build_object('receipt', public.ca_receipt(p_request));\n    end if;\n    return jsonb_build_object('error', 'INVALID_REQUEST');\n  end if;\n  if p_kind not in ('photo', 'video', 'voice') or lower(p_ext) !~ '^(jpg|jpeg|png|webp|mp4|mov|webm|m4a)$' then return jsonb_build_object('error', 'MEDIA_TYPE'); end if;\n  v_path := 'cleaning/' || (l.r).job_id || '/' || p_cleaner || '/' || p_request || '/' || p_capture || '.' || lower(p_ext);\n  select * into o from storage.objects where bucket_id = 'rs-media' and name = v_path;\n  if o.id is null then return jsonb_build_object('error', 'MEDIA_NOT_READY'); end if;\n  v_size := coalesce((o.metadata->>'size')::bigint, 0);\n  v_type := lower(coalesce(o.metadata->>'mimetype', ''));\n  if not ((p_kind = 'photo' and v_type in ('image/jpeg', 'image/png', 'image/webp'))\n       or (p_kind = 'video' and v_type in ('video/mp4', 'video/quicktime'))\n       or (p_kind = 'voice' and v_type in ('audio/webm', 'audio/mp4', 'audio/m4a', 'audio/x-m4a', 'video/webm'))) then\n    return jsonb_build_object('error', 'MEDIA_TYPE', 'delete', v_path);\n  end if;\n  if v_size <= 0 or v_size > (case p_kind when 'photo' then 15 when 'video' then 50 else 10 end) * 1048576 then\n    return jsonb_build_object('error', 'MEDIA_TOO_LARGE', 'delete', v_path);\n  end if;\n  select count(*) filter (where kind in ('photo', 'video')), count(*) filter (where kind = 'voice') into n_vis, n_voice\n    from public.cleaner_analyzer_media where request_id = p_request;\n  if (p_kind = 'voice' and n_voice >= 1) or (p_kind <> 'voice' and n_vis >= 6) then return jsonb_build_object('error', 'MEDIA_TOO_LARGE', 'delete', v_path); end if;\n  insert into public.cleaner_analyzer_media (capture_id, request_id, kind, storage_path, content_type, size_bytes, device_time)\n  values (p_capture, p_request, p_kind, v_path, v_type, v_size, least(p_device_time, now()));\n  perform public.ca_invalidate(p_request);\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "definition_sha256": "ba918b0f967ddb6132238c9613efb7536a004dd36740dc9ae7854afcadaa9806"
+    },
+    {
+      "proname": "ca_analysis_begin",
+      "arguments": "p_request uuid, p_cleaner uuid, p_room uuid, p_room_label text, p_note text, p_section uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_analysis_begin(p_request uuid, p_cleaner uuid, p_room uuid, p_room_label text, p_note text, p_section uuid DEFAULT NULL::uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare l record; r public.cleaner_analyzer_requests; s public.app_settings; n_day int; v_home public.rs_properties; v_room public.rs_rooms; v_res jsonb;\nbegin\n  select * into l from public.ca_lock(p_request, p_cleaner, array['open', 'analyzed', 'analyzing']);\n  if l.code <> 'ok' then return jsonb_build_object('error', l.code, 'receipt', public.ca_receipt(p_request)); end if;\n  r := l.r;\n  if r.state = 'analyzing' and r.analyzing_started_at > now() - interval '3 minutes' then\n    return jsonb_build_object('error', 'IN_PROGRESS', 'retry_after_seconds', greatest(5, 180 - extract(epoch from now() - r.analyzing_started_at)::int), 'receipt', public.ca_receipt(p_request));\n  end if;\n  select * into s from public.app_settings limit 1;\n  select coalesce(sum(analysis_attempts), 0) into n_day from public.cleaner_analyzer_requests where cleaner_id = p_cleaner and created_at > now() - interval '24 hours';\n  if r.analysis_attempts >= 2 then\n    -- No third analysis. A draft whose last analysis went out of date (files changed) would otherwise be stuck:\n    -- it becomes failed, so the cleaner can still send their own description with the files.\n    if r.state = 'open' then\n      update public.cleaner_analyzer_requests set state = 'failed', updated_at = now() where id = p_request;\n    end if;\n    return jsonb_build_object('error', 'LIMIT_REACHED', 'receipt', public.ca_receipt(p_request));\n  end if;\n  if n_day >= s.ca_max_per_day then return jsonb_build_object('error', 'LIMIT_REACHED', 'receipt', public.ca_receipt(p_request)); end if;\n  if not exists (select 1 from public.cleaner_analyzer_media where request_id = p_request and kind in ('photo', 'video')) then\n    return jsonb_build_object('error', 'MEDIA_NOT_READY', 'receipt', public.ca_receipt(p_request));\n  end if;\n  v_res := public.ca_resolve_room(p_request, p_section, p_room, p_room_label);\n  if v_res ? 'error' then return jsonb_build_object('error', v_res->>'error'); end if;\n  select * into v_home from public.rs_properties where id = r.home_id;\n  select * into v_room from public.rs_rooms where id = (v_res->>'room_id')::uuid;\n  update public.cleaner_analyzer_requests\n     set state = 'analyzing', analyzing_started_at = now(), analysis_attempts = analysis_attempts + 1,\n         job_section_id = p_section, room_id = (v_res->>'room_id')::uuid, room_label = v_res->>'room_label',\n         note = nullif(left(trim(p_note), 3000), ''), updated_at = now()\n   where id = p_request;\n  return jsonb_build_object(\n    'media_version', r.media_version, 'attempt', r.analysis_attempts + 1,\n    'home', jsonb_build_object('name', v_home.name, 'purpose', v_home.purpose),\n    'room', case when v_room.id is not null then jsonb_build_object('name', v_room.name, 'floor', v_room.floor)\n                 when v_res->>'room_label' is not null then jsonb_build_object('name', v_res->>'room_label', 'floor', 'unknown') end,\n    'note', nullif(left(trim(p_note), 3000), ''),\n    'media', (select jsonb_agg(jsonb_build_object('capture_id', capture_id, 'kind', kind, 'path', storage_path, 'content_type', content_type, 'size', size_bytes) order by created_at) from public.cleaner_analyzer_media where request_id = p_request));\nend $function$\n",
+      "definition_sha256": "b6a60a124c34438d683300bd10660b473f1d0232de0743a33d95ae067cc5a8a3"
+    },
+    {
+      "proname": "ca_eligible",
+      "arguments": "p_job uuid, p_cleaner uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_eligible(p_job uuid, p_cleaner uuid)\n RETURNS text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v_role public.user_role; v_active boolean; j public.jobs; v_home uuid;\nbegin\n  if not coalesce((select cleaner_analyzer from public.app_settings limit 1), false) then return 'ANALYZER_OFF'; end if;\n  select role, active into v_role, v_active from public.profiles where id = p_cleaner;\n  if v_role is distinct from 'cleaner' or not coalesce(v_active, false) then return 'NOT_A_CLEANER'; end if;\n  select * into j from public.jobs where id = p_job;\n  if j.id is null or j.cleaner_id is distinct from p_cleaner or j.status = 'cancelled' then return 'NOT_YOUR_JOB'; end if;\n  if public.ca_practice(p_job) then return 'PRACTICE_ONLY'; end if;\n  if j.status not in ('in_progress', 'corrections_required') then return 'JOB_NOT_ACTIVE'; end if;\n  select rs_property_id into v_home from public.properties where id = j.property_id;\n  if v_home is null then return 'HOME_NOT_LINKED'; end if;\n  return 'ok';\nend $function$\n",
+      "definition_sha256": "21b014b72d1637cdb6a5b3ef5d0c8e7b854bc3460dc00fdb8eae5a8af7058fff"
+    },
+    {
+      "proname": "ca_start",
+      "arguments": "p_request uuid, p_job uuid, p_cleaner uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_start(p_request uuid, p_job uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v text; r public.cleaner_analyzer_requests; j public.jobs; v_home uuid;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request;\n  if r.id is not null then\n    if r.cleaner_id <> p_cleaner or r.job_id <> p_job then return jsonb_build_object('error', 'REQUEST_NOT_FOUND'); end if;\n    return jsonb_build_object('receipt', public.ca_receipt(p_request));\n  end if;\n  v := public.ca_eligible(p_job, p_cleaner);\n  if v <> 'ok' then return jsonb_build_object('error', v); end if;\n  -- At most 3 unfinished drafts per cleaner per clean, so abandoned drafts cannot pile up staged files.\n  if (select count(*) from public.cleaner_analyzer_requests where job_id = p_job and cleaner_id = p_cleaner\n      and state in ('open', 'analyzing', 'analyzed', 'failed')) >= 3 then\n    return jsonb_build_object('error', 'LIMIT_REACHED');\n  end if;\n  select * into j from public.jobs where id = p_job;\n  select rs_property_id into v_home from public.properties where id = j.property_id;\n  insert into public.cleaner_analyzer_requests (id, job_id, cleaner_id, property_id, home_id)\n  values (p_request, p_job, p_cleaner, j.property_id, v_home) on conflict (id) do nothing;\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "definition_sha256": "f6a8ddcfeafc127a3ab026a996e4953e188aef0d94a122ee1857cc6581ed2b02"
+    },
+    {
+      "proname": "ca_submit",
+      "arguments": "p_request uuid, p_cleaner uuid, p_final jsonb, p_attach_issue uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_submit(p_request uuid, p_cleaner uuid, p_final jsonb, p_attach_issue uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare l record; r public.cleaner_analyzer_requests; s public.app_settings; n_job int; v_obs uuid; v_issue uuid; m record; i public.issues; v_res jsonb; v_section_title text;\n  v_title text; v_desc text; v_cat public.issue_category; v_urg public.issue_urgency; v_first uuid; v_home_name text; v_name text; v_room text;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request for update;\n  if r.id is not null and r.cleaner_id = p_cleaner and r.state = 'submitted' then\n    return jsonb_build_object('receipt', public.ca_receipt(p_request));   -- repeat: same receipt, nothing new\n  end if;\n  select * into l from public.ca_lock(p_request, p_cleaner, array['analyzed', 'failed']);\n  if l.code <> 'ok' then return jsonb_build_object('error', l.code, 'receipt', public.ca_receipt(p_request)); end if;\n  r := l.r;\n  if r.state = 'analyzed' and (r.analyzed_version is distinct from r.media_version or r.analysis is null) then return jsonb_build_object('error', 'WRONG_STATE', 'receipt', public.ca_receipt(p_request)); end if;\n  select * into s from public.app_settings limit 1;\n  select count(*) into n_job from public.cleaner_analyzer_requests where job_id = r.job_id and cleaner_id = p_cleaner and state = 'submitted';\n  if n_job >= s.ca_max_per_job then return jsonb_build_object('error', 'LIMIT_REACHED', 'receipt', public.ca_receipt(p_request)); end if;\n\n  v_title := nullif(left(trim(coalesce(p_final->>'title', r.analysis->>'condition', '')), 120), '');\n  v_desc := nullif(left(trim(coalesce(p_final->>'description', '')), 3000), '');\n  if r.state = 'failed' and v_desc is null then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;  -- no analysis: the cleaner's own words are required\n  -- Section or room corrected on the review screen (same rules as analyze).\n  if coalesce(nullif(p_final->>'job_section_id', ''), nullif(p_final->>'room_id', ''), nullif(trim(p_final->>'room_label'), '')) is not null then\n    begin\n      v_res := public.ca_resolve_room(p_request, coalesce(nullif(p_final->>'job_section_id', '')::uuid, r.job_section_id),\n                                      nullif(p_final->>'room_id', '')::uuid, p_final->>'room_label');\n    exception when invalid_text_representation then return jsonb_build_object('error', 'INVALID_REQUEST');\n    end;\n    if v_res ? 'error' then return jsonb_build_object('error', v_res->>'error'); end if;\n    r.job_section_id := coalesce(nullif(p_final->>'job_section_id', '')::uuid, r.job_section_id);\n    r.room_id := (v_res->>'room_id')::uuid; r.room_label := v_res->>'room_label';\n  end if;\n  if v_title is null then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;\n  begin\n    v_cat := coalesce(p_final->>'category', 'maintenance')::public.issue_category;\n    v_urg := coalesce(p_final->>'urgency', case r.analysis->>'urgency' when 'low' then 'low' when 'high' then 'before_next_guest' when 'immediate' then 'critical' else 'needs_attention' end)::public.issue_urgency;\n  exception when others then return jsonb_build_object('error', 'INVALID_REQUEST');\n  end;\n  if v_cat not in ('maintenance', 'appliance', 'safety', 'broken_damaged') then return jsonb_build_object('error', 'INVALID_REQUEST'); end if;\n  if p_attach_issue is not null then\n    select * into i from public.issues where id = p_attach_issue;\n    if i.id is null or i.job_id is distinct from r.job_id or i.status not in ('open', 'in_progress') then return jsonb_build_object('error', 'ISSUE_NOT_OPEN'); end if;\n  end if;\n\n  -- 1. Original evidence becomes Analyzer captures of the linked RoyalSTR Home (no walkthrough).\n  for m in select * from public.cleaner_analyzer_media where request_id = p_request order by created_at loop\n    insert into public.rs_captures (id, property_id, walkthrough_id, room_id, kind, storage_path, content_type, device_time, created_by)\n    values (m.capture_id, r.home_id, null, r.room_id, m.kind, m.storage_path, m.content_type, m.device_time, p_cleaner)\n    on conflict (id) do nothing;\n    if v_first is null and m.kind in ('photo', 'video') then v_first := m.capture_id; end if;\n  end loop;\n\n  -- 2. The Analyzer assessment on that home and room (only when the engine produced one; a failed request goes to\n  --    management as the cleaner's own report with its files). The engine output is kept as it was; the cleaner's review is\n  --    stored beside it in data.cleaner_report and never overwrites an engine field.\n  if r.analysis is not null then\n  insert into public.rs_observations (property_id, capture_id, room_id, kind, subject, text, data, model, created_by)\n  values (r.home_id, v_first, r.room_id, 'assessment', left(coalesce(r.analysis->>'component', ''), 80),\n          left(coalesce(r.analysis->>'condition', v_title) || ': ' || coalesce(r.analysis->>'visible_condition', ''), 2000),\n          r.analysis || jsonb_build_object(\n            'source', jsonb_build_object('app', 'tenouttaten', 'job_id', r.job_id, 'cleaner_id', p_cleaner, 'request_id', r.id,\n              'room_label', r.room_label, 'note', r.note, 'analyzed_at', r.analyzed_at, 'submitted_at', now(), 'model', r.analysis_model),\n            'cleaner_report', jsonb_build_object('title', v_title, 'description', v_desc, 'category', v_cat, 'urgency', v_urg,\n              'disagrees', coalesce((p_final->>'cleaner_disagrees')::boolean, false), 'note', nullif(left(trim(coalesce(p_final->>'cleaner_note', '')), 1000), ''))),\n          r.analysis_model, p_cleaner)\n  returning id into v_obs;\n  end if;\n\n  -- 3. One maintenance workflow: a new issue filed the way report_issue files it (job section and its title), or\n  --    evidence on the chosen open issue.\n  select coalesce(rr.name, r.room_label) into v_room from (select 1) x left join public.rs_rooms rr on rr.id = r.room_id;\n  select title into v_section_title from public.job_sections where id = r.job_section_id and job_id = r.job_id;\n  if p_attach_issue is null then\n    insert into public.issues (property_id, job_id, job_section_id, section_label, category, urgency, notes, reported_by)\n    values (r.property_id, r.job_id, r.job_section_id, coalesce(v_section_title, v_room), v_cat, v_urg,\n            left(v_title || coalesce(' (' || case when v_section_title is not null and v_room is distinct from v_section_title then v_room end || ')', '') || coalesce(': ' || v_desc, ''), 2000), p_cleaner)\n    returning id into v_issue;\n    -- Same as report_issue: the section shows it needs attention.\n    update public.job_sections set status = 'needs_attention' where id = r.job_section_id and job_id = r.job_id and status <> 'completed';\n  else\n    v_issue := p_attach_issue;\n  end if;\n  if v_obs is not null then\n    insert into public.issue_evidence (issue_id, observation_id, added_by) values (v_issue, v_obs, p_cleaner);\n  end if;\n\n  update public.cleaner_analyzer_requests\n     set state = 'submitted', observation_id = v_obs, job_section_id = r.job_section_id, room_id = r.room_id, room_label = r.room_label, issue_id = v_issue, attached_to_existing = p_attach_issue is not null,\n         final = jsonb_build_object('title', v_title, 'description', v_desc, 'category', v_cat, 'urgency', v_urg,\n           'disagrees', coalesce((p_final->>'cleaner_disagrees')::boolean, false)),\n         submitted_at = now(), updated_at = now()\n   where id = p_request;\n\n  -- 4. Management is told about every finding. No cost or trade in the alert.\n  select name into v_home_name from public.properties where id = r.property_id;\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = p_cleaner;\n  perform public.notify_admins('cleaner_finding',\n    case when p_attach_issue is not null then 'More evidence on an issue at ' when v_obs is null then 'Cleaner report (not analysed) at ' else 'Cleaner finding at ' end || coalesce(v_home_name, 'a home'),\n    coalesce(v_name, 'A cleaner') || case when v_obs is null then ' sent photos and a description' else ' sent an Analyzer finding' end || coalesce(' in ' || v_room, '') || ': ' || v_title || '.', r.job_id);\n\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "definition_sha256": "ce1a5ef39ca42f2b2e88b0c3fe6abd45e1bdcf097299e1f912891b6a20ac2ef8"
+    },
+    {
+      "proname": "check_in",
+      "arguments": "p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_manual_reason text",
+      "definition": "CREATE OR REPLACE FUNCTION public.check_in(p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_manual_reason text DEFAULT NULL::text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_s public.app_settings;\n  v_name text;\n  v_distance double precision;\n  v_verified boolean;\n  v_now timestamptz := now();\n  v_time text;\n  v_practice boolean;\nbegin\n  select * into v_job from public.jobs where id = p_job_id for update;\n  if v_job.id is null or not public.is_assigned(p_job_id) then\n    raise exception 'This job is not assigned to you.';\n  end if;\n  if v_job.status <> 'scheduled' then\n    raise exception 'This job has already been started or is not available.';\n  end if;\n\n  v_practice := coalesce(v_job.external_source = 'seed', false)\n    or exists (select 1 from public.profiles where id = v_job.cleaner_id and is_test);\n  select * into v_s from public.app_settings where id = 1;\n  if not v_practice and v_now < v_job.scheduled_start - make_interval(mins => v_s.access_opens_min_before) then\n    raise exception 'Check in opens % minutes before the scheduled start.', v_s.access_opens_min_before;\n  end if;\n  if not v_practice and v_now > v_job.scheduled_end then\n    raise exception 'The scheduled time for this job has passed. Please contact your manager.';\n  end if;\n\n  select * into v_prop from public.properties where id = v_job.property_id;\n  if v_prop.lat is not null and v_prop.lng is not null and p_lat is not null and p_lng is not null then\n    v_distance := public.distance_m(p_lat, p_lng, v_prop.lat, v_prop.lng);\n  end if;\n  v_verified := v_distance is not null\n    and v_distance <= v_prop.checkin_radius_m\n    and coalesce(p_accuracy, 99999) <= v_s.max_gps_accuracy_m;\n  if v_practice then v_verified := true; end if;\n\n  if not v_verified and nullif(trim(coalesce(p_manual_reason, '')), '') is null then\n    return jsonb_build_object('ok', false, 'verified', false, 'distance_m', round(v_distance::numeric),\n      'accuracy_m', round(p_accuracy::numeric), 'radius_m', v_prop.checkin_radius_m);\n  end if;\n\n  update public.jobs set\n    status = 'in_progress',\n    checked_in_at = v_now,\n    checkin_lat = p_lat,\n    checkin_lng = p_lng,\n    checkin_accuracy_m = p_accuracy,\n    checkin_distance_m = v_distance,\n    checkin_verification = case when v_verified then 'verified' else 'manual_pending' end::public.verification_status,\n    checkin_manual_reason = case when v_verified then null else trim(p_manual_reason) end\n  where id = p_job_id;\n\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n  v_time := to_char(v_now at time zone v_prop.timezone, 'FMHH12:MI AM');\n\n  if v_verified then\n    perform public.notify_admins('checked_in', v_name || ' checked in',\n      v_name || ' has checked in at ' || v_prop.name || ' at ' || v_time || case when v_practice then '. Practice clean.' else '. Location verified.' end, p_job_id);\n  else\n    perform public.notify_admins('manual_checkin', v_name || ' needs a manual check in',\n      v_name || ' checked in at ' || v_prop.name || ' at ' || v_time || ' but location could not be verified. Reason: ' || trim(p_manual_reason), p_job_id);\n  end if;\n\n  return jsonb_build_object('ok', true, 'verified', v_verified, 'checked_in_at', v_now);\nend;\n$function$\n",
+      "definition_sha256": "11eb7d340f485908ae3f71db12602ff8c68fe4496734335a98663bfe2ace9115"
+    },
+    {
+      "proname": "clock_out_incomplete",
+      "arguments": "p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_reason text, p_consent boolean",
+      "definition": "CREATE OR REPLACE FUNCTION public.clock_out_incomplete(p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_reason text, p_consent boolean)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_s public.app_settings;\n  v_name text;\n  v_distance double precision;\n  v_verified boolean;\n  v_now timestamptz := now();\n  v_minutes integer;\n  v_open text[];\n  v_reason text := trim(coalesce(p_reason, ''));\n  v_where text;\nbegin\n  select * into v_job from public.jobs where id = p_job_id for update;\n  if v_job.id is null or not public.is_assigned(p_job_id) then\n    raise exception 'This job is not assigned to you.';\n  end if;\n  if v_job.status not in ('in_progress', 'corrections_required') then\n    raise exception 'This job is not in progress.';\n  end if;\n  if coalesce(p_consent, false) is not true then\n    raise exception 'Please tick the box to agree before clocking out.';\n  end if;\n  if length(v_reason) < 10 then\n    raise exception 'Please write a few words about why the clean is not finished.';\n  end if;\n\n  select coalesce(array_agg(title order by position), '{}') into v_open\n  from public.job_sections where job_id = p_job_id and mandatory and status <> 'completed';\n\n  select * into v_s from public.app_settings where id = 1;\n  select * into v_prop from public.properties where id = v_job.property_id;\n  if v_prop.lat is not null and p_lat is not null then\n    v_distance := public.distance_m(p_lat, p_lng, v_prop.lat, v_prop.lng);\n  end if;\n  v_verified := v_distance is not null\n    and v_distance <= v_prop.checkin_radius_m\n    and coalesce(p_accuracy, 99999) <= v_s.max_gps_accuracy_m;\n\n  update public.jobs set\n    status = 'awaiting_qc',\n    checked_out_at = v_now,\n    submitted_at = v_now,\n    checkout_lat = p_lat,\n    checkout_lng = p_lng,\n    checkout_accuracy_m = p_accuracy,\n    checkout_distance_m = v_distance,\n    checkout_verification = case when v_verified then 'verified' else 'failed' end::public.verification_status,\n    readiness = 'not_guest_ready',\n    readiness_note = 'Clocked out before finishing. ' || v_reason,\n    incomplete_checkout = true,\n    incomplete_reason = left(v_reason, 2000),\n    incomplete_open_rooms = v_open,\n    incomplete_consent_at = v_now\n  where id = p_job_id;\n\n  v_minutes := round(extract(epoch from (v_now - v_job.checked_in_at)) / 60);\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n  v_where := case\n    when p_lat is null then ' Location was not available.'\n    when v_verified then ' Location: at the property.'\n    when v_distance is not null then ' Location: about ' || case when v_distance < 1000 then round(v_distance)::text || ' m' else round((v_distance / 1000)::numeric, 1)::text || ' km' end || ' from the property.'\n    else '' end;\n\n  perform public.notify_admins('not_guest_ready',\n    v_name || ' clocked out before finishing ' || v_prop.name,\n    v_name || ' clocked out at ' || to_char(v_now at time zone v_prop.timezone, 'FMHH12:MI AM')\n      || ' after ' || (v_minutes / 60) || ' h ' || (v_minutes % 60) || ' min without finishing.'\n      || case when array_length(v_open, 1) > 0 then ' Not done: ' || array_to_string(v_open, ', ') || '.' else '' end\n      || ' Reason: ' || left(v_reason, 500) || v_where,\n    p_job_id);\n\n  return jsonb_build_object('ok', true, 'minutes', v_minutes, 'open_rooms', v_open, 'verified', v_verified,\n    'distance_m', round(v_distance::numeric));\nend;\n$function$\n",
+      "definition_sha256": "5e1e4f353dc72115cfca77051337800c30c4ba8c0b4ce62b46a1e652de3f8f33"
+    },
+    {
+      "proname": "finish_clean",
+      "arguments": "p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_readiness readiness, p_note text, p_checklist jsonb",
+      "definition": "CREATE OR REPLACE FUNCTION public.finish_clean(p_job_id uuid, p_lat double precision, p_lng double precision, p_accuracy double precision, p_readiness readiness, p_note text, p_checklist jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_s public.app_settings;\n  v_name text;\n  v_distance double precision;\n  v_verified boolean;\n  v_now timestamptz := now();\n  v_minutes integer;\n  v_open text[];\n  v_photos integer;\n  v_issues integer;\n  v_sections integer;\nbegin\n  select * into v_job from public.jobs where id = p_job_id for update;\n  if v_job.id is null or not public.is_assigned(p_job_id) then\n    raise exception 'This job is not assigned to you.';\n  end if;\n  if v_job.status not in ('in_progress', 'corrections_required') then\n    raise exception 'This job is not in progress.';\n  end if;\n\n  select coalesce(array_agg(title order by position), '{}') into v_open\n  from public.job_sections where job_id = p_job_id and mandatory and status <> 'completed';\n  if array_length(v_open, 1) > 0 then\n    raise exception 'Please finish these sections first: %', array_to_string(v_open, ', ');\n  end if;\n\n  if p_readiness = 'guest_ready' and exists (\n    select 1 from public.issues where job_id = p_job_id and urgency = 'critical' and status <> 'resolved'\n  ) then\n    raise exception 'A critical issue is still open, so the property cannot be marked guest ready.';\n  end if;\n  if p_readiness <> 'guest_ready' and nullif(trim(coalesce(p_note, '')), '') is null then\n    raise exception 'Please explain what is still not ready.';\n  end if;\n\n  select * into v_s from public.app_settings where id = 1;\n  select * into v_prop from public.properties where id = v_job.property_id;\n  if v_prop.lat is not null and p_lat is not null then\n    v_distance := public.distance_m(p_lat, p_lng, v_prop.lat, v_prop.lng);\n  end if;\n  v_verified := v_distance is not null\n    and v_distance <= v_prop.checkin_radius_m\n    and coalesce(p_accuracy, 99999) <= v_s.max_gps_accuracy_m;\n\n  update public.jobs set\n    status = 'awaiting_qc',\n    checked_out_at = v_now,\n    submitted_at = v_now,\n    checkout_lat = p_lat,\n    checkout_lng = p_lng,\n    checkout_accuracy_m = p_accuracy,\n    checkout_distance_m = v_distance,\n    checkout_verification = case when v_verified then 'verified' else 'failed' end::public.verification_status,\n    readiness = p_readiness,\n    readiness_note = nullif(trim(coalesce(p_note, '')), ''),\n    final_checklist = p_checklist\n  where id = p_job_id;\n\n  v_minutes := round(extract(epoch from (v_now - v_job.checked_in_at)) / 60);\n  select count(*) into v_photos from public.photos where job_id = p_job_id;\n  select count(*) into v_issues from public.issues where job_id = p_job_id;\n  select count(*) into v_sections from public.job_sections where job_id = p_job_id and status = 'completed';\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n\n  perform public.notify_admins(\n    case when p_readiness = 'not_guest_ready' then 'not_guest_ready' else 'checked_out' end,\n    case when p_readiness = 'not_guest_ready' then v_prop.name || ' is NOT guest ready' else v_name || ' finished ' || v_prop.name end,\n    v_name || ' checked out at ' || to_char(v_now at time zone v_prop.timezone, 'FMHH12:MI AM')\n      || ' after ' || (v_minutes / 60) || ' h ' || (v_minutes % 60) || ' min. '\n      || case p_readiness when 'guest_ready' then 'Guest ready.' when 'guest_ready_minor' then 'Guest ready with minor issues.' else 'Not guest ready.' end\n      || coalesce(' Note: ' || nullif(trim(coalesce(p_note, '')), ''), '')\n      || case when v_verified then '' else ' Check out location could not be verified.' end,\n    p_job_id);\n\n  return jsonb_build_object('ok', true, 'minutes', v_minutes, 'photos', v_photos, 'issues', v_issues, 'sections', v_sections, 'verified', v_verified);\nend;\n$function$\n",
+      "definition_sha256": "b0d20f49a6016b95fe5cea31a2112adbf335323bdb17398d5a7312e23df5a60a"
+    },
+    {
+      "proname": "is_active_user",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_active_user()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (select 1 from public.profiles where id = auth.uid() and active);\n$function$\n",
+      "definition_sha256": "9b489a1d0cf2933722189eff93a54b31d86fdcdf1716d83568cc75845d0c910b"
+    },
+    {
+      "proname": "is_admin",
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_admin()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (\n    select 1 from public.profiles\n    where id = auth.uid() and role = 'admin' and active\n  );\n$function$\n",
+      "definition_sha256": "0c6e6e8c1812dfac5d33603608b2bccb09a2981a2e2a1909983d8e371a0a11f9"
+    },
+    {
+      "proname": "is_assigned",
+      "arguments": "p_job_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_assigned(p_job_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (\n    select 1 from public.jobs j\n    join public.profiles p on p.id = j.cleaner_id\n    where j.id = p_job_id\n      and j.cleaner_id = auth.uid()\n      and j.status <> 'cancelled'\n      and p.active\n  );\n$function$\n",
+      "definition_sha256": "4a6dc5f219edd04fa12f4d0be41fb0f3300edc069049eb8c99b1f455aef46712"
+    },
+    {
+      "proname": "job_editable_by_me",
+      "arguments": "p_job_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.job_editable_by_me(p_job_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select public.is_assigned(p_job_id) and exists (\n    select 1 from public.jobs where id = p_job_id and status in ('in_progress', 'corrections_required')\n  );\n$function$\n",
+      "definition_sha256": "c88690a9a3504294ffd0e9d9641151f1043092b3c18738e4e646c5d42d5d401b"
+    },
+    {
+      "proname": "rs_save_property",
+      "arguments": "p_id uuid, p_name text, p_address text, p_purpose text, p_stage text, p_contact text",
+      "definition": "CREATE OR REPLACE FUNCTION public.rs_save_property(p_id uuid, p_name text, p_address text, p_purpose text, p_stage text, p_contact text)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nbegin\n  if not public.is_admin() then raise exception 'Admins only.'; end if;\n  insert into public.rs_properties (id, name, address, purpose, stage, contact, created_by)\n  values (p_id, trim(p_name), nullif(trim(p_address), ''), coalesce(p_purpose, 'str'), coalesce(p_stage, 'prospect'), nullif(trim(p_contact), ''), auth.uid())\n  on conflict (id) do update set name = excluded.name, address = excluded.address, purpose = excluded.purpose, stage = excluded.stage,\n    contact = excluded.contact, updated_at = now();\n  return p_id;\nend; $function$\n",
+      "definition_sha256": "558dc5f0c5b3bc52d03abcd54287825c3842e6044ac294bda9db7dd310b65bf9"
+    },
+    {
+      "proname": "submit_supply_run",
+      "arguments": "p_amount numeric, p_store text, p_note text, p_item_path text, p_receipt_path text, p_job_id uuid, p_message_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.submit_supply_run(p_amount numeric, p_store text, p_note text, p_item_path text, p_receipt_path text, p_job_id uuid, p_message_id uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_id uuid;\n  v_prop uuid;\n  v_name text;\nbegin\n  if not public.is_active_user() then raise exception 'Your account is not active.'; end if;\n  if p_amount is null or p_amount <= 0 then raise exception 'Please enter the receipt total.'; end if;\n  if split_part(p_item_path, '/', 1) <> auth.uid()::text or split_part(p_receipt_path, '/', 1) <> auth.uid()::text then\n    raise exception 'Photo path does not match your account.';\n  end if;\n  if p_job_id is not null then\n    if not public.is_assigned(p_job_id) then raise exception 'This job is not yours.'; end if;\n    select property_id into v_prop from public.jobs where id = p_job_id;\n  end if;\n  if p_message_id is not null then\n    if not exists (select 1 from public.host_messages where id = p_message_id and cleaner_id = auth.uid()) then\n      raise exception 'Message not found.';\n    end if;\n    select coalesce(v_prop, property_id) into v_prop from public.host_messages where id = p_message_id;\n    update public.host_messages set read_at = coalesce(read_at, now()) where id = p_message_id;\n  end if;\n  insert into public.supply_runs (cleaner_id, property_id, job_id, message_id, amount, store, note, item_photo_path, receipt_photo_path)\n  values (auth.uid(), v_prop, p_job_id, p_message_id, round(p_amount, 2), nullif(trim(p_store), ''), nullif(trim(p_note), ''), p_item_path, p_receipt_path)\n  returning id into v_id;\n  select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n  perform public.notify_admins('supply_run', 'Supply run: $' || to_char(round(p_amount, 2), 'FM9999990.00') || ' from ' || v_name,\n    coalesce(nullif(trim(p_store), '') || '. ', '') || 'Item photo and receipt saved. Approve to add it to their pay.', p_job_id);\n  return v_id;\nend;\n$function$\n",
+      "definition_sha256": "908b552723bf504e227c9f4621c5eedb012f77baa2f517d5c87e811e27eed74d"
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "app_settings",
+      "column_name": "id",
+      "data_type": "smallint",
+      "column_default": "1",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "late_grace_min",
+      "data_type": "integer",
+      "column_default": "15",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "overdue_buffer_min",
+      "data_type": "integer",
+      "column_default": "30",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "default_radius_m",
+      "data_type": "integer",
+      "column_default": "100",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "max_gps_accuracy_m",
+      "data_type": "integer",
+      "column_default": "150",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "access_opens_min_before",
+      "data_type": "integer",
+      "column_default": "60",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "access_closes_min_after",
+      "data_type": "integer",
+      "column_default": "120",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "test_mode_until",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "vapid_public_key",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "test_mode_email",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "cleaner_texts",
+      "data_type": "boolean",
+      "column_default": "true",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "cleaner_analyzer",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "ca_max_per_job",
+      "data_type": "integer",
+      "column_default": "5",
+      "not_null": true
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "ca_max_per_day",
+      "data_type": "integer",
+      "column_default": "15",
+      "not_null": true
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "id",
+      "data_type": "bigint",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "actor_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "entity",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "entity_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "action",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "old_values",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "new_values",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "capture_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "request_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "kind",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "storage_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "content_type",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "size_bytes",
+      "data_type": "bigint",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "device_time",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_media",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "cleaner_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "home_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "state",
+      "data_type": "text",
+      "column_default": "'open'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "job_section_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "room_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "room_label",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "note",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "media_version",
+      "data_type": "integer",
+      "column_default": "0",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "analyzed_version",
+      "data_type": "integer",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "analysis",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "cleaner_view",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "analysis_model",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "previous_analyses",
+      "data_type": "jsonb",
+      "column_default": "'[]'::jsonb",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "analysis_attempts",
+      "data_type": "integer",
+      "column_default": "0",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "analyzing_started_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "analyzed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "observation_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "issue_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "attached_to_existing",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "final",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "revoked_reason",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "cleaner_analyzer_requests",
+      "column_name": "submitted_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "cleaner_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "kind",
+      "data_type": "text",
+      "column_default": "'note'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "body",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "host_messages",
+      "column_name": "read_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issues",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "issues",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "issues",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issues",
+      "column_name": "job_section_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issues",
+      "column_name": "section_label",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issues",
+      "column_name": "category",
+      "data_type": "issue_category",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "issues",
+      "column_name": "urgency",
+      "data_type": "issue_urgency",
+      "column_default": "'needs_attention'::issue_urgency",
+      "not_null": true
+    },
+    {
+      "table_name": "issues",
+      "column_name": "notes",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issues",
+      "column_name": "status",
+      "data_type": "issue_status",
+      "column_default": "'open'::issue_status",
+      "not_null": true
+    },
+    {
+      "table_name": "issues",
+      "column_name": "reported_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issues",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "issues",
+      "column_name": "resolved_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issues",
+      "column_name": "resolved_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "source_section_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "position",
+      "data_type": "integer",
+      "column_default": "0",
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "title",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "instructions",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "mandatory",
+      "data_type": "boolean",
+      "column_default": "true",
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "allow_na",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "status",
+      "data_type": "section_status",
+      "column_default": "'not_started'::section_status",
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "not_applicable",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "notes",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "completed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "job_sections",
+      "column_name": "reopened_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "cleaner_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "status",
+      "data_type": "job_status",
+      "column_default": "'unassigned'::job_status",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "scheduled_start",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "scheduled_end",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "guest_checkout_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "next_guest_checkin_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "est_duration_min",
+      "data_type": "integer",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "fee",
+      "data_type": "numeric(10,2)",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "pay_type",
+      "data_type": "pay_type",
+      "column_default": "'flat'::pay_type",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "additional_charges",
+      "data_type": "numeric(10,2)",
+      "column_default": "0",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "special_instructions",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "require_arrival_photo",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "access_released_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checked_in_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_lat",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_lng",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_accuracy_m",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_distance_m",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_verification",
+      "data_type": "verification_status",
+      "column_default": "'not_checked'::verification_status",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checked_out_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkout_lat",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkout_lng",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkout_accuracy_m",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkout_distance_m",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkout_verification",
+      "data_type": "verification_status",
+      "column_default": "'not_checked'::verification_status",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "late_flagged_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "readiness",
+      "data_type": "readiness",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "readiness_note",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "submitted_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "payment_status",
+      "data_type": "payment_status",
+      "column_default": "'unpaid'::payment_status",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "paid_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "payment_reference",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "external_source",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "external_id",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_manual_reason",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_reviewed_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "checkin_reviewed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "final_checklist",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "offer_status",
+      "data_type": "text",
+      "column_default": "'accepted'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "offered_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "offer_deadline",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "offer_reminded_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "accepted_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "declined_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "decline_reason",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "incomplete_checkout",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "incomplete_reason",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "incomplete_open_rooms",
+      "data_type": "text[]",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "incomplete_consent_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "jobs",
+      "column_name": "arrival_confirmed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "photos",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "photos",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "photos",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "photos",
+      "column_name": "job_section_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "photos",
+      "column_name": "job_item_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "photos",
+      "column_name": "issue_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "photos",
+      "column_name": "photo_type",
+      "data_type": "photo_type",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "photos",
+      "column_name": "storage_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "photos",
+      "column_name": "caption",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "photos",
+      "column_name": "uploaded_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "photos",
+      "column_name": "uploaded_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "role",
+      "data_type": "user_role",
+      "column_default": "'cleaner'::user_role",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "full_name",
+      "data_type": "text",
+      "column_default": "''::text",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "email",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "phone",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "pay_type",
+      "data_type": "pay_type",
+      "column_default": "'flat'::pay_type",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "hourly_rate",
+      "data_type": "numeric(10,2)",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "minimum_hours",
+      "data_type": "numeric(4,2)",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "active",
+      "data_type": "boolean",
+      "column_default": "true",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "must_change_password",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "profiles",
+      "column_name": "is_test",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "name",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "address",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "lat",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "lng",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "checkin_radius_m",
+      "data_type": "integer",
+      "column_default": "100",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "timezone",
+      "data_type": "text",
+      "column_default": "'America/Edmonton'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "cover_photo_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "bedrooms",
+      "data_type": "smallint",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "bathrooms",
+      "data_type": "numeric(3,1)",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "parking_instructions",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "garbage_instructions",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "laundry_instructions",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "supply_closet_location",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "standard_duration_min",
+      "data_type": "integer",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "standard_fee",
+      "data_type": "numeric(10,2)",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "notes",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "is_demo",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "archived_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "default_template_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "default_cleaner_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "backup_cleaner_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "hospitable_property_id",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "checkout_time",
+      "data_type": "time without time zone",
+      "column_default": "'11:00:00'::time without time zone",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "checkin_time",
+      "data_type": "time without time zone",
+      "column_default": "'16:00:00'::time without time zone",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "clean_window_min",
+      "data_type": "integer",
+      "column_default": "240",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "assign_mode",
+      "data_type": "text",
+      "column_default": "'regular'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "photo_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "guest_guide_url",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "make_cleans",
+      "data_type": "boolean",
+      "column_default": "true",
+      "not_null": true
+    },
+    {
+      "table_name": "properties",
+      "column_name": "rs_property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "rs_link_verified_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "properties",
+      "column_name": "rs_link_verified_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "name",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "address",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "purpose",
+      "data_type": "text",
+      "column_default": "'str'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "stage",
+      "data_type": "text",
+      "column_default": "'prospect'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "contact",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "cover_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "report_notes",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "building_type",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "orientation",
+      "data_type": "jsonb",
+      "column_default": "'{}'::jsonb",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "condo_board",
+      "data_type": "boolean",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "is_profile",
+      "data_type": "boolean",
+      "column_default": "true",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "archived_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_properties",
+      "column_name": "parent_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "cleaner_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "message_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "amount",
+      "data_type": "numeric(10,2)",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "store",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "note",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "item_photo_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "receipt_photo_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "status",
+      "data_type": "text",
+      "column_default": "'submitted'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "reviewed_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "reviewed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_runs",
+      "column_name": "paid_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    }
+  ],
+  "triggers_and_indexes": [
+    {
+      "kind": "trigger",
+      "relation_name": "jobs",
+      "name": "jobs_admin_change_alerts",
+      "definition": "CREATE TRIGGER jobs_admin_change_alerts AFTER UPDATE ON public.jobs FOR EACH ROW EXECUTE FUNCTION jobs_admin_change_alerts()",
+      "definition_sha256": "68cc7e5473c9a79c900269b9d2b9c25320e931c2a2180567022a50af47f75151"
+    },
+    {
+      "kind": "trigger",
+      "relation_name": "jobs",
+      "name": "jobs_audit",
+      "definition": "CREATE TRIGGER jobs_audit AFTER INSERT OR DELETE OR UPDATE ON public.jobs FOR EACH ROW EXECUTE FUNCTION audit_row_change()",
+      "definition_sha256": "5523dea5cb9a668f9ad8b2f9fa387e4771ccc672aa11c413e275f8dd80a4ac6e"
+    },
+    {
+      "kind": "trigger",
+      "relation_name": "jobs",
+      "name": "jobs_block_delete",
+      "definition": "CREATE TRIGGER jobs_block_delete BEFORE DELETE ON public.jobs FOR EACH ROW EXECUTE FUNCTION block_locked_job_delete()",
+      "definition_sha256": "b4c072fc30a51affb4d1abdbe29ff0703e56a283b0e68001dd127c987c5ed70d"
+    },
+    {
+      "kind": "trigger",
+      "relation_name": "jobs",
+      "name": "jobs_reset_arrival",
+      "definition": "CREATE TRIGGER jobs_reset_arrival BEFORE UPDATE OF cleaner_id, scheduled_start ON public.jobs FOR EACH ROW EXECUTE FUNCTION jobs_reset_arrival()",
+      "definition_sha256": "f1d6f4e1f46b8206723d1b2fe0353200daab861e5ae6ef451df4e19212508973"
+    },
+    {
+      "kind": "trigger",
+      "relation_name": "jobs",
+      "name": "jobs_snapshot_on_start",
+      "definition": "CREATE TRIGGER jobs_snapshot_on_start AFTER UPDATE OF status ON public.jobs FOR EACH ROW EXECUTE FUNCTION jobs_snapshot_on_start()",
+      "definition_sha256": "fe68c0eab98dc5fffade04219ddc56b49e440dc0e68051c4e616cad86b04964c"
+    },
+    {
+      "kind": "trigger",
+      "relation_name": "jobs",
+      "name": "jobs_touch",
+      "definition": "CREATE TRIGGER jobs_touch BEFORE UPDATE ON public.jobs FOR EACH ROW EXECUTE FUNCTION touch_updated_at()",
+      "definition_sha256": "68ddf46ad492ec4e91403e0ed7dbcbb4f7f76a947db977df4a1c373440f25d06"
+    },
+    {
+      "kind": "trigger",
+      "relation_name": "jobs",
+      "name": "tenouttaten_internal_revoke_admin_job_scope",
+      "definition": "CREATE TRIGGER tenouttaten_internal_revoke_admin_job_scope AFTER UPDATE OF property_id, cleaner_id ON public.jobs FOR EACH ROW EXECUTE FUNCTION tenouttaten_internal_revoke_admin_job_scope()",
+      "definition_sha256": "95352bc2f2c99a90165043a2536d0badf91a3eeac8e558aa5abd78410ee2f9ac"
+    },
+    {
+      "kind": "index",
+      "relation_name": "audit_log",
+      "name": "audit_log_pkey",
+      "definition": "CREATE UNIQUE INDEX audit_log_pkey ON public.audit_log USING btree (id)",
+      "definition_sha256": "62079150ab6251b4d74aea211d769f8b9411ce7e0623093949026e6f445a6e0d"
+    },
+    {
+      "kind": "index",
+      "relation_name": "audit_log",
+      "name": "audit_entity_idx",
+      "definition": "CREATE INDEX audit_entity_idx ON public.audit_log USING btree (entity, entity_id, created_at)",
+      "definition_sha256": "eb5d17830c64e9958c339655978b666fc1df19a0adcd0684b53e76c434e8c4f8"
+    }
+  ],
+  "enums_and_dependencies": [
+    {
+      "kind": "enum",
+      "name": "issue_category",
+      "definition": "[\"broken_damaged\", \"missing_item\", \"running_low\", \"maintenance\", \"excessive_mess\", \"stained_linens\", \"guest_belongings\", \"appliance\", \"safety\", \"other\", \"pests\"]",
+      "acl": null,
+      "definition_sha256": "99aa94eac883fa570fa90a150ca2481456f8c2618a7dc8d0c6029859ca047198"
+    },
+    {
+      "kind": "enum",
+      "name": "issue_status",
+      "definition": "[\"open\", \"in_progress\", \"resolved\"]",
+      "acl": null,
+      "definition_sha256": "0d83858c3ea346f3668b0b84385bc317122cb386bf78d962415ed9bbd4599afb"
+    },
+    {
+      "kind": "enum",
+      "name": "issue_urgency",
+      "definition": "[\"low\", \"needs_attention\", \"before_next_guest\", \"critical\"]",
+      "acl": null,
+      "definition_sha256": "8a15d41ec0aba5db795475f55c1b55a6a94ad9adec826b3e944dc816c4d18738"
+    },
+    {
+      "kind": "enum",
+      "name": "item_kind",
+      "definition": "[\"check\", \"photo\"]",
+      "acl": null,
+      "definition_sha256": "1125e4bb3b088cb7826754d71f71a5e649f65e9ff69a067bd6da7858229e8fb0"
+    },
+    {
+      "kind": "enum",
+      "name": "job_status",
+      "definition": "[\"unassigned\", \"scheduled\", \"in_progress\", \"awaiting_qc\", \"corrections_required\", \"approved\", \"not_guest_ready\", \"cancelled\"]",
+      "acl": null,
+      "definition_sha256": "439ae099ae1609838f9e925c09f420e14c353e6f3e2d31d8d765bc4089d2414d"
+    },
+    {
+      "kind": "enum",
+      "name": "pay_type",
+      "definition": "[\"flat\", \"hourly\", \"hourly_minimum\"]",
+      "acl": null,
+      "definition_sha256": "04437224cf95d76c2e1b27f96f83ee18c2b50c1cfbc06e2f8353fad38836eaa7"
+    },
+    {
+      "kind": "enum",
+      "name": "payment_status",
+      "definition": "[\"unpaid\", \"paid\"]",
+      "acl": null,
+      "definition_sha256": "ec5a0d2ecf48346e0264d992d3f695bc6c2bdf117c450a34061bd0cd4257a3b5"
+    },
+    {
+      "kind": "enum",
+      "name": "photo_type",
+      "definition": "[\"reference\", \"arrival\", \"completed\", \"damage\", \"inventory\", \"inspection\"]",
+      "acl": null,
+      "definition_sha256": "3858b81d6361b73e29b6bec1294da66a8fcd00605b5f3dc4e776713d4d18c032"
+    },
+    {
+      "kind": "enum",
+      "name": "readiness",
+      "definition": "[\"guest_ready\", \"guest_ready_minor\", \"not_guest_ready\"]",
+      "acl": null,
+      "definition_sha256": "fd0aba12defbd8b3ac48de6b64db777ecf56bcf232a2c0ed234cac7898c02dd7"
+    },
+    {
+      "kind": "enum",
+      "name": "section_status",
+      "definition": "[\"not_started\", \"in_progress\", \"completed\", \"needs_attention\"]",
+      "acl": null,
+      "definition_sha256": "85c0882c94f9c288eb1e6c62e02605f346fc70a90e721326f5ef8b0d1d2be295"
+    },
+    {
+      "kind": "enum",
+      "name": "template_kind",
+      "definition": "[\"cleaning\", \"inspection\"]",
+      "acl": null,
+      "definition_sha256": "ba5d3052a8b678e1ba2cb4cee7346aba16bc906a1aa33b4cce92cd52ea7a1f6b"
+    },
+    {
+      "kind": "enum",
+      "name": "user_role",
+      "definition": "[\"admin\", \"cleaner\"]",
+      "acl": null,
+      "definition_sha256": "989ea4cebf0491b7149b8a2abb24a27c4704600b2177af2e25539115161ed7a5"
+    },
+    {
+      "kind": "enum",
+      "name": "verification_status",
+      "definition": "[\"not_checked\", \"verified\", \"failed\", \"manual_pending\", \"manual_approved\", \"manual_rejected\"]",
+      "acl": null,
+      "definition_sha256": "925f5e38ca5726b836eebf1ce91bbfdecc6e6386938276a5946ecbb96aa1f1ed"
+    },
+    {
+      "kind": "function",
+      "name": "complete_section",
+      "definition": "CREATE OR REPLACE FUNCTION public.complete_section(p_section_id uuid)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_sec public.job_sections;\n  v_missing text[];\nbegin\n  select * into v_sec from public.job_sections where id = p_section_id for update;\n  if v_sec.id is null or not public.job_editable_by_me(v_sec.job_id) then\n    raise exception 'You cannot change this section right now.';\n  end if;\n  v_missing := public.section_missing(p_section_id);\n  if array_length(v_missing, 1) > 0 then\n    raise exception 'Still needed: %', array_to_string(v_missing, ', ');\n  end if;\n  update public.job_sections set status = 'completed', not_applicable = false, completed_at = now() where id = p_section_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "f777e313c65d6aa519a1d6442f9c1312cd250f50690491710842adb8de10f8a0"
+    },
+    {
+      "kind": "function",
+      "name": "distance_m",
+      "definition": "CREATE OR REPLACE FUNCTION public.distance_m(lat1 double precision, lng1 double precision, lat2 double precision, lng2 double precision)\n RETURNS double precision\n LANGUAGE sql\n IMMUTABLE\n SET search_path TO ''\nAS $function$\n  select 2 * 6371000 * asin(sqrt(\n    power(sin(radians(lat2 - lat1) / 2), 2)\n    + cos(radians(lat1)) * cos(radians(lat2)) * power(sin(radians(lng2 - lng1) / 2), 2)\n  ));\n$function$\n",
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "3ddc964900d7057526d21b68a5f4901273c1a3b1b1d50b60384462ca46837aa3"
+    },
+    {
+      "kind": "function",
+      "name": "is_active_user",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_active_user()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (select 1 from public.profiles where id = auth.uid() and active);\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "9b489a1d0cf2933722189eff93a54b31d86fdcdf1716d83568cc75845d0c910b"
+    },
+    {
+      "kind": "function",
+      "name": "is_admin",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_admin()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (\n    select 1 from public.profiles\n    where id = auth.uid() and role = 'admin' and active\n  );\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "0c6e6e8c1812dfac5d33603608b2bccb09a2981a2e2a1909983d8e371a0a11f9"
+    },
+    {
+      "kind": "function",
+      "name": "is_assigned",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_assigned(p_job_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (\n    select 1 from public.jobs j\n    join public.profiles p on p.id = j.cleaner_id\n    where j.id = p_job_id\n      and j.cleaner_id = auth.uid()\n      and j.status <> 'cancelled'\n      and p.active\n  );\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "4a6dc5f219edd04fa12f4d0be41fb0f3300edc069049eb8c99b1f455aef46712"
+    },
+    {
+      "kind": "function",
+      "name": "report_issue",
+      "definition": "CREATE OR REPLACE FUNCTION public.report_issue(p_job_id uuid, p_section_id uuid, p_category issue_category, p_urgency issue_urgency, p_notes text)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_label text;\n  v_id uuid;\n  v_name text;\nbegin\n  select * into v_job from public.jobs where id = p_job_id;\n  if v_job.id is null or not (public.job_editable_by_me(p_job_id) or public.is_admin()) then\n    raise exception 'You cannot report an issue on this job right now.';\n  end if;\n  if p_section_id is not null then\n    select title into v_label from public.job_sections where id = p_section_id and job_id = p_job_id;\n    if not found then\n      raise exception 'Section does not belong to this job.';\n    end if;\n    update public.job_sections set status = 'needs_attention' where id = p_section_id and job_id = p_job_id and status <> 'completed';\n  end if;\n  insert into public.issues (property_id, job_id, job_section_id, section_label, category, urgency, notes, reported_by)\n  values (v_job.property_id, p_job_id, p_section_id, v_label, p_category, p_urgency, nullif(trim(p_notes), ''), auth.uid())\n  returning id into v_id;\n\n  if p_urgency in ('critical', 'before_next_guest') then\n    select * into v_prop from public.properties where id = v_job.property_id;\n    select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n    perform public.notify_admins(\n      case when p_urgency = 'critical' then 'critical_issue' else 'issue' end,\n      case when p_urgency = 'critical' then 'Critical issue at ' else 'Issue to fix before next guest at ' end || v_prop.name,\n      v_name || ' reported ' || replace(p_category::text, '_', ' ')\n        || coalesce(' in ' || v_label, '') || coalesce(': ' || nullif(trim(p_notes), ''), '.'),\n      p_job_id);\n  end if;\n  return v_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "d305b47d7607fe2b441b47b8d7706e7c825e9e4f178f8748b3377f4717d2e418"
+    }
+  ],
+  "extra_columns": [
+    {
+      "table_name": "cleaning_section_rooms",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaning_section_rooms",
+      "column_name": "template_section_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaning_section_rooms",
+      "column_name": "rs_room_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "cleaning_section_rooms",
+      "column_name": "verified_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "cleaning_section_rooms",
+      "column_name": "verified_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "issue_evidence",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "issue_evidence",
+      "column_name": "issue_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "issue_evidence",
+      "column_name": "observation_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "issue_evidence",
+      "column_name": "added_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "issue_evidence",
+      "column_name": "added_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "job_section_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "position",
+      "data_type": "integer",
+      "column_default": "0",
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "kind",
+      "data_type": "item_kind",
+      "column_default": "'check'::item_kind",
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "label",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "required",
+      "data_type": "boolean",
+      "column_default": "true",
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "allow_gallery",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "checked",
+      "data_type": "boolean",
+      "column_default": "false",
+      "not_null": true
+    },
+    {
+      "table_name": "job_items",
+      "column_name": "checked_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "walkthrough_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "room_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "kind",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "storage_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "content_type",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "lat",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "lng",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "accuracy",
+      "data_type": "double precision",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "device_time",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "evidence_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "removed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_captures",
+      "column_name": "removed_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "capture_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "room_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "text",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "data",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "status",
+      "data_type": "text",
+      "column_default": "'unverified'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "correction",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "verified_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "verified_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "model",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "kind",
+      "data_type": "text",
+      "column_default": "'observation'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "check_key",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "subject",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "presence",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "verified_presence",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_observations",
+      "column_name": "finding_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "rs_rooms",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_rooms",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_rooms",
+      "column_name": "floor",
+      "data_type": "text",
+      "column_default": "'Main'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_rooms",
+      "column_name": "name",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "rs_rooms",
+      "column_name": "sort",
+      "data_type": "integer",
+      "column_default": "0",
+      "not_null": true
+    },
+    {
+      "table_name": "rs_rooms",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    }
+  ],
+  "work_dependencies": [
+    {
+      "proname": "complete_section",
+      "signature": "complete_section(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.complete_section(p_section_id uuid)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_sec public.job_sections;\n  v_missing text[];\nbegin\n  select * into v_sec from public.job_sections where id = p_section_id for update;\n  if v_sec.id is null or not public.job_editable_by_me(v_sec.job_id) then\n    raise exception 'You cannot change this section right now.';\n  end if;\n  v_missing := public.section_missing(p_section_id);\n  if array_length(v_missing, 1) > 0 then\n    raise exception 'Still needed: %', array_to_string(v_missing, ', ');\n  end if;\n  update public.job_sections set status = 'completed', not_applicable = false, completed_at = now() where id = p_section_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "f777e313c65d6aa519a1d6442f9c1312cd250f50690491710842adb8de10f8a0"
+    },
+    {
+      "proname": "mark_section_na",
+      "signature": "mark_section_na(uuid,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.mark_section_na(p_section_id uuid, p_reason text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_sec public.job_sections;\nbegin\n  select * into v_sec from public.job_sections where id = p_section_id for update;\n  if v_sec.id is null or not public.job_editable_by_me(v_sec.job_id) then\n    raise exception 'You cannot change this section right now.';\n  end if;\n  if not v_sec.allow_na then\n    raise exception 'This section cannot be skipped.';\n  end if;\n  update public.job_sections set\n    status = 'completed', not_applicable = true, completed_at = now(),\n    notes = coalesce(nullif(trim(p_reason), ''), notes)\n  where id = p_section_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "49c5b9c77a7ea9182849e35425eaf398a40a39a47e71e7fc8792e9df1b46b586"
+    },
+    {
+      "proname": "register_photo",
+      "signature": "register_photo(uuid,uuid,uuid,uuid,photo_type,text,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.register_photo(p_job_id uuid, p_section_id uuid, p_item_id uuid, p_issue_id uuid, p_type photo_type, p_path text, p_caption text)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_prop uuid;\n  v_id uuid;\nbegin\n  if not (public.job_editable_by_me(p_job_id) or public.is_admin()) then\n    raise exception 'You cannot add photos to this job right now.';\n  end if;\n  if split_part(p_path, '/', 1) <> p_job_id::text then\n    raise exception 'Photo path does not match this job.';\n  end if;\n  if p_section_id is not null and not exists (select 1 from public.job_sections where id = p_section_id and job_id = p_job_id) then\n    raise exception 'Section does not belong to this job.';\n  end if;\n  if p_item_id is not null and not exists (select 1 from public.job_items where id = p_item_id and job_id = p_job_id and kind = 'photo') then\n    raise exception 'Photo item does not belong to this job.';\n  end if;\n  if p_issue_id is not null and not exists (select 1 from public.issues where id = p_issue_id and job_id = p_job_id) then\n    raise exception 'Issue does not belong to this job.';\n  end if;\n  select property_id into v_prop from public.jobs where id = p_job_id;\n  insert into public.photos (property_id, job_id, job_section_id, job_item_id, issue_id, photo_type, storage_path, caption, uploaded_by)\n  values (v_prop, p_job_id, p_section_id, p_item_id, p_issue_id, p_type, p_path, nullif(trim(p_caption), ''), auth.uid())\n  returning id into v_id;\n  if p_section_id is not null then\n    update public.job_sections set status = 'in_progress' where id = p_section_id and status = 'not_started';\n  end if;\n  return v_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "850b513029afab4fe9251ecc02d6deadca427dc02a85eec5569e5fb21a8e1007"
+    },
+    {
+      "proname": "remove_photo",
+      "signature": "remove_photo(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.remove_photo(p_photo_id uuid)\n RETURNS text\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_photo public.photos;\nbegin\n  select * into v_photo from public.photos where id = p_photo_id;\n  if v_photo.id is null then\n    raise exception 'Photo not found.';\n  end if;\n  if not public.job_editable_by_me(v_photo.job_id) or v_photo.uploaded_by <> auth.uid() then\n    raise exception 'You cannot remove this photo.';\n  end if;\n  if exists (select 1 from public.job_sections where id = v_photo.job_section_id and status = 'completed') then\n    raise exception 'This section is already complete.';\n  end if;\n  delete from public.photos where id = p_photo_id;\n  return v_photo.storage_path;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "84fa1c4efa052d8052523c552a5f87a3f25e28af2142b4e989e7616132ea3d91"
+    },
+    {
+      "proname": "report_issue",
+      "signature": "report_issue(uuid,uuid,issue_category,issue_urgency,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.report_issue(p_job_id uuid, p_section_id uuid, p_category issue_category, p_urgency issue_urgency, p_notes text)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_prop public.properties;\n  v_label text;\n  v_id uuid;\n  v_name text;\nbegin\n  select * into v_job from public.jobs where id = p_job_id;\n  if v_job.id is null or not (public.job_editable_by_me(p_job_id) or public.is_admin()) then\n    raise exception 'You cannot report an issue on this job right now.';\n  end if;\n  if p_section_id is not null then\n    select title into v_label from public.job_sections where id = p_section_id and job_id = p_job_id;\n    if not found then\n      raise exception 'Section does not belong to this job.';\n    end if;\n    update public.job_sections set status = 'needs_attention' where id = p_section_id and job_id = p_job_id and status <> 'completed';\n  end if;\n  insert into public.issues (property_id, job_id, job_section_id, section_label, category, urgency, notes, reported_by)\n  values (v_job.property_id, p_job_id, p_section_id, v_label, p_category, p_urgency, nullif(trim(p_notes), ''), auth.uid())\n  returning id into v_id;\n\n  if p_urgency in ('critical', 'before_next_guest') then\n    select * into v_prop from public.properties where id = v_job.property_id;\n    select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n    perform public.notify_admins(\n      case when p_urgency = 'critical' then 'critical_issue' else 'issue' end,\n      case when p_urgency = 'critical' then 'Critical issue at ' else 'Issue to fix before next guest at ' end || v_prop.name,\n      v_name || ' reported ' || replace(p_category::text, '_', ' ')\n        || coalesce(' in ' || v_label, '') || coalesce(': ' || nullif(trim(p_notes), ''), '.'),\n      p_job_id);\n  end if;\n  return v_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "d305b47d7607fe2b441b47b8d7706e7c825e9e4f178f8748b3377f4717d2e418"
+    },
+    {
+      "proname": "save_section_notes",
+      "signature": "save_section_notes(uuid,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.save_section_notes(p_section_id uuid, p_notes text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job uuid;\nbegin\n  select job_id into v_job from public.job_sections where id = p_section_id;\n  if v_job is null or not public.job_editable_by_me(v_job) then\n    raise exception 'You cannot change this section right now.';\n  end if;\n  update public.job_sections set notes = nullif(trim(p_notes), '') where id = p_section_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "d03dcd1f16907e00c9a806e02257bfe48a252c9427a863f9e55363b1a7875b2a"
+    },
+    {
+      "proname": "save_supply_counts",
+      "signature": "save_supply_counts(uuid,jsonb)",
+      "definition": "CREATE OR REPLACE FUNCTION public.save_supply_counts(p_job_id uuid, p_counts jsonb)\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_prop uuid;\n  v_low text;\n  v_low_n integer;\n  v_name text;\n  v_prop_name text;\nbegin\n  if not (public.job_editable_by_me(p_job_id) or public.is_admin()) then\n    raise exception 'You cannot count supplies on this job right now.';\n  end if;\n  select property_id into v_prop from public.jobs where id = p_job_id;\n  delete from public.supply_counts where job_id = p_job_id;\n  insert into public.supply_counts (job_id, supply_item_id, name, count, par, counted_by)\n  select p_job_id, si.id, si.name, greatest((c->>'count')::integer, 0), si.par, auth.uid()\n  from jsonb_array_elements(p_counts) c\n  join public.supply_items si on si.id = public.try_uuid(c->>'item_id') and si.property_id = v_prop;\n\n  select count(*), string_agg(name || ' (' || count || ')', ', ' order by name)\n  into v_low_n, v_low from public.supply_counts where job_id = p_job_id and count < par;\n  if v_low_n > 0 then\n    select name into v_prop_name from public.properties where id = v_prop;\n    select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n    perform public.notify_admins('supplies_low', v_low_n || ' supplies low at ' || v_prop_name, v_name || ' counted: ' || v_low, p_job_id);\n  end if;\n  return v_low_n;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "fa4b9d85aa15019013de43c2f9ba4db32eb032a4cdba0f78793d78c76fe22fa1"
+    },
+    {
+      "proname": "section_missing",
+      "signature": "section_missing(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.section_missing(p_section_id uuid)\n RETURNS text[]\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select coalesce(array_agg(i.label order by i.position), '{}')\n  from public.job_items i\n  where i.job_section_id = p_section_id\n    and i.required\n    and (\n      (i.kind = 'check' and not i.checked)\n      or (i.kind = 'photo' and not exists (select 1 from public.photos p where p.job_item_id = i.id))\n    );\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "9991c588f8ee4ab0a553ab51af2c31c6d7dc0de29756ee622a74c5f6791dde98"
+    },
+    {
+      "proname": "submit_kdabra",
+      "signature": "submit_kdabra(uuid,text,text,text,boolean)",
+      "definition": "CREATE OR REPLACE FUNCTION public.submit_kdabra(p_job_id uuid, p_path text, p_note text, p_video_path text DEFAULT NULL::text, p_send boolean DEFAULT true)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_job public.jobs;\n  v_id uuid;\n  v_name text;\n  v_prop text;\nbegin\n  select * into v_job from public.jobs where id = p_job_id;\n  if v_job.id is null or not public.job_editable_by_me(p_job_id) then\n    raise exception 'You can send a KDABRA check while you are clocked in.';\n  end if;\n  if split_part(p_path, '/', 1) <> p_job_id::text then raise exception 'Photo path does not match this job.'; end if;\n  if p_video_path is not null and split_part(p_video_path, '/', 1) <> p_job_id::text then raise exception 'Video path does not match this job.'; end if;\n  insert into public.kdabra_checks (property_id, job_id, reported_by, photo_path, video_path, note, status)\n  values (v_job.property_id, p_job_id, auth.uid(), p_path, p_video_path, nullif(trim(p_note), ''), case when p_send then 'sent' else 'draft' end)\n  returning id into v_id;\n  if p_send then\n    select coalesce(nullif(full_name, ''), email) into v_name from public.profiles where id = auth.uid();\n    select name into v_prop from public.properties where id = v_job.property_id;\n    perform public.notify_admins('kdabra', 'KDABRA check at ' || v_prop,\n      v_name || case when p_video_path is null then ' sent a photo' else ' sent a video' end || coalesce(': ' || nullif(trim(p_note), ''), '.'), p_job_id);\n  end if;\n  return v_id;\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "1701a4d60dbffc712e7467913542a1360f51a526b59620c95f1bedf928c04bc5"
+    },
+    {
+      "proname": "toggle_job_item",
+      "signature": "toggle_job_item(uuid,boolean)",
+      "definition": "CREATE OR REPLACE FUNCTION public.toggle_job_item(p_item_id uuid, p_checked boolean)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_item public.job_items;\nbegin\n  select * into v_item from public.job_items where id = p_item_id;\n  if v_item.id is null or not public.job_editable_by_me(v_item.job_id) then\n    raise exception 'You cannot change this checklist right now.';\n  end if;\n  if v_item.kind <> 'check' then\n    raise exception 'This item needs a photo.';\n  end if;\n  if exists (select 1 from public.job_sections where id = v_item.job_section_id and status = 'completed') then\n    raise exception 'This section is already complete.';\n  end if;\n  update public.job_items set checked = p_checked, checked_at = case when p_checked then now() end where id = p_item_id;\n  update public.job_sections set status = 'in_progress'\n  where id = v_item.job_section_id and status = 'not_started';\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "9a8da2f6f3e3e80c1b106caf52c2749d3711a799d0dd070c53a6bc2c3dcec72d"
+    }
+  ],
+  "inventory_columns": [
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "reported_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "photo_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "note",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "analysis",
+      "data_type": "jsonb",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "status",
+      "data_type": "text",
+      "column_default": "'sent'::text",
+      "not_null": true
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "reviewed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "video_path",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "fixed_at",
+      "data_type": "timestamp with time zone",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "kdabra_checks",
+      "column_name": "fixed_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "supply_item_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "name",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "count",
+      "data_type": "integer",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "par",
+      "data_type": "integer",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "counted_by",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": false
+    },
+    {
+      "table_name": "supply_counts",
+      "column_name": "counted_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_items",
+      "column_name": "id",
+      "data_type": "uuid",
+      "column_default": "gen_random_uuid()",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_items",
+      "column_name": "property_id",
+      "data_type": "uuid",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_items",
+      "column_name": "name",
+      "data_type": "text",
+      "column_default": null,
+      "not_null": true
+    },
+    {
+      "table_name": "supply_items",
+      "column_name": "par",
+      "data_type": "integer",
+      "column_default": "1",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_items",
+      "column_name": "position",
+      "data_type": "integer",
+      "column_default": "0",
+      "not_null": true
+    },
+    {
+      "table_name": "supply_items",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "column_default": "now()",
+      "not_null": true
+    }
+  ],
+  "uuid_dependency": [
+    {
+      "proname": "try_uuid",
+      "signature": "try_uuid(text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.try_uuid(p text)\n RETURNS uuid\n LANGUAGE plpgsql\n IMMUTABLE\n SET search_path TO ''\nAS $function$\nbegin\n  return p::uuid;\nexception when others then\n  return null;\nend;\n$function$\n",
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "definition_sha256": "1d6e73931c584cf807fe8063d94d84c939f28f8a00fce8d20a2f9277ebef24a3"
+    }
+  ]
+}

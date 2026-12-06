@@ -2,11 +2,11 @@
   "routes": [
     {
       "path": "/",
-      "title": "TenOuttaTen live cleaner"
+      "title": "TenOuttaTen account sign in"
     },
     {
       "path": "/clean/",
-      "title": "TenOuttaTen live cleaner"
+      "title": "TenOuttaTen account sign in"
     },
     {
       "path": "/clean/jobs",
@@ -147,6 +147,14 @@
     {
       "path": "/clean/practice",
       "title": "Optional device Practice"
+    },
+    {
+      "path": "/reset-password",
+      "title": "Existing OPS account recovery and password change"
+    },
+    {
+      "path": "/clean/ops/work/:jobId",
+      "title": "Administrator cleaning job"
     }
   ]
 }

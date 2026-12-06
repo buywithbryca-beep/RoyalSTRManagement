@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-12-06T11:06:38Z",
+  "project": "gshyqoxhlzlcscvpecah",
+  "functions": [
+    {
+      "proname": "ca_context",
+      "arguments": "p_job uuid, p_cleaner uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_context(p_job uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v text := public.ca_eligible(p_job, p_cleaner); j public.jobs; h public.rs_properties; s public.app_settings;\nbegin\n  if v = 'PRACTICE_ONLY' then return jsonb_build_object('practice', true); end if;\n  if v <> 'ok' then return jsonb_build_object('error', v); end if;\n  select * into j from public.jobs where id = p_job;\n  select rp.* into h from public.properties p join public.rs_properties rp on rp.id = p.rs_property_id where p.id = j.property_id;\n  select * into s from public.app_settings limit 1;\n  return jsonb_build_object(\n    'practice', false,\n    'home', jsonb_build_object('name', h.name, 'locked', true),\n    'job', jsonb_build_object('id', j.id, 'date', (j.scheduled_start at time zone 'America/Edmonton')::date, 'status', j.status),\n    'rooms', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'name', r.name, 'floor', r.floor) order by r.sort, r.name) from public.rs_rooms r where r.property_id = h.id), '[]'::jsonb),\n    'sections', coalesce((select jsonb_agg(jsonb_build_object('job_section_id', js.id, 'title', js.title, 'rooms', public.ca_section_rooms(p_job, js.id)) order by js.position) from public.job_sections js where js.job_id = p_job), '[]'::jsonb),\n    'limits', jsonb_build_object('max_media', 6, 'max_voice', 1, 'max_mb', jsonb_build_object('photo', 15, 'video', 50, 'voice', 10),\n      'left_this_job', greatest(0, s.ca_max_per_job - (select count(*) from public.cleaner_analyzer_requests where job_id = p_job and cleaner_id = p_cleaner and state = 'submitted')),\n      'left_today', greatest(0, s.ca_max_per_day - (select coalesce(sum(analysis_attempts), 0) from public.cleaner_analyzer_requests where cleaner_id = p_cleaner and created_at > now() - interval '24 hours'))));\nend $function$\n",
+      "sha256": "5fe3edfb200ca6427808715027a40616d3d747f4d330775ca2343a83c861bbb3"
+    },
+    {
+      "proname": "ca_eligible",
+      "arguments": "p_job uuid, p_cleaner uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_eligible(p_job uuid, p_cleaner uuid)\n RETURNS text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v_role public.user_role; v_active boolean; j public.jobs; v_home uuid;\nbegin\n  if not coalesce((select cleaner_analyzer from public.app_settings limit 1), false) then return 'ANALYZER_OFF'; end if;\n  select role, active into v_role, v_active from public.profiles where id = p_cleaner;\n  if (v_role is distinct from 'cleaner' and v_role is distinct from 'admin') or not coalesce(v_active, false) then return 'NOT_A_CLEANER'; end if;\n  select * into j from public.jobs where id = p_job;\n  if j.id is null or (v_role <> 'admin' and j.cleaner_id is distinct from p_cleaner) or j.status = 'cancelled' then return 'NOT_YOUR_JOB'; end if;\n  if v_role <> 'admin' and public.ca_practice(p_job) then return 'PRACTICE_ONLY'; end if;\n  if j.status not in ('in_progress', 'corrections_required') then return 'JOB_NOT_ACTIVE'; end if;\n  if v_role = 'admin' and (j.payment_status = 'paid' or j.paid_at is not null) then return 'JOB_NOT_ACTIVE'; end if;\n  select rs_property_id into v_home from public.properties where id = j.property_id;\n  if v_home is null then return 'HOME_NOT_LINKED'; end if;\n  return 'ok';\nend $function$\n",
+      "sha256": "5bfe894cf4d97cef678bccd34ab52b39abd0eebfc3d79c82e72bd8628135c9ad"
+    },
+    {
+      "proname": "ca_practice",
+      "arguments": "p_job uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_practice(p_job uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (\n    select 1 from public.jobs j join public.profiles p on p.id=j.cleaner_id\n    where j.id=p_job and (p.is_test or j.external_source='seed')\n      and not public.tenouttaten_internal_mapped_job(p_job)\n  );\n$function$\n",
+      "sha256": "b222bc0927a9d1009335736753adb480385eae6c1909fc033c3c2b0a12cd3a86"
+    },
+    {
+      "proname": "ca_readable",
+      "arguments": "p_job uuid, p_cleaner uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_readable(p_job uuid, p_cleaner uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (select 1 from public.jobs j join public.profiles p on p.id = p_cleaner\n                 where j.id = p_job and (p.role = 'admin' or j.cleaner_id = p_cleaner) and j.status <> 'cancelled' and p.active);\n$function$\n",
+      "sha256": "8164f2c5b3057e55f8d40d0ad19dc5e6106a576f2a00021f06ab8e9830c65931"
+    },
+    {
+      "proname": "ca_start",
+      "arguments": "p_request uuid, p_job uuid, p_cleaner uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.ca_start(p_request uuid, p_job uuid, p_cleaner uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v text; r public.cleaner_analyzer_requests; j public.jobs; v_home uuid;\nbegin\n  select * into r from public.cleaner_analyzer_requests where id = p_request;\n  if r.id is not null then\n    if r.cleaner_id <> p_cleaner or r.job_id <> p_job then return jsonb_build_object('error', 'REQUEST_NOT_FOUND'); end if;\n    return jsonb_build_object('receipt', public.ca_receipt(p_request));\n  end if;\n  v := public.ca_eligible(p_job, p_cleaner);\n  if v <> 'ok' then return jsonb_build_object('error', v); end if;\n  -- At most 3 unfinished drafts per cleaner per clean, so abandoned drafts cannot pile up staged files.\n  if (select count(*) from public.cleaner_analyzer_requests where job_id = p_job and cleaner_id = p_cleaner\n      and state in ('open', 'analyzing', 'analyzed', 'failed')) >= 3 then\n    return jsonb_build_object('error', 'LIMIT_REACHED');\n  end if;\n  select * into j from public.jobs where id = p_job;\n  select rs_property_id into v_home from public.properties where id = j.property_id;\n  insert into public.cleaner_analyzer_requests (id, job_id, cleaner_id, property_id, home_id)\n  values (p_request, p_job, p_cleaner, j.property_id, v_home) on conflict (id) do nothing;\n  return jsonb_build_object('receipt', public.ca_receipt(p_request));\nend $function$\n",
+      "sha256": "f6a8ddcfeafc127a3ab026a996e4953e188aef0d94a122ee1857cc6581ed2b02"
+    }
+  ],
+  "finding": "Actual ca_context derives practice only from ca_eligible PRACTICE_ONLY and returns practice:false for eligible real admin work. Existing cleaner-analyzer v1 passes verified bearer uid into ca_context and ca_start. No further gateway change required. No business work, code exchange, AI or file upload executed."
+}

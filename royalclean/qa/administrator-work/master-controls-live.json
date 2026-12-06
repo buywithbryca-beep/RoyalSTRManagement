@@ -1,0 +1,78 @@
+{
+  "applied_at": "2026-12-06T10:57:15Z",
+  "applied_version": "20261206105715",
+  "success": true,
+  "source": "supabase/migrations/20261206104500_tenouttaten_master_property_controls.sql",
+  "source_sha256": "2300b464527f57116187064fc55a41f2425de55d99fceb22d3602a03086dacf0",
+  "functions": [
+    {
+      "proname": "tenouttaten_create_master_property",
+      "identity_arguments": "p_id uuid, p_name text, p_address text",
+      "definition": "CREATE OR REPLACE FUNCTION public.tenouttaten_create_master_property(p_id uuid, p_name text, p_address text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_actor uuid; v_name text:=btrim(p_name); v_address text:=nullif(btrim(p_address),'');\n  v_normal_name text; v_normal_address text; v_count integer; v_saved uuid; v_updated timestamptz;\nbegin\n  v_actor := public.tenouttaten_manager_assert_admin();\n  if p_id is null or v_name is null or v_name='' or length(v_name)>200 or p_address is null or length(p_address)>1000 then\n    raise exception using errcode='22023',message='Enter a name up to 200 characters and an optional address up to 1000 characters.';\n  end if;\n  if current_setting('transaction_isolation')<>'read committed' then\n    raise exception using errcode='25001',message='Master creation requires a fresh read-committed request.';\n  end if;\n  perform pg_catalog.set_config('lock_timeout','3s',true);\n  -- Serialize just these optional wrapper operations (not a global identity rule).\n  perform pg_catalog.pg_advisory_xact_lock(180045,104500);\n  -- Small create-only serialization: native rs_save_property is an upsert and does not\n  -- honor advisory locks. This short table lock prevents its conflict UPDATE branch,\n  -- concurrent native/manual inserts, and a duplicate check/insert race. No new index.\n  lock table public.rs_properties in share row exclusive mode;\n  v_actor := public.tenouttaten_manager_assert_admin();\n  if exists(select 1 from public.rs_properties p where p.id=p_id) then\n    raise exception using errcode='40001',message='That master UUID already exists. Refresh the directory and select it; no existing profile was overwritten.';\n  end if;\n  select count(*) into v_count from (select p.id from public.rs_properties p limit 10001) bounded;\n  if v_count>10000 then raise exception using errcode='54000',message='The master directory exceeds the safe management bound.'; end if;\n  v_normal_name := lower(btrim(regexp_replace(v_name,'[[:space:]]+',' ','g')));\n  v_normal_address := lower(btrim(regexp_replace(coalesce(v_address,''),'[[:space:]]+',' ','g')));\n  if v_normal_name='' then raise exception using errcode='22023',message='Enter a nonblank master property name.'; end if;\n  if exists(select 1 from public.rs_properties p where\n    lower(btrim(regexp_replace(coalesce(p.name,''),'[[:space:]]+',' ','g')))=v_normal_name\n    or (v_normal_address<>'' and lower(btrim(regexp_replace(coalesce(p.address,''),'[[:space:]]+',' ','g')))=v_normal_address)) then\n    raise exception using errcode='23505',message='A RoyalSTR master with this normalized name or address already exists, including archived homes. Refresh and explicitly select the existing home; nothing was merged or created.';\n  end if;\n  -- The six verified native arguments; native defaults create a STR prospect. No\n  -- provider connection, cleaning activation, stage promotion, or contact is invented.\n  v_saved := public.rs_save_property(p_id:=p_id,p_name:=v_name,p_address:=v_address,\n    p_purpose:=null,p_stage:=null,p_contact:=null);\n  if v_saved is distinct from p_id then raise exception using errcode='55000',message='Native master creation did not confirm the requested UUID.'; end if;\n  select p.updated_at into v_updated from public.rs_properties p where p.id=p_id;\n  if not found then raise exception using errcode='55000',message='Native master creation could not be verified.'; end if;\n  return jsonb_build_object('ok',true,'id',p_id,'updated_at',v_updated,'created',true);\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+    },
+    {
+      "proname": "tenouttaten_edit_master_property",
+      "identity_arguments": "p_id uuid, p_expected timestamp with time zone, p_name text, p_address text",
+      "definition": "CREATE OR REPLACE FUNCTION public.tenouttaten_edit_master_property(p_id uuid, p_expected timestamp with time zone, p_name text, p_address text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_actor uuid; v_name text:=btrim(p_name); v_address text:=nullif(btrim(p_address),'');\n  v_updated timestamptz; v_history uuid[]; v_details jsonb; v_count integer;\n  v_normal_name text; v_normal_address text;\nbegin\n  v_actor := public.tenouttaten_manager_assert_admin();\n  if p_id is null or p_expected is null or not isfinite(p_expected) or v_name is null or v_name='' or length(v_name)>200 or p_address is null or length(p_address)>1000 then\n    raise exception using errcode='22023',message='A current master revision, name up to 200 characters and optional address up to 1000 characters are required.';\n  end if;\n  if current_setting('transaction_isolation')<>'read committed' then\n    raise exception using errcode='25001',message='Master editing requires a fresh read-committed request.';\n  end if;\n  perform pg_catalog.set_config('lock_timeout','3s',true);\n  perform pg_catalog.pg_advisory_xact_lock(180045,104500);\n  -- FOR UPDATE also conflicts with new FK references to this master while checked.\n  select p.updated_at into v_updated from public.rs_properties p where p.id=p_id for update;\n  if not found then raise exception using errcode='P0002',message='The selected RoyalSTR master no longer exists.'; end if;\n  if v_updated is distinct from p_expected then raise exception using errcode='40001',message='The master changed. Refresh current details before editing.'; end if;\n  select array_agg(h.id order by h.id) into v_history from\n    (select x.id from public.tenouttaten_manual_property_history_ids(p_id) x order by x.id limit 501) h;\n  if coalesce(cardinality(v_history),0)>500 then raise exception using errcode='54000',message='The mapping history exceeds the safe editing bound.'; end if;\n  -- Freeze configuration sources first, also blocking new reservation/job FK inserts\n  -- while their bounded inventories are checked below.\n  perform p.id from public.properties p where p.id=any(v_history) order by p.id for update;\n  select count(*) into v_count from (select r.id from public.reservations r where r.property_id=any(v_history) limit 2001) bounded;\n  if v_count>2000 then raise exception using errcode='54000',message='Reservation source history exceeds the safe editing bound.'; end if;\n  select count(*) into v_count from (select j.id from public.jobs j where j.property_id=any(v_history) limit 2001) bounded;\n  if v_count>2000 then raise exception using errcode='54000',message='Job source history exceeds the safe editing bound.'; end if;\n  -- Lock existing/current and historical source rows before the fresh source check.\n  -- FK inserts wait on these locks; existing source changes cannot race the check.\n  perform r.id from public.reservations r where r.property_id=any(v_history) order by r.id for share;\n  perform j.id from public.jobs j where j.property_id=any(v_history) order by j.id for share;\n  v_actor := public.tenouttaten_manager_assert_admin();\n  v_details := public.tenouttaten_master_property_details(p_id);\n  if (v_details->>'editable')::boolean is distinct from true then\n    raise exception using errcode='55000',message='Connected or archived master source details are protected. No name or address was changed.';\n  end if;\n  select count(*) into v_count from (select p.id from public.rs_properties p limit 10001) bounded;\n  if v_count>10000 then raise exception using errcode='54000',message='The master directory exceeds the safe management bound.'; end if;\n  v_normal_name := lower(btrim(regexp_replace(v_name,'[[:space:]]+',' ','g')));\n  v_normal_address := lower(btrim(regexp_replace(coalesce(v_address,''),'[[:space:]]+',' ','g')));\n  if v_normal_name='' then raise exception using errcode='22023',message='Enter a nonblank master property name.'; end if;\n  if exists(select 1 from public.rs_properties p where p.id<>p_id and\n    (lower(btrim(regexp_replace(coalesce(p.name,''),'[[:space:]]+',' ','g')))=v_normal_name\n    or (v_normal_address<>'' and lower(btrim(regexp_replace(coalesce(p.address,''),'[[:space:]]+',' ','g')))=v_normal_address))) then\n    raise exception using errcode='23505',message='Another master has this normalized name or address. Review the existing home; nothing was merged or edited.';\n  end if;\n  -- Partial native-table update ONLY: never pass unknown fields through the full upsert.\n  -- IDs, stage/profile state, contact, cover, room data, mappings and every unknown field survive.\n  update public.rs_properties set name=v_name,address=v_address,updated_at=clock_timestamp()\n    where id=p_id and updated_at=p_expected returning updated_at into v_updated;\n  if not found then raise exception using errcode='40001',message='The master changed before saving. Refresh its current details.'; end if;\n  -- Existing configuration rows are already locked and source-checked above. Keep\n  -- native cleaning labels current without changing their IDs, mappings or settings.\n  update public.properties set name=v_name,address=v_address where rs_property_id=p_id;\n  return jsonb_build_object('ok',true,'id',p_id,'updated_at',v_updated,'edited',true);\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+    },
+    {
+      "proname": "tenouttaten_master_property_details",
+      "identity_arguments": "p_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.tenouttaten_master_property_details(p_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_actor uuid; v_master jsonb; v_history uuid[]; v_editable boolean;\nbegin\n  v_actor := public.tenouttaten_manager_assert_admin();\n  if p_id is null then raise exception using errcode='22023',message='Choose a RoyalSTR master home.'; end if;\n  select to_jsonb(p) into v_master from public.rs_properties p where p.id=p_id;\n  if not found then raise exception using errcode='P0002',message='The selected RoyalSTR master home no longer exists.'; end if;\n  -- Bound the history inventory. Unknown/future provenance is handled by the existing native marker.\n  select array_agg(h.id order by h.id) into v_history from\n    (select x.id from public.tenouttaten_manual_property_history_ids(p_id) x order by x.id limit 501) h;\n  if coalesce(cardinality(v_history),0)>500 then\n    raise exception using errcode='54000',message='The master mapping history exceeds the management bound. Nothing was edited.';\n  end if;\n  v_editable := v_master->>'archived_at' is null\n    and not public.tenouttaten_manual_property_provider_marker(v_master)\n    and not exists(select 1 from public.properties p where p.rs_property_id=p_id and p.id='21a2b118-e252-4e7d-9ab0-a016c06b8d94'::uuid)\n    and not exists(select 1 from public.properties p where p.id=any(v_history)\n      and (p.rs_property_id is distinct from p_id or public.tenouttaten_manual_property_provider_marker(to_jsonb(p))))\n    and not exists(select 1 from public.audit_log a where\n      ((a.entity='rs_properties' and a.entity_id=p_id) or (a.entity='properties' and a.entity_id=any(v_history))\n        or (a.entity in ('reservations','jobs') and\n          (a.old_values->>'property_id'=any(v_history::text[]) or a.new_values->>'property_id'=any(v_history::text[]))))\n      and (public.tenouttaten_manual_property_provider_marker(a.old_values) or public.tenouttaten_manual_property_provider_marker(a.new_values)))\n    and not exists(select 1 from public.reservations r where r.property_id=any(v_history)\n      and public.tenouttaten_manual_property_provider_marker(to_jsonb(r)))\n    and not exists(select 1 from public.jobs j where j.property_id=any(v_history)\n      and public.tenouttaten_manual_property_provider_marker(to_jsonb(j)));\n  -- Return no contacts, access data, provider identifiers, or other private profile fields.\n  return jsonb_build_object('id',p_id,'name',v_master->>'name','address',v_master->>'address',\n    'updated_at',v_master->>'updated_at','editable',v_editable,\n    'reason',case when v_editable then null else 'This master is archived, connected, has retained provider history or has an unresolved historical mapping. Manage its source in RoyalSTR; name/address editing is protected here.' end);\nend;\n$function$\n",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}"
+    }
+  ],
+  "recent_live_migrations": [
+    {
+      "version": "20261206105715",
+      "name": "tenouttaten_master_property_controls"
+    },
+    {
+      "version": "20261206105300",
+      "name": "0097_person_delete_test_cleans"
+    },
+    {
+      "version": "20261206105009",
+      "name": "tenouttaten_administrator_work"
+    },
+    {
+      "version": "20261206103400",
+      "name": "0096_onboarding_directory"
+    },
+    {
+      "version": "20261206103350",
+      "name": "0095_directory_accounts"
+    },
+    {
+      "version": "20261206095838",
+      "name": "tenouttaten_manual_property_deletion"
+    },
+    {
+      "version": "20261206095557",
+      "name": "tenouttaten_any_cleaner_testing"
+    },
+    {
+      "version": "20261206095503",
+      "name": "0094_onboarding_property_page"
+    },
+    {
+      "version": "20261206095451",
+      "name": "0093_property_quick_links"
+    },
+    {
+      "version": "20261206094357",
+      "name": "tenouttaten_admin_test_launch"
+    },
+    {
+      "version": "20261206091947",
+      "name": "0092_onboarding_homes_walkthroughs"
+    },
+    {
+      "version": "20261206090000",
+      "name": "0091_homes_portfolio_walk_lifecycle"
+    }
+  ],
+  "business_rows_modified_for_verification": false
+}

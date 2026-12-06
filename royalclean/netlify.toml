@@ -21,6 +21,12 @@
   status = 200
   force = false
 
+[[redirects]]
+  from = "/reset-password"
+  to = "/index.html"
+  status = 200
+  force = false
+
 [[headers]]
   for = "/index.html"
   [headers.values]
@@ -28,6 +34,11 @@
 
 [[headers]]
   for = "/"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/reset-password"
   [headers.values]
     Cache-Control = "no-store"
 
