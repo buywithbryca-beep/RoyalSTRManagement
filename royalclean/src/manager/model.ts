@@ -87,7 +87,7 @@ export interface ManagerSnapshot {
   cleaners: ManagerCleaner[]; properties: ManagerProperty[]; jobs: ManagerJob[];
   notifications: ManagerNotification[]; warnings: string[];
   journal?: ManagerJournalEntry[]; reservations?: ManagerReservation[];
-  capabilities: { assignments: "practice_only" | "unsupported"; manualJobs: "practice_only" | "unsupported"; qc: "practice_only" | "unsupported";
+  capabilities: { assignments: "practice_only" | "native" | "unsupported"; manualJobs: "practice_only" | "native" | "unsupported"; qc: "practice_only" | "native" | "unsupported";
     hospitable: boolean; notifications: boolean; sharedHistory: boolean; googleSheets: boolean; fees: boolean };
 }
 export interface ManagerFilters { cleanerId: string; propertyId: string; from: string; to: string; status: string }

@@ -51,6 +51,7 @@ import type { MediaRecord } from "../services/practiceMedia";
 import { ManagerPropertyImage, ManagerRoomReferences } from "./ManagerPropertyMedia";
 import { isOpsReferenceSource, PrivateOpsMedia } from "./PrivateOpsMedia";
 import { BrandWordmark } from "../components/BrandWordmark";
+import { opsOwnerTestJob, opsSavedPartial, opsWriteCapabilities, opsWriteNotice } from "./opsGateway";
 import "./manager.css";
 
 export interface ManagerWorkspaceProps {
@@ -325,6 +326,7 @@ function JobCard({
         </span>
         {job.guestArrivalAt && <span>Guest arrival {formatManagerTime(job.guestArrivalAt, zone, true)}</span>}
         {job.source === "manual" && <span>{snapshot.mode === "ops" ? "Manual OPS clean" : "Manual practice clean"}</span>}
+        {snapshot.mode === "ops" && opsOwnerTestJob(job) && <span>Owner phone test · cleanup required · actual OPS lifecycle</span>}
         {job.native && <><span>{job.native.isTest ? "Test work · not physical attendance proof" : "OPS work"}</span><span>Offer: {job.native.offerStatus || "Not recorded"}</span>{job.native.arrivalConfirmedAt && <span>Arrival intent confirmed {formatManagerTime(job.native.arrivalConfirmedAt, zone, true)} · not check in</span>}</>}
       </div>
       {isManagerLate(job, now) && (
@@ -805,6 +807,8 @@ function ScheduleEditor({
   onClose: () => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
+  const live = snapshot.mode === "ops";
+  const targets = opsWriteCapabilities(snapshot)?.assignableIds;
   const zone = zoneFor(propertyFor(snapshot, job));
   const [cleanerId, setCleanerId] = useState(job.cleanerId || "");
   const [start, setStart] = useState(localInput(job.scheduledStartAt, zone));
@@ -829,7 +833,7 @@ function ScheduleEditor({
       return;
     }
     if (kind === "assignment" && !cleanerId) {
-      setError("Choose an active practice cleaner.");
+      setError(live ? "Choose an active non-practice OPS cleaner or admin." : "Choose an active practice cleaner.");
       return;
     }
     let iso = "";
@@ -842,7 +846,7 @@ function ScheduleEditor({
     if (
       kind === "cancel" &&
       !window.confirm(
-        `Cancel the practice clean at ${propertyName(snapshot, job)}? This changes only the saved schedule on this device. It does not cancel a Hospitable reservation or notify a cleaner.`,
+        live ? `Cancel this explicitly tagged test job at ${propertyName(snapshot, job)} in RoyalSTR OPS? Native cleaner notices may run. No reservation is cancelled; the record is retained for cleanup.` : `Cancel the practice clean at ${propertyName(snapshot, job)}? This changes only the saved schedule on this device. It does not cancel a Hospitable reservation or notify a cleaner.`,
       )
     )
       return;
@@ -854,13 +858,15 @@ function ScheduleEditor({
           : adapter.cancel({ jobId: job.id, expectedRevision: revision }),
     );
     if (!response.ok) {
+      const current = opsSavedPartial(response)?.snapshot?.jobs.find((record) => record.id === job.id);
+      if (current) setRevision(current.revision);
       setError(response.error);
       return;
     }
     const current = response.value.jobs.find((record) => record.id === job.id);
     if (current) setRevision(current.revision);
     setResult(
-      kind === "cancel"
+      live ? opsWriteNotice(response.value) || "OPS test job change saved. Inspect current offer status." : kind === "cancel"
         ? "Practice cancellation saved on this device."
         : kind === "schedule"
           ? "Practice start time saved on this device."
@@ -870,7 +876,7 @@ function ScheduleEditor({
   return (
     <div className="manager-schedule-editor">
       <div className="manager-panel-heading">
-        <h3>Edit practice schedule</h3>
+        <h3>{live ? "Edit OPS test schedule" : "Edit practice schedule"}</h3>
         <button
           type="button"
           className="manager-button manager-button-quiet"
@@ -881,8 +887,7 @@ function ScheduleEditor({
         </button>
       </div>
       <p className="manager-muted">
-        Schedule records only. These edits do not enable another cleaner journey, send notifications or change
-        live reservations.
+        {live ? "Actual RoyalSTR OPS test job. Assignment offers and native cleaner change notices may run. Rescheduling preserves the existing duration; reservations, guest dates and payments are never edited here." : "Schedule records only. These edits do not enable another cleaner journey, send notifications or change live reservations."}
       </p>
       {protectedWillow ? (
         <div className="manager-notice">
@@ -906,9 +911,9 @@ function ScheduleEditor({
             <select value={cleanerId} onChange={(e) => setCleanerId(e.target.value)} disabled={busy}>
               <option value="">Choose a cleaner</option>
               {snapshot.cleaners
-                .filter((cleaner) => cleaner.active || cleaner.id === job.cleanerId)
+                .filter((cleaner) => (live ? targets?.includes(cleaner.id) : cleaner.active) || cleaner.id === job.cleanerId)
                 .map((cleaner) => (
-                  <option key={cleaner.id} value={cleaner.id} disabled={!cleaner.active}>
+                  <option key={cleaner.id} value={cleaner.id} disabled={!cleaner.active || (live && !targets?.includes(cleaner.id))}>
                     {cleaner.name}
                     {!cleaner.active ? " · inactive" : ""}
                   </option>
@@ -919,7 +924,7 @@ function ScheduleEditor({
             className="manager-button"
             disabled={busy || stale || job.cancelled || !job.canEditSchedule || cleanerId === job.cleanerId}
           >
-            Save practice assignment
+            {live ? "Save OPS test assignment" : "Save practice assignment"}
           </button>
         </form>
       )}
@@ -944,7 +949,7 @@ function ScheduleEditor({
           className="manager-button"
           disabled={busy || stale || job.cancelled || !job.canEditSchedule || sameStart}
         >
-          Save practice start time
+          {live ? "Save OPS test start time" : "Save practice start time"}
         </button>
       </form>
       <p className="manager-muted">
@@ -983,7 +988,7 @@ function ScheduleEditor({
         disabled={busy || stale || job.cancelled || !job.canEditSchedule}
         onClick={() => void save("cancel")}
       >
-        Cancel this practice clean
+        {live ? "Cancel this OPS test clean" : "Cancel this practice clean"}
       </button>
     </div>
   );
@@ -1007,6 +1012,8 @@ function ManualForm({
   onClose: () => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
+  const live = snapshot.mode === "ops";
+  const targets = opsWriteCapabilities(snapshot)?.assignableIds;
   const [requestId] = useState(() => crypto.randomUUID());
   const initialStart = useRef(`${selectedDay}T10:00`);
   const [propertyId, setPropertyId] = useState("");
@@ -1053,16 +1060,18 @@ function ManualForm({
       }),
     );
     if (!response.ok) {
+      const partial = opsSavedPartial(response);
+      if (partial?.saved) setSavedId(partial.jobId);
       setError(response.error);
       return;
     }
     const prior = new Set(snapshot.jobs.map((job) => job.id));
-    setSavedId(response.value.jobs.find((job) => !prior.has(job.id))?.id || "saved");
+    setSavedId(live ? requestId : response.value.jobs.find((job) => !prior.has(job.id))?.id || "saved");
   }
   return (
     <Panel
-      title="Create a manual practice clean"
-      subtitle="A local schedule record only · not a live assignment"
+      title={live ? "Create a manual OPS test clean" : "Create a manual practice clean"}
+      subtitle={live ? "Actual backend job · clearly tagged owner phone test / cleanup required" : "A local schedule record only · not a live assignment"}
       action={
         <button
           type="button"
@@ -1101,7 +1110,7 @@ function ManualForm({
           >
             <option value="">Choose an active cleaner</option>
             {snapshot.cleaners
-              .filter((cleaner) => cleaner.active)
+              .filter((cleaner) => cleaner.active && (!live || targets?.includes(cleaner.id)))
               .map((cleaner) => (
                 <option key={cleaner.id} value={cleaner.id}>
                   {cleaner.name}
@@ -1120,16 +1129,17 @@ function ManualForm({
           />
         </label>
         <label>
-          End · optional
+          {live ? "End · required (up to 24 hours)" : "End · optional"}
           <input
             type="datetime-local"
             value={end}
             onChange={(e) => setEnd(e.target.value)}
+            required={live}
             disabled={busy || !!savedId}
           />
         </label>
         <label className="manager-form-wide">
-          Practice assignment note
+          {live ? "OPS test assignment note" : "Practice assignment note"}
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -1139,19 +1149,18 @@ function ManualForm({
           />
         </label>
         <p className="manager-form-wide manager-muted">
-          Times use the selected property’s time zone. This does not change the protected Seton Social cleaner
-          workflow or enable cleaning screens for other practice appointments.
+          {live ? `Times use the property’s time zone. The job is explicitly tagged TenOuttaTen owner phone test and cleanup required, not seed/practice. Native offers may notify the chosen active account; no reservation, guest message, payment or booking sync is changed. Retry this same form after an uncertain create to verify UUID ${requestId}, never create a replacement.` : "Times use the selected property’s time zone. This does not change the protected Seton Social cleaner workflow or enable cleaning screens for other practice appointments."}
         </p>
         <div className="manager-form-wide">
           <FormError error={error} />
           {savedId ? (
             <p role="status" className="manager-form-success">
               <CheckCircleIcon size={18} />
-              Manual practice clean durably saved on this device. Open its scheduled day to view it.
+              {live ? `OPS test job saved (${savedId}). Open its scheduled day to inspect current offer status. Cleanup tag retained; do not create a duplicate.` : "Manual practice clean durably saved on this device. Open its scheduled day to view it."}
             </p>
           ) : (
             <button className="manager-button" disabled={busy || stale}>
-              {busy ? "Saving practice record…" : "Create practice clean"}
+              {live ? busy ? "Saving OPS test job…" : "Create OPS test clean" : busy ? "Saving practice record…" : "Create practice clean"}
             </button>
           )}
         </div>
@@ -1191,8 +1200,9 @@ function CalendarView({
   registerNavigationGuard: RegisterGuard;
 }) {
   const live = snapshot.mode === "ops";
-  const allowManual = !live && snapshot.capabilities.manualJobs === "practice_only";
-  const allowSchedule = !live && snapshot.capabilities.assignments === "practice_only";
+  const writes = opsWriteCapabilities(snapshot);
+  const allowManual = live ? snapshot.capabilities.manualJobs === "native" : snapshot.capabilities.manualJobs === "practice_only";
+  const allowSchedule = live ? snapshot.capabilities.assignments === "native" : snapshot.capabilities.assignments === "practice_only";
   const [manualOpen, setManualOpen] = useState(false);
   const [editing, setEditing] = useState("");
   const formDirty = useRef({ manual: false, schedule: false });
@@ -1212,12 +1222,12 @@ function CalendarView({
     const guard = () => {
       if (confirmedThisTurn) return true;
       if (busyRef.current) {
-        window.alert("The practice save is being verified. Keep this view open until it finishes.");
+        window.alert("The save is being verified. Keep this view open until it finishes.");
         return false;
       }
       if (!formDirty.current.manual && !formDirty.current.schedule) return true;
       const accepted = window.confirm(
-        "Your practice schedule form has unsaved or failed inputs. Leave this view and discard those inputs?",
+        "Your schedule form has unsaved or failed inputs. Leave this view and discard those inputs? After an uncertain OPS create, retain its UUID to verify before creating another job.",
       );
       if (accepted) {
         confirmedThisTurn = true;
@@ -1233,19 +1243,19 @@ function CalendarView({
         event.returnValue = "";
       }
     };
-    registerNavigationGuard(guard);
+    registerNavigationGuard(live ? Object.assign(guard, { hasUnsavedChanges: () => busyRef.current || formDirty.current.manual || formDirty.current.schedule }) : guard);
     window.addEventListener("beforeunload", protectUnload);
     return () => {
       registerNavigationGuard(null);
       window.removeEventListener("beforeunload", protectUnload);
     };
-  }, [registerNavigationGuard]);
+  }, [registerNavigationGuard, live]);
   function discardForm(kind: "manual" | "schedule") {
     if (busyRef.current) return false;
     return (
       !formDirty.current[kind] ||
       window.confirm(
-        "Discard the unsaved or failed inputs in this practice form? No new save will be attempted.",
+        "Discard the unsaved or failed inputs in this form? No new save will be attempted. After an uncertain OPS create, verify its UUID before creating another job.",
       )
     );
   }
@@ -1295,7 +1305,7 @@ function CalendarView({
     <>
       <PageHeading
         title="Cleaning calendar"
-        description={live ? "Browse existing OPS jobs and paired reservation records. Schedule changes reuse existing OPS administration." : "Browse the saved practice schedule, then assign or adjust a local appointment."}
+        description={live ? "Browse existing OPS jobs and reservations. Create and edit explicitly tagged test jobs through the actual backend; existing reservation-linked jobs stay protected." : "Browse the saved practice schedule, then assign or adjust a local appointment."}
         action={allowManual ?
           <button
             type="button"
@@ -1304,15 +1314,15 @@ function CalendarView({
             disabled={busy || stale}
           >
             <PlusIcon size={18} />
-            Manual practice clean
+            {live ? "Manual OPS test clean" : "Manual practice clean"}
           </button> : live ? <a href={`${OPS_ADMIN}/calendar`} target="_blank" rel="noopener noreferrer" className="manager-button">Open existing OPS calendar <ArrowRightIcon size={16} /></a> : undefined
         }
       />
       <div className="manager-notice">
         <InfoIcon size={20} />
         <div>
-          <strong>{live ? "OPS calendar · read only here" : "Live Hospitable schedule not connected"}</strong>
-          <p>{live ? "Assignments are disabled: admin_offer_job has no safe retry or expected revision concurrency contract. Manual job save + offer is not atomic and has no request ID deduplication. Reschedule and cancellation have no safe expected revision contract. Use the existing OPS calendar for edits; sign in at a separate site may be needed. The public origin is verified, not authenticated deployment/schema parity. Reservations remain owned by existing Hospitable ingestion." : "Reservation changes and cancellations are not imported here. Live integration is blocked until the existing OPS source, public key and approved test identities are available. No import or sync is simulated."}</p>
+          <strong>{live ? writes ? "Live OPS · owner phone-test controls" : "OPS controls unavailable with this adapter" : "Live Hospitable schedule not connected"}</strong>
+          <p>{live ? "These are actual RoyalSTR OPS records, not Practice or Sandbox. Only explicit analyzer_test / TenOuttaTen test jobs can be assigned, rescheduled or cancelled. New manual jobs carry an owner-test cleanup tag and UUID. Changes use current job status and updated_at where supported. Save plus native offer is not atomic; cleaner notifications may run, offers are never automatically retried, and delivery is not guaranteed. Existing reservations, guest messages, booking sync and payments are untouched." : "Reservation changes and cancellations are not imported here. Live integration is blocked until the existing OPS source, public key and approved test identities are available. No import or sync is simulated."}</p>
         </div>
       </div>
       <Filters
@@ -1438,11 +1448,11 @@ function CalendarView({
                         ? "Hide schedule form"
                         : job.id === "practice-willow"
                           ? "View Seton Social schedule constraints"
-                          : "Assign or edit practice schedule"}
+                          : live ? "Assign or edit OPS test schedule" : "Assign or edit practice schedule"}
                     </button>
                   ) : (
                     <p className="manager-muted">
-                      {live ? "Read only OPS job · use existing OPS administration for edits" : job.id === "practice-willow"
+                      {live ? "Protected OPS record · only unstarted explicit test jobs can be edited here" : job.id === "practice-willow"
                         ? "Protected Seton Social practice workflow · active, submitted or cancelled records cannot be edited"
                         : "This practice record cannot be edited"}
                     </p>
@@ -1874,18 +1884,38 @@ function HomesView({ snapshot, navigate }: { snapshot: ManagerSnapshot; navigate
     </>
   );
 }
+function OpsQcApproval({ job, adapter, mutate, busy, stale }: {
+  job: ManagerJob; adapter: ManagerAdapter; mutate: Mutate; busy: boolean; stale: boolean;
+}) {
+  const [error, setError] = useState("");
+  async function approve() {
+    if (!window.confirm("Approve this submitted test job’s native OPS QC status? Cleaner readiness, stored evidence and payment status remain unchanged. This does not record a durable QC note or certify guest readiness.")) return;
+    setError("");
+    const response = await mutate(() => adapter.review({ jobId: job.id, status: "approved", note: "", expectedRevision: job.revision }));
+    if (!response.ok) setError(response.error);
+  }
+  return <div><button type="button" className="manager-button manager-button-quiet" disabled={busy || stale || !job.canReview} onClick={() => void approve()}>Approve OPS test QC</button><FormError error={error} /></div>;
+}
 function QualityView({
   snapshot,
   filters,
   setFilters,
   now,
   navigate,
+  adapter,
+  mutate,
+  busy,
+  stale,
 }: {
   snapshot: ManagerSnapshot;
   filters: ManagerFilters;
   setFilters: (filters: ManagerFilters) => void;
   now: number;
   navigate: Navigate;
+  adapter: ManagerAdapter;
+  mutate: Mutate;
+  busy: boolean;
+  stale: boolean;
 }) {
   const jobs = filteredJobs(snapshot, filters, "submission")
     .filter((job) => !!job.submission || (!!job.native && ["awaiting_qc", "corrections_required", "approved", "not_guest_ready"].includes(job.native.status)))
@@ -1903,9 +1933,9 @@ function QualityView({
       <div className="manager-notice">
         <ShieldCheckIcon size={20} />
         <div>
-          <strong>{snapshot.mode === "ops" ? "Native QC status · review actions unsupported here" : "Practice review only"}</strong>
+          <strong>{snapshot.mode === "ops" ? "Native QC status · test-job approval" : "Practice review only"}</strong>
           <p>
-            {snapshot.mode === "ops" ? "Existing OPS approval updates status only: no durable review note, expected revision or submission identity is accepted. No atomic correction decision + reason + room reopening + notification contract preserves originals. Current submissions and stored files are mutable; immutable history of the first submission is unavailable. Use existing OPS administration for edits." : "Attendance is unverified, submissions and review decisions are local, and readiness remains unknown. Requesting changes does not notify a cleaner or enable a correction journey."}
+            {snapshot.mode === "ops" ? "Submitted explicit test jobs awaiting QC can be approved using native updates guarded by current status and updated_at. Approval does not change cleaner readiness, evidence or payments. Notes entered in job review are appended to existing job instructions as current mutable notes, not immutable QC history. Correction decision plus room reopening is not supported here. Current submissions and stored files are mutable, not immutable originals." : "Attendance is unverified, submissions and review decisions are local, and readiness remains unknown. Requesting changes does not notify a cleaner or enable a correction journey."}
           </p>
         </div>
       </div>
@@ -1933,6 +1963,7 @@ function QualityView({
                 <Link to={jobPath(job)} navigate={navigate} className="manager-button manager-button-quiet">
                   Open evidence and review <ArrowRightIcon size={16} />
                 </Link>
+                {snapshot.mode === "ops" && snapshot.capabilities.qc === "native" && job.canReview && <OpsQcApproval job={job} adapter={adapter} mutate={mutate} busy={busy} stale={stale} />}
               </div>
             </JobCard>
           ))}
@@ -2319,12 +2350,11 @@ export function ManagerWorkspace({
     };
   }, [refresh, live]);
   const mutate: Mutate = async (operation) => {
-    if (live) return { ok: false, code: "unsupported", error: "OPS mutations are unsupported here. Use existing OPS administration; safe retry/concurrency and preserve-originals QC contracts are unavailable." };
     if (mutation.current)
       return {
         ok: false,
         code: "conflict",
-        error: "A practice save is already being verified. Wait before trying again.",
+        error: "A save is already being verified. Wait before trying again.",
       };
     if (readError)
       return {
@@ -2337,7 +2367,7 @@ export function ManagerWorkspace({
         ok: false,
         code: "unsupported",
         error:
-          "Offline practice saves are unavailable. Reconnect and refresh before retrying. Your input is kept.",
+          "Offline saves are unavailable. Reconnect and refresh before retrying. Your input is kept; no write is queued.",
       };
     mutation.current = true;
     ++sequence.current;
@@ -2350,8 +2380,19 @@ export function ManagerWorkspace({
         setSnapshot({ ...result.value, jobs: distinctJobs(result.value.jobs) });
         setReadError("");
         setSaveNotice(
-          "Practice schedule change durably saved on this device. No live reservation was changed and no notification was sent.",
+          live ? opsWriteNotice(result.value) || "OPS test job change saved. Inspect the current native status; reservations and payments were not changed." : "Practice schedule change durably saved on this device. No live reservation was changed and no notification was sent.",
         );
+      } else if (!result.ok && mounted.current) {
+        const partial = opsSavedPartial(result);
+        if (result.code === "auth" && live) {
+          setSnapshot(null);
+          setReadError(result.error);
+        } else if (partial?.snapshot) {
+          setSnapshot({ ...partial.snapshot, jobs: distinctJobs(partial.snapshot.jobs) });
+        } else if (live && (partial || result.code === "storage" || result.code === "conflict")) {
+          setReadError("Refresh current OPS records before another save. The previous operation may have saved; no automatic retry will run.");
+        }
+        if (partial) setSaveNotice(result.error);
       }
       return result;
     } catch (cause) {
@@ -2361,7 +2402,7 @@ export function ManagerWorkspace({
         error:
           cause instanceof Error
             ? cause.message
-            : "The practice save could not be verified. Your input is still available for retry.",
+            : "The save could not be verified. Refresh before retrying; retain the manual job UUID and never automatically retry an offer.",
       };
     } finally {
       mutation.current = false;
@@ -2500,6 +2541,10 @@ export function ManagerWorkspace({
         setFilters={setQualityFilters}
         now={now}
         navigate={go}
+        adapter={adapter}
+        mutate={mutate}
+        busy={busy}
+        stale={!!readError || !online}
       />
     );
   else if (section === "reports")
@@ -2543,7 +2588,7 @@ export function ManagerWorkspace({
           <div>
             <ShieldCheckIcon size={21} />
             <p>
-              {live ? "Existing OPS manager workspace" : "Local manager preview"}<span>{live ? "Active admin authorization required · read only here" : "No authenticated OPS manager access"}</span>
+              {live ? "Existing OPS manager workspace" : "Local manager preview"}<span>{live ? "Active admin · explicit test-job controls" : "No authenticated OPS manager access"}</span>
             </p>
           </div>
           <button type="button" onClick={exit} disabled={busy} className="manager-nav-link">
@@ -2592,7 +2637,7 @@ export function ManagerWorkspace({
         </header>
         <div className="manager-practice-banner">
           <InfoIcon size={17} />
-          <span>{live ? "Existing OPS server records · read only here · stored media/current submissions are not immutable originals" : "Practice records on this device · RoyalSTR OPS not connected"}</span>
+          <span>{live ? "Live RoyalSTR OPS · owner phone tests / cleanup tagged · existing reservations protected · no payments or guest messaging" : "Practice records on this device · RoyalSTR OPS not connected"}</span>
         </div>
         <nav className="manager-mobile-nav" aria-label="Manager sections">
           {SECTIONS.map((item) => (
@@ -2616,7 +2661,7 @@ export function ManagerWorkspace({
                 : live ? "No successful OPS read yet · active admin authorization required" : "No successful read yet · no authenticated OPS manager access"}
             </span>
             <span>
-              {busy ? "Verifying practice save…" : loading ? "Refreshing…" : live ? "Auto refresh every 30 seconds" : "Auto refresh every 3 seconds"}
+              {busy ? live ? "Verifying OPS test save…" : "Verifying practice save…" : loading ? "Refreshing…" : live ? "Auto refresh every 30 seconds" : "Auto refresh every 3 seconds"}
             </span>
           </div>
           {!online && (
@@ -2625,7 +2670,7 @@ export function ManagerWorkspace({
               <div>
                 <strong>{live ? "Offline · previously read OPS records only" : "Offline · local records only"}</strong>
                 <p>
-                  {live ? "Previously read OPS records may remain visible in memory and may be stale. Reconnect and refresh. Live mutations are unsupported here; no action is queued or business data persisted." : "Previously read records may remain visible. Practice schedule writes are disabled. Reconnect and refresh before saving; no action is queued."}
+                  {live ? "Previously read OPS records may remain visible in memory and may be stale. Reconnect and refresh before saving. No action is queued or business data persisted locally." : "Previously read records may remain visible. Practice schedule writes are disabled. Reconnect and refresh before saving; no action is queued."}
                 </p>
               </div>
             </div>
@@ -2635,7 +2680,7 @@ export function ManagerWorkspace({
               <WarningCircleIcon size={20} />
               <div>
                 <strong>{live ? "Showing previously read OPS records · may be stale" : "Showing previously read practice records · may be stale"}</strong>
-                <p>{readError} {live ? "This stale read is held only in memory, not persisted business data. OPS edits remain unsupported here." : "Schedule edits are paused until a successful refresh."}</p>
+                <p>{readError} {live ? "This stale read is held only in memory. OPS test edits are paused until a successful refresh; no write is queued." : "Schedule edits are paused until a successful refresh."}</p>
               </div>
               <button
                 type="button"

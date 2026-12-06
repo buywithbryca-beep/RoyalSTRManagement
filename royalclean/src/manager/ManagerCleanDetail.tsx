@@ -58,7 +58,7 @@ function OriginalViewer({ record, sourceMode = "practice", close }: { record: Me
 }
 export function ManagerCleanDetail({ job, snapshot, adapter, navigate, refresh, registerNavigationGuard }: Props) {
   const live = snapshot.mode === "ops";
-  const editableReview = !live && snapshot.capabilities.qc === "practice_only" && job.canReview;
+  const editableReview = job.canReview && snapshot.capabilities.qc === (live ? "native" : "practice_only");
   const property = snapshot.properties.find((home) => home.id === job.propertyId);
   const cleaner = snapshot.cleaners.find((worker) => worker.id === job.cleanerId);
   const zone = property?.timeZone || "UTC";
@@ -80,7 +80,7 @@ export function ManagerCleanDetail({ job, snapshot, adapter, navigate, refresh, 
   const [referenceFailures, setReferenceFailures] = useState<Set<string>>(new Set());
   const [online, setOnline] = useState(navigator.onLine);
   const pendingReview = !live && adapter.hasPendingReview();
-  const dirty = !live && (note !== initialNote.current || pendingReview || !!failedAttempt);
+  const dirty = note !== initialNote.current || pendingReview || !!failedAttempt;
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
   const confirmation = useRef<HTMLDialogElement>(null);
@@ -108,13 +108,13 @@ export function ManagerCleanDetail({ job, snapshot, adapter, navigate, refresh, 
       if (dirty || busy) { event.preventDefault(); event.returnValue = ""; }
     };
     window.addEventListener("beforeunload", beforeUnload);
-    registerNavigationGuard(() => {
+    registerNavigationGuard(Object.assign(() => {
       if (busy) { window.alert("Your review is being verified. Keep this view open until it finishes."); return false; }
       if (!dirtyRef.current) return true;
       if (!window.confirm("Your review note is not saved. Leave and discard this note?")) return false;
       dirtyRef.current = false;
       return true;
-    });
+    }, { hasUnsavedChanges: () => busy || dirtyRef.current }));
     return () => {
       window.removeEventListener("online", connection); window.removeEventListener("offline", connection);
       window.removeEventListener("beforeunload", beforeUnload); registerNavigationGuard(null);
@@ -146,12 +146,12 @@ export function ManagerCleanDetail({ job, snapshot, adapter, navigate, refresh, 
     setBusy(true); setError("");
     try {
       const result = await adapter.review({ jobId: job.id, status: decision, note, expectedRevision: reviewedRevision.current });
-      if (!result.ok) { setError(result.error); if (result.code === "storage") setFailedAttempt({ status: decision, note }); return; }
+      if (!result.ok) { setError(result.error); if (!live && result.code === "storage") setFailedAttempt({ status: decision, note }); return; }
       initialNote.current = note;
       setFormRevision(result.value.jobs.find((record) => record.id === job.id)?.revision || formRevision);
-      setNotice(decision === "approved" ? "Approved in local practice only. Property readiness is still unknown." : "Corrections requested in local practice only. The original is preserved. No live correction assignment or notification was sent.");
+      setNotice(live ? "OPS confirmed the test job quality decision. Review the current server record below; this is not an immutable submission history or proof of guest communications." : decision === "approved" ? "Approved in local practice only. Property readiness is still unknown." : "Corrections requested in local practice only. The original is preserved. No live correction assignment or notification was sent.");
       refresh();
-    } catch { setFailedAttempt({ status: decision, note }); setError("The review outcome could not be verified. Explicitly retry the retained save. Your note remains here."); }
+    } catch { if (!live) setFailedAttempt({ status: decision, note }); setError(live ? "The OPS outcome was interrupted. Read the latest job before repeating the same decision. Your note remains here." : "The review outcome could not be verified. Explicitly retry the retained save. Your note remains here."); }
     finally { setBusy(false); setDecision(null); }
   };
   const retryReview = async () => {
@@ -188,6 +188,7 @@ export function ManagerCleanDetail({ job, snapshot, adapter, navigate, refresh, 
       <p className="rc-review-eyebrow">{live ? "CLEANING REPORT · EXISTING OPS" : "CLEANING REPORT · LOCAL PRACTICE"}</p><h1>{property?.name || "Property unavailable"}</h1>
       <p>{cleaner?.name || "Unassigned"} · {formatManagerTime(job.scheduledStartAt, zone, true)}</p>
       <p className="rc-review-muted">Job {job.id} · {job.submission ? live ? "Current OPS submission · no immutable history of the first submission" : `Local submission ${job.submission.revision}` : "No saved final submission"}</p>
+      {live && job.note && <p className="rc-review-notes"><strong>Existing job instructions and test notes</strong>{job.note}</p>}
       <div className="rc-review-states"><span>Attendance: {live ? managerAttendanceLabel(job) : job.attendance ? job.attendance.endedAt ? "Clocked out locally" : "Active local clock" : "Not checked in"}</span>
         <span>Submission: {job.submission ? live ? "Current submission recorded" : "Finished on this device" : "Not submitted"}</span>
         <span>QC: {live ? managerWorkStatus(job) : job.review?.status === "approved" ? "Approved in practice" : job.review?.status === "changes_requested" ? "Corrections requested locally" : job.submission ? "Awaiting practice review" : "Not applicable"}</span>
@@ -259,24 +260,25 @@ export function ManagerCleanDetail({ job, snapshot, adapter, navigate, refresh, 
     </div>)}{!job.review && <p>No local review decision.</p>}<p className="rc-review-muted">Original submissions remain locked. A correction request does not implement a live correction or resubmission cycle.</p></section>
     </>}
     <section className="rc-review-card rc-review-actions" aria-labelledby="rc-review-title"><h2 id="rc-review-title"><ShieldCheckIcon size={24} />Quality control</h2>
-      <label htmlFor="rc-manager-note">Review note or required correction reason</label><textarea id="rc-manager-note" maxLength={2000} rows={4} value={note} onChange={(event) => setNote(event.target.value)} disabled={live || busy || !!failedAttempt || pendingReview} placeholder="Describe the required correction or add a review note." />
+      <label htmlFor="rc-manager-note">Review note or required correction reason</label><textarea id="rc-manager-note" maxLength={2000} rows={4} value={note} onChange={(event) => setNote(event.target.value)} disabled={!editableReview || busy || !!failedAttempt || pendingReview} placeholder="Describe the required correction or add a review note." />
       {dirty && <p className="rc-review-muted">This note is not saved until a review decision succeeds.</p>}
-      {!live && formRevision !== job.revision && !failedAttempt && !pendingReview && <div className="rc-review-warning" role="alert"><p>The review record changed. Your note was retained, not silently applied to the newer record. Read the current history above before continuing.</p><button type="button" className="rc-review-button" disabled={busy} onClick={() => { setFormRevision(job.revision); initialNote.current = job.review?.note || ""; setError(""); }}>Use latest record and keep my note</button></div>}
+      {formRevision !== job.revision && !failedAttempt && !pendingReview && <div className="rc-review-warning" role="alert"><p>The review record changed. Your note was retained, not silently applied to the newer record. Read the current history above before continuing.</p><button type="button" className="rc-review-button" disabled={busy} onClick={() => { setFormRevision(job.revision); initialNote.current = job.review?.note || ""; setError(""); }}>Use latest record and keep my note</button></div>}
       {(failedAttempt || pendingReview) && <div className="rc-review-warning" role="alert"><p>An exact local review save is unverified. The attempted note and decision are retained; no new decision can be made until recovery is verified.</p><button type="button" className="rc-review-button" disabled={busy || !online} onClick={() => void retryReview()}>Retry unverified review save</button></div>}
       {error && <p className="rc-review-warning" role="alert">{error}</p>}{notice && <p className="rc-review-notice" role="status">{notice}</p>}
       {!online && <p className="rc-review-warning">Review actions are unavailable offline.</p>}
       {!live && !job.canReview && <p className="rc-review-muted">{job.submission ? "Review requires a readable current record and its saved originals." : "Finish the assigned cleaner workflow before reviewing."}</p>}
-      {live && <p className="rc-review-warning">Live QC edits are disabled. Existing OPS approval updates status without a durable note, expected revision or submission identity. No atomic correction decision + reason + room reopening + notification contract preserves originals. Stored evidence and current references remain mutable. Use existing OPS administration for edits; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity.</p>}
+      {live && <p className="rc-review-warning">Quality decisions use the existing OPS test job and its native status/instructions. Only identifiable owner test jobs can be changed here; reservation-linked work is protected. OPS does not provide an immutable full submission/media ledger, and this decision does not initiate a payment or guest communication.</p>}
+      {live && <p className="rc-review-muted">Native approval is connected. A correction decision with a reason and room reopening still requires the existing OPS administration; no unsupported correction RPC is invented.</p>}
       {live && <a href="https://royalstr-ops.netlify.app/admin/calendar" target="_blank" rel="noopener noreferrer" className="rc-review-button">Open existing OPS calendar</a>}
-      <div className="rc-review-heading"><button type="button" className="rc-review-button rc-review-primary" disabled={!canReview} onClick={() => openDecision("approved")}>{live ? "Approve · unavailable here" : "Approve in local practice"}</button>
-        <button type="button" className="rc-review-button" disabled={!canReview} onClick={() => openDecision("changes_requested")}>{live ? "Request corrections · unavailable here" : "Request corrections locally"}</button></div>
+      <div className="rc-review-heading"><button type="button" className="rc-review-button rc-review-primary" disabled={!canReview} onClick={() => openDecision("approved")}>{live ? "Approve test clean in OPS" : "Approve in local practice"}</button>
+        <button type="button" className="rc-review-button" disabled={!canReview || live} onClick={() => openDecision("changes_requested")}>{live ? "Corrections require existing OPS" : "Request corrections locally"}</button></div>
     </section>
-    {!live && <dialog ref={confirmation} className="rc-review-confirm" aria-label="Confirm local review decision" onCancel={(event) => { event.preventDefault(); if (!busy) setDecision(null); }}>
-      <h2>{decision === "approved" ? "Approve this practice clean?" : "Request corrections locally?"}</h2><p>{property?.name} · {job.id} · Local submission {job.submission?.revision}</p>
-      <p>This records a device only demonstration. It does not approve property readiness, notify a real cleaner or write RoyalSTR OPS.</p>
+    <dialog ref={confirmation} className="rc-review-confirm" aria-label={live ? "Confirm OPS test review decision" : "Confirm local review decision"} onCancel={(event) => { event.preventDefault(); if (!busy) setDecision(null); }}>
+      <h2>{decision === "approved" ? live ? "Approve this actual test clean?" : "Approve this practice clean?" : live ? "Request corrections on this test clean?" : "Request corrections locally?"}</h2><p>{property?.name} · {job.id} · {live ? "Current OPS submission" : `Local submission ${job.submission?.revision}`}</p>
+      <p>{live ? "This writes the existing RoyalSTR test job. No payment, guest message or booking sync is requested. It does not create an immutable submission history." : "This records a device only demonstration. It does not approve property readiness, notify a real cleaner or write RoyalSTR OPS."}</p>
       <div className="rc-review-heading"><button type="button" className="rc-review-button" disabled={busy} onClick={() => setDecision(null)}>Keep reviewing</button>
-        <button type="button" className="rc-review-button rc-review-primary" disabled={busy} onClick={() => void saveDecision()}>{busy ? "Verifying local save…" : "Confirm local decision"}</button></div>
-    </dialog>}
+        <button type="button" className="rc-review-button rc-review-primary" disabled={busy} onClick={() => void saveDecision()}>{busy ? live ? "Verifying OPS outcome…" : "Verifying local save…" : live ? "Confirm OPS test decision" : "Confirm local decision"}</button></div>
+    </dialog>
     {selected && <OriginalViewer sourceMode={snapshot.mode} record={selected} close={() => setSelected(null)} />}
   </article>;
 }

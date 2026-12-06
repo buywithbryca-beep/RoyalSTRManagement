@@ -26,8 +26,15 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
   const [password, setPassword] = useState("");
   const [checkAttempt, setCheckAttempt] = useState(0);
   const sequence = useRef(0);
+  const verifiedUid = useRef<string | null>(null);
+  const childGuard = useRef<(() => boolean) | null>(null);
+  const registerChildGuard = useCallback((guard: (() => boolean) | null) => {
+    childGuard.current = guard;
+    registerNavigationGuard(guard);
+  }, [registerNavigationGuard]);
   const clearPrivateAccess = useCallback((message: string) => {
     ++sequence.current;
+    verifiedUid.current = null;
     setIdentity(null); setChecking(false); setError(message);
   }, []);
   // Gateway construction subscribes to Auth. It must run in a committed effect,
@@ -46,9 +53,11 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
   useEffect(() => {
     if (!api) { setChecking(false); return; }
     api.auth.startAutoRefresh();
-    const listener = api.auth.onAuthStateChange(() => {
+    const listener = api.auth.onAuthStateChange((event, session) => {
       // Synchronous callback only: awaiting another auth call here can deadlock.
+      if (["TOKEN_REFRESHED", "SIGNED_IN"].includes(event) && session?.user.id === verifiedUid.current) return;
       ++sequence.current;
+      verifiedUid.current = null;
       setIdentity(null); setChecking(true);
       setCheckAttempt((attempt) => attempt + 1);
     });
@@ -66,7 +75,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       if (!local.data.session) return;
       const result = await readOpsManagerIdentity(api);
       if (!current || request !== sequence.current) return;
-      if (result.ok) { setIdentity(result.value); setError(""); }
+      if (result.ok) { verifiedUid.current = result.value.id; setIdentity(result.value); setError(""); }
       else setError(result.error);
     })().catch(() => { if (current && request === sequence.current) setError("Your OPS session could not be verified. Reconnect and retry."); })
       .finally(() => { if (current && request === sequence.current) setChecking(false); });
@@ -86,6 +95,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
   };
   const signOut = async () => {
     if (!api || busy) return;
+    if (childGuard.current && !childGuard.current()) return;
     setBusy(true); setIdentity(null); setError("");
     try {
       const result = await api.auth.signOut({ scope: "local" });
@@ -97,11 +107,11 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
   if (identity && adapter) return <>
     <div className="ops-account-bar"><span>{identity.name}{identity.isTest ? " · OPS test account" : " · Existing OPS account"}</span><button type="button" onClick={() => void signOut()} disabled={busy}><SignOutIcon size={17} />Sign out this device</button></div>
     <ManagerWorkspace key={identity.id} sourceMode="ops" path={`${INTERNAL}${path.slice(PORTAL.length)}`} navigate={go} now={now} adapter={adapter}
-      registerNavigationGuard={registerNavigationGuard} onExit={() => navigate("/clean/profile")}
-      renderDetail={(job, snapshot, refresh) => <ManagerCleanDetail key={job.id} job={job} snapshot={snapshot} adapter={adapter} navigate={go} refresh={refresh} registerNavigationGuard={registerNavigationGuard} />} />
+      registerNavigationGuard={registerChildGuard} onExit={() => navigate("/clean/profile")}
+      renderDetail={(job, snapshot, refresh) => <ManagerCleanDetail key={job.id} job={job} snapshot={snapshot} adapter={adapter} navigate={go} refresh={refresh} registerNavigationGuard={registerChildGuard} />} />
   </>;
   return <main className="ops-access-page">
-    <button className="ops-back" type="button" disabled={busy} onClick={() => navigate("/clean/profile")}><ArrowLeftIcon size={19} />Back to Practice Mode</button>
+    <button className="ops-back" type="button" disabled={busy} onClick={() => navigate("/clean/profile")}><ArrowLeftIcon size={19} />Back to Profile</button>
     <section className="ops-access-card">
       <div className="ops-access-brand">
         <img className="ops-access-logo" src="/clean/assets/royalclean-app-icon.webp" alt="" width="64" height="64" />
@@ -109,7 +119,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       </div>
       <p className="ops-eyebrow">EXISTING ROYALSTR OPS</p><h1>Manager access</h1>
       <p>Use your existing OPS administrator account. This is separate from device Practice Mode and does not create a new account.</p>
-      <div className="ops-access-note"><ShieldCheckIcon size={22} /><span>Live records are read only here. Assignment changes and quality decisions remain unavailable until the existing retry and evidence protections are resolved.</span></div>
+      <div className="ops-access-note"><ShieldCheckIcon size={22} /><span>Actual RoyalSTR records. Existing create, assignment and review controls are enabled for identifiable owner test jobs. Reservation records, payments and guest automations are not changed by these controls.</span></div>
       {!configured.ok && <p role="alert" className="ops-access-error">{configured.error}</p>}
       {error && <p role="alert" className="ops-access-error">{error}</p>}
       {checking || (identity && !adapter) ? <p role="status">Verifying your existing session…</p> : <form onSubmit={(event) => void signIn(event)}>
@@ -118,7 +128,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
         <button className="ops-signin" type="submit" disabled={!api || busy}>{busy ? "Verifying sign in…" : "Sign in to existing OPS"}</button>
       </form>}
       {api && !checking && <div className="ops-access-tools"><button type="button" disabled={busy} onClick={() => setCheckAttempt((attempt) => attempt + 1)}>Retry saved session</button><button type="button" disabled={busy} onClick={() => void signOut()}>Sign out this device</button></div>}
-      <p className="ops-access-footnote">No credential resets, live sync or production record changes occur here. Private records are not saved in an offline cache. Sign out on shared devices.</p>
+      <p className="ops-access-footnote">No credential reset, booking sync or payment is invoked. Private records are not saved in the offline shell. Confirmed test operations write the existing RoyalSTR records. Sign out on shared devices.</p>
     </section>
   </main>;
 }

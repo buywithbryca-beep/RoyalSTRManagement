@@ -17,11 +17,17 @@ export const CLEANING_SECTIONS = [
   { title: "Before You Leave", subtitle: "The finishing touches", path: "before-you-leave", icon: ShieldCheckIcon },
 ];
 
-/** UI preparation only. No Analyzer route, auth handoff, upload or analysis call exists.
- * Enabling requires Claude's existing RoyalSTR contract and verified server authorization.
- * Practice Mode must never launch the production Analyzer, even with an OPS session.
+export interface ProductionApplications {
+  analyzerAvailable: boolean;
+  onAnalyzer: () => void;
+  onSection?: (path: string) => void;
+  message: string;
+}
+/** Presentation only. The verified OPS parent owns the live client/context.
+ * Without an explicit production parent, Practice cannot launch live Analyzer.
+ * Unwired native sections must not navigate into fictional practice records.
  */
-export function CleaningApplications({ navigate }: { navigate: (path: string) => void }) {
+export function CleaningApplications({ navigate, production }: { navigate: (path: string) => void; production?: ProductionApplications }) {
   return (
     <>
       <div className="section-tiles" aria-label="Cleaning applications">
@@ -32,7 +38,8 @@ export function CleaningApplications({ navigate }: { navigate: (path: string) =>
               type="button"
               className="section-tile"
               key={section.path}
-              onClick={() => navigate(`/clean/job/${section.path}`)}
+              disabled={production ? !production.onSection : undefined}
+              onClick={production ? (production.onSection ? () => production.onSection!(section.path) : undefined) : () => navigate(`/clean/job/${section.path}`)}
             >
               <span className="tile-icon"><Icon size={34} weight="duotone" aria-hidden="true" /></span>
               <span><strong>{section.title}</strong><small>{section.subtitle}</small></span>
@@ -43,16 +50,17 @@ export function CleaningApplications({ navigate }: { navigate: (path: string) =>
         <button
           type="button"
           className="section-tile"
-          disabled
+          disabled={!production?.analyzerAvailable}
+          onClick={production?.analyzerAvailable ? production.onAnalyzer : undefined}
           aria-describedby="analyzer-availability"
         >
           <span className="tile-icon"><ScanIcon size={34} weight="duotone" aria-hidden="true" /></span>
           <span><strong>KDABRA Analyzer</strong><small>Scan &amp; assess concerns.</small></span>
-          <LockSimpleIcon size={17} aria-hidden="true" />
+          {production?.analyzerAvailable ? <CaretRightIcon size={17} aria-hidden="true" /> : <LockSimpleIcon size={17} aria-hidden="true" />}
         </button>
       </div>
       <p id="analyzer-availability" className="analyzer-availability">
-        KDABRA Analyzer is not available in Practice Mode.
+        {production ? production.message : "KDABRA Analyzer is not available in Practice Mode."}
       </p>
     </>
   );
