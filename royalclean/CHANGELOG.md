@@ -1,5 +1,13 @@
 # RoyalClean — Changelog
 
+## 2026-12-06 — Production owner-testing release connectivity
+
+Received Claude's endpoint-ready confirmation and the user's hands-on production priority. Preserved working Practice without further development, reused the actual RoyalSTR SDK/session/backend and connected the existing V2.3 Analyzer with same-session rs-media storage, independent production draft/original namespaces and final wire/recovery semantics. Kept approved Electric Cobalt markup/layout/icons; production copy identifies real operations rather than fictional samples. Backend context, not a client boolean or environment bypass, controls active assigned-job access, including reopened corrections after previous checkout.
+
+Connected native assigned-offer acceptance and foreground-GPS check-in to existing OPS RPCs with explicit confirmation and server readback. Enabled existing native manager and cleaner operations for identifiable owner test records rather than developing another simulated journey or backend. Preserved existing reservations and avoided payment, guest communication, Hospitable sync and new infrastructure. Added the same-identity JSON manifest alias for the existing host's MIME issue and included production pending work in explicit PWA update/navigation guards. Same-account auth refresh no longer drops Analyzer work.
+
+Read-only actual backend observations confirm www CORS, unauthenticated SIGN_IN refusal, enabled Analyzer switch, active nonpractice Buwithbry and the deployed same-job Report Issue fix. The prepared test job remains scheduled for December 8; no active job or actual attendance is invented. Type/source checks are not physical iPhone authentication/media/AI or a completed production clean. Exact source/checkpoint/publication receipts are recorded separately when actually verified. Bare-domain DNS is deliberately unchanged.
+
 ## 2026-12-06 — Existing production hosting verified
 
 Recorded the feature freeze/production release authorization and subsequent instruction to reuse verified existing hosting, not create another Netlify site or change DNS during preparation. Existing www deployment is Manus static hosting, live source `ba7afca0a82c6a5e8601993e1aa177c7c8830568` at `2026-12-06T06:12:06.542513376Z`, confirmed by live metadata and bound infra. Current isolated GitHub source remains `7eaa2d8d7f5261c66ff4b299b54e51ac7f0fb806`. This direct observation resolves the historical unknown publication outcome; no new publication was requested.

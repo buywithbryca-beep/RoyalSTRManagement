@@ -2,7 +2,7 @@
   "id": "/clean/",
   "name": "TenOuttaTen Clean",
   "short_name": "TenOuttaTen",
-  "description": "Device-only fictional cleaning practice. Photos are stored locally, not uploaded.",
+  "description": "Existing RoyalSTR cleaner access and KDABRA Analyzer, with independent device-only Practice Mode.",
   "start_url": "/clean/",
   "scope": "/clean/",
   "display": "standalone",

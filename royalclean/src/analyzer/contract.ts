@@ -2,7 +2,7 @@
 // the existing UI; byte limits are normalized from the contract's MiB values.
 // wireV21.ts retains its historical filename, but implements the current V2.3 wire.
 export const ANALYZER_MODE = 'local-simulation' as const;
-export type AnalyzerMode = typeof ANALYZER_MODE | 'integration-sandbox';
+export type AnalyzerMode = typeof ANALYZER_MODE | 'integration-sandbox' | 'production';
 export const DEMO_JOB_ID = '00000000-0000-4000-8000-000000000101';
 export const DEMO_CLEANER_ID = '00000000-0000-4000-8000-000000000102';
 export type RequestState = 'open' | 'analyzing' | 'analyzed' | 'submitted' | 'discarded' | 'revoked' | 'failed';
@@ -94,7 +94,7 @@ export interface AnalyzerDraft {
   receipt: Receipt | null; analysis: CleanerAnalysis | null;
   pending_action: ApiBody | null; recovery_required: boolean; saved_at: string;
 }
-/** No production transport or automatic fallback exists. */
+/** Shared device draft/media interface; each explicit mode owns its transport with no automatic fallback. */
 export interface LocalAnalyzerClient {
   readonly mode: AnalyzerMode; readonly jobId: string; readonly cleanerId: string;
   call<A extends Action>(body: BodyMap[A]): Promise<ResponseMap[A]>;

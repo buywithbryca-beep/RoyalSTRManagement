@@ -490,7 +490,7 @@ export default function App() {
     if (import.meta.env.PROD)
       void registerPwa({
         hasUnsavedChanges: () =>
-          navigationBlocked.current || operationBusy.current,
+          navigationBlocked.current || operationBusy.current || !!(managerNavigationGuard.current && ((managerNavigationGuard.current as (() => boolean) & { hasUnsavedChanges?: () => boolean }).hasUnsavedChanges?.() ?? true)),
       });
     return () => {
       window.removeEventListener(PRACTICE_MEDIA_EVENT, reloadMedia);
@@ -632,9 +632,9 @@ export default function App() {
   }
 
   if (path === "/clean/worker") {
-    return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing cleaner access…</p></main>}>
-      <OpsCleanerPortal onBack={() => navigate("/clean/profile")} />
-    </Suspense>;
+    return <>{(pwaUpdate || pwaMessage) && <div className="flow-status" role="status">{pwaMessage || "An app update is ready. Finish current work before choosing to reload."}{pwaUpdate && <button className="text-button" onClick={() => void applyPwaUpdate()}>Update and reload</button>}</div>}<Suspense fallback={<main className="app-shell"><p role="status">Loading existing cleaner access…</p></main>}>
+      <OpsCleanerPortal onBack={() => navigate("/clean/profile")} registerNavigationGuard={registerManagerNavigationGuard} />
+    </Suspense></>;
   }
 
   if (path === "/clean/manager" || path.startsWith("/clean/manager/")) {

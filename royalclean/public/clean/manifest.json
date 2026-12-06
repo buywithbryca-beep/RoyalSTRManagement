@@ -1,0 +1,32 @@
+{
+  "id": "/clean/",
+  "name": "TenOuttaTen Clean",
+  "short_name": "TenOuttaTen",
+  "description": "Existing RoyalSTR cleaner access and KDABRA Analyzer, with independent device-only Practice Mode.",
+  "start_url": "/clean/",
+  "scope": "/clean/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/clean/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/clean/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/clean/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -31,8 +31,9 @@ test('a separate lazy local preview route and explicit demo entries do not enabl
   assert.match(app, /onReturn=\{\(\) => navigate\("\/clean\/job"\)\}/);
   assert.match(app, /registerNavigationGuard=\{registerManagerNavigationGuard\}/);
   const tile = await read('src/components/CleaningApplications.tsx');
-  assert.match(tile, /\sdisabled\s/);
-  assert.doesNotMatch(tile, /analyzer-preview|onClick=.*[Aa]naly/);
+  assert.match(tile, /disabled=\{!production\?\.analyzerAvailable\}/);
+  assert.doesNotMatch(tile, /analyzer-preview/);
+  assert.match(tile, /onClick=\{production\?\.analyzerAvailable \? production\.onAnalyzer : undefined\}/);
 });
 
 test('the local route is listed in the current route manifest', async () => {
@@ -92,7 +93,7 @@ test('V2.3 issue envelopes, visual minimum and readiness guidance are explicit',
   assert.match(source, /item\.kind !== 'voice'.*status === 'registered'.*receipt\?\.media\.some/);
   assert.doesNotMatch(source, /just a note|Notes alone work|written note is enough/i);
   assert.match(source, /For words only, return to cleaning and use Report Issue/);
-  assert.match(source, /native production writes are disabled/);
+  assert.match(source, /production \? 'At least one registered photo or video is required/);
   assert.match(source, /yes: 'Ready', no: 'Not ready', unsure: 'Unsure'/);
   assert.match(source, /guidance only, not management approval/);
 });

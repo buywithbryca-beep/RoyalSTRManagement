@@ -1,5 +1,15 @@
 # RoyalClean development status
 
+## December 6: actual production release for owner phone testing
+
+The user confirms no cleaners/properties currently rely on TenOuttaTen and prioritizes real hands-on usage, not further Sandbox/Practice development. Claude's live cleaner-analyzer endpoint and www origin are confirmed; read-only backend checks show the feature switch on, final active-job eligibility, linked-home resolution and fixed same-job Report Issue predicate. Buwithbry is an active nonpractice cleaner, but the prepared accepted analyzer_test job is scheduled for December 8 and no eligible active job was observed. No attendance or assignment was fabricated to unlock the tile.
+
+Production transport now reuses the existing authenticated Supabase SDK for V2.3 cleaner-analyzer and rs-media, with a separate production UID/job draft namespace, retained originals, atomic persistence and status-first same-ID recovery. The unchanged-design Analyzer screen has actual RoyalSTR copy rather than sample claims in production. Portal auth stays mounted and same-account token refresh preserves current drafts; real backend context gates the six-tile Analyzer. Actual native check-in/offer acceptance uses the existing RPCs, foreground GPS, explicit confirmation and server readback. Native manager/test-job and cleaner application connectivity is assembled against the actual existing source, not new backend tables or a second sync engine.
+
+PWA identity/icons/start/scope remain unchanged. The current JSON manifest alias addresses the observed Manus .webmanifest MIME problem, and update/navigation guards include production pending work. Current code verification is check-only and focused affected-path checks, not another simulated full-journey milestone. Production publication, exact source sync and iPhone acceptance are distinct; final release receipts must name the actual published checkpoint before claiming the delivered build is live. No live business writes, credentials reset, guest communication, payment, booking sync, DNS change or new infrastructure is performed just to validate this release.
+
+Earlier pre-ready/production-disabled entries below are historical. The latest owner-testing authorization supersedes user-created blanket write holds, not fresh identity/role/RLS and data protection. DEPLOYMENT.md documents current native API limits and independent hosting/suspension. Existing Practice is retained without improvement.
+
 ## December 6: production release preparation and existing-host verification
 
 Latest user authority freezes features, not deployment, and now explicitly says to verify/reuse the existing deployment without creating another Netlify site or changing DNS during preparation. Claude is proceeding with backend release. Complete the frontend connection/deployment after his production endpoint-ready confirmation. Next acceptance is the user's actual iPhone with real authentication, storage and KDABRA analysis; preserve existing functionality/Practice and do not add features.
