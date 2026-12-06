@@ -45,7 +45,7 @@ type Bucket = { key: string; label: string; tone: "red" | "amber" | "green" | "b
 export function OpsHome({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
   const [jobs, setJobs] = useState<OpsJob[] | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [pick, setPick] = useState("today");
+  const [pick, setPick] = useState("");
   const load = useCallback(async () => {
     const from = new Date(Date.now() - 3 * 86400000).toISOString(), to = new Date(Date.now() + 8 * 86400000).toISOString();
     const [a, b] = await Promise.all([
@@ -71,7 +71,8 @@ export function OpsHome({ client, go }: { client: SupabaseClient; go: (p?: strin
     { key: "accepted", label: "Accepted", tone: "green", jobs: list.filter((j) => future(j) && j.cleaner_id && j.status === "scheduled" && (j.offer_status === "accepted" || !j.offer_status)) },
     { key: "upcoming", label: "Next 7 days", tone: "grey", jobs: list.filter((j) => future(j) && dayKey(j.scheduled_start) !== today) },
   ];
-  const shown = buckets.find((b) => b.key === pick) ?? buckets[0];
+  const first = ["working", "late", "qc", "unassigned", "declined", "pending", "today", "upcoming"].map((k) => buckets.find((b) => b.key === k)!).find((b) => b.jobs.length)?.key ?? "today";
+  const shown = buckets.find((b) => b.key === (pick || first)) ?? buckets[0];
   return (
     <>
       <div className="tot-pagehead"><div><p className="eyebrow">{new Date(now).toLocaleDateString("en-CA", { weekday: "long", month: "long", day: "numeric" })}</p><h1>Operations</h1></div>
@@ -79,7 +80,7 @@ export function OpsHome({ client, go }: { client: SupabaseClient; go: (p?: strin
       {jobs === null ? <p className="section-description">Loading…</p> : (
         <>
           <div className="ops-tiles">{buckets.map((b) => (
-            <button type="button" key={b.key} className={`ops-tile t-${b.jobs.length ? b.tone : "grey"} ${pick === b.key ? "on" : ""}`} onClick={() => setPick(b.key)}>
+            <button type="button" key={b.key} className={`ops-tile t-${b.jobs.length ? b.tone : "grey"} ${shown.key === b.key ? "on" : ""}`} onClick={() => setPick(b.key)}>
               <strong>{b.jobs.length}</strong><span>{b.label}</span>
             </button>
           ))}</div>
@@ -136,7 +137,7 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
   const head = (
     <div className="cal-row cal-head">
       <div className="cal-name" />
-      {days.map((d) => <div key={d.toISOString()} className={`cal-day ${dayKey(d) === today ? "today" : ""} ${[0, 6].includes(d.getDay()) ? "wk" : ""}`}><small>{d.toLocaleDateString("en-CA", { weekday: "narrow" })}</small><b>{d.getDate()}</b></div>)}
+      {days.map((d, i) => <div key={d.toISOString()} style={{ gridColumn: i + 2 }} className={`cal-day ${dayKey(d) === today ? "today" : ""} ${[0, 6].includes(d.getDay()) ? "wk" : ""}`}><small>{d.toLocaleDateString("en-CA", { weekday: "narrow" })}</small><b>{d.getDate()}</b></div>)}
     </div>
   );
   return (
@@ -155,11 +156,11 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
           {homes.map((h) => (
             <div className="cal-row" key={h.id}>
               <div className="cal-name">{h.name}</div>
-              {days.map((d) => <div key={d.toISOString()} className={`cal-cell ${dayKey(d) === today ? "today" : ""}`} />)}
+              {days.map((d, i) => <div key={d.toISOString()} style={{ gridColumn: i + 2 }} className={`cal-cell ${dayKey(d) === today ? "today" : ""}`} />)}
               {stays.filter((s) => s.property_id === h.id).map((s) => {
                 const a = Math.max(0, col(s.check_in)) , b = Math.min(DAYS, col(s.check_out));
                 if (b <= 0 || a >= DAYS) return null;
-                return <div key={s.id} className="cal-stay" style={{ gridColumn: `${a + 2} / ${b + 2}` }} title={`${s.check_in} to ${s.check_out}`}>{s.guest ?? "Booked"}{s.guests ? ` · ${s.guests}` : ""}</div>;
+                return <div key={s.id} className="cal-stay" style={{ gridColumn: `${a + 2} / ${b + 2}`, gridRow: 1 }} title={`${s.check_in} to ${s.check_out}`}>{s.guest ?? "Booked"}{s.guests ? ` · ${s.guests}` : ""}</div>;
               })}
             </div>
           ))}
@@ -172,10 +173,10 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
           {homes.map((h) => (
             <div className="cal-row" key={h.id}>
               <div className="cal-name">{h.name}</div>
-              {days.map((d) => {
+              {days.map((d, i) => {
                 const list = jobs.filter((j) => j.property_id === h.id && dayKey(j.scheduled_start) === dayKey(d));
                 return (
-                  <div key={d.toISOString()} className={`cal-cell ${dayKey(d) === today ? "today" : ""}`}>
+                  <div key={d.toISOString()} style={{ gridColumn: i + 2 }} className={`cal-cell ${dayKey(d) === today ? "today" : ""}`}>
                     {list.map((j) => { const s = stateOf(j); return <button type="button" key={j.id} className={`cal-clean p-${s.tone}`} title={`${time(j.scheduled_start, j.properties?.timezone)} · ${who(j)} · ${s.label}`} onClick={() => go(`cleans/${j.id}`)}>{time(j.scheduled_start, j.properties?.timezone).replace(/ ?[AP]M/, "")}<small>{(j.cleaner?.full_name ?? (j.cleaner_id ? "Team" : "None")).split(" ")[0]}</small></button>; })}
                   </div>
                 );

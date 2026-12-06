@@ -98,3 +98,5 @@
 .tot-dup label { display: grid; gap: 4px; font-weight: 600; }
 .tot-dup input { min-height: 44px; border-radius: 10px; border: 1px solid var(--color-silver, #E8EDF5); padding: 0 8px; font: inherit; }
 .tot-dup .primary-button { width: auto; padding: 0 18px; }
+.tot-weeknav .secondary-button { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.tot-weeknav .tot-new { min-height: 48px; }
