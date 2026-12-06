@@ -216,3 +216,51 @@ The new internal `/clean/analyzer-preview` route is portable static frontend cod
 Original selected blobs, draft revisions, exact pending requests and simulated receipts are stored in a separate browser IndexedDB namespace on the same origin/profile/device. Neither the builder nor a remote API stores these Analyzer drafts. There is no AI call, live Supabase upload, production issue or management notification. No environment switch enables production. Browser data clearing/eviction, a changed domain/profile/device and forced closure of unsaved memory can lose or separate local data; independently hosting the source does not migrate it.
 
 If this workspace or builder account is suspended, its Preview/hosted copy may stop. An independently deployed copy and the GitHub source do not depend on this workspace; the local Analyzer continues subject to that host, HTTPS/browser support and its existing local data. There is no hidden builder analysis/storage backend to stop working. Existing authenticated OPS reads elsewhere in the app still depend directly on the user's existing Supabase project and independent host, as described in the latest OPS notes above. Any future live Analyzer will also depend on Claude's separately approved shared backend; it is not connected by this milestone.
+
+## Current Analyzer V2.3 attached integration sandbox (December 5, 2026)
+
+This section supersedes the older Analyzer-preview entry above. `/clean/analyzer-preview` now uses the supplied local HTTP gateway and migration 0087 SQL through a **development-only** Vite proxy. `/clean/analyzer-practice` retains the independent device-only simulation. The production six-tile Analyzer remains disabled. In a production build, the sandbox route displays unavailable without initializing its transport; no environment flag or external URL enables it.
+
+The complete unchanged supplied package is retained under `tools/analyzer-integration/`, not the app's production migrations. To run independently on Linux with passwordless local sudo (or as the local postgres user), install PostgreSQL 16 server/client binaries and Deno 2 first. The observed QA versions were PostgreSQL 16.15 and Deno 2.9.6; Node/npm app versions remain as above. Keep the local gateway terminal open:
+
+```sh
+cd RoyalSTRManagement/royalclean
+PG_BIN=/usr/lib/postgresql/16/bin DENO=deno SANDBOX_PORT=54330 \
+SANDBOX_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:8080 \
+bash tools/analyzer-integration/tools/tenouttaten-sandbox/start.sh
+```
+
+In a second terminal from the same app root:
+
+```sh
+npm ci
+npm run dev
+# Open /clean/analyzer-preview on localhost:3000.
+# App uses the fixed same-origin /__analyzer-sandbox proxy to 127.0.0.1:54330.
+```
+
+Run the official smoke **once on a fresh sandbox**, before browser submissions, in a third terminal:
+
+```sh
+cd RoyalSTRManagement/royalclean/tools/analyzer-integration
+DENO_NO_PACKAGE_JSON=1 SANDBOX_URL=http://localhost:54330 \
+deno run -A --node-modules-dir=none tools/tenouttaten-sandbox/smoke.ts
+```
+
+The script creates a throwaway PostgreSQL cluster with a private Unix socket and no TCP listener. Stopping/restarting it destroys its receipts; the supplied smoke asserts exact fresh totals and must not be rerun on populated data. Auth uses only public `casey@sandbox.test` / `sandbox-pass` fixture credentials through the existing SDK. Storage bytes are in local server memory, metadata/RLS in local SQL, and AI is a fixed response with no private provider key. Do not set real Supabase, Anthropic or Gemini secrets for this test. `.env.example` documents the tool-only variables and generated stand-ins; these are not frontend hosting inputs.
+
+**Railway, Render and Vercel can host the portable production frontend using the existing recipes.** Those recipes intentionally do not expose this test gateway or PostgreSQL. The sandbox is a developer test process, not a production backend or a new provider. Real Analyzer activation must reuse Claude's existing RoyalSTR backend and separate release approval; no private key or critical engine logic is hidden in Manus. Local photo conversion/frame processing, persistence and transport source are included in GitHub.
+
+If this cloud workspace or builder account is suspended, the current Preview and its temporary sandbox listener may stop. Its throwaway server receipts/storage are not a durable production service. An independently started clone can run a fresh identical sandbox, but does not restore the current temporary receipts. An independently hosted production frontend and its local Practice Analyzer remain independent of Manus, subject to host/DNS/browser storage and existing Supabase dependencies for the separate live read views. Changing origin/profile/device does not migrate drafts or original blobs. Physical phone capture, real AI/storage, deployed CORS and management regression acceptance are not established by this sandbox.
+
+## Historical V2.2 package mismatch (resolved by V2.3)
+
+The separately supplied V2.2 Markdown is retained under `docs/`, but the claimed replacement ZIP has the same 11 file hashes as V2.1 and the unchanged 25-check smoke. It is not the section-mapping/native Report Issue/34-check implementation. The checked-in developer runtime remains truthfully labeled V2.1; its SQL files stay under `tools/`, not the app's production migration directory. Do not run this package against RoyalSTR OPS or claim 34 checks passed. The original runtime was not restarted and its temporary receipts are preserved in QA evidence. Downloadable reconciliation and the exact attachment mismatch are in `docs/ANALYZER_V2_RECONCILIATION.md` and `docs/ANALYZER_V2_2_ATTACHMENT_BLOCKER.md`. A correct V2.2 archive is the specific missing input, not a new hosting/database/provider requirement.
+
+## Current V2.3 runtime and release preparation
+
+The new 12-file package is byte-preserved under tools/analyzer-integration, including prepared0090. Its unchanged official34 smoke passed on a separate fresh loopback54330/PostgreSQL16 fixture. The earlier V2.1 runtime and receipts were retained at54329, not overwritten. The current DEV proxy points only to54330; SANDBOX_PORT must be54330 for the recipe above (the supplied script otherwise defaults54329). Standard localhost3000 Preview remains the frontend; the private listener is not independently forwarded or published. Production builds have no functioning sandbox proxy and never initialize this transport.
+
+Section20 resolves the previous wire/notes-only/eligibility/replay questions: photo/video required, section-first room mapping, authoritative status draft/media, explicit attempt fencing and existing Report Issue photo/caption calls. The simulator uses the same final shapes but stays device-only. Native production report_issue still needs the separately approved prepared0090 fix, and live Analyzer still needs section18 deployment/mapping/test-window approval. No production SQL, origin setting or switch was changed.
+
+The selected backend remains RoyalSTR's existing Supabase/shared intelligence engine. No private provider key, second production database/auth system, new media service or critical builder-only backend is introduced. Independently hosted code works on Railway, Render or Vercel with the existing recipes; builder suspension stops this Preview and temporary fixtures, not independent hosting, GitHub or existing Supabase. Browser-local drafts are origin/profile/device-specific and GitHub is not a data backup.

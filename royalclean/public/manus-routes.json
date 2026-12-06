@@ -22,7 +22,7 @@
     },
     {
       "path": "/clean/analyzer-preview",
-      "title": "Local Analyzer demo"
+      "title": "Analyzer integration sandbox"
     },
     {
       "path": "/clean/job",
@@ -135,6 +135,10 @@
     {
       "path": "/clean/worker",
       "title": "Cleaner Check In"
+    },
+    {
+      "path": "/clean/analyzer-practice",
+      "title": "Independent local Analyzer practice"
     }
   ]
 }

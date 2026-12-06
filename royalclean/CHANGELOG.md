@@ -1,5 +1,12 @@
 # RoyalClean — Changelog
 
+## 2026-12-05 — Analyzer V2.3 actual integration
+
+Adapted the existing Electric Cobalt screen and portable simulator/SDK to the genuinely updated 12-file sandbox and final section 20 answers. Added section-first verified optional physical-room choices, frame maps, final issues/readiness shapes, visual-evidence minimum, restricted status-draft recovery and authoritative-media requeue with exact original bytes/provenance. Corrected unsupported section clearing without changing the supplied backend or resetting cleaner answers. Retained original-first conversion, same-ID/status-first retries, old V2.1 receipts, independent local Practice and unchanged cleaning stores/layout.
+
+Observed 34 unchanged smoke checks, 47 additional real HTTP checks, 54 actual Chromium checks, 2 SQL postflight assertions, 575 complete offline tests, successful check/build and 7 built-production gate/Practice checks. Distinct layers and preserved harness assumptions/errors are indexed in qa/analyzer-v23. Auth/storage/AI are isolated stand-ins, not production acceptance. Downloadable complete reconciliation now resolves prior attachment/questions and supplies the exact origin for a separately approved live window. Environment/independent hosting/suspension documentation updated; no production migration, private key request, new provider, DNS, switch activation or publication.
+
+
 ## 2026-12-05 — Analyzer V2 local simulated interface
 
 * Preserved Claude's supplied authoritative V2 byte exactly and reconciled the original requirements. Recorded actual OPS email/password/session authentication, `job_sections` versus linked-home Analyzer room IDs and the current local-only Report Issue path. Prepared explicit wire/replay/eligibility/storage/Report Issue/test-origin questions for Claude; no acknowledgment or live coordination result is claimed.

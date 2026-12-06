@@ -166,3 +166,28 @@ Latest instruction: implement the cleaner-facing Analyzer against the supplied a
 * [x] Preserve Analyzer drafts and original local media through ordinary refresh/reopen; protect unsaved changes, pending media and busy operations; retain exact request IDs and pending candidates for retry/status reconciliation, handle duplicate submissions, all specified error codes and engine failure/manual review honestly. Simulated engine output must be labeled sample, not real AI. No auth client, network, live uploads, production rows/notifications or competing AI backend in the local simulator.
 * [x] Verify the simulated workflow, receipt/idempotency/recovery/authorization/error boundaries, typecheck/build and existing regression suites. Record exact evidence and physical-phone/live/backend limitations. Update permanent documentation and synchronize the complete source to the authorized isolated GitHub folder without changing protected main or publishing.
 * [ ] Future live integration only after Claude resolves contract questions and supplies the implemented approved backend, allowed origins and authorized test environment; verify deployed enforcement, private field filtering, practice isolation, storage policies, duplicate protection and management Analyzer regression before requesting enablement approval. No live integration is delivered by this local milestone.
+
+## Historical December 5 Analyzer V2.1 actual sandbox integration
+
+Actual 25 smoke, 26 HTTP, 539 offline and 48 passing remote browser checks are preserved; its original browser Practice selector timeout and separate 7-pass production-Practice result remain truthful. Current wire/full-screen delivery is superseded by V2.3 below.
+
+* [x] Run Claude's unchanged 25 sandbox smoke checks against the supplied real gateway and SQL rules on throwaway local Postgres; preserve receipts and distinguish sandbox auth/storage/fixed AI from production.
+* [x] Adapt the existing Analyzer preview to the actual V2.1 API without rebuilding/redesigning the interface: 50 MB video, JPEG conversion, original media preservation, exact envelopes/frames/current-analysis rules, review/corrections/submission and real sandbox receipts. Keep production disabled and no live fallback or private-key request.
+* [x] Verify actual browser/mobile viewport workflow, request/status recovery and duplicate prevention, correct home/room attachment and cleaning progress through navigation. Preserve failed originals/notes/pending candidates and stable request IDs. Keep fictional Practice Mode independent and fully functional, with no sandbox/production calls from its local adapter.
+* [ ] Provide Claude with ANALYZER_V2_RECONCILIATION.md and coordinate `job_sections` versus `rs_rooms` and the current local-only Report Issue path using the existing RoyalSTR backend. No extra database, authentication system, intelligence engine, feature or redesign.
+* [ ] Report actual sandbox results separately from simulated/offline checks; document only genuine blockers and physical-device/real-AI/deployed-service limits. Update portability/environment/deployment documentation and verify full isolated GitHub source without touching protected main or publishing.
+
+## Historical Analyzer V2.2 replacement (superseded by V2.3)
+
+- **Superseded by the actual V2.3 acceptance below:** Run Claude's unchanged replacement 34 smoke checks and preserve real gateway/SQL evidence separately from earlier V2.1 and simulated tests.
+- **Superseded by the actual V2.3 acceptance below:** Adapt existing preview to authoritative job_sections/job_section_id and verified zero/one/multiple physical-room mapping, corrections and native issue filing; preserve layout and cleaning progress.
+- **Superseded by the actual V2.3 acceptance below:** Verify native Report Issue/new-or-existing issue/photo calls through supplied sandbox, while keeping production mutations disabled and Practice Mode local.
+- **Superseded by the actual V2.3 acceptance below:** Complete actual browser/mobile/media/conversion/recovery/duplicate/home-room checks with V2.2, retain independent Practice flow and clearly report real limitations.
+- **Superseded by the actual V2.3 acceptance below:** Deliver downloadable ANALYZER_V2_RECONCILIATION.md with section19 coverage and only genuine uncovered items; update portable source/env/hosting docs and byte-verified isolated GitHub delivery.
+
+## Latest Analyzer V2.3 implemented contract
+
+- [x] Verify the genuinely updated 12-file archive and unchanged 34 smoke on a fresh isolated runtime; preserve V2.1 receipts and distinguish actual gateway/SQL from fixed auth/storage/AI.
+- [x] Align shared simulator and actual transport with final section10.3: frame object map, issues response, guest_ready enum, section-first room selection, visual-only analysis, exact eligibility and authoritative status draft/media recovery. Preserve design and pending originals.
+- [x] Test supplied native Report Issue/issue photo/cross-clean rejection, real HTTP/media/recovery/duplicates/home-section-room and browser/mobile flow with independent local Practice. Production writes stay disabled.
+- [ ] Update complete downloadable reconciliation against section 20, portability/env/hosting/status docs and byte-verified isolated GitHub source; report only real remaining blockers and exact live-test origin when ready.

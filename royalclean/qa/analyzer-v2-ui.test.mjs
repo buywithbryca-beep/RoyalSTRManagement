@@ -21,7 +21,10 @@ test('a separate lazy local preview route and explicit demo entries do not enabl
   const app = await read('src/App.tsx');
   assert.match(app, /lazy\(\(\) => import\("\.\/analyzer\/AnalyzerPreview"\)\)/);
   assert.match(app, /path === "\/clean\/analyzer-preview"/);
-  assert.match(app, /Try local Analyzer demo/);
+  assert.match(app, /Try Analyzer sandbox/);
+  assert.match(app, /Try local Analyzer practice/);
+  assert.match(app, /path === "\/clean\/analyzer-practice"/);
+  assert.match(app, /<SandboxAnalyzerPreview/);
   assert.match(app, /onReturn=\{\(\) => navigate\("\/clean\/job"\)\}/);
   assert.match(app, /registerNavigationGuard=\{registerManagerNavigationGuard\}/);
   const tile = await read('src/components/CleaningApplications.tsx');
@@ -71,5 +74,72 @@ test('the local simulator uses no live configuration switch or production fallba
   }
   const contract = await read('src/analyzer/contract.ts');
   assert.match(contract, /local-simulation/);
-  assert.match(contract, /Unspecified wire envelopes/);
+  assert.match(contract, /V2\.3 shared boundary/);
+});
+
+test('V2.3 issue envelopes, visual minimum and readiness guidance are explicit', async () => {
+  const source = await read('src/analyzer/AnalyzerPreview.tsx');
+  const refresh = source.slice(source.indexOf('async function refreshIssues'), source.indexOf('function fulfilled'));
+  assert.match(refresh, /setIssues\(result\.issues\)/);
+  assert.doesNotMatch(refresh, /result\.open_issues/);
+  assert.match(source, /if \('issues' in result\).*setIssues\(result\.issues\)/);
+  assert.match(source, /if \('open_issues' in result\).*setIssues\(result\.open_issues\)/);
+  assert.match(source, /if \(!hasRegisteredVisual\(\)\)/);
+  assert.match(source, /unsettledMedia \|\| !canAnalyzeAgain \|\| !hasRegisteredVisual\(\)/);
+  assert.match(source, /item\.kind !== 'voice'.*status === 'registered'.*receipt\?\.media\.some/);
+  assert.doesNotMatch(source, /just a note|Notes alone work|written note is enough/i);
+  assert.match(source, /For words only, return to cleaning and use Report Issue/);
+  assert.match(source, /native production writes are disabled/);
+  assert.match(source, /yes: 'Ready', no: 'Not ready', unsure: 'Unsure'/);
+  assert.match(source, /guidance only, not management approval/);
+});
+
+test('shared visible location controls use verified sections and only mapped optional rooms', async () => {
+  const source = await read('src/analyzer/AnalyzerPreview.tsx');
+  assert.equal((source.match(/function locationControls\(review: boolean\)/g) ?? []).length, 1);
+  assert.match(source, /\{locationControls\(false\)\}/);
+  assert.match(source, /\{locationControls\(true\)\}/);
+  assert.match(source, /className="ap-field">Cleaning section<select/);
+  assert.match(source, /Physical room .*\(optional\)/);
+  assert.match(source, /Use section title/);
+  assert.match(source, /section\.rooms\.map\(room => <option/);
+  assert.match(source, /Other location · without checklist/);
+  assert.match(source, /room_label: selected === 'other' \? ' ' : null/);
+  assert.match(source, /if \(review\) edit\(\{ final: \{ \.\.\.draftRef\.current\.final, \.\.\.next \} \}\)/);
+  assert.match(source, /job_id: client\(\)\.jobId, \.\.\.roomFields\(\)/);
+  assert.match(source, /final: \{ \.\.\.finding, \.\.\.finalRoomFields\(\)/);
+  assert.doesNotMatch(source, /sections.*find\([^\n]*\.name ===|rooms.*find\([^\n]*\.name ===/);
+});
+
+test('actual UI location helpers preserve zero/one/multi mappings, fallback and independent final correction', async () => {
+  const source = await read('src/analyzer/AnalyzerPreview.tsx');
+  const helpers = source.slice(source.indexOf('  function validLocation('), source.indexOf('  function locationControls('));
+  const transformed = await import('esbuild').then(({ transform }) => transform(helpers, { loader: 'ts', format: 'esm' }));
+  const room = id => ({ id, name: `Room ${id}`, floor: '' });
+  const context = { rooms: [room('home'), room('one'), room('a'), room('b')], sections: [
+    { job_section_id: 'zero', title: 'Arrival', rooms: [] },
+    { job_section_id: 'single', title: 'Kitchen checklist', rooms: [room('one')] },
+    { job_section_id: 'multi', title: 'Bathrooms', rooms: [room('a'), room('b')] },
+  ] };
+  const draftRef = { current: { job_section_id: 'single', room_id: '', room_label: '', final: {} } };
+  const ui = new Function('context', 'draftRef', 'roomLabelLimit', `${transformed.code}\nreturn { validLocation, roomFields, finalRoomFields, finalLocation, locationName };`)(context, draftRef, 80);
+  assert.equal(ui.validLocation({ job_section_id: 'zero' }), true);
+  assert.equal(ui.locationName({ job_section_id: 'zero' }), 'Arrival');
+  assert.deepEqual(ui.roomFields({ job_section_id: 'single' }), { job_section_id: 'single' });
+  assert.equal(ui.locationName({ job_section_id: 'single' }), 'Room one');
+  assert.deepEqual(ui.roomFields({ job_section_id: 'multi' }), { job_section_id: 'multi' });
+  assert.equal(ui.locationName({ job_section_id: 'multi' }), 'Bathrooms');
+  assert.deepEqual(ui.roomFields({ job_section_id: 'multi', room_id: 'b' }), { job_section_id: 'multi', room_id: 'b' });
+  assert.equal(ui.validLocation({ job_section_id: 'multi', room_id: 'home' }), false);
+  assert.equal(ui.validLocation({ job_section_id: 'unverified' }), false);
+  assert.equal(ui.validLocation({ job_section_id: 'zero', room_id: 'one' }), false);
+  assert.deepEqual(ui.roomFields({ room_id: 'home' }), { job_section_id: null, room_id: 'home', room_label: null });
+  assert.deepEqual(ui.roomFields({ room_label: '  Hallway  ' }), { job_section_id: null, room_id: null, room_label: 'Hallway' });
+  assert.equal(ui.validLocation({ room_label: ' ' }), false);
+  assert.deepEqual(ui.finalRoomFields(), { job_section_id: 'single' });
+  draftRef.current.final = { job_section_id: null, room_id: null, room_label: 'Corrected hallway' };
+  assert.deepEqual(ui.finalRoomFields(), { job_section_id: null, room_id: null, room_label: 'Corrected hallway' });
+  assert.equal(draftRef.current.job_section_id, 'single');
+  draftRef.current.final = { job_section_id: null };
+  assert.deepEqual(ui.finalRoomFields(), { job_section_id: null, room_id: null, room_label: '' });
 });

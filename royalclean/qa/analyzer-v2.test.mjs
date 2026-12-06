@@ -21,7 +21,15 @@ function fixture(options = {}) {
   return { client, store, inspect: () => inspect() };
 }
 const start = (client, requestId = id(1)) => client.call({ action: 'start', job_id: DEMO_JOB_ID, request_id: requestId });
-const analysis = (client, requestId = id(1), extra = {}) => client.call({ action: 'analyze', request_id: requestId, room_id: ROOM, note: 'I noticed the handle is loose.', ...extra });
+// Successful-analysis fixtures always provide visual evidence; rejection tests call the API directly.
+const analysis = async (client, requestId = id(1), extra = {}) => {
+  const got = await status(client, requestId);
+  if (['open', 'analyzed'].includes(got.receipt.state) && !got.receipt.media.some(item => item.kind !== 'voice')) {
+    const meta = await media(client, 'photo', 'image/jpeg', requestId);
+    await client.stageUpload(requestId, meta.capture_id); await register(client, meta);
+  }
+  return client.call({ action: 'analyze', request_id: requestId, room_id: ROOM, note: 'I noticed the handle is loose.', ...extra });
+};
 const final = { room_id: ROOM, title: 'Loose handle observed', description: 'My own observations for management review.', category: 'maintenance', urgency: 'low' };
 const submit = (client, requestId = id(1), extra = {}) => client.call({ action: 'submit', request_id: requestId, final: { ...final }, attach_to_issue_id: null, cleaner_disagrees: false, cleaner_note: '', ...extra });
 const status = (client, requestId = id(1)) => client.call({ action: 'status', request_id: requestId });
@@ -47,24 +55,24 @@ test('factory implements the fixed interface and the browser accessor is a singl
   assert.equal(getLocalAnalyzerClient(), getLocalAnalyzerClient());
 });
 
-test('context locks Seton Social and only supplies linked-home UUID rooms and provisional MiB limits', async () => {
+test('context locks Seton Social and only supplies linked-home UUID rooms and final V2.3 MiB limits and checklist sections', async () => {
   const { client } = fixture();
   const context = await client.call({ action: 'context', job_id: DEMO_JOB_ID, home_id: id(999), return_url: 'ignored' });
   assert.deepEqual(context.home, { name: 'Seton Social', locked: true });
   assert.equal(context.job.status, 'in_progress'); assert.equal(context.practice, false);
   assert.ok(context.rooms.length > 0); assert.ok(context.rooms.every((r) => r.id.startsWith('00000000-0000-4000-8000-0000000002')));
-  assert.deepEqual(context.limits, { photo_bytes: 15 * 1024 ** 2, video_bytes: 60 * 1024 ** 2, voice_bytes: 10 * 1024 ** 2, visual_count: 6, voice_count: 1, analyses: 2 });
+  assert.deepEqual(context.limits, { photo_bytes: 15 * 1024 ** 2, video_bytes: 50 * 1024 ** 2, voice_bytes: 10 * 1024 ** 2, visual_count: 6, voice_count: 1, analyses: 2 });
 });
 
 test('same-job open issues include clearly labeled sample Analyzer and Report Issue sources', async () => {
   const { client } = fixture();
-  const issues = (await client.call({ action: 'open_issues', job_id: DEMO_JOB_ID })).open_issues;
+  const issues = (await client.call({ action: 'open_issues', job_id: DEMO_JOB_ID })).issues;
   assert.deepEqual(new Set(issues.map((i) => i.from)), new Set(['analyzer', 'report']));
   assert.ok(issues.every((i) => i.title.includes('Sample')));
   await start(client);
   const result = await analysis(client, id(1), { room_id: '00000000-0000-4000-8000-000000000202' });
-  assert.equal(result.open_issues[0].room, 'Bathroom');
-  assert.deepEqual(Object.keys(issues[0]).sort(), ['issue_id', 'room', 'category', 'urgency', 'title', 'created_at', 'from'].sort());
+  assert.equal(result.open_issues[0].room, 'Bathrooms');
+  assert.deepEqual(Object.keys(issues[0]).sort(), ['issue_id', 'job_section_id', 'room', 'category', 'urgency', 'title', 'created_at', 'from'].sort());
 });
 
 test('start is stable and idempotent across clients sharing the persisted simulated server', async () => {
@@ -77,14 +85,14 @@ test('start is stable and idempotent across clients sharing the persisted simula
   assert.equal(first.receipt.assessment_id, null); assert.equal(first.receipt.analysis_attempts, 0);
 });
 
-test('notes-only success preserves immutable sample separately from final corrections and writes once', async () => {
+test('visual-evidence success preserves immutable sample separately from final corrections and writes once', async () => {
   const { client, inspect } = fixture(); await start(client);
   const result = await analysis(client); const original = structuredClone(result.analysis);
   result.analysis.summary = 'mutated caller copy';
   const receipt = (await submit(client, id(1), { cleaner_disagrees: true, cleaner_note: 'My own findings differ.' })).receipt;
   assert.equal(receipt.state, 'submitted'); assert.ok(receipt.assessment_id); assert.ok(receipt.issue_id);
   const saved = await inspect();
-  assert.deepEqual(saved.counters, { analyses: 1, sample_runs: 1, assessments: 1, issues: 1, evidence: 1, captures: 0, notifications: 1 });
+  assert.deepEqual(saved.counters, { analyses: 1, sample_runs: 1, assessments: 1, issues: 1, evidence: 1, captures: 1, notifications: 1 });
   assert.equal(saved.assessments[0].original.summary, original.summary);
   assert.equal(saved.assessments[0].correction.final.title, final.title);
   assert.equal(saved.assessments[0].correction.final.urgency, 'low'); assert.equal(saved.assessments[0].original.urgency, 'moderate');
@@ -101,17 +109,17 @@ test('all analysis/status payloads redact the management-only fields rather than
   for (const response of [analyzed, recovered]) for (const field of forbidden) assert.ok(!JSON.stringify(response).includes(`"${field}"`), field);
   assert.ok((await inspect()).requests[id(1)].original.cost);
   assert.match(analyzed.analysis.summary, /Fixed sample/); assert.match(analyzed.analysis.summary, /No AI/);
-  assert.deepEqual(Object.keys(analyzed.analysis).sort(), ['summary', 'component', 'visible_condition', 'urgency', 'urgency_reason', 'safety_now', 'questions', 'cleaner_guidance'].sort());
+  assert.deepEqual(Object.keys(analyzed.analysis).sort(), ['condition', 'retake', 'suggested_urgency', 'summary', 'component', 'visible_condition', 'urgency', 'urgency_reason', 'safety_now', 'questions', 'cleaner_guidance'].sort());
 });
 
-test('analyze repeats return the exact result without counting twice; changed input permits only two analyses', async () => {
+test('every analyze call consumes a new attempt, including identical payloads; status is recovery', async () => {
   const { client, inspect } = fixture(); await start(client);
-  const first = await analysis(client);
-  assert.deepEqual(await analysis(client), first);
-  assert.equal((await inspect()).counters.analyses, 1);
-  const second = await analysis(client, id(1), { note: 'A second observation.' }); assert.equal(second.receipt.analysis_attempts, 2);
-  assert.deepEqual(await analysis(client, id(1), { note: 'A second observation.' }), second);
-  await code(analysis(client, id(1), { note: 'A third observation.' }), 'LIMIT_REACHED', 429);
+  const first = await analysis(client); assert.equal(first.receipt.analysis_attempts, 1);
+  assert.deepEqual((await status(client)).analysis, first.analysis);
+  const second = await analysis(client); assert.equal(second.receipt.analysis_attempts, 2);
+  assert.equal((await inspect()).counters.analyses, 2);
+  await code(analysis(client), 'LIMIT_REACHED', 429);
+  assert.equal((await status(client)).receipt.state, 'analyzed');
 });
 
 test('concurrent analyses return IN_PROGRESS while two clients share the atomic state', async () => {
@@ -137,7 +145,7 @@ test('concurrent and repeated submits return one receipt and one set of counters
 
 test('attaching to an open existing issue adds evidence without a new issue', async () => {
   const { client, inspect } = fixture(); await start(client); await analysis(client);
-  const issueId = (await client.call({ action: 'open_issues', job_id: DEMO_JOB_ID })).open_issues[0].issue_id;
+  const issueId = (await client.call({ action: 'open_issues', job_id: DEMO_JOB_ID })).issues[0].issue_id;
   const result = await submit(client, id(1), { attach_to_issue_id: issueId });
   assert.equal(result.receipt.issue_id, issueId); assert.equal(result.receipt.attached_to_existing, true);
   const saved = await inspect(); assert.equal(saved.issues.length, 2); assert.equal(saved.counters.issues, 0); assert.equal(saved.counters.evidence, 1); assert.equal(saved.counters.notifications, 1);
@@ -147,7 +155,7 @@ test('closed or other-job issue targets are refused without any partial writes',
   const { client, store, inspect } = fixture(); await start(client); await analysis(client);
   client.setScenario('issue_closed');
   await code(submit(client, id(1), { attach_to_issue_id: '00000000-0000-4000-8000-000000000301' }), 'ISSUE_NOT_OPEN', 409);
-  assert.deepEqual((await client.call({ action: 'open_issues', job_id: DEMO_JOB_ID })).open_issues, []);
+  assert.deepEqual((await client.call({ action: 'open_issues', job_id: DEMO_JOB_ID })).issues, []);
   client.setScenario('normal');
   await store.transaction((state) => { state.issues[0].job_id = id(999); return { state, value: null }; });
   await code(submit(client, id(1), { attach_to_issue_id: '00000000-0000-4000-8000-000000000301' }), 'ISSUE_NOT_OPEN', 409);
@@ -161,7 +169,7 @@ test('two unavailable attempts transition open then failed, allowing a manual de
   await code(analysis(client), 'AI_UNAVAILABLE', 502);
   receipt = (await status(client)).receipt; assert.equal(receipt.state, 'failed'); assert.equal(receipt.analysis_attempts, 2);
   assert.equal((await submit(client)).receipt.state, 'submitted');
-  const state = await inspect(); assert.equal(state.assessments[0].original, null); assert.equal(state.assessments[0].source.analyzed_at, null); assert.equal(state.counters.sample_runs, 0);
+  const state = await inspect(); assert.equal(state.assessments.length, 0); assert.equal(state.counters.assessments, 0); assert.equal(state.counters.evidence, 0); assert.equal(state.counters.sample_runs, 0); assert.equal(state.counters.captures, 1); assert.equal((await status(client)).receipt.assessment_id, null);
 });
 
 test('timeout commits exactly once, status and receipts recover after reopen, and retry uses that same receipt', async () => {
@@ -234,13 +242,13 @@ test('media count limits are six visuals combined and one voice, and allowed MIM
   await code(media(client), 'MEDIA_TOO_LARGE', 413);
   await media(client, 'voice', 'audio/webm;codecs=opus'); await code(media(client, 'voice', 'audio/mp4'), 'MEDIA_TOO_LARGE', 413);
   const separate = fixture().client; await start(separate);
-  for (const [kind, type] of [['photo', 'image/gif'], ['video', 'video/webm'], ['voice', 'text/plain']]) await code(media(separate, kind, type), 'MEDIA_TYPE', 415);
-  for (const [kind, type] of [['photo', 'image/heic'], ['photo', 'image/webp'], ['video', 'video/quicktime'], ['voice', 'audio/m4a']]) await media(separate, kind, type);
+  for (const [kind, type] of [['photo', 'image/heic'], ['photo', 'image/gif'], ['video', 'video/webm'], ['voice', 'text/plain']]) await code(media(separate, kind, type), 'MEDIA_TYPE', 415);
+  for (const [kind, type] of [['photo', 'image/webp'], ['video', 'video/quicktime'], ['voice', 'audio/m4a']]) await media(separate, kind, type);
 });
 
-test('file limits enforce exact 15/60/10 MiB boundaries without registering oversize metadata', async () => {
+test('file limits enforce exact 15/50/10 MiB boundaries without registering oversize metadata', async () => {
   const { client } = fixture(); await start(client);
-  for (const [kind, type, mib] of [['photo', 'image/jpeg', 15], ['video', 'video/mp4', 60], ['voice', 'audio/mp4', 10]]) {
+  for (const [kind, type, mib] of [['photo', 'image/jpeg', 15], ['video', 'video/mp4', 50], ['voice', 'audio/mp4', 10]]) {
     await code(client.storeMedia(id(1), new Blob([new Uint8Array(mib * 1024 ** 2 + 1)], { type }), kind), 'MEDIA_TOO_LARGE', 413);
     const boundary = await client.storeMedia(id(1), new Blob([new Uint8Array(mib * 1024 ** 2)], { type }), kind);
     assert.equal(boundary.size_bytes, mib * 1024 ** 2);
@@ -276,10 +284,10 @@ test('registration and submission fail closed when a persisted original/staged f
 
 test('frames are limited to four base64 JPEGs per registered video and voice must reference registered voice', async () => {
   const { client } = fixture(); await start(client); const meta = await media(client, 'video', 'video/mp4'); await client.stageUpload(id(1), meta.capture_id); await register(client, meta);
-  await code(analysis(client, id(1), { frames: [{ capture_id: meta.capture_id, jpegs: Array(5).fill('/9j/2Q==') }] }), 'INVALID_REQUEST');
-  await code(analysis(client, id(1), { frames: [{ capture_id: meta.capture_id, jpegs: ['not-base64'] }] }), 'INVALID_REQUEST');
+  await code(analysis(client, id(1), { frames: { [meta.capture_id]: Array(5).fill('/9j/2Q==') } }), 'INVALID_REQUEST');
+  await code(analysis(client, id(1), { frames: { [meta.capture_id]: ['not-base64'] } }), 'INVALID_REQUEST');
   await code(analysis(client, id(1), { voice_capture_id: meta.capture_id }), 'INVALID_REQUEST');
-  const result = await analysis(client, id(1), { frames: [{ capture_id: meta.capture_id, jpegs: ['/9j/2Q=='] }] }); assert.equal(result.receipt.state, 'analyzed');
+  const result = await analysis(client, id(1), { frames: { [meta.capture_id]: ['/9j/2Q=='] } }); assert.equal(result.receipt.state, 'analyzed');
 });
 
 test('invalid notes, IDs, final values, room IDs, unknown actions and missing fields are rejected', async () => {
@@ -287,7 +295,7 @@ test('invalid notes, IDs, final values, room IDs, unknown actions and missing fi
   for (const body of [{ action: 'context' }, { action: 'start', job_id: DEMO_JOB_ID }, { action: 'status', request_id: 'oops' }, { action: 'unknown' }, null]) await code(client.call(body), 'INVALID_REQUEST', 400);
   await code(client.call({ action: 'context', job_id: id(999) }), 'NOT_YOUR_JOB', 403);
   await start(client);
-  await code(analysis(client, id(1), { note: '' }), 'INVALID_REQUEST');
+  await code(client.call({ action: 'analyze', request_id: id(1), note: '' }), 'MEDIA_NOT_READY');
   await code(analysis(client, id(1), { note: 'x'.repeat(3001) }), 'INVALID_REQUEST');
   await code(analysis(client, id(1), { room_id: id(123) }), 'INVALID_REQUEST');
   await analysis(client);
@@ -342,7 +350,7 @@ test('authorization lost while sample analysis is running revokes the request an
   let eligible = true;
   const { client, inspect } = fixture({ eligibility: () => ({ assigned: eligible }), beforeAnalysisCommit: async () => { eligible = false; } });
   await start(client); await code(analysis(client), 'JOB_NOT_ACTIVE', 403);
-  eligible = true; const recovered = await status(client); assert.equal(recovered.receipt.state, 'revoked'); assert.equal(recovered.analysis, undefined);
+  eligible = true; const recovered = await status(client); assert.equal(recovered.receipt.state, 'revoked'); assert.equal(recovered.analysis, null);
   const saved = await inspect(); assert.equal(saved.requests[id(1)].original, null); assert.equal(saved.counters.sample_runs, 0); assert.equal(saved.counters.assessments, 0);
 });
 
@@ -352,11 +360,11 @@ test('active role, corrections-required and cancellation eligibility are not inf
   const corrections = fixture({ eligibility: () => ({ jobStatus: 'corrections_required' }) }).client; await start(corrections); await analysis(corrections); assert.equal((await submit(corrections)).receipt.state, 'submitted');
 });
 
-test('both authoritative practice signals return only a sample and create no requests, evidence, captures or notifications', async () => {
+test('authoritative practice signals cannot bypass visual evidence or write any requests or evidence', async () => {
   for (const flags of [{ isTest: true }, { externalSource: 'seed' }]) {
     const { client, inspect } = fixture({ eligibility: () => flags });
     assert.equal((await client.call({ action: 'context', job_id: DEMO_JOB_ID })).practice, true);
-    const sample = await analysis(client); assert.equal(sample.practice, true); assert.equal(sample.receipt.analysis_attempts, 0);
+    await code(client.call({ action: 'analyze', request_id: id(1), note: 'Words only' }), 'MEDIA_NOT_READY', 422);
     await code(start(client), 'PRACTICE_ONLY', 403); await code(submit(client), 'PRACTICE_ONLY', 403); await code(client.stageUpload(id(1), id(2)), 'PRACTICE_ONLY', 403);
     const saved = await inspect(); assert.deepEqual(saved.requests, {}); assert.equal(saved.assessments.length, 0); assert.equal(saved.captures.length, 0); assert.equal(saved.evidence.length, 0); assert.ok(Object.values(saved.counters).every((n) => n === 0));
   }
@@ -372,7 +380,7 @@ test('five submitted assessments per job are enforced, while repeated submits do
 test('fifteen analysis attempts per cleaner per day are durable and reset on a new UTC day', async () => {
   let clock = new Date('2026-12-05T16:00:00Z');
   const { client, inspect } = fixture({ now: () => clock });
-  for (let n = 1; n <= 15; n++) { await start(client, id(n)); await analysis(client, id(n)); await analysis(client, id(n)); }
+  for (let n = 1; n <= 15; n++) { await start(client, id(n)); await analysis(client, id(n)); }
   await start(client, id(16)); await code(analysis(client, id(16)), 'LIMIT_REACHED', 429);
   assert.equal((await status(client, id(16))).receipt.analysis_attempts, 0);
   clock = new Date('2026-12-06T00:00:00Z'); await analysis(client, id(16)); assert.equal((await inspect()).counters.analyses, 16);
@@ -385,7 +393,7 @@ test('stalled analysis older than three minutes may be retried without allowing 
   await start(client); const first = analysis(client); await enteredPromise;
   clock = new Date('2026-12-05T16:03:01Z');
   const retry = fixture({ store, now: () => clock }).client; const result = await analysis(retry); assert.equal(result.receipt.analysis_attempts, 2);
-  release(); await code(first, 'IN_PROGRESS', 409);
+  release(); await code(first, 'WRONG_STATE', 409);
   assert.deepEqual((await status(retry)).analysis, result.analysis);
 });
 
@@ -431,7 +439,7 @@ test('a second stalled attempt becomes durably failed and can be manually submit
     request.receipt.updated_at = '2026-12-05T15:56:59.000Z'; request.attempt_token = id(900);
     return { state, value: null };
   });
-  await code(analysis(client), 'AI_UNAVAILABLE', 502);
+  await code(analysis(client), 'LIMIT_REACHED', 429);
   assert.equal((await status(client)).receipt.state, 'failed'); assert.equal((await status(client)).receipt.analysis_attempts, 2);
   assert.equal((await submit(client)).receipt.state, 'submitted');
 });

@@ -1,3 +1,77 @@
+# Current V2.3 reconciliation for Claude — December 5, 2026
+
+Claude's final section 10.3 and section 20 answers were received via Bryan. The newly attached 12-file archive is genuinely updated, SHA256 `484189837b5858a14eb8425c41777e6ca45c8ccc99e1c500f72068048edbc9cd`; it contains the section mapping, native Report Issue paths, draft recovery, attempt fencing and prepared 0090 section check. Its **unchanged official 34 smoke checks passed, zero failures**, once on a fresh isolated PostgreSQL 16 runtime. The previous wrong-archive blocker is resolved, not carried forward as a current missing input. Original V2.1 receipts/runtime and all historical findings below remain preserved.
+
+## Section 20 answers accepted
+
+**Wire/media:** Frames are an object map from each registered video capture UUID to 1–4 base64 JPEGs, at most 2,000,000 characters per image and 12,000,000 per call. `open_issues` returns `{issues}`; analyze returns `open_issues`. `guest_ready` is `yes|no|unsure`; MiB limits use 1,048,576-byte units and derive the file extension from content type. At least one photo/video is required. Notes or voice alone return `MEDIA_NOT_READY` without an attempt and go through Report Issue instead. This explicit latest rule supersedes the original notes-only Analyzer simulation requirement; it is no longer an unanswered backend discrepancy.
+
+**Eligibility:** Active assigned cleaner, job not cancelled and status exactly `in_progress|corrections_required`. No checkout-empty condition or independent check-in predicate is added. Historical own receipts remain read-only after the job ends. Existing attendance functionality is not reset, replaced or claimed verified by Analyzer.
+
+**Recovery:** Read status first after every lost response; it now returns draft section/room/label/note, current analysis and final. `receipt.media` is authoritative. An interrupted not-yet-registered upload keeps its path/capture for upload/add-media recovery; a previously registered local original confirmed missing from the server list is requeued under a new capture ID without changing request, job, account or original bytes. Every intentional analyze is a new attempt. Stalled attempts are numbered so an older result cannot overwrite a restarted one. Cleaner final corrections remain separate from the engine output and are not overwritten by stale local/server drafts.
+
+**Report Issue:** New words-only reports use the existing `report_issue`; existing issues accept a photo plus caption through `register_photo`, not a note-only attachment action. The open-issue DTO and own-job/status/newest-first filters are now explicit. `report_issue` has no idempotency token: after an uncertain response, read recent own reports on that job with identical notes before any retry. This is a documented matching safeguard, not a guarantee that separate identical intentional reports are the same request. Ambiguous matches must remain visible rather than blindly replayed. The cross-clean section flaw is identified in Claude’s supplied existing definition and fixed in prepared 0090; the new sandbox applies that fix, but production does not until approval.
+
+**Origin/release:** The contract lists the two existing TenOuttaTen production domains. A single exact test origin can be added to `CLEANER_ANALYZER_ORIGINS` after Bryan approves; no wildcard or frontend credential change is needed. Current work stays on the isolated sandbox. Production migration, mapping, shared management regression/deployment, real storage/AI and the approved switch-on test window remain the separate section 18 release process.
+
+## Observed section-clear constraint
+
+The supplied `ca_submit` coalesces a null or omitted final section with the analyzed section. It cannot clear that section on submit. The assembled review caught the UI's misleading Other choice and corrected it: Review prevents that clear, and submit defensively blocks any already-persisted unsupported correction. To remove the section, the cleaner uses the existing Capture → change location → successful same-request reanalysis path, if another attempt is available. That analysis join actually assigns null to its server draft section. Title, description, category, urgency, disagreement and correction note remain preserved. No backend change or new RPC was invented. This newly observed constraint does not reopen the five historical unanswered question groups.
+
+## Observed evidence and current boundary
+
+The supplied gateway and SQL are real local code. Auth, storage bytes and AI remain fixture stand-ins; no real cleaner/production management report, provider intelligence or deployed Supabase policy is claimed from these tests. Official 34 evidence is under `qa/analyzer-v23/`. The standalone 129 database and 12 gateway suites are Claude's reported results; they are not present in the archive and were not rerun here. Assembled acceptance is complete: 47 actual SDK/HTTP checks, 54 actual Chromium checks, 2 additional read-only SQL assertions, 575 complete offline tests, successful check/build and 7 production-bundle gate/independent-Practice checks. These distinct layers are not summed into one artificial total. Full results and preserved harness failures are in `qa/analyzer-v23/README.md`. Native production Report Issue/attendance/Analyzer writes remain disabled; no live migration, key request, new provider, DNS or publication is performed.
+
+## Exact origin for the separately approved live-test window
+
+The current configured Preview origin, confirmed from bound-project configuration, is:
+
+```text
+https://8328-iy0j8cmaxenomhbkqmdtr-51a94513.us5.manus.computer
+```
+
+This is an origin only, not a path or wildcard. It is supplied for Bryan/Claude to approve and add for the section 18 test window; no allowlist or feature switch has been changed here. Local acceptance is ready for that release preparation, not an assertion that live testing is already enabled. Before live requests, deploy the approved existing backend/mapping and prepared 0090 fix, replace the fixture wrapper with the existing OPS cleaner session and actual assigned-job transport, approve this exact origin/window, then verify deployed storage/auth/filtering and shared management regression. Analyzer eligibility must use the final status/assignment rule, not the separate attendance portal's checkout-filtered active display. No private provider or service-role key is requested.
+
+All five historical question groups now have contract answers. Remaining release evidence is not called a missing API schema. This complete file is downloadable for Bryan to attach to Claude; earlier history is retained below for traceability.
+
+---
+
+# Historical V2.2 attachment finding — superseded by the correct V2.3 archive
+
+> Archive only: the statements and requests below describe earlier attachments. They are superseded; do not request another replacement archive or reopen the answered questions.
+
+The separate V2.2 Markdown is preserved unchanged as `TENOUTTATEN_ANALYZER_INTEGRATION_CONTRACT_V2_2.md`. Its section 19 resolves the two reported architecture gaps **in the contract**. The attached ZIP does not contain that implementation: all 11 files are byte-identical to V2.1 and its smoke remains 25 checks. Replacement was cancelled without restarting the running sandbox. Please send the actual V2.2 34-check package. `ANALYZER_V2_2_ATTACHMENT_BLOCKER.md` records exact hashes and missing symbols. No 34/34 or V2.2 runtime result is claimed.
+
+## Section 19 resolves these findings
+
+**Cleaning sections and physical rooms:** Keep native `job_sections` IDs and send `job_section_id` to analyze and final submit. Use context's verified section coverage, never guess/copy a checklist ID into `room_id`. One mapped room is chosen by the server; multiple mapped rooms allow an explicit in-section choice; zero/no choice uses the section title. The issue remains on that same job section and marks it needs_attention; the assessment/original captures use the resolved physical room. This preserves one Home/room model and existing RoyalSTR configuration rather than a competing database. The current V2.1 UI cannot prove these new rules until the matching backend arrives.
+
+**Report Issue:** The supplied real-job path is the existing caller-session `report_issue(p_job_id,p_section_id,p_category,p_urgency,p_notes)` plus `job-photos` upload and `register_photo(p_job_id,p_section_id,null,p_issue_id,'damage',p_path,p_caption)`. Read own-job open/in-progress issues first. Add photos to an existing issue, including Analyzer issues; Analyzer can add an assessment to a Report Issue item. The previous request for an unspecified plain-note attachment RPC is superseded by this explicit photo-attachment design, not a reason to invent another action. Fictional Practice Mode remains device-only. Current TenOuttaTen native production writes are still disabled; naming these functions does not activate them or establish retry safety.
+
+## Other original reconciliation questions
+
+**Authentication:** Already answered: existing project `gshyqoxhlzlcscvpecah`, existing cleaner accounts, email/password and a persistent Supabase session. Section 2 confirms reuse. Personal sign-in links are not TenOuttaTen's current entry. No new auth, private AI key or service-role key is needed.
+
+**Exact wire/media/corrections:** Sections 8–10 now define envelopes, MiB limits as implemented in supplied SQL, per-video frame map, caller upload paths, registered voice, `analysis_current`, media invalidation/refund, cleaner allowlist and separate `data.cleaner_report`. Failed requests create no assessment. The internal screen keeps exact local drafts/originals separate from durable receipts; status-first same-ID recovery and independent local Practice are implemented against the actual available V2.1 gateway. These are no longer missing-schema questions.
+
+**Authorization/return:** Sections 5–6 define current assignment/active-cleaner/status, practice, verified Home and feature-switch enforcement, read-only historical receipts, pre/post-analysis checks and atomic submit. Internal navigation eliminates cross-origin token/return exchange; no external return URL is required. The original cleaning stores are not reset or completed by Analyzer. Actual deployed rules, management regression, real provider/storage/CORS and physical-phone acceptance remain release tests, not proof supplied by local fixtures.
+
+## Still not covered or not yet evidenced
+
+1. **Actual V2.2 test package is missing.** The uploaded ZIP is V2.1, so section-to-room validation, native Report Issue/issue photo calls and the 34 checks cannot be tested truthfully from it.
+2. **Notes-only/voice-only workflow:** Actual V2.1 `ca_analysis_begin` requires at least one registered photo/video and returns `MEDIA_NOT_READY` for nonempty notes without visual media, without consuming an attempt. This also blocks voice-only analysis. Section 19 does not address the original photo/video/voice **or notes** workflow. Confirm the intended shared-engine rule or provide its correction in the matching package. The screen keeps input and shows the real error; local Practice notes-only remains supported.
+3. **Native Report Issue retry/section validation:** Section 19 gives exact existing signatures but no request identity or accepted-but-lost-response recovery rule for `report_issue`/`register_photo`. Confirm their actual replay behavior and that a provided section belongs to the caller's job. The prior source-only finding is not claimed a deployed exploit; the missing V2.2 source must be inspected/tested before real writes. No second database or forced failed-AI workaround is proposed.
+4. **Stalled analysis fencing:** Clarify how an older engine result is prevented from completing a newer attempt after the three-minute retry window. The available V2.1 finish checks state/media version, not an explicit attempt token. Concurrent/in-flight calls and normal lost-response recovery passed locally, but a genuinely stalled older attempt was not reproduced. Please identify the implemented rule in current V2.2 source.
+5. **Check-in versus correction eligibility:** The contract authorizes `in_progress|corrections_required`; the native frontend previously also checked checkout null. Confirm that the status rule is authoritative for corrections even with a recorded earlier checkout, and whether recorded check-in is independently required. We will not manufacture an attendance requirement or infer authorization from a display label.
+
+The original V2 reconciliation is retained below as historical context. This downloadable file is supplied for Bryan to attach to Claude; complete-file forwarding/acknowledgment is not claimed. Production Analyzer, migrations, deployments and native production mutations remain disabled.
+
+---
+
+> **December 5 V2.1 update:** The user now authorizes the existing preview to connect to Claude's attached isolated integration sandbox instead of simulated frontend responses. The V2.1 contract is authoritative for this milestone and is preserved unchanged as `TENOUTTATEN_ANALYZER_INTEGRATION_CONTRACT_V2_1.md` (SHA-256 `f2503dcb6b2e14ec046b36855d4aa26ff603bd67ecc5d40d1428ea605f6be2d2`). Its backend implementation is built/tested in isolation, not deployed or activated. The historical V2 statements below remain a record of the prior milestone, not current missing-schema claims. Production remains disabled. Actual supplied smoke passed 25/25; real HTTP gateway/SQL recovery, concurrent submit, corrected room/original engine separation and existing-issue attachment were observed. Browser results are recorded separately after completion.
+>
+> V2.1 resolves the wire envelopes/limits, capture extension, analysis-current/media invalidation/refund, frame map, cleaner fields, failed-request/no-assessment and separate `data.cleaner_report` semantics. The remaining coordination answers are unchanged: cleaning uses `job_sections`, Analyzer uses authoritative `context.rooms` from linked `rs_rooms`; current Report Issue is local device practice, not a native `report_issue` call. `ANALYZER_V2_1_CLAUDE_HANDOFF.md` asks for confirmation of the separation and the existing safe plain-note attachment action rather than creating another backend. A newly reproduced discrepancy is that migration 0087 requires photo/video, so notes-only and voice-only analysis return `MEDIA_NOT_READY` without consuming an attempt. These backend files were not modified. This document and the precise handoff are prepared, not externally delivered or acknowledged without a usable authorized Claude contact channel.
+
 # TenOuttaTen Analyzer V2 reconciliation and Claude handoff
 
 ## Decision and implementation boundary
