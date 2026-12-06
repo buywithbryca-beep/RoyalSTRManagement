@@ -10,6 +10,7 @@ import { BrandWordmark } from "../components/BrandWordmark";
 import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
 import "../clean/clean.css";
 import "./manage.css";
+import { OpsCalendar, OpsHome } from "./Operations";
 
 type Nav = (path: string) => void;
 type Home = { id: string; name: string; address: string | null; timezone: string; photo_path: string | null; default_template_id: string | null };
@@ -29,7 +30,7 @@ const STATUS: Record<string, string> = {
   unassigned: "Not started", scheduled: "Not started", in_progress: "In progress", corrections_required: "Sent back",
   awaiting_qc: "Waiting for review", approved: "Approved", not_guest_ready: "Not guest ready", cancelled: "Cancelled",
 };
-const TABS = [["", "Today"], ["calendar", "Calendar"], ["review", "Review"], ["homes", "Homes"], ["reports", "Reports"]] as const;
+const TABS = [["", "Home"], ["calendar", "Calendar"], ["review", "Quality"], ["homes", "Homes"], ["reports", "Reports"]] as const;
 const words = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 const plain = (e: unknown) => (e instanceof Error ? e.message : (e as { message?: string })?.message ?? "Something went wrong.");
 const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).replace(":00", "");
@@ -83,13 +84,13 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   let body: ReactNode;
   if (parts[0] === "cleans" && parts[1] === "new") body = <NewClean client={client} go={go} homeId={new URLSearchParams(window.location.search).get("home") ?? ""} />;
   else if (parts[0] === "cleans" && parts[1]) body = <CleanDetail key={parts[1]} client={client} id={parts[1]} go={go} navigate={navigate} />;
-  else if (parts[0] === "calendar") body = <Calendar client={client} go={go} />;
+  else if (parts[0] === "calendar") body = <OpsCalendar client={client} go={go} />;
   else if (parts[0] === "review") body = <Review client={client} go={go} />;
   else if (parts[0] === "homes" && parts[1] && parts[2] === "rooms" && parts[3]) body = <RoomEditor key={parts[3]} client={client} homeId={parts[1]} sectionId={parts[3]} go={go} />;
   else if (parts[0] === "homes" && parts[1]) body = <HomeView key={parts[1]} client={client} id={parts[1]} go={go} />;
   else if (parts[0] === "homes") body = <Homes client={client} go={go} />;
   else if (parts[0] === "reports") body = <Reports client={client} go={go} />;
-  else body = <Today client={client} go={go} />;
+  else body = <OpsHome client={client} go={go} />;
   return (
     <div className="app-shell tot-cleaner tot-manager">
       <header className="topbar">
@@ -128,52 +129,6 @@ function JobRow({ job, go }: { job: Job; go: (p?: string) => void }) {
 function List({ title, jobs, go, empty }: { title: string; jobs: Job[]; go: (p?: string) => void; empty?: string }) {
   if (!jobs.length && !empty) return null;
   return <section className="tot-section"><h2>{title}</h2>{jobs.length ? <div className="tot-rows">{jobs.map((j) => <JobRow key={j.id} job={j} go={go} />)}</div> : <p className="section-description">{empty}</p>}</section>;
-}
-
-// Today
-function Today({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
-  const from = useMemo(() => new Date(Date.now() - 2 * 86400000).toISOString(), []);
-  const to = useMemo(() => new Date(Date.now() + 7 * 86400000).toISOString(), []);
-  const { jobs, error } = useJobs(client, (q) => q.neq("status", "cancelled").gte("scheduled_end", from).lte("scheduled_start", to).order("scheduled_start"), [client, from, to]);
-  const { jobs: waiting } = useJobs(client, (q) => q.in("status", ["awaiting_qc", "not_guest_ready"]).order("submitted_at"), [client]);
-  const now = Date.now();
-  const active = jobs?.filter((j) => ["in_progress", "corrections_required"].includes(j.status)) ?? [];
-  const upcoming = jobs?.filter((j) => ["unassigned", "scheduled"].includes(j.status) && Date.parse(j.scheduled_end) > now) ?? [];
-  return (
-    <>
-      <div className="tot-pagehead"><div><p className="eyebrow">MANAGER</p><h1>Today</h1></div><button type="button" className="primary-button tot-new" onClick={() => go("cleans/new")}><PlusIcon size={20} />New clean</button></div>
-      <Problem text={error} />
-      <div className="tot-stats">
-        <button type="button" onClick={() => go("calendar")}><strong>{active.length}</strong><span>In progress</span></button>
-        <button type="button" onClick={() => go("review")}><strong>{waiting?.length ?? 0}</strong><span>Waiting for review</span></button>
-        <button type="button" onClick={() => go("calendar")}><strong>{upcoming.length}</strong><span>Coming up this week</span></button>
-      </div>
-      <List title="In progress" jobs={active} go={go} />
-      <List title="Waiting for review" jobs={waiting ?? []} go={go} />
-      <List title="Coming up" jobs={upcoming} go={go} empty="No cleans in the next 7 days. Tap New clean to make one." />
-    </>
-  );
-}
-
-// Calendar: one week at a time, cleans in time order per day.
-function Calendar({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
-  const [week, setWeek] = useState(0);
-  const start = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay() + week * 7); return d; }, [week]);
-  const end = useMemo(() => new Date(start.getTime() + 7 * 86400000), [start]);
-  const { jobs, error } = useJobs(client, (q) => q.neq("status", "cancelled").gte("scheduled_start", start.toISOString()).lt("scheduled_start", end.toISOString()).order("scheduled_start"), [client, start, end]);
-  const days = Array.from({ length: 7 }, (_, i) => new Date(start.getTime() + i * 86400000));
-  return (
-    <>
-      <div className="tot-pagehead"><div><p className="eyebrow">CALENDAR</p><h1>{start.toLocaleDateString("en-CA", { month: "long", day: "numeric" })} to {new Date(end.getTime() - 1).toLocaleDateString("en-CA", { month: "long", day: "numeric" })}</h1></div>
-        <div className="tot-weeknav"><button type="button" className="secondary-button" onClick={() => setWeek((w) => w - 1)}>Previous</button><button type="button" className="secondary-button" onClick={() => setWeek(0)}>This week</button><button type="button" className="secondary-button" onClick={() => setWeek((w) => w + 1)}>Next</button></div></div>
-      <Problem text={error} />
-      {days.map((d) => {
-        const list = (jobs ?? []).filter((j) => new Date(j.scheduled_start).toDateString() === d.toDateString());
-        return <section className="tot-day" key={d.toISOString()}><h3>{d.toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric" })}</h3>{list.length ? <div className="tot-rows">{list.map((j) => <JobRow key={j.id} job={j} go={go} />)}</div> : <p className="tot-none">No cleans</p>}</section>;
-      })}
-      <button type="button" className="primary-button tot-new" onClick={() => go("cleans/new")}><PlusIcon size={20} />New clean</button>
-    </>
-  );
 }
 
 function Review({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
@@ -282,6 +237,7 @@ function CleanDetail({ client, id, go, navigate }: { client: SupabaseClient; id:
         {(open || ["in_progress", "corrections_required"].includes(j.status)) && <button type="button" className="primary-button" onClick={() => navigate(`/clean/worker/${j.id}`)}>{open ? "Do this clean in Cleaner" : "Open in Cleaner"}</button>}
         {open && !edit && <button type="button" className="secondary-button" onClick={() => { const a = localParts(j.scheduled_start, tz), b = localParts(j.scheduled_end, tz); setEdit({ date: a.date, from: a.clock, to: b.clock, notes: j.special_instructions ?? "" }); }}>Edit time or note</button>}
       </div>
+      <CleanTools client={client} job={j} tz={tz} open={open} onChanged={() => void load()} go={go} />
       {edit && (
         <section className="section-preview flow-section">
           <fieldset className="flow-form" disabled={busy}>
@@ -574,6 +530,43 @@ function Assessments({ client, jobId, navigate }: { client: SupabaseClient; jobI
           <span><strong>{a.data.condition ?? "Assessment"}</strong><small>{[a.data.system, a.data.tot?.room, a.data.urgency ? `${a.data.urgency} urgency` : ""].filter(Boolean).join(" · ")}</small></span><CaretRightIcon size={18} />
         </button>
       ))}</div>
+    </section>
+  );
+}
+
+// Reassign (before it starts) and duplicate to another day (Dec 6, 2026).
+function CleanTools({ client, job, tz, open, onChanged, go }: { client: SupabaseClient; job: Job; tz: string; open: boolean; onChanged: () => void; go: (p?: string) => void }) {
+  const [people, setPeople] = useState<{ id: string; full_name: string | null; role: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [dup, setDup] = useState<{ date: string; clock: string } | null>(null);
+  useEffect(() => { void client.from("profiles").select("id,full_name,role").eq("active", true).eq("is_test", false).order("full_name").then(({ data }) => setPeople((data ?? []) as typeof people)); }, [client]);
+  const run = async (fn: () => PromiseLike<{ data?: unknown; error: { message: string } | null }>, after?: (d: unknown) => void) => {
+    setBusy(true); setError("");
+    const { data, error } = await fn();
+    setBusy(false);
+    if (error) setError(error.message); else if (after) after(data); else onChanged();
+  };
+  return (
+    <section className="tot-tools">
+      {open && (
+        <label className="tot-field">Cleaner
+          <select value={job.cleaner_id ?? ""} disabled={busy} onChange={(e) => void run(() => client.rpc("tot_assign_clean", { p_job: job.id, p_cleaner: e.target.value || null }))}>
+            <option value="">No cleaner yet</option>
+            {job.cleaner_id && !people.some((p) => p.id === job.cleaner_id) && <option value={job.cleaner_id}>{who(job)}</option>}
+            {people.map((p) => <option key={p.id} value={p.id}>{p.full_name || "Team member"}{p.role === "admin" ? " (admin)" : ""}</option>)}
+          </select>
+        </label>
+      )}
+      {!dup ? <button type="button" className="secondary-button" onClick={() => { const a = localParts(job.scheduled_start, tz); const next = new Date(Date.parse(`${a.date}T12:00:00`) + 86400000).toLocaleDateString("en-CA"); setDup({ date: next, clock: a.clock }); }}>Duplicate</button> : (
+        <div className="tot-dup">
+          <label>Copy to<input type="date" value={dup.date} onChange={(e) => setDup({ ...dup, date: e.target.value })} /></label>
+          <label>at<input type="time" value={dup.clock} onChange={(e) => setDup({ ...dup, clock: e.target.value })} /></label>
+          <button type="button" className="primary-button" disabled={busy} onClick={() => void run(() => client.rpc("tot_duplicate_clean", { p_job: job.id, p_start: zoned(dup.date, dup.clock, tz) }), (id) => go(`cleans/${id as string}`))}>Make copy</button>
+          <button type="button" className="text-button" onClick={() => setDup(null)}>Cancel</button>
+        </div>
+      )}
+      <Problem text={error} />
     </section>
   );
 }
