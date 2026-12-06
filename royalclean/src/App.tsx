@@ -8,7 +8,7 @@ import { hasOpsAccountEntryIntent } from "./auth/routeIntent";
 // Dec 6, 2026: TenOuttaTen's real app only. Manus's practice mode, local sandbox, Analyzer demos and internal
 // testing portal were removed; every screen uses the real backend. Each workspace loads only when opened.
 const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
-const OpsCleanerPortal = lazy(() => import("./cleaner/OpsCleanerPortal"));
+const CleanerApp = lazy(() => import("./clean/CleanerApp"));
 const OpsAccountRoute = lazy(() => import("./auth/OpsAccountRoute"));
 const AccessGate = lazy(() => import("./auth/AccessGate"));
 const SignIn = lazy(() => import("./auth/SignIn"));
@@ -74,8 +74,8 @@ export default function App() {
   if (path === "/clean/ops" || path.startsWith("/clean/ops/")) {
     return <>{banner}<Suspense fallback={<Loading>Opening Manager…</Loading>}><AccessGate><OpsManagerPortal path={path} navigate={navigate} now={now} registerNavigationGuard={registerGuard} onRequirePasswordChange={requirePasswordChange} /></AccessGate></Suspense></>;
   }
-  if (path === "/clean/worker") {
-    return <>{banner}<Suspense fallback={<Loading>Opening Cleaner…</Loading>}><AccessGate><OpsCleanerPortal onBack={() => navigate("/clean")} navigate={navigate} onRequirePasswordChange={requirePasswordChange} registerNavigationGuard={registerGuard} /></AccessGate></Suspense></>;
+  if (path === "/clean/worker" || path.startsWith("/clean/worker/")) {
+    return <>{banner}<Suspense fallback={<Loading>Opening Cleaner…</Loading>}><AccessGate><CleanerApp path={path} navigate={navigate} /></AccessGate></Suspense></>;
   }
   // Landing ("/", "/clean", "/clean/profile" and any retired practice address).
   return <main className="app-shell">{banner}<header className="topbar"><Mark /></header><section className="profile-section">

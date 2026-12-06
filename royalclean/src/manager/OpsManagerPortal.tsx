@@ -5,7 +5,6 @@ import { BrandWordmark } from "../components/BrandWordmark";
 import { ForgotPasswordRequest } from "../auth/ForgotPasswordRequest";
 import { ManagerWorkspace } from "./ManagerWorkspace";
 import { ManagerCleanDetail } from "./ManagerCleanDetail";
-import OpsCleanerPortal from "../cleaner/OpsCleanerPortal";
 import { OPS_UUID } from "./opsReadTypes";
 import { createOpsManagerGateway } from "./opsGateway";
 import { getExplicitOpsClient, readOpsManagerIdentity, type OpsManagerIdentity } from "./opsAuth";
@@ -125,7 +124,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
 
   const selectedJobId = administratorWorkJobId(path);
   if (identity && adapter && path.startsWith(`${PORTAL}/work/`)) return selectedJobId
-    ? <OpsCleanerPortal key={`${identity.id}:${selectedJobId}`} administrator selectedJobId={selectedJobId} navigate={navigate} onBack={() => navigate(PORTAL)} registerNavigationGuard={registerChildGuard} onRequirePasswordChange={onRequirePasswordChange} />
+    ? <OpenInCleaner to={`/clean/worker/${selectedJobId}`} navigate={navigate} />
     : <main className="ops-access-page"><p role="alert">Choose an actual authorized cleaning job from Calendar or Homes. No job was selected.</p><button type="button" onClick={() => navigate(PORTAL)}>Back to manager workspace</button></main>;
   if (identity && adapter) return <>
     <div className="ops-account-bar"><span>Manager</span><button type="button" onClick={() => navigate("/clean/worker")}>Cleaner</button></div>
@@ -154,4 +153,10 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       <p className="ops-access-footnote">No recovery email is requested automatically. Booking sync and payments are not invoked. Private records are not saved in the offline shell. Confirmed operations write live RoyalSTR records and native cleaner notifications may run. Sign out on shared devices.</p>
     </section>
   </main>;
+}
+
+// Managers do a clean in the same Cleaner screens as everyone else (Dec 6, 2026).
+function OpenInCleaner({ to, navigate }: { to: string; navigate: (path: string) => void }) {
+  useEffect(() => { navigate(to); }, [to, navigate]);
+  return null;
 }

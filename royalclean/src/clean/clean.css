@@ -1,0 +1,30 @@
+/* TenOuttaTen Cleaner additions (Dec 6, 2026). Everything else comes from styles.css and workflow.css. */
+.tot-cleaner { padding-left: 0 !important; }
+.tot-cleaner .topbar { padding: 0 20px; height: 72px; }
+.tot-brand { text-decoration: none; color: inherit; }
+.tot-switch { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--color-silver, #E8EDF5); background: #fff; font: inherit; font-weight: 600; color: var(--color-graphite, #1F242C); cursor: pointer; }
+.tot-cleaner .main-content { margin: 0 auto; padding-bottom: 48px; }
+.tot-empty { text-align: center; padding: 40px 20px; border: 1px solid var(--color-silver, #E8EDF5); border-radius: 24px; background: #fff; display: grid; gap: 10px; justify-items: center; color: var(--color-cobalt, #2F6BFF); }
+.tot-empty h2, .tot-empty p { color: var(--color-graphite, #1F242C); margin: 0; }
+.tot-group { margin-top: 28px; }
+.tot-photo-blank, .tot-thumb-blank { display: grid; place-items: center; background: var(--color-ice, #DCE7FF); color: var(--color-cobalt-dark, #1F4FD6); }
+.tot-photo-blank { width: 100%; aspect-ratio: 16 / 9; }
+.tot-thumb-blank { width: 64px; height: 64px; border-radius: 14px; flex: none; }
+.compact-property .tot-thumb-blank { width: 84px; height: 84px; }
+.tot-start { display: grid; gap: 12px; margin: 18px 0; }
+.tot-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.tot-thumb { width: 76px; height: 76px; border-radius: 12px; overflow: hidden; display: block; background: var(--color-frost, #F6F8FB); }
+.tot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tot-photo-item { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--color-silver, #E8EDF5); }
+.tot-photo-item > span { font-weight: 600; }
+.tot-photo-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+.tot-count { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tot-count input { width: 96px; min-height: 48px; font-size: 18px; text-align: center; border-radius: 12px; border: 1px solid var(--color-silver, #E8EDF5); }
+.tot-list { margin-top: 20px; display: grid; gap: 8px; }
+.tot-list p { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--color-frost, #F6F8FB); }
+.tot-leave { width: 100%; margin-bottom: 12px; }
+.tot-incomplete { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-silver, #E8EDF5); display: grid; gap: 10px; }
+.tot-incomplete summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.tot-incomplete label { display: grid; gap: 6px; }
+.flow-form label { display: grid; gap: 6px; font-weight: 600; }
+.flow-form select, .flow-form input, .flow-form textarea { min-height: 48px; font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--color-silver, #E8EDF5); background: #fff; }
