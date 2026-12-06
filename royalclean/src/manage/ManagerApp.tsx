@@ -264,9 +264,10 @@ function CleanDetail({ client, id, go, navigate }: { client: SupabaseClient; id:
   const del = () => act(async () => {
     const res = await client.rpc("tot_delete_clean", { p_job_id: id });
     if (!res.error && res.data) {
-      const files = res.data as { photos: string[]; receipts: string[] };
+      const files = res.data as { photos: string[]; receipts: string[]; media?: string[] };
       if (files.photos?.length) await client.storage.from("job-photos").remove(files.photos);
       if (files.receipts?.length) await client.storage.from("receipts").remove(files.receipts);
+      if (files.media?.length) await client.storage.from("rs-media").remove(files.media);
     }
     return res;
   }, () => go());
@@ -387,7 +388,7 @@ function HomeView({ client, id, go }: { client: SupabaseClient; id: string; go: 
   const clear = async () => {
     setBusy(true); setError(""); setNotice("");
     const { data, error } = await client.rpc("tot_clear_cleans", { p_property_id: id });
-    if (!error && data) { const f = data as { deleted: number; photos: string[]; receipts: string[] }; if (f.photos?.length) await client.storage.from("job-photos").remove(f.photos); if (f.receipts?.length) await client.storage.from("receipts").remove(f.receipts); setNotice(`${f.deleted} clean${f.deleted === 1 ? "" : "s"} deleted.`); }
+    if (!error && data) { const f = data as { deleted: number; photos: string[]; receipts: string[]; media?: string[] }; if (f.photos?.length) await client.storage.from("job-photos").remove(f.photos); if (f.receipts?.length) await client.storage.from("receipts").remove(f.receipts); if (f.media?.length) await client.storage.from("rs-media").remove(f.media); setNotice(`${f.deleted} clean${f.deleted === 1 ? "" : "s"} deleted.`); }
     setBusy(false); if (error) setError(error.message); else window.location.reload();
   };
   if (!home) return <><Back onClick={() => go("homes")}>All homes</Back><Problem text={error} /></>;
@@ -412,7 +413,7 @@ function HomeView({ client, id, go }: { client: SupabaseClient; id: string; go: 
         <section className="tot-section">
           <div className="tot-actions"><button type="button" className="primary-button" onClick={() => go(`cleans/new?home=${id}`)}><PlusIcon size={18} />New clean here</button></div>
           {jobs?.length ? <div className="tot-rows">{jobs.map((j) => <JobRow key={j.id} job={j} go={go} />)}</div> : <p className="section-description">No cleans yet.</p>}
-          <div className="tot-delete"><p className="section-description">Clear removes every clean made in TenOuttaTen for this home, with its photos. Hospitable and paid cleans stay.</p><Confirm label="Clear TenOuttaTen cleans for this home" disabled={busy} onConfirm={() => void clear()} /></div>
+          <div className="tot-delete"><p className="section-description">Clear removes every clean made in TenOuttaTen for this home, with its photos and KDABRA assessments. Hospitable and paid cleans stay.</p><Confirm label="Clear TenOuttaTen cleans for this home" disabled={busy} onConfirm={() => void clear()} /></div>
         </section>
       )}
     </>
