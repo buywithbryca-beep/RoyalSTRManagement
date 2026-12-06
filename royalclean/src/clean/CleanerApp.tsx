@@ -2,6 +2,7 @@
 // Every clean is its own record: its own copy of the home's checklist, start and finish times, photos, counts and QC.
 // The data layer is createNativeCleanerApi (real tables and database functions); this file is only the screens.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -270,7 +271,7 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
   if (page && page !== "") {
     const body =
       page === "rooms" ? <Rooms rooms={rooms} open={(id) => go(`rooms/${id}`)} editable={editable} onAdd={async (title, items) => { let id = ""; const ok = await run(async () => { const { data, error } = await client.rpc("tot_add_room", { p_job: jobId, p_title: title, p_items: items }); if (error) throw new Error(error.message); id = data as string; }, "Room added."); if (ok && id) go(`rooms/${id}`); }} /> :
-      page === "inventory" ? <Inventory api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
+      page === "inventory" ? <Inventory client={client} api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
       page === "issues" ? <Issues api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
       page === "purchases" ? <Purchases api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
       page === "before-you-leave" ? <Finish api={api} snap={snap} editable={editable} busy={busy} run={run} openRoom={(id) => go(`rooms/${id}`)} /> :
@@ -444,23 +445,74 @@ function Room({ client, api, snap, section, editable, busy, run, onDone, onAnaly
   );
 }
 
-function Inventory({ api, snap, editable, busy, run }: PageProps) {
-  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(snap.supplies.map((s) => [s.id, String(snap.counts.find((c) => c.supply_item_id === s.id)?.count ?? "")])));
-  if (!snap.supplies.length) return <section className="section-preview flow-section"><h2>Inventory</h2><p>No supplies are set up for this home yet.</p></section>;
-  const ready = snap.supplies.every((s) => /^\d+$/.test(values[s.id] ?? ""));
+type InvItem = { id: string; name: string; par: number | null; category: string; unit: string | null };
+type InvMark = { supply_item_id: string | null; kind: string; quantity: number | null; note: string | null };
+function Inventory({ client, snap, editable, busy, run }: PageProps & { client: SupabaseClient }) {
+  const home = snap.job.property_id, job = snap.job.id;
+  const [items, setItems] = useState<InvItem[] | null>(null);
+  const [marks, setMarks] = useState<InvMark[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
+  const [count, setCount] = useState("");
+  const [note, setNote] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const load = useCallback(async () => {
+    const [i, e] = await Promise.all([
+      client.from("supply_items").select("id,name,par,category,unit").eq("property_id", home).is("archived_at", null).order("position"),
+      client.from("supply_events").select("supply_item_id,kind,quantity,note").eq("job_id", job).order("created_at"),
+    ]);
+    setItems((i.data ?? []) as InvItem[]); setMarks((e.data ?? []) as InvMark[]);
+  }, [client, home, job]);
+  useEffect(() => { void load(); }, [load]);
+  if (!items) return <section className="section-preview flow-section"><h2>Supplies</h2><p>Loading…</p></section>;
+  if (!items.length) return <section className="section-preview flow-section"><h2>Supplies</h2><p>No supplies are set up for this home yet.</p></section>;
+  const upload = async (f: File) => {
+    const jpeg = await convertPhotoToJpeg(f).catch(() => f);
+    const path = `${home}/${crypto.randomUUID()}.jpg`;
+    const { error } = await client.storage.from("inventory").upload(path, jpeg, { contentType: "image/jpeg" });
+    if (error) throw new Error("The photo could not be uploaded. Try again when you have signal.");
+    return path;
+  };
+  const act = (it: InvItem, kind: "restock" | "low" | "out" | "count") => void run(async () => {
+    const path = photo ? await upload(photo) : null;
+    const rpc = kind === "low" || kind === "out"
+      ? await client.rpc("tot_report_shortage", { p_item: it.id, p_level: kind, p_job: job, p_note: note.trim(), p_photo: path })
+      : await client.rpc("tot_inv_event", { p_item: it.id, p_kind: kind, p_quantity: kind === "count" ? Number(count) : null, p_job: job, p_photo: path, p_note: note.trim() });
+    if (rpc.error) throw new Error(rpc.error.message);
+    setOpen(null); setCount(""); setNote(""); setPhoto(null); await load();
+  }, kind === "restock" ? "Marked restocked." : kind === "count" ? "Count saved." : "Your host has been told.");
+  const stateOf = (it: InvItem) => {
+    const m = marks.filter((x) => x.supply_item_id === it.id).at(-1);
+    if (!m) return null;
+    if (m.kind === "restock") return "Restocked";
+    if (m.note === "Out of stock") return "Reported out";
+    if (m.note === "Running low") return "Reported low";
+    return m.quantity == null ? "Checked" : `Counted ${m.quantity}`;
+  };
   return (
     <section className="section-preview flow-section">
-      <h2>Inventory</h2>
-      <p className="section-description">Count what is there now. The number in brackets is what the home should have.</p>
-      <fieldset className="flow-form" disabled={!editable || busy}>
-        {snap.supplies.map((s) => (
-          <label className="inventory-card tot-count" key={s.id}>
-            <span><strong>{s.name}</strong> <small>({s.par})</small></span>
-            <input type="number" inputMode="numeric" min="0" step="1" value={values[s.id] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [s.id]: e.target.value }))} />
-          </label>
-        ))}
-      </fieldset>
-      <button type="button" className="primary-button" disabled={!editable || busy || !ready} onClick={() => void run(async () => { const low = await api.saveCounts(values); return low; }, "Counts saved.")}>Save counts<ArrowRightIcon size={20} /></button>
+      <h2>Supplies</h2>
+      <p className="section-description">Top up what you use and tap Restocked. Tell us if something is low or out. A count is optional.</p>
+      <div className="tot-inv">
+        {items.map((it) => { const st = stateOf(it); return (
+          <div className={`tot-inv-item${st ? " done" : ""}`} key={it.id}>
+            <button type="button" className="tot-inv-head" disabled={!editable || busy} onClick={() => { setOpen(open === it.id ? null : it.id); setCount(""); setNote(""); setPhoto(null); }}>
+              <span><strong>{it.name}</strong><small>{it.par ? `Should have ${it.par}${it.unit ? ` ${it.unit}` : ""}` : it.category === "asset" ? "Linens, dishes or equipment" : ""}</small></span>
+              {st ? <b className={`tot-inv-state${st.startsWith("Reported") ? " warn" : ""}`}>{st}</b> : <span className="tot-inv-open">Update</span>}
+            </button>
+            {open === it.id && (
+              <div className="tot-inv-body">
+                <div className="tot-photo-item"><span>{photo ? "Photo ready" : "Photo of the shelf (recommended)"}</span><PhotoButton label={photo ? "Change photo" : "Take photo"} disabled={busy} onFile={setPhoto} /></div>
+                <label className="tot-inv-note">Note (optional)<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
+                <div className="tot-inv-acts">
+                  <button type="button" className="primary-button" disabled={busy} onClick={() => act(it, "restock")}>Restocked</button>
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => act(it, "low")}>Running low</button>
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => act(it, "out")}>Out</button>
+                </div>
+                <div className="tot-inv-acts"><input type="number" inputMode="numeric" min="0" placeholder="How many are there?" value={count} onChange={(e) => setCount(e.target.value)} /><button type="button" className="text-button" disabled={busy || !/^\d+$/.test(count)} onClick={() => act(it, "count")}>Save count</button></div>
+              </div>
+            )}
+          </div>); })}
+      </div>
     </section>
   );
 }

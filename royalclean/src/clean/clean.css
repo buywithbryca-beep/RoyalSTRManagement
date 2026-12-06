@@ -36,3 +36,18 @@
 .tot-add-room { border: 2px dashed var(--color-cobalt, #2F6BFF) !important; color: var(--color-cobalt-dark, #1F4FD6); background: #fff !important; }
 .tot-add-room-form { margin-top: 16px; padding: 16px; border-radius: 18px; border: 1px solid var(--color-silver, #E8EDF5); background: var(--color-frost, #F6F8FB); }
 .tot-assess { display: block; padding: 12px 14px; border-radius: 14px; background: var(--color-frost, #F6F8FB); color: inherit; text-decoration: none; }
+
+/* Supplies (Dec 6, 2026) */
+.tot-inv { display: grid; gap: 8px; }
+.tot-inv-item { border: 1px solid var(--color-silver, #E8EDF5); border-radius: 18px; background: #fff; }
+.tot-inv-item.done { background: var(--color-frost, #F6F8FB); }
+.tot-inv-head { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; min-height: 60px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.tot-inv-head span { display: grid; gap: 2px; }
+.tot-inv-head small { color: #6b7280; font-size: 13px; }
+.tot-inv-open { color: #1F4FD6; font-weight: 700; }
+.tot-inv-state { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #E3F6EE; color: #0F7A50; white-space: nowrap; }
+.tot-inv-state.warn { background: #FFF4DE; color: #8A5A00; }
+.tot-inv-body { display: grid; gap: 10px; padding: 0 16px 16px; }
+.tot-inv-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tot-inv-acts input, .tot-inv-note input { min-height: 48px; border-radius: 12px; border: 1px solid var(--color-silver, #E8EDF5); padding: 0 12px; font: inherit; }
+.tot-inv-note { display: grid; gap: 4px; font-size: 14px; }

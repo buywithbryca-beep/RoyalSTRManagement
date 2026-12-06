@@ -2,6 +2,7 @@
 // Homes hold the permanent standards (rooms, checklist items, reference photos, instructions). A clean copies the
 // home's rooms when it starts, so changing a home never changes a past clean or its photos.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { InventoryPage } from "./Inventory";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CameraIcon, CaretRightIcon, HouseIcon, PlusIcon } from "@phosphor-icons/react";
@@ -30,7 +31,7 @@ const STATUS: Record<string, string> = {
   unassigned: "Not started", scheduled: "Not started", in_progress: "In progress", corrections_required: "Sent back",
   awaiting_qc: "Waiting for review", approved: "Approved", not_guest_ready: "Not guest ready", cancelled: "Cancelled",
 };
-const TABS = [["", "Home"], ["calendar", "Calendar"], ["review", "Quality"], ["homes", "Homes"], ["reports", "Reports"]] as const;
+const TABS = [["", "Home"], ["calendar", "Calendar"], ["review", "Quality"], ["homes", "Homes"], ["inventory", "Inventory"], ["reports", "Reports"]] as const;
 const words = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 const plain = (e: unknown) => (e instanceof Error ? e.message : (e as { message?: string })?.message ?? "Something went wrong.");
 const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).replace(":00", "");
@@ -89,6 +90,7 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   else if (parts[0] === "homes" && parts[1] && parts[2] === "rooms" && parts[3]) body = <RoomEditor key={parts[3]} client={client} homeId={parts[1]} sectionId={parts[3]} go={go} />;
   else if (parts[0] === "homes" && parts[1]) body = <HomeView key={parts[1]} client={client} id={parts[1]} go={go} />;
   else if (parts[0] === "homes") body = <Homes client={client} go={go} />;
+  else if (parts[0] === "inventory") body = <InventoryPage client={client} />;
   else if (parts[0] === "reports") body = <Reports client={client} go={go} />;
   else body = <OpsHome client={client} go={go} />;
   return (
