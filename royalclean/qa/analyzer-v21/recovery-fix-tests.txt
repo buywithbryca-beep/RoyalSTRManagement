@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: historical receipt replacement is blocked for every unfinished draft, including a pending start
+ok 1 - historical receipt replacement is blocked for every unfinished draft, including a pending start
+  ---
+  duration_ms: 1.589316
+  type: 'test'
+  ...
+# Subtest: confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+ok 2 - confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+  ---
+  duration_ms: 1.740167
+  type: 'test'
+  ...
+# Subtest: unfulfilled, unrelated or absent actions cannot silently erase a local original
+ok 3 - unfulfilled, unrelated or absent actions cannot silently erase a local original
+  ---
+  duration_ms: 0.221664
+  type: 'test'
+  ...
+# Subtest: media acknowledgments and ordinary status checks preserve intentional Capture editing
+ok 4 - media acknowledgments and ordinary status checks preserve intentional Capture editing
+  ---
+  duration_ms: 0.297554
+  type: 'test'
+  ...
+# Subtest: actual media invalidation returning open restores Capture without mutating cleaner input
+ok 5 - actual media invalidation returning open restores Capture without mutating cleaner input
+  ---
+  duration_ms: 0.314744
+  type: 'test'
+  ...
+# Subtest: intentional or recovered completed analysis and manual-review failure advance correctly
+ok 6 - intentional or recovered completed analysis and manual-review failure advance correctly
+  ---
+  duration_ms: 0.40217
+  type: 'test'
+  ...
+# Subtest: read failure of submitted evidence does not trap Return, while unsaved originals still block
+ok 7 - read failure of submitted evidence does not trap Return, while unsaved originals still block
+  ---
+  duration_ms: 0.300031
+  type: 'test'
+  ...
+# Subtest: screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+ok 8 - screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+  ---
+  duration_ms: 10.094403
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171.931974

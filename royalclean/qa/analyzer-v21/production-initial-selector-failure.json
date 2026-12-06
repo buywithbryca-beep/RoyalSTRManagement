@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-06T04:28:12.016129+00:00",
+  "scope": "Actual isolated Chromium production build, portable static server and independent device-only Practice. Not a deployment/physical phone.",
+  "checks": [
+    {
+      "name": "production static server has no functioning sandbox health proxy",
+      "pass": true
+    },
+    {
+      "name": "production sandbox route is a disabled development-only notice",
+      "pass": true
+    },
+    {
+      "name": "production sandbox gate made no auth/gateway/storage call",
+      "pass": true
+    }
+  ],
+  "requests": [
+    "http://127.0.0.1:3199/clean/analyzer-preview",
+    "http://127.0.0.1:3199/assets/index-BCKlkK9B.js",
+    "http://127.0.0.1:3199/assets/index-CzuxRPkj.css",
+    "http://127.0.0.1:3199/assets/SandboxAnalyzerPreview-BYHgUlxB.js",
+    "http://127.0.0.1:3199/assets/analyzerPreview-nx9gW2sq.js",
+    "http://127.0.0.1:3199/assets/analyzerPreview-CVurMNJ8.css",
+    "http://127.0.0.1:3199/assets/google-sans-flex-latin-wght-normal-CRMKv9uI.woff2",
+    "http://127.0.0.1:3199/clean/analyzer-practice",
+    "http://127.0.0.1:3199/assets/index-BCKlkK9B.js",
+    "http://127.0.0.1:3199/assets/index-CzuxRPkj.css",
+    "http://127.0.0.1:3199/assets/AnalyzerPreview-BQ2V7V83.js",
+    "http://127.0.0.1:3199/assets/analyzerPreview-nx9gW2sq.js",
+    "http://127.0.0.1:3199/assets/analyzerPreview-CVurMNJ8.css",
+    "http://127.0.0.1:3199/assets/google-sans-flex-latin-wght-normal-CRMKv9uI.woff2",
+    "http://127.0.0.1:3199/clean/assets/fonts/GeistMono-Regular.woff2"
+  ],
+  "errors": [],
+  "external_requests": [],
+  "error": "Locator.select_option: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".ap-field select\").first\n    - locator resolved to <select disabled>\u2026</select>\n  - attempting select option action\n    2 \u00d7 waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n      - waiting 100ms\n    60 \u00d7 waiting for element to be visible and enabled\n       - element is not visible\n     - retrying select option action\n       - waiting 500ms\n",
+  "passed": 3,
+  "failed": 0
+}

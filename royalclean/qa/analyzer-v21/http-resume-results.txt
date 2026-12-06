@@ -1,0 +1,10 @@
+PASS notes-only restriction is observed with no analysis attempt
+PASS same request accepts real JPEG for supported attachment
+PASS same-ID analysis proceeds after genuine visual media
+PASS attachment returns actual existing issue receipt with no second issue
+PASS attachment adds one assessment/evidence/alert
+PASS ended job rejects new request
+PASS ended job permits historical receipts
+PASS practice context exposes no home or rooms
+PASS practice returns clearly marked sample with no receipt
+PASS server practice creates no rows or alerts

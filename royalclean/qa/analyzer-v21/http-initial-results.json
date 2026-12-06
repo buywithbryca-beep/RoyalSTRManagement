@@ -1,0 +1,101 @@
+{
+  "at": "2026-12-06T03:56:46.139Z",
+  "scope": "Actual local HTTP gateway and SQL; supplied auth/storage/AI stand-ins, not deployed Supabase or real AI",
+  "checks": [
+    {
+      "name": "corrections job uses authoritative linked-home rooms and 50 MiB video limit",
+      "pass": true
+    },
+    {
+      "name": "started request receipt is durable",
+      "pass": true
+    },
+    {
+      "name": "repeated start preserves receipt",
+      "pass": true
+    },
+    {
+      "name": "valid original JPEG uploads through caller storage policy",
+      "pass": true
+    },
+    {
+      "name": "actual V2.1 add_media needs no asserted file size",
+      "pass": true
+    },
+    {
+      "name": "concurrent analysis is refused with retryable receipt",
+      "pass": true
+    },
+    {
+      "name": "in-flight request is recoverable by the same ID",
+      "pass": true
+    },
+    {
+      "name": "same-ID status recovers completed current analysis",
+      "pass": true
+    },
+    {
+      "name": "cleaner response excludes management fields",
+      "pass": true
+    },
+    {
+      "name": "concurrent submissions return one identical receipt",
+      "pass": true
+    },
+    {
+      "name": "one submission creates one issue/assessment/evidence/notification",
+      "pass": true
+    },
+    {
+      "name": "assessment and original capture use corrected authoritative room",
+      "pass": true
+    },
+    {
+      "name": "original engine urgency remains separate from cleaner corrections",
+      "pass": true
+    },
+    {
+      "name": "submission retry preserves same receipt and counts",
+      "pass": true
+    },
+    {
+      "name": "another cleaner cannot recover the request",
+      "pass": true
+    },
+    {
+      "name": "submitted request refuses further original upload",
+      "pass": true
+    },
+    {
+      "name": "existing issue attachment creates no second issue",
+      "pass": false
+    }
+  ],
+  "receipts": [
+    {
+      "media": [
+        {
+          "kind": "photo",
+          "capture_id": "b86fb9ad-cafa-4ac2-8c47-50e371a4339a"
+        }
+      ],
+      "state": "submitted",
+      "job_id": "30000000-5a4d-0000-0000-000000000002",
+      "issue_id": "7317890c-b5fb-4b32-955a-44284e3a9dab",
+      "created_at": "2026-12-06T03:56:46.332368+00:00",
+      "request_id": "142ac12b-5e85-4fcf-bf0b-41996ab66736",
+      "updated_at": "2026-12-06T03:57:06.430122+00:00",
+      "submitted_at": "2026-12-06T03:57:06.430122+00:00",
+      "assessment_id": "5ac7631d-94e2-4e9c-a877-b71633d1d820",
+      "analysis_current": false,
+      "analysis_attempts": 1,
+      "attached_to_existing": false
+    },
+    null
+  ],
+  "expected_home_id": "20000000-5a4d-0000-0000-000000000001",
+  "expected_final_room": "21000000-5a4d-0000-0000-000000000002",
+  "error": "Error: existing issue attachment creates no second issue",
+  "passed": 16,
+  "failed": 1
+}

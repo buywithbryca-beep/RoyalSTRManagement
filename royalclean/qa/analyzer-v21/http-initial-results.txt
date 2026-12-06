@@ -1,0 +1,17 @@
+PASS corrections job uses authoritative linked-home rooms and 50 MiB video limit
+PASS started request receipt is durable
+PASS repeated start preserves receipt
+PASS valid original JPEG uploads through caller storage policy
+PASS actual V2.1 add_media needs no asserted file size
+PASS concurrent analysis is refused with retryable receipt
+PASS in-flight request is recoverable by the same ID
+PASS same-ID status recovers completed current analysis
+PASS cleaner response excludes management fields
+PASS concurrent submissions return one identical receipt
+PASS one submission creates one issue/assessment/evidence/notification
+PASS assessment and original capture use corrected authoritative room
+PASS original engine urgency remains separate from cleaner corrections
+PASS submission retry preserves same receipt and counts
+PASS another cleaner cannot recover the request
+PASS submitted request refuses further original upload
+FAIL existing issue attachment creates no second issue

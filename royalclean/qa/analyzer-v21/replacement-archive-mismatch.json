@@ -1,0 +1,57 @@
+[
+  {
+    "path": "docs/specs/TENOUTTATEN_ANALYZER_CONTRACT.md",
+    "sha256": "f2503dcb6b2e14ec046b36855d4aa26ff603bd67ecc5d40d1428ea605f6be2d2",
+    "identical_to_v21": true
+  },
+  {
+    "path": "supabase/functions/_shared/analyzer.ts",
+    "sha256": "a9f98c427cd3c2514d35f4ea3f3e0efc3b02e138069226e8ae9214f59c1cd7c5",
+    "identical_to_v21": true
+  },
+  {
+    "path": "supabase/functions/_shared/analyzer_clean.ts",
+    "sha256": "e9b4744d4a53bdf19b2b82109bc8217ca773085b1d377792119e7aba18ef7496",
+    "identical_to_v21": true
+  },
+  {
+    "path": "supabase/functions/cleaner-analyzer/index.ts",
+    "sha256": "381ea11456bb086a090f0df953280466631ec3c458a79411070ff2d640eedf1a",
+    "identical_to_v21": true
+  },
+  {
+    "path": "supabase/migrations/20261205180000_0087_cleaner_analyzer.sql",
+    "sha256": "5e928428cc515c67107403efd503424b350474db4240c453abab59ffab893e81",
+    "identical_to_v21": true
+  },
+  {
+    "path": "supabase/tests/cleaner_analyzer/00_base.sql",
+    "sha256": "f35eabfba7c658848ef91f3ec44d85874c7bc8e64ab38c9240e7b91cdf4913f3",
+    "identical_to_v21": true
+  },
+  {
+    "path": "tools/tenouttaten-sandbox/README.md",
+    "sha256": "8fea70d568b66af64a1ea07d2bff7a2950716debc93980d7cdb72930490aa8fb",
+    "identical_to_v21": true
+  },
+  {
+    "path": "tools/tenouttaten-sandbox/sandbox.ts",
+    "sha256": "ef465ac2ea60f01d2d08e56a33afe692f7771c37508ed38b2029ac679e69b844",
+    "identical_to_v21": true
+  },
+  {
+    "path": "tools/tenouttaten-sandbox/seed.sql",
+    "sha256": "057654694431677858d6a97c27ea5a659dcbdd23b98120a4276caaf5fea27d4a",
+    "identical_to_v21": true
+  },
+  {
+    "path": "tools/tenouttaten-sandbox/smoke.ts",
+    "sha256": "7e29f280c7625930065286c721ceff58b14fdf2c3f9f151abc14da9bb6d3e5d3",
+    "identical_to_v21": true
+  },
+  {
+    "path": "tools/tenouttaten-sandbox/start.sh",
+    "sha256": "59ef6e26890b4e28972743c147d1530b80d9eb00d54f12999881a6ae795f35db",
+    "identical_to_v21": true
+  }
+]

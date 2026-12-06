@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: historical receipt replacement is blocked for every unfinished draft, including a pending start
+ok 1 - historical receipt replacement is blocked for every unfinished draft, including a pending start
+  ---
+  duration_ms: 2.417311
+  type: 'test'
+  ...
+# Subtest: confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+ok 2 - confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+  ---
+  duration_ms: 1.828603
+  type: 'test'
+  ...
+# Subtest: unfulfilled, unrelated or absent actions cannot silently erase a local original
+ok 3 - unfulfilled, unrelated or absent actions cannot silently erase a local original
+  ---
+  duration_ms: 0.253541
+  type: 'test'
+  ...
+# Subtest: media acknowledgments and ordinary status checks preserve intentional Capture editing
+ok 4 - media acknowledgments and ordinary status checks preserve intentional Capture editing
+  ---
+  duration_ms: 0.347588
+  type: 'test'
+  ...
+# Subtest: actual media invalidation returning open restores Capture without mutating cleaner input
+ok 5 - actual media invalidation returning open restores Capture without mutating cleaner input
+  ---
+  duration_ms: 0.338506
+  type: 'test'
+  ...
+# Subtest: intentional or recovered completed analysis and manual-review failure advance correctly
+ok 6 - intentional or recovered completed analysis and manual-review failure advance correctly
+  ---
+  duration_ms: 0.419901
+  type: 'test'
+  ...
+# Subtest: read failure of submitted evidence does not trap Return, while unsaved originals still block
+ok 7 - read failure of submitted evidence does not trap Return, while unsaved originals still block
+  ---
+  duration_ms: 0.302181
+  type: 'test'
+  ...
+# Subtest: screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+ok 8 - screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+  ---
+  duration_ms: 10.953134
+  type: 'test'
+  ...
+# Subtest: the original authoritative V2 is preserved byte exactly
+ok 9 - the original authoritative V2 is preserved byte exactly
+  ---
+  duration_ms: 9.065905
+  type: 'test'
+  ...
+# Subtest: a separate lazy local preview route and explicit demo entries do not enable the production tile
+ok 10 - a separate lazy local preview route and explicit demo entries do not enable the production tile
+  ---
+  duration_ms: 8.286082
+  type: 'test'
+  ...
+# Subtest: the local route is listed in the current route manifest
+ok 11 - the local route is listed in the current route manifest
+  ---
+  duration_ms: 2.754298
+  type: 'test'
+  ...
+# Subtest: the bundled local preview has no OPS, Supabase or AI runtime dependency
+ok 12 - the bundled local preview has no OPS, Supabase or AI runtime dependency
+  ---
+  duration_ms: 604.641505
+  type: 'test'
+  ...
+# Subtest: the screen uses verified local drafts, media recovery and registered navigation protection
+ok 13 - the screen uses verified local drafts, media recovery and registered navigation protection
+  ---
+  duration_ms: 2.532069
+  type: 'test'
+  ...
+# Subtest: capture, original preview and review/receipt fields are wired into the screen
+ok 14 - capture, original preview and review/receipt fields are wired into the screen
+  ---
+  duration_ms: 2.047625
+  type: 'test'
+  ...
+# Subtest: the local simulator uses no live configuration switch or production fallback
+ok 15 - the local simulator uses no live configuration switch or production fallback
+  ---
+  duration_ms: 3.52196
+  type: 'test'
+  ...
+# Subtest: synchronous getter fails closed outside DEV; factory rejects production, OPS, non-loopback and URL tricks
+ok 16 - synchronous getter fails closed outside DEV; factory rejects production, OPS, non-loopback and URL tricks
+  ---
+  duration_ms: 7.531203
+  type: 'test'
+  ...
+# Subtest: adapter exposes normalized methods, lazy fixture auth and a separate auth/database namespace
+ok 17 - adapter exposes normalized methods, lazy fixture auth and a separate auth/database namespace
+  ---
+  duration_ms: 108.429009
+  type: 'test'
+  ...
+# Subtest: context/issue/analysis normalization uses exact V2.1 fields and never leaks management analysis
+ok 18 - context/issue/analysis normalization uses exact V2.1 fields and never leaks management analysis
+  ---
+  duration_ms: 19.93524
+  type: 'test'
+  ...
+# Subtest: add_media omits phone size; analyze maps frame records, omits explicit voice and sends job_id
+ok 19 - add_media omits phone size; analyze maps frame records, omits explicit voice and sends job_id
+  ---
+  duration_ms: 4.941584
+  type: 'test'
+  ...
+# Subtest: real SDK auth and upload/function calls use one session, exact scoped path and no upsert or remote reads
+ok 20 - real SDK auth and upload/function calls use one session, exact scoped path and no upsert or remote reads
+  ---
+  duration_ms: 35.130957
+  type: 'test'
+  ...
+# Subtest: real HTTP error body preserves code, HTTP, message, retry and receipt; transport errors never fake receipts
+ok 21 - real HTTP error body preserves code, HTTP, message, retry and receipt; transport errors never fake receipts
+  ---
+  duration_ms: 11.531273
+  type: 'test'
+  ...
+# Subtest: identity mismatch refuses loading the durable draft and auth failure never substitutes a session
+ok 22 - identity mismatch refuses loading the durable draft and auth failure never substitutes a session
+  ---
+  duration_ms: 8.297176
+  type: 'test'
+  ...
+# Subtest: draft compare-and-increment prevents lost updates and mode/job/cleaner confusion
+ok 23 - draft compare-and-increment prevents lost updates and mode/job/cleaner confusion
+  ---
+  duration_ms: 8.69704
+  type: 'test'
+  ...
+# Subtest: status returns real stored corrections without overwriting a locally dirty final, note or room
+ok 24 - status returns real stored corrections without overwriting a locally dirty final, note or room
+  ---
+  duration_ms: 4.080521
+  type: 'test'
+  ...
+# Subtest: original and converted JPEG are distinct durable bytes; MIME and metadata describe the upload
+ok 25 - original and converted JPEG are distinct durable bytes; MIME and metadata describe the upload
+  ---
+  duration_ms: 22.43644
+  type: 'test'
+  ...
+# Subtest: empty MIME and voice codec parameters normalize without changing original bytes
+ok 26 - empty MIME and voice codec parameters normalize without changing original bytes
+  ---
+  duration_ms: 0.931824
+  type: 'test'
+  ...
+# Subtest: HEIC cannot be fake-converted, and conversion failure retains the selected original and previous durable media
+ok 27 - HEIC cannot be fake-converted, and conversion failure retains the selected original and previous durable media
+  ---
+  duration_ms: 10.142403
+  type: 'test'
+  ...
+# Subtest: photo original/converted, video and voice MiB limits and 6+1 counts are enforced atomically
+ok 28 - photo original/converted, video and voice MiB limits and 6+1 counts are enforced atomically
+  ---
+  duration_ms: 72.435127
+  type: 'test'
+  ...
+# Subtest: upload refused/network lost preserves originals; server state is read and never synthesized
+ok 29 - upload refused/network lost preserves originals; server state is read and never synthesized
+  ---
+  duration_ms: 10.154038
+  type: 'test'
+  ...
+# Subtest: 409 lost-response recovery checks status then add_media verifies the same path without SELECT/upsert/new capture
+ok 30 - 409 lost-response recovery checks status then add_media verifies the same path without SELECT/upsert/new capture
+  ---
+  duration_ms: 7.156217
+  type: 'test'
+  ...
+# Subtest: 409 verification rejection keeps original and real error receipt
+ok 31 - 409 verification rejection keeps original and real error receipt
+  ---
+  duration_ms: 5.590082
+  type: 'test'
+  ...
+# Subtest: submitted evidence remains immutable but confirmed registration metadata can finish after recovery
+ok 32 - submitted evidence remains immutable but confirmed registration metadata can finish after recovery
+  ---
+  duration_ms: 12.347609
+  type: 'test'
+  ...
+# Subtest: registered originals cannot be deleted until gateway confirms removal; revoked/failed paths preserve originals
+ok 33 - registered originals cannot be deleted until gateway confirms removal; revoked/failed paths preserve originals
+  ---
+  duration_ms: 4.675809
+  type: 'test'
+  ...
+# Subtest: prepareAnalyze extracts exact registered-video frames before pending commit, caches locally and never calls analyze
+ok 34 - prepareAnalyze extracts exact registered-video frames before pending commit, caches locally and never calls analyze
+  ---
+  duration_ms: 7.303747
+  type: 'test'
+  ...
+# Subtest: video decode failure never creates pending action or drops original; non-video or oversized frames refuse
+ok 35 - video decode failure never creates pending action or drops original; non-video or oversized frames refuse
+  ---
+  duration_ms: 4.109642
+  type: 'test'
+  ...
+# Subtest: real notes-only/voice-only rejection keeps typed observations and returns unchanged gateway attempts
+ok 36 - real notes-only/voice-only rejection keeps typed observations and returns unchanged gateway attempts
+  ---
+  duration_ms: 3.226812
+  type: 'test'
+  ...
+# Subtest: quota failure after real upload never loses committed original bytes or falsely marks the upload staged
+ok 37 - quota failure after real upload never loses committed original bytes or falsely marks the upload staged
+  ---
+  duration_ms: 5.905654
+  type: 'test'
+  ...
+# Subtest: original-only save is durable before conversion; refusal/reopen/retry keeps one capture and uploads actual JPEG
+ok 38 - original-only save is durable before conversion; refusal/reopen/retry keeps one capture and uploads actual JPEG
+  ---
+  duration_ms: 18.200487
+  type: 'test'
+  ...
+# Subtest: invalid JPEG placeholders never upload or become staged/registered, and callers cannot assert preparation
+ok 39 - invalid JPEG placeholders never upload or become staged/registered, and callers cannot assert preparation
+  ---
+  duration_ms: 10.296472
+  type: 'test'
+  ...
+# Subtest: older V2.1 local records without upload_prepared remain readable and upload their existing prepared copy
+ok 40 - older V2.1 local records without upload_prepared remain readable and upload their existing prepared copy
+  ---
+  duration_ms: 5.366146
+  type: 'test'
+  ...
+# Subtest: stale pending metadata cannot overwrite converted size, readiness or registered upload metadata
+ok 41 - stale pending metadata cannot overwrite converted size, readiness or registered upload metadata
+  ---
+  duration_ms: 7.556943
+  type: 'test'
+  ...
+# Subtest: refused atomic preparation commit retains original/placeholder and prevents upload until a successful same-ID retry
+ok 42 - refused atomic preparation commit retains original/placeholder and prevents upload until a successful same-ID retry
+  ---
+  duration_ms: 5.957051
+  type: 'test'
+  ...
+# Subtest: late successful or failed conversion cannot replace or downgrade a concurrently committed upload
+ok 43 - late successful or failed conversion cannot replace or downgrade a concurrently committed upload
+  ---
+  duration_ms: 13.234641
+  type: 'test'
+  ...
+# Subtest: IDB saves acknowledge completion only; abort/quota atomically retain committed original/upload/draft revision
+ok 44 - IDB saves acknowledge completion only; abort/quota atomically retain committed original/upload/draft revision
+  ---
+  duration_ms: 12.752396
+  type: 'test'
+  ...
+# Subtest: working IDB commits original before codec refusal, reloads its stable capture, then atomically commits real JPEG before upload
+ok 45 - working IDB commits original before codec refusal, reloads its stable capture, then atomically commits real JPEG before upload
+  ---
+  duration_ms: 7.834804
+  type: 'test'
+  ...
+# Subtest: IDB refusal before original commit is an explicit limitation, never conversion, upload or a memory-only save
+ok 46 - IDB refusal before original commit is an explicit limitation, never conversion, upload or a memory-only save
+  ---
+  duration_ms: 1.993241
+  type: 'test'
+  ...
+# Subtest: unavailable/blocked IndexedDB fails explicitly, never silently falls back to memory
+ok 47 - unavailable/blocked IndexedDB fails explicitly, never silently falls back to memory
+  ---
+  duration_ms: 1.48172
+  type: 'test'
+  ...
+# Subtest: browser-local decoder paths produce real JPEGs and clean image/video URLs on success and failure
+ok 48 - browser-local decoder paths produce real JPEGs and clean image/video URLs on success and failure
+  ---
+  duration_ms: 17.006154
+  type: 'test'
+  ...
+# Subtest: practice wire envelopes never manufacture a request receipt or fake contextual home
+ok 49 - practice wire envelopes never manufacture a request receipt or fake contextual home
+  ---
+  duration_ms: 0.258768
+  type: 'test'
+  ...
+# Subtest: assigned source files contain no local simulation fallback, OPS env, service secret or frontend response simulation
+ok 50 - assigned source files contain no local simulation fallback, OPS env, service secret or frontend response simulation
+  ---
+  duration_ms: 17.583768
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 831.494003
