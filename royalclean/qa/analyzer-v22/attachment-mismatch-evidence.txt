@@ -1,0 +1,117 @@
+Unchanged README
+# TenOuttaTen Analyzer sandbox
+
+A local stand in for RoyalSTR's Supabase so TenOuttaTen can build and test the cleaner Analyzer screen before anything is live. It runs the real cleaner-analyzer code and the real database rules (migration 0087) on a throwaway local Postgres. The AI gives a fixed answer. Nothing here reaches RoyalSTR's real project, real homes or real cleaners.
+
+## Start
+
+Needs PostgreSQL 16 server binaries (Ubuntu: `sudo apt install postgresql-16`) and Deno 2 (https://deno.com).
+
+    bash tools/tenouttaten-sandbox/start.sh
+
+It prints `TenOuttaTen Analyzer sandbox on http://localhost:54329`. Ctrl+C stops it and deletes all sandbox data; the next start is fresh.
+If Postgres lives elsewhere: `PG_BIN=/path/to/postgres/bin bash start.sh`. If deno is not on PATH: `DENO=/path/to/deno bash start.sh`.
+
+Check it: in a second terminal, `deno run -A tools/tenouttaten-sandbox/smoke.ts` must end with `25 smoke checks passed`.
+
+## Point the app at it
+
+- Supabase URL: `http://localhost:54329`
+- Anon key: `sandbox-anon`
+- Allowed web origins for the function: http://localhost:5173, http://localhost:3000, http://localhost:8080 (add more with `SANDBOX_ORIGINS=...` before start.sh)
+
+Use the normal Supabase client: `auth.signInWithPassword`, `storage.from('rs-media').upload(...)`, `functions.invoke('cleaner-analyzer', { body })`. Standard uploads only (no resumable uploads in the sandbox).
+
+## Accounts (password `sandbox-pass`)
+
+| Email | Who |
+|---|---|
+| casey@sandbox.test | Cleaner with the jobs below |
+| dana@sandbox.test | Another cleaner (for "not your job" tests) |
+| practice@sandbox.test | Practice account (Practice Mode) |
+
+## Jobs
+
+| Job id | Cleaner | State | Use it to test |
+|---|---|---|---|
+| 30000000-5a4d-0000-0000-000000000001 | Casey | in_progress, linked home | The normal flow. Has an open Report Issue item (Bathroom fan is loud). |
+| 30000000-5a4d-0000-0000-000000000002 | Casey | corrections_required | Analyzer allowed again |
+| 30000000-5a4d-0000-0000-000000000003 | Casey | approved (finished) | JOB_NOT_ACTIVE; receipts still work |
+| 30000000-5a4d-0000-0000-000000000004 | Practice | practice clean | Practice: sample answer, nothing saved |
+| 30000000-5a4d-0000-0000-000000000005 | Casey | in_progress, home not linked | HOME_NOT_LINKED: send the cleaner to Report Issue |
+| 30000000-5a4d-0000-0000-000000000006 | Dana | in_progress | NOT_YOUR_JOB when Casey tries it |
+
+Rooms of the linked home: Kitchen 21000000-5a4d-0000-0000-000000000001, Bathroom ...0002, Primary bedroom ...0003.
+
+## Play the manager's part (no sign in needed)
+
+- `GET /sandbox/jobs`: the jobs and their state
+- `GET /sandbox/state`: what management would see (requests, issues, assessments, captures, alerts, staged files)
+- `POST /sandbox/job` with `{"job_id": "...", "status": "awaiting_qc"}`: end the clean mid flow (or back to `in_progress`)
+- `POST /sandbox/switch` with `{"on": false}`: the feature switch off (ANALYZER_OFF)
+- `POST /sandbox/cleanup`: age every staged file and run the daily cleanup
+
+## Trigger cases from the app
+
+Type in the analyze note: `#ai-down` (engine unavailable: AI_UNAVAILABLE, failed after two) or `#slow` (the analysis takes 20 seconds: test IN_PROGRESS on a second tap and recovery with status after a dropped connection).
+
+## Not covered by the sandbox
+
+Real AI answers, Gemini video and voice notes, resumable uploads, the real sign in link flow, and RoyalSTR's management screens. Those are checked in the staged test on the real project after Bryan's approval.
+Unchanged package contract header
+# TenOuttaTen Analyzer integration contract, version 2.1 (authoritative, implemented)
+
+RoyalSTR for Manus. Dec 5, 2026. Version 2.1 records what was built and tested; where it differs from version 2, the difference is listed in section 15.
+
+Status: built and tested in isolation (section 15). Not applied, not deployed, feature switch off. Live migration, deployment and activation wait for Bryan's single final approval step (section 18).
+
+Code: GitHub repository royalstr-ops, branch royalstr-intel, commit e1acefd (e1acefd538ff59cfef74c01f7c16962e8e324b02). Sandbox for building the screen now: tools/tenouttaten-sandbox (section 16).
+
+Objective: one property record, one Analyzer intelligence engine, one maintenance workflow, two purpose built application interfaces. TenOuttaTen keeps its own Electric Cobalt interface; RoyalSTR keeps its management Analyzer. Both use the same engine and write to the same records.
+
+Reconciliation note: this version applies Bryan's 15 required adjustments, which he wrote after reviewing version 1 against Manus's "KDABRA Analyzer Integration Requirements". That Manus document was not available to RoyalSTR's side when this was written. Before sign off, Manus confirms every requirement in its document is covered here, or lists what is not (section 13).
+
+## 1. Verified current state (Dec 5, 2026, live database and code)
+
+| Piece | Verified fact |
+|---|---|
+Unchanged smoke count and ending
+17:ok(ctx.home?.name === 'Sandbox Condo' && ctx.rooms.length === 3, 'context: locked home and rooms')
+18:ok((await call(practice, { action: 'context', job_id: PRACTICE_JOB })).practice === true, 'practice context')
+19:ok((await call(practice, { action: 'analyze', job_id: PRACTICE_JOB })).analysis?.summary?.includes('practice'), 'practice analyze: sample')
+21:ok((await call(casey, { action: 'start', job_id: JOB, request_id: req })).receipt?.state === 'open', 'start')
+24:ok(!(await casey.storage.from('rs-media').upload(`cleaning/${JOB}/${me}/${req}/${p1}.jpg`, new Blob([jpg], { type: 'image/jpeg' }))).error, 'upload as Blob (multipart)')
+25:ok(!(await casey.storage.from('rs-media').upload(`cleaning/${JOB}/${me}/${req}/${p2}.jpg`, jpg, { contentType: 'image/jpeg' })).error, 'upload as bytes')
+27:ok(!!(await dana.storage.from('rs-media').upload(`cleaning/${JOB}/${danaId}/${req}/${crypto.randomUUID()}.jpg`, jpg, { contentType: 'image/jpeg' })).error, 'another cleaner cannot upload to this clean')
+28:ok(!!(await casey.storage.from('rs-media').upload(`cleaning/${JOB}/${me}/${req}/${crypto.randomUUID()}.heic`, jpg, { contentType: 'image/heic' })).error, 'HEIC refused')
+29:ok((await call(casey, { action: 'add_media', request_id: req, capture_id: p1, kind: 'photo', content_type: 'image/jpeg' })).receipt?.media.length === 1, 'add_media')
+31:ok(a.status === 200 && a.analysis?.cleaner_guidance?.safe_steps?.length === 2, 'analyze')
+32:ok(!/cost|trade|technical_name|next_step|plumber/i.test(JSON.stringify(a)), 'no management fields in the cleaner response')
+33:ok(a.open_issues?.some((i: { title: string }) => i.title.includes('Bathroom fan')), 'open issues listed')
+34:ok((await call(casey, { action: 'add_media', request_id: req, capture_id: p2, kind: 'photo', content_type: 'image/jpeg' })).receipt?.analysis_current === false, 'new photo makes the analysis out of date')
+35:ok((await call(casey, { action: 'submit', request_id: req, final: { title: 'x' } })).error?.code === 'WRONG_STATE', 'submit refused until analyzed again')
+36:ok((await call(casey, { action: 'analyze', request_id: req, room_id: '21000000-5a4d-0000-0000-000000000001' })).status === 200, 'analyze again')
+38:ok(s.receipt?.state === 'submitted' && s.receipt.issue_id && s.receipt.assessment_id, 'submit')
+39:ok(JSON.stringify((await call(casey, { action: 'submit', request_id: req, final: { title: 'again' } })).receipt) === JSON.stringify(s.receipt), 'repeat submit: same receipt')
+40:ok((await call(dana, { action: 'status', request_id: req })).error?.code === 'REQUEST_NOT_FOUND', 'another cleaner cannot see it')
+46:ok((await call(casey, { action: 'analyze', request_id: r2, note: '#ai-down' })).error?.code === 'AI_UNAVAILABLE', 'AI down')
+47:ok((await call(casey, { action: 'analyze', request_id: r2, note: '#ai-down' })).error?.receipt?.state === 'failed', 'second failure: failed')
+48:ok((await call(casey, { action: 'submit', request_id: r2, final: { title: 'Fan', description: 'Bathroom fan rattles', category: 'appliance' }, attach_to_issue_id: '60000000-5a4d-0000-0000-000000000001' })).receipt?.attached_to_existing === true, 'failed request added to the existing Report Issue item')
+51:ok((await call(casey, { action: 'start', job_id: JOB, request_id: crypto.randomUUID() })).error?.code === 'JOB_NOT_ACTIVE', 'clean ended: refused')
+52:ok((await call(casey, { action: 'receipts', job_id: JOB })).receipts?.length === 2, 'receipts still readable')
+54:ok((await call(casey, { action: 'context', job_id: '30000000-5a4d-0000-0000-000000000005' })).error?.code === 'HOME_NOT_LINKED', 'unlinked home')
+56:ok(st.issues.length === 2 && st.notifications.length === 2 && st.assessments.length === 1, 'manager view: 2 issues, 1 assessment, 2 alerts')
+57:console.log(`${n} smoke checks passed`)
+Migration line count and room-reconciliation symbols
+552 /home/ubuntu/analyzer-v22-package/tenouttaten-sandbox/supabase/migrations/20261205180000_0087_cleaner_analyzer.sql
+Gateway room-reconciliation symbols
+136:      case 'open_issues': {
+Latest supplied contract header
+# TenOuttaTen Analyzer integration contract, version 2.2 (implemented)
+
+RoyalSTR for Manus. Dec 5, 2026. Version 2.1 records what was built and tested. Section 15 lists where it differs from version 2. Version 2.2 answers Manus's ANALYZER\_V2\_RECONCILIATION.md findings on rooms and Report Issue (section 19).
+
+Status: built and tested in isolation (section 15). Not applied, not deployed, feature switch off. Live migration, deployment and activation wait for Bryan's single final approval step (section 18).
+
+Code: GitHub repository royalstr-ops, branch royalstr-intel, commit 4ebf139 (4ebf13941f7351609f3ac9e1e355832313c1cd6d). Build the cleaner screen now against the sandbox (section 16), sent with this document as tenouttaten-sandbox.zip and also in the repository at tools/tenouttaten-sandbox.
+

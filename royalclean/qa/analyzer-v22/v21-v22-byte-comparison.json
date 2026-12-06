@@ -1,0 +1,160 @@
+{
+  "timestamp_utc": "2026-12-06T04:06:07.944119+00:00",
+  "files_compared": 11,
+  "byte_identical_count": 11,
+  "all_identical": true,
+  "files": [
+    {
+      "path": "docs/specs/TENOUTTATEN_ANALYZER_CONTRACT.md",
+      "new_bytes": 33997,
+      "new_sha256": "f2503dcb6b2e14ec046b36855d4aa26ff603bd67ecc5d40d1428ea605f6be2d2",
+      "v21_sha256": "f2503dcb6b2e14ec046b36855d4aa26ff603bd67ecc5d40d1428ea605f6be2d2",
+      "byte_identical": true
+    },
+    {
+      "path": "supabase/functions/_shared/analyzer.ts",
+      "new_bytes": 19608,
+      "new_sha256": "a9f98c427cd3c2514d35f4ea3f3e0efc3b02e138069226e8ae9214f59c1cd7c5",
+      "v21_sha256": "a9f98c427cd3c2514d35f4ea3f3e0efc3b02e138069226e8ae9214f59c1cd7c5",
+      "byte_identical": true
+    },
+    {
+      "path": "supabase/functions/_shared/analyzer_clean.ts",
+      "new_bytes": 3363,
+      "new_sha256": "e9b4744d4a53bdf19b2b82109bc8217ca773085b1d377792119e7aba18ef7496",
+      "v21_sha256": "e9b4744d4a53bdf19b2b82109bc8217ca773085b1d377792119e7aba18ef7496",
+      "byte_identical": true
+    },
+    {
+      "path": "supabase/functions/cleaner-analyzer/index.ts",
+      "new_bytes": 16627,
+      "new_sha256": "381ea11456bb086a090f0df953280466631ec3c458a79411070ff2d640eedf1a",
+      "v21_sha256": "381ea11456bb086a090f0df953280466631ec3c458a79411070ff2d640eedf1a",
+      "byte_identical": true
+    },
+    {
+      "path": "supabase/migrations/20261205180000_0087_cleaner_analyzer.sql",
+      "new_bytes": 39896,
+      "new_sha256": "5e928428cc515c67107403efd503424b350474db4240c453abab59ffab893e81",
+      "v21_sha256": "5e928428cc515c67107403efd503424b350474db4240c453abab59ffab893e81",
+      "byte_identical": true
+    },
+    {
+      "path": "supabase/tests/cleaner_analyzer/00_base.sql",
+      "new_bytes": 15125,
+      "new_sha256": "f35eabfba7c658848ef91f3ec44d85874c7bc8e64ab38c9240e7b91cdf4913f3",
+      "v21_sha256": "f35eabfba7c658848ef91f3ec44d85874c7bc8e64ab38c9240e7b91cdf4913f3",
+      "byte_identical": true
+    },
+    {
+      "path": "tools/tenouttaten-sandbox/README.md",
+      "new_bytes": 3529,
+      "new_sha256": "8fea70d568b66af64a1ea07d2bff7a2950716debc93980d7cdb72930490aa8fb",
+      "v21_sha256": "8fea70d568b66af64a1ea07d2bff7a2950716debc93980d7cdb72930490aa8fb",
+      "byte_identical": true
+    },
+    {
+      "path": "tools/tenouttaten-sandbox/sandbox.ts",
+      "new_bytes": 15146,
+      "new_sha256": "ef465ac2ea60f01d2d08e56a33afe692f7771c37508ed38b2029ac679e69b844",
+      "v21_sha256": "ef465ac2ea60f01d2d08e56a33afe692f7771c37508ed38b2029ac679e69b844",
+      "byte_identical": true
+    },
+    {
+      "path": "tools/tenouttaten-sandbox/seed.sql",
+      "new_bytes": 4353,
+      "new_sha256": "057654694431677858d6a97c27ea5a659dcbdd23b98120a4276caaf5fea27d4a",
+      "v21_sha256": "057654694431677858d6a97c27ea5a659dcbdd23b98120a4276caaf5fea27d4a",
+      "byte_identical": true
+    },
+    {
+      "path": "tools/tenouttaten-sandbox/smoke.ts",
+      "new_bytes": 6418,
+      "new_sha256": "7e29f280c7625930065286c721ceff58b14fdf2c3f9f151abc14da9bb6d3e5d3",
+      "v21_sha256": "7e29f280c7625930065286c721ceff58b14fdf2c3f9f151abc14da9bb6d3e5d3",
+      "byte_identical": true
+    },
+    {
+      "path": "tools/tenouttaten-sandbox/start.sh",
+      "new_bytes": 1225,
+      "new_sha256": "59ef6e26890b4e28972743c147d1530b80d9eb00d54f12999881a6ae795f35db",
+      "v21_sha256": "59ef6e26890b4e28972743c147d1530b80d9eb00d54f12999881a6ae795f35db",
+      "byte_identical": true
+    }
+  ],
+  "uploaded_zip": "/home/ubuntu/upload/tenouttaten-sandbox(1).zip",
+  "uploaded_zip_sha256": "dcf4373d11aace5ddf7ebf5fa91d604770eddafe1dc71d9a157e96f8eee54484",
+  "zip_file_count": 11,
+  "zip_files": [
+    {
+      "path": "tenouttaten-sandbox/supabase/migrations/20261205180000_0087_cleaner_analyzer.sql",
+      "bytes": 39896,
+      "sha256": "5e928428cc515c67107403efd503424b350474db4240c453abab59ffab893e81",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/supabase/tests/cleaner_analyzer/00_base.sql",
+      "bytes": 15125,
+      "sha256": "f35eabfba7c658848ef91f3ec44d85874c7bc8e64ab38c9240e7b91cdf4913f3",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/supabase/functions/cleaner-analyzer/index.ts",
+      "bytes": 16627,
+      "sha256": "381ea11456bb086a090f0df953280466631ec3c458a79411070ff2d640eedf1a",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/supabase/functions/_shared/analyzer_clean.ts",
+      "bytes": 3363,
+      "sha256": "e9b4744d4a53bdf19b2b82109bc8217ca773085b1d377792119e7aba18ef7496",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/supabase/functions/_shared/analyzer.ts",
+      "bytes": 19608,
+      "sha256": "a9f98c427cd3c2514d35f4ea3f3e0efc3b02e138069226e8ae9214f59c1cd7c5",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/tools/tenouttaten-sandbox/seed.sql",
+      "bytes": 4353,
+      "sha256": "057654694431677858d6a97c27ea5a659dcbdd23b98120a4276caaf5fea27d4a",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/tools/tenouttaten-sandbox/start.sh",
+      "bytes": 1225,
+      "sha256": "59ef6e26890b4e28972743c147d1530b80d9eb00d54f12999881a6ae795f35db",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/tools/tenouttaten-sandbox/README.md",
+      "bytes": 3529,
+      "sha256": "8fea70d568b66af64a1ea07d2bff7a2950716debc93980d7cdb72930490aa8fb",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/tools/tenouttaten-sandbox/smoke.ts",
+      "bytes": 6418,
+      "sha256": "7e29f280c7625930065286c721ceff58b14fdf2c3f9f151abc14da9bb6d3e5d3",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/tools/tenouttaten-sandbox/sandbox.ts",
+      "bytes": 15146,
+      "sha256": "ef465ac2ea60f01d2d08e56a33afe692f7771c37508ed38b2029ac679e69b844",
+      "matches_extracted": true
+    },
+    {
+      "path": "tenouttaten-sandbox/docs/specs/TENOUTTATEN_ANALYZER_CONTRACT.md",
+      "bytes": 33997,
+      "sha256": "f2503dcb6b2e14ec046b36855d4aa26ff603bd67ecc5d40d1428ea605f6be2d2",
+      "matches_extracted": true
+    }
+  ],
+  "supplied_smoke_ok_calls": 25,
+  "v22_smoke_runs": 0,
+  "old_service_stopped": false,
+  "replacement_service_started": false
+}
