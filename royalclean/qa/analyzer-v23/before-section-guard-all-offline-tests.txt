@@ -1,0 +1,3454 @@
+TAP version 13
+# Subtest: six application tiles have the exact row-major order and requested Analyzer subtitle
+ok 1 - six application tiles have the exact row-major order and requested Analyzer subtitle
+  ---
+  duration_ms: 4.132132
+  type: 'test'
+  ...
+# Subtest: Before You Leave and Analyzer are standard tiles, not full-width exceptions
+ok 2 - Before You Leave and Analyzer are standard tiles, not full-width exceptions
+  ---
+  duration_ms: 0.421231
+  type: 'test'
+  ...
+# Subtest: all six primary icons use identical 34px Phosphor duotone props and decorative semantics
+ok 3 - all six primary icons use identical 34px Phosphor duotone props and decorative semantics
+  ---
+  duration_ms: 0.48112
+  type: 'test'
+  ...
+# Subtest: the original five routes still go through the injected guarded navigation
+ok 4 - the original five routes still go through the injected guarded navigation
+  ---
+  duration_ms: 0.472061
+  type: 'test'
+  ...
+# Subtest: Analyzer has a real disabled attribute, no handler or URL, and an accessible plain-language reason
+ok 5 - Analyzer has a real disabled attribute, no handler or URL, and an accessible plain-language reason
+  ---
+  duration_ms: 0.372303
+  type: 'test'
+  ...
+# Subtest: no caller-provided active job or identity can enable this unconnected production feature
+ok 6 - no caller-provided active job or identity can enable this unconnected production feature
+  ---
+  duration_ms: 3.235575
+  type: 'test'
+  ...
+# Subtest: the tile component has no client, fetch, auth, storage, analysis, URL or upload side effect
+ok 7 - the tile component has no client, fetch, auth, storage, analysis, URL or upload side effect
+  ---
+  duration_ms: 11.993718
+  type: 'test'
+  ...
+# Subtest: the app uses the grid with its existing save/pending-media/navigation guards
+ok 8 - the app uses the grid with its existing save/pending-media/navigation guards
+  ---
+  duration_ms: 1.731519
+  type: 'test'
+  ...
+# Subtest: the grid keeps two columns at mobile and desktop widths, readable labels and full-contrast disabled content
+ok 9 - the grid keeps two columns at mobile and desktop widths, readable labels and full-contrast disabled content
+  ---
+  duration_ms: 3.24501
+  type: 'test'
+  ...
+# Subtest: context section DTOs are exact and both open-issue actions retain their distinct envelopes
+ok 10 - context section DTOs are exact and both open-issue actions retain their distinct envelopes
+  ---
+  duration_ms: 24.851075
+  type: 'test'
+  ...
+# Subtest: section precedence: Arrival, no room choice
+ok 11 - section precedence: Arrival, no room choice
+  ---
+  duration_ms: 5.087604
+  type: 'test'
+  ...
+# Subtest: section precedence: Kitchen, no room choice
+ok 12 - section precedence: Kitchen, no room choice
+  ---
+  duration_ms: 3.087208
+  type: 'test'
+  ...
+# Subtest: section precedence: Bathrooms, no room choice
+ok 13 - section precedence: Bathrooms, no room choice
+  ---
+  duration_ms: 2.886419
+  type: 'test'
+  ...
+# Subtest: section precedence: Bathrooms, selected room
+ok 14 - section precedence: Bathrooms, selected room
+  ---
+  duration_ms: 2.754093
+  type: 'test'
+  ...
+# Subtest: section precedence: Final inspection, no room choice
+ok 15 - section precedence: Final inspection, no room choice
+  ---
+  duration_ms: 3.613785
+  type: 'test'
+  ...
+# Subtest: room outside section and foreign section are rejected without consuming an attempt
+ok 16 - room outside section and foreign section are rejected without consuming an attempt
+  ---
+  duration_ms: 2.992175
+  type: 'test'
+  ...
+# Subtest: status is explicitly nullable before analysis and final corrections replace the analyzed section
+ok 17 - status is explicitly nullable before analysis and final corrections replace the analyzed section
+  ---
+  duration_ms: 4.358792
+  type: 'test'
+  ...
+# Subtest: notes-only analysis returns MEDIA_NOT_READY and counts no attempt
+ok 18 - notes-only analysis returns MEDIA_NOT_READY and counts no attempt
+  ---
+  duration_ms: 2.256333
+  type: 'test'
+  ...
+# Subtest: voice-only analysis returns MEDIA_NOT_READY and counts no attempt
+ok 19 - voice-only analysis returns MEDIA_NOT_READY and counts no attempt
+  ---
+  duration_ms: 3.133535
+  type: 'test'
+  ...
+# Subtest: adding/removing evidence invalidates the analysis; notes or rooms alone do not invalidate submit
+ok 20 - adding/removing evidence invalidates the analysis; notes or rooms alone do not invalidate submit
+  ---
+  duration_ms: 7.487478
+  type: 'test'
+  ...
+# Subtest: frames require every registered video, reject arrays and enforce 2M each/12M aggregate exactly
+ok 21 - frames require every registered video, reject arrays and enforce 2M each/12M aggregate exactly
+  ---
+  duration_ms: 144.085347
+  type: 'test'
+  ...
+# Subtest: legacy V2 frame arrays migrate atomically to maps without changing IDs, bytes or candidate fields
+ok 22 - legacy V2 frame arrays migrate atomically to maps without changing IDs, bytes or candidate fields
+  ---
+  duration_ms: 8.73151
+  type: 'test'
+  ...
+# Subtest: confirmed missing registered media is requeued under one new ID without changing receipt, request, bytes or final
+ok 23 - confirmed missing registered media is requeued under one new ID without changing receipt, request, bytes or final
+  ---
+  duration_ms: 5.311999
+  type: 'test'
+  ...
+# Subtest: never registered local/staged/error originals keep their stable capture IDs
+ok 24 - never registered local/staged/error originals keep their stable capture IDs
+  ---
+  duration_ms: 2.566842
+  type: 'test'
+  ...
+# Subtest: explicit removals and terminal/analyzing receipts do not requeue registered originals
+ok 25 - explicit removals and terminal/analyzing receipts do not requeue registered originals
+  ---
+  duration_ms: 8.549461
+  type: 'test'
+  ...
+# Subtest: remote capture without local bytes stays in the authoritative receipt without a fake local file
+ok 26 - remote capture without local bytes stays in the authoritative receipt without a fake local file
+  ---
+  duration_ms: 1.057248
+  type: 'test'
+  ...
+# Subtest: atomic reconciliation refusal retains original ID, pending candidate and original bytes
+ok 27 - atomic reconciliation refusal retains original ID, pending candidate and original bytes
+  ---
+  duration_ms: 2.727754
+  type: 'test'
+  ...
+# Subtest: reconciliation refuses cross-job receipts without changing device storage
+ok 28 - reconciliation refuses cross-job receipts without changing device storage
+  ---
+  duration_ms: 1.742523
+  type: 'test'
+  ...
+# Subtest: historical receipt replacement is blocked for every unfinished draft, including a pending start
+ok 29 - historical receipt replacement is blocked for every unfinished draft, including a pending start
+  ---
+  duration_ms: 4.083147
+  type: 'test'
+  ...
+# Subtest: confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+ok 30 - confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+  ---
+  duration_ms: 1.86702
+  type: 'test'
+  ...
+# Subtest: unfulfilled, unrelated or absent actions cannot silently erase a local original
+ok 31 - unfulfilled, unrelated or absent actions cannot silently erase a local original
+  ---
+  duration_ms: 0.455586
+  type: 'test'
+  ...
+# Subtest: media acknowledgments and ordinary status checks preserve intentional Capture editing
+ok 32 - media acknowledgments and ordinary status checks preserve intentional Capture editing
+  ---
+  duration_ms: 0.292138
+  type: 'test'
+  ...
+# Subtest: actual media invalidation returning open restores Capture without mutating cleaner input
+ok 33 - actual media invalidation returning open restores Capture without mutating cleaner input
+  ---
+  duration_ms: 0.57214
+  type: 'test'
+  ...
+# Subtest: intentional or recovered completed analysis and manual-review failure advance correctly
+ok 34 - intentional or recovered completed analysis and manual-review failure advance correctly
+  ---
+  duration_ms: 0.227514
+  type: 'test'
+  ...
+# Subtest: read failure of submitted evidence does not trap Return, while unsaved originals still block
+ok 35 - read failure of submitted evidence does not trap Return, while unsaved originals still block
+  ---
+  duration_ms: 0.537745
+  type: 'test'
+  ...
+# Subtest: screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+ok 36 - screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+  ---
+  duration_ms: 13.995082
+  type: 'test'
+  ...
+# Subtest: status draft recovery is restricted and exact retry identities are retained unless SDK confirms a requeue
+ok 37 - status draft recovery is restricted and exact retry identities are retained unless SDK confirms a requeue
+  ---
+  duration_ms: 3.22357
+  type: 'test'
+  ...
+# Subtest: actual absorb helper never overwrites initialized or deliberately blank cleaner corrections on new analysis/failure
+ok 38 - actual absorb helper never overwrites initialized or deliberately blank cleaner corrections on new analysis/failure
+  ---
+  duration_ms: 7.282758
+  type: 'test'
+  ...
+# Subtest: actual media restoration follows capture provenance, keeps memory originals and shows remote missing originals without a fake File
+ok 39 - actual media restoration follows capture provenance, keeps memory originals and shows remote missing originals without a fake File
+  ---
+  duration_ms: 5.75193
+  type: 'test'
+  ...
+# Subtest: the original authoritative V2 is preserved byte exactly
+ok 40 - the original authoritative V2 is preserved byte exactly
+  ---
+  duration_ms: 11.596249
+  type: 'test'
+  ...
+# Subtest: a separate lazy local preview route and explicit demo entries do not enable the production tile
+ok 41 - a separate lazy local preview route and explicit demo entries do not enable the production tile
+  ---
+  duration_ms: 9.00151
+  type: 'test'
+  ...
+# Subtest: the local route is listed in the current route manifest
+ok 42 - the local route is listed in the current route manifest
+  ---
+  duration_ms: 1.838556
+  type: 'test'
+  ...
+# Subtest: the bundled local preview has no OPS, Supabase or AI runtime dependency
+ok 43 - the bundled local preview has no OPS, Supabase or AI runtime dependency
+  ---
+  duration_ms: 1071.814719
+  type: 'test'
+  ...
+# Subtest: the screen uses verified local drafts, media recovery and registered navigation protection
+ok 44 - the screen uses verified local drafts, media recovery and registered navigation protection
+  ---
+  duration_ms: 2.087797
+  type: 'test'
+  ...
+# Subtest: capture, original preview and review/receipt fields are wired into the screen
+ok 45 - capture, original preview and review/receipt fields are wired into the screen
+  ---
+  duration_ms: 1.866355
+  type: 'test'
+  ...
+# Subtest: the local simulator uses no live configuration switch or production fallback
+ok 46 - the local simulator uses no live configuration switch or production fallback
+  ---
+  duration_ms: 3.447589
+  type: 'test'
+  ...
+# Subtest: V2.3 issue envelopes, visual minimum and readiness guidance are explicit
+ok 47 - V2.3 issue envelopes, visual minimum and readiness guidance are explicit
+  ---
+  duration_ms: 2.481139
+  type: 'test'
+  ...
+# Subtest: shared visible location controls use verified sections and only mapped optional rooms
+ok 48 - shared visible location controls use verified sections and only mapped optional rooms
+  ---
+  duration_ms: 2.845392
+  type: 'test'
+  ...
+# Subtest: actual UI location helpers preserve zero/one/multi mappings, fallback and independent final correction
+ok 49 - actual UI location helpers preserve zero/one/multi mappings, fallback and independent final correction
+  ---
+  duration_ms: 9.193979
+  type: 'test'
+  ...
+# Subtest: factory implements the fixed interface and the browser accessor is a singleton
+ok 50 - factory implements the fixed interface and the browser accessor is a singleton
+  ---
+  duration_ms: 6.640135
+  type: 'test'
+  ...
+# Subtest: context locks Seton Social and only supplies linked-home UUID rooms and final V2.3 MiB limits and checklist sections
+ok 51 - context locks Seton Social and only supplies linked-home UUID rooms and final V2.3 MiB limits and checklist sections
+  ---
+  duration_ms: 3.827308
+  type: 'test'
+  ...
+# Subtest: same-job open issues include clearly labeled sample Analyzer and Report Issue sources
+ok 52 - same-job open issues include clearly labeled sample Analyzer and Report Issue sources
+  ---
+  duration_ms: 29.751665
+  type: 'test'
+  ...
+# Subtest: start is stable and idempotent across clients sharing the persisted simulated server
+ok 53 - start is stable and idempotent across clients sharing the persisted simulated server
+  ---
+  duration_ms: 1.204737
+  type: 'test'
+  ...
+# Subtest: visual-evidence success preserves immutable sample separately from final corrections and writes once
+ok 54 - visual-evidence success preserves immutable sample separately from final corrections and writes once
+  ---
+  duration_ms: 3.371632
+  type: 'test'
+  ...
+# Subtest: all analysis/status payloads redact the management-only fields rather than returning the internal original
+ok 55 - all analysis/status payloads redact the management-only fields rather than returning the internal original
+  ---
+  duration_ms: 3.303726
+  type: 'test'
+  ...
+# Subtest: every analyze call consumes a new attempt, including identical payloads; status is recovery
+ok 56 - every analyze call consumes a new attempt, including identical payloads; status is recovery
+  ---
+  duration_ms: 5.28562
+  type: 'test'
+  ...
+# Subtest: concurrent analyses return IN_PROGRESS while two clients share the atomic state
+ok 57 - concurrent analyses return IN_PROGRESS while two clients share the atomic state
+  ---
+  duration_ms: 7.051363
+  type: 'test'
+  ...
+# Subtest: concurrent and repeated submits return one receipt and one set of counters
+ok 58 - concurrent and repeated submits return one receipt and one set of counters
+  ---
+  duration_ms: 3.903839
+  type: 'test'
+  ...
+# Subtest: attaching to an open existing issue adds evidence without a new issue
+ok 59 - attaching to an open existing issue adds evidence without a new issue
+  ---
+  duration_ms: 12.518268
+  type: 'test'
+  ...
+# Subtest: closed or other-job issue targets are refused without any partial writes
+ok 60 - closed or other-job issue targets are refused without any partial writes
+  ---
+  duration_ms: 3.917123
+  type: 'test'
+  ...
+# Subtest: two unavailable attempts transition open then failed, allowing a manual description submission
+ok 61 - two unavailable attempts transition open then failed, allowing a manual description submission
+  ---
+  duration_ms: 3.587709
+  type: 'test'
+  ...
+# Subtest: timeout commits exactly once, status and receipts recover after reopen, and retry uses that same receipt
+ok 62 - timeout commits exactly once, status and receipts recover after reopen, and retry uses that same receipt
+  ---
+  duration_ms: 15.389646
+  type: 'test'
+  ...
+# Subtest: offline throws connectivity error but drafts remain locally saveable for recovery
+ok 63 - offline throws connectivity error but drafts remain locally saveable for recovery
+  ---
+  duration_ms: 1.193702
+  type: 'test'
+  ...
+# Subtest: drafts revision-check concurrent edits and reopen with stable request IDs and pending recovery
+ok 64 - drafts revision-check concurrent edits and reopen with stable request IDs and pending recovery
+  ---
+  duration_ms: 7.004962
+  type: 'test'
+  ...
+# Subtest: draft identity, job, mode and receipt bindings cannot cross into another owner or production mode
+ok 65 - draft identity, job, mode and receipt bindings cannot cross into another owner or production mode
+  ---
+  duration_ms: 1.056165
+  type: 'test'
+  ...
+# Subtest: local media keeps original bytes and metadata atomically through stage, registration, and reopen
+ok 66 - local media keeps original bytes and metadata atomically through stage, registration, and reopen
+  ---
+  duration_ms: 2.73257
+  type: 'test'
+  ...
+# Subtest: media metadata cannot be forged and registration verifies staged path, size, type and existing bytes
+ok 67 - media metadata cannot be forged and registration verifies staged path, size, type and existing bytes
+  ---
+  duration_ms: 2.542932
+  type: 'test'
+  ...
+# Subtest: media count limits are six visuals combined and one voice, and allowed MIME types are enforced
+ok 68 - media count limits are six visuals combined and one voice, and allowed MIME types are enforced
+  ---
+  duration_ms: 11.107679
+  type: 'test'
+  ...
+# Subtest: file limits enforce exact 15/50/10 MiB boundaries without registering oversize metadata
+ok 69 - file limits enforce exact 15/50/10 MiB boundaries without registering oversize metadata
+  ---
+  duration_ms: 73.725786
+  type: 'test'
+  ...
+# Subtest: remove_media cleans up local and staged files idempotently, but submitted evidence is retained
+ok 70 - remove_media cleans up local and staged files idempotently, but submitted evidence is retained
+  ---
+  duration_ms: 10.752246
+  type: 'test'
+  ...
+# Subtest: capture IDs are request-bound and cannot be registered or uploaded through another request
+ok 71 - capture IDs are request-bound and cannot be registered or uploaded through another request
+  ---
+  duration_ms: 1.421953
+  type: 'test'
+  ...
+# Subtest: registration and submission fail closed when a persisted original/staged file is missing
+ok 72 - registration and submission fail closed when a persisted original/staged file is missing
+  ---
+  duration_ms: 2.167896
+  type: 'test'
+  ...
+# Subtest: frames are limited to four base64 JPEGs per registered video and voice must reference registered voice
+ok 73 - frames are limited to four base64 JPEGs per registered video and voice must reference registered voice
+  ---
+  duration_ms: 3.31688
+  type: 'test'
+  ...
+# Subtest: invalid notes, IDs, final values, room IDs, unknown actions and missing fields are rejected
+ok 74 - invalid notes, IDs, final values, room IDs, unknown actions and missing fields are rejected
+  ---
+  duration_ms: 6.758159
+  type: 'test'
+  ...
+# Subtest: wrong states include durable receipts; discard is idempotent and cannot discard submitted evidence
+ok 75 - wrong states include durable receipts; discard is idempotent and cannot discard submitted evidence
+  ---
+  duration_ms: 4.639829
+  type: 'test'
+  ...
+# Subtest: scenario home_not_linked maps to HOME_NOT_LINKED without creating a request
+ok 76 - scenario home_not_linked maps to HOME_NOT_LINKED without creating a request
+  ---
+  duration_ms: 0.523115
+  type: 'test'
+  ...
+# Subtest: scenario job_closed maps to JOB_NOT_ACTIVE without creating a request
+ok 77 - scenario job_closed maps to JOB_NOT_ACTIVE without creating a request
+  ---
+  duration_ms: 1.452075
+  type: 'test'
+  ...
+# Subtest: scenario sign_in maps to SIGN_IN without creating a request
+ok 78 - scenario sign_in maps to SIGN_IN without creating a request
+  ---
+  duration_ms: 5.2986
+  type: 'test'
+  ...
+# Subtest: scenario analyzer_off maps to ANALYZER_OFF without creating a request
+ok 79 - scenario analyzer_off maps to ANALYZER_OFF without creating a request
+  ---
+  duration_ms: 0.366165
+  type: 'test'
+  ...
+# Subtest: scenario not_a_cleaner maps to NOT_A_CLEANER without creating a request
+ok 80 - scenario not_a_cleaner maps to NOT_A_CLEANER without creating a request
+  ---
+  duration_ms: 0.337521
+  type: 'test'
+  ...
+# Subtest: scenario not_your_job maps to NOT_YOUR_JOB without creating a request
+ok 81 - scenario not_your_job maps to NOT_YOUR_JOB without creating a request
+  ---
+  duration_ms: 0.316943
+  type: 'test'
+  ...
+# Subtest: upload_refused and loss of job eligibility refuse staging without changing local metadata
+ok 82 - upload_refused and loss of job eligibility refuse staging without changing local metadata
+  ---
+  duration_ms: 0.934261
+  type: 'test'
+  ...
+# Subtest: historical status/receipts remain available after checkout, feature-off or unlinking but require current assignment
+ok 83 - historical status/receipts remain available after checkout, feature-off or unlinking but require current assignment
+  ---
+  duration_ms: 3.441172
+  type: 'test'
+  ...
+# Subtest: job eligibility is enforced for all media mutations, analysis and submit after checkout
+ok 84 - job eligibility is enforced for all media mutations, analysis and submit after checkout
+  ---
+  duration_ms: 2.414275
+  type: 'test'
+  ...
+# Subtest: authorization lost while sample analysis is running revokes the request and discards its result
+ok 85 - authorization lost while sample analysis is running revokes the request and discards its result
+  ---
+  duration_ms: 20.483585
+  type: 'test'
+  ...
+# Subtest: active role, corrections-required and cancellation eligibility are not inferred from the UI
+ok 86 - active role, corrections-required and cancellation eligibility are not inferred from the UI
+  ---
+  duration_ms: 3.71571
+  type: 'test'
+  ...
+# Subtest: authoritative practice signals cannot bypass visual evidence or write any requests or evidence
+ok 87 - authoritative practice signals cannot bypass visual evidence or write any requests or evidence
+  ---
+  duration_ms: 1.756233
+  type: 'test'
+  ...
+# Subtest: five submitted assessments per job are enforced, while repeated submits do not consume the limit
+ok 88 - five submitted assessments per job are enforced, while repeated submits do not consume the limit
+  ---
+  duration_ms: 54.116917
+  type: 'test'
+  ...
+# Subtest: fifteen analysis attempts per cleaner per day are durable and reset on a new UTC day
+ok 89 - fifteen analysis attempts per cleaner per day are durable and reset on a new UTC day
+  ---
+  duration_ms: 175.137224
+  type: 'test'
+  ...
+# Subtest: stalled analysis older than three minutes may be retried without allowing the old result to overwrite it
+ok 90 - stalled analysis older than three minutes may be retried without allowing the old result to overwrite it
+  ---
+  duration_ms: 10.741431
+  type: 'test'
+  ...
+# Subtest: browser persistence never silently substitutes memory when IndexedDB is unavailable
+ok 91 - browser persistence never silently substitutes memory when IndexedDB is unavailable
+  ---
+  duration_ms: 1.077384
+  type: 'test'
+  ...
+# Subtest: injected commit failure rolls back complete submission including its receipt and all counters
+ok 92 - injected commit failure rolls back complete submission including its receipt and all counters
+  ---
+  duration_ms: 9.145486
+  type: 'test'
+  ...
+# Subtest: injected media commit failure stores neither metadata nor original Blob
+ok 93 - injected media commit failure stores neither metadata nor original Blob
+  ---
+  duration_ms: 2.342717
+  type: 'test'
+  ...
+# Subtest: local adapter source has no production transport, external endpoints, environment secrets, or new service dependencies
+ok 94 - local adapter source has no production transport, external endpoints, environment secrets, or new service dependencies
+  ---
+  duration_ms: 41.413622
+  type: 'test'
+  ...
+# Subtest: a second stalled attempt becomes durably failed and can be manually submitted
+ok 95 - a second stalled attempt becomes durably failed and can be manually submitted
+  ---
+  duration_ms: 1.117368
+  type: 'test'
+  ...
+# Subtest: sign-in and assignment loss deny historical reads, and other-cleaner request IDs are never exposed
+ok 96 - sign-in and assignment loss deny historical reads, and other-cleaner request IDs are never exposed
+  ---
+  duration_ms: 1.392866
+  type: 'test'
+  ...
+# Subtest: submitted media rejects staging, metadata mutation, registration and deletion without changing original evidence
+ok 97 - submitted media rejects staging, metadata mutation, registration and deletion without changing original evidence
+  ---
+  duration_ms: 3.23235
+  type: 'test'
+  ...
+# Subtest: actual IndexedDB adapter waits for transaction completion and never confirms an aborted draft/media save
+ok 98 - actual IndexedDB adapter waits for transaction completion and never confirms an aborted draft/media save
+  ---
+  duration_ms: 2.482665
+  type: 'test'
+  ...
+# Subtest: synchronous getter fails closed outside DEV; factory rejects production, OPS, non-loopback and URL tricks
+ok 99 - synchronous getter fails closed outside DEV; factory rejects production, OPS, non-loopback and URL tricks
+  ---
+  duration_ms: 3.48882
+  type: 'test'
+  ...
+# Subtest: adapter exposes normalized methods, lazy fixture auth and a separate auth/database namespace
+ok 100 - adapter exposes normalized methods, lazy fixture auth and a separate auth/database namespace
+  ---
+  duration_ms: 108.760486
+  type: 'test'
+  ...
+# Subtest: context/issue/analysis normalization uses exact V2.3 fields and never leaks management analysis
+ok 101 - context/issue/analysis normalization uses exact V2.3 fields and never leaks management analysis
+  ---
+  duration_ms: 9.395418
+  type: 'test'
+  ...
+# Subtest: add_media omits phone size; analyze retains frame maps, omits explicit voice and sends job_id
+ok 102 - add_media omits phone size; analyze retains frame maps, omits explicit voice and sends job_id
+  ---
+  duration_ms: 2.315574
+  type: 'test'
+  ...
+# Subtest: real SDK auth and upload/function calls use one session, exact scoped path and no upsert or remote reads
+ok 103 - real SDK auth and upload/function calls use one session, exact scoped path and no upsert or remote reads
+  ---
+  duration_ms: 26.911401
+  type: 'test'
+  ...
+# Subtest: real HTTP error body preserves code, HTTP, message, retry and receipt; transport errors never fake receipts
+ok 104 - real HTTP error body preserves code, HTTP, message, retry and receipt; transport errors never fake receipts
+  ---
+  duration_ms: 15.118801
+  type: 'test'
+  ...
+# Subtest: identity mismatch refuses loading the durable draft and auth failure never substitutes a session
+ok 105 - identity mismatch refuses loading the durable draft and auth failure never substitutes a session
+  ---
+  duration_ms: 8.255526
+  type: 'test'
+  ...
+# Subtest: draft compare-and-increment prevents lost updates and mode/job/cleaner confusion
+ok 106 - draft compare-and-increment prevents lost updates and mode/job/cleaner confusion
+  ---
+  duration_ms: 18.988867
+  type: 'test'
+  ...
+# Subtest: status returns real stored corrections without overwriting a locally dirty final, note or room
+ok 107 - status returns real stored corrections without overwriting a locally dirty final, note or room
+  ---
+  duration_ms: 4.31789
+  type: 'test'
+  ...
+# Subtest: original and converted JPEG are distinct durable bytes; MIME and metadata describe the upload
+ok 108 - original and converted JPEG are distinct durable bytes; MIME and metadata describe the upload
+  ---
+  duration_ms: 30.405325
+  type: 'test'
+  ...
+# Subtest: empty MIME and voice codec parameters normalize without changing original bytes
+ok 109 - empty MIME and voice codec parameters normalize without changing original bytes
+  ---
+  duration_ms: 0.893629
+  type: 'test'
+  ...
+# Subtest: HEIC cannot be fake-converted, and conversion failure retains the selected original and previous durable media
+ok 110 - HEIC cannot be fake-converted, and conversion failure retains the selected original and previous durable media
+  ---
+  duration_ms: 14.062307
+  type: 'test'
+  ...
+# Subtest: photo original/converted, video and voice MiB limits and 6+1 counts are enforced atomically
+ok 111 - photo original/converted, video and voice MiB limits and 6+1 counts are enforced atomically
+  ---
+  duration_ms: 81.440507
+  type: 'test'
+  ...
+# Subtest: upload refused/network lost preserves originals; server state is read and never synthesized
+ok 112 - upload refused/network lost preserves originals; server state is read and never synthesized
+  ---
+  duration_ms: 13.209885
+  type: 'test'
+  ...
+# Subtest: 409 lost-response recovery checks status then add_media verifies the same path without SELECT/upsert/new capture
+ok 113 - 409 lost-response recovery checks status then add_media verifies the same path without SELECT/upsert/new capture
+  ---
+  duration_ms: 8.020841
+  type: 'test'
+  ...
+# Subtest: 409 verification rejection keeps original and real error receipt
+ok 114 - 409 verification rejection keeps original and real error receipt
+  ---
+  duration_ms: 5.724901
+  type: 'test'
+  ...
+# Subtest: submitted evidence remains immutable but confirmed registration metadata can finish after recovery
+ok 115 - submitted evidence remains immutable but confirmed registration metadata can finish after recovery
+  ---
+  duration_ms: 12.608149
+  type: 'test'
+  ...
+# Subtest: registered originals cannot be deleted until gateway confirms removal; revoked/failed paths preserve originals
+ok 116 - registered originals cannot be deleted until gateway confirms removal; revoked/failed paths preserve originals
+  ---
+  duration_ms: 3.996213
+  type: 'test'
+  ...
+# Subtest: prepareAnalyze extracts exact registered-video frames before pending commit, caches locally and never calls analyze
+ok 117 - prepareAnalyze extracts exact registered-video frames before pending commit, caches locally and never calls analyze
+  ---
+  duration_ms: 7.139864
+  type: 'test'
+  ...
+# Subtest: video decode failure never creates pending action or drops original; non-video or oversized frames refuse
+ok 118 - video decode failure never creates pending action or drops original; non-video or oversized frames refuse
+  ---
+  duration_ms: 4.100755
+  type: 'test'
+  ...
+# Subtest: real notes-only/voice-only rejection keeps typed observations and returns unchanged gateway attempts
+ok 119 - real notes-only/voice-only rejection keeps typed observations and returns unchanged gateway attempts
+  ---
+  duration_ms: 3.366135
+  type: 'test'
+  ...
+# Subtest: quota failure after real upload never loses committed original bytes or falsely marks the upload staged
+ok 120 - quota failure after real upload never loses committed original bytes or falsely marks the upload staged
+  ---
+  duration_ms: 6.84172
+  type: 'test'
+  ...
+# Subtest: original-only save is durable before conversion; refusal/reopen/retry keeps one capture and uploads actual JPEG
+ok 121 - original-only save is durable before conversion; refusal/reopen/retry keeps one capture and uploads actual JPEG
+  ---
+  duration_ms: 7.920442
+  type: 'test'
+  ...
+# Subtest: invalid JPEG placeholders never upload or become staged/registered, and callers cannot assert preparation
+ok 122 - invalid JPEG placeholders never upload or become staged/registered, and callers cannot assert preparation
+  ---
+  duration_ms: 10.309658
+  type: 'test'
+  ...
+# Subtest: older V2.1 local records without upload_prepared remain readable and upload their existing prepared copy
+ok 123 - older V2.1 local records without upload_prepared remain readable and upload their existing prepared copy
+  ---
+  duration_ms: 6.977163
+  type: 'test'
+  ...
+# Subtest: stale pending metadata cannot overwrite converted size, readiness or registered upload metadata
+ok 124 - stale pending metadata cannot overwrite converted size, readiness or registered upload metadata
+  ---
+  duration_ms: 7.752809
+  type: 'test'
+  ...
+# Subtest: refused atomic preparation commit retains original/placeholder and prevents upload until a successful same-ID retry
+ok 125 - refused atomic preparation commit retains original/placeholder and prevents upload until a successful same-ID retry
+  ---
+  duration_ms: 6.279524
+  type: 'test'
+  ...
+# Subtest: late successful or failed conversion cannot replace or downgrade a concurrently committed upload
+ok 126 - late successful or failed conversion cannot replace or downgrade a concurrently committed upload
+  ---
+  duration_ms: 14.983694
+  type: 'test'
+  ...
+# Subtest: IDB saves acknowledge completion only; abort/quota atomically retain committed original/upload/draft revision
+ok 127 - IDB saves acknowledge completion only; abort/quota atomically retain committed original/upload/draft revision
+  ---
+  duration_ms: 14.562447
+  type: 'test'
+  ...
+# Subtest: working IDB commits original before codec refusal, reloads its stable capture, then atomically commits real JPEG before upload
+ok 128 - working IDB commits original before codec refusal, reloads its stable capture, then atomically commits real JPEG before upload
+  ---
+  duration_ms: 8.336864
+  type: 'test'
+  ...
+# Subtest: IDB refusal before original commit is an explicit limitation, never conversion, upload or a memory-only save
+ok 129 - IDB refusal before original commit is an explicit limitation, never conversion, upload or a memory-only save
+  ---
+  duration_ms: 2.103265
+  type: 'test'
+  ...
+# Subtest: unavailable/blocked IndexedDB fails explicitly, never silently falls back to memory
+ok 130 - unavailable/blocked IndexedDB fails explicitly, never silently falls back to memory
+  ---
+  duration_ms: 1.543678
+  type: 'test'
+  ...
+# Subtest: browser-local decoder paths produce real JPEGs and clean image/video URLs on success and failure
+ok 131 - browser-local decoder paths produce real JPEGs and clean image/video URLs on success and failure
+  ---
+  duration_ms: 15.806692
+  type: 'test'
+  ...
+# Subtest: practice wire envelopes never manufacture a request receipt or fake contextual home
+ok 132 - practice wire envelopes never manufacture a request receipt or fake contextual home
+  ---
+  duration_ms: 0.259063
+  type: 'test'
+  ...
+# Subtest: assigned source files contain no local simulation fallback, OPS env, service secret or frontend response simulation
+ok 133 - assigned source files contain no local simulation fallback, OPS env, service secret or frontend response simulation
+  ---
+  duration_ms: 25.127434
+  type: 'test'
+  ...
+# Subtest: V2.3 wire carries job sections and sends only multi-section selected rooms to analyze and submit
+ok 134 - V2.3 wire carries job sections and sends only multi-section selected rooms to analyze and submit
+  ---
+  duration_ms: 4.763112
+  type: 'test'
+  ...
+# Subtest: V2.3 SDK submit transports job_section_id in final and omits single-section room IDs
+ok 135 - V2.3 SDK submit transports job_section_id in final and omits single-section room IDs
+  ---
+  duration_ms: 2.247365
+  type: 'test'
+  ...
+# Subtest: V2.3 frame maps enforce aggregate 12M boundary and reject legacy arrays at the live wire boundary
+ok 136 - V2.3 frame maps enforce aggregate 12M boundary and reject legacy arrays at the live wire boundary
+  ---
+  duration_ms: 59.646987
+  type: 'test'
+  ...
+# Subtest: V2.3 status preserves nullable typed server draft and normalized final section without changing dirty device draft
+ok 137 - V2.3 status preserves nullable typed server draft and normalized final section without changing dirty device draft
+  ---
+  duration_ms: 2.859603
+  type: 'test'
+  ...
+# Subtest: V2.3 cache namespace preserves V2.1 stores and legacy frame arrays migrate without changing candidate/original bytes
+ok 138 - V2.3 cache namespace preserves V2.1 stores and legacy frame arrays migrate without changing candidate/original bytes
+  ---
+  duration_ms: 8.465185
+  type: 'test'
+  ...
+# Subtest: V2.3 missing registered original requeues exact original/upload/provenance once, locally and atomically
+ok 139 - V2.3 missing registered original requeues exact original/upload/provenance once, locally and atomically
+  ---
+  duration_ms: 6.760989
+  type: 'test'
+  ...
+# Subtest: V2.3 reconciliation preserves never-registered pending and failed originals and excludes explicit removals
+ok 140 - V2.3 reconciliation preserves never-registered pending and failed originals and excludes explicit removals
+  ---
+  duration_ms: 10.508174
+  type: 'test'
+  ...
+# Subtest: V2.3 reconciliation does not requeue closed/analyzing requests or invent files for remote captures
+ok 141 - V2.3 reconciliation does not requeue closed/analyzing requests or invent files for remote captures
+  ---
+  duration_ms: 5.672971
+  type: 'test'
+  ...
+# Subtest: V2.3 reconciliation rollback cannot lose or duplicate original evidence and rejects cross-job receipts
+ok 142 - V2.3 reconciliation rollback cannot lose or duplicate original evidence and rejects cross-job receipts
+  ---
+  duration_ms: 7.154641
+  type: 'test'
+  ...
+# Subtest: V2.3 notes-only and voice-only preparation returns MEDIA_NOT_READY without making an analyze call or attempt
+ok 143 - V2.3 notes-only and voice-only preparation returns MEDIA_NOT_READY without making an analyze call or attempt
+  ---
+  duration_ms: 7.11433
+  type: 'test'
+  ...
+# Subtest: uses the exact required location disclosure
+ok 144 - uses the exact required location disclosure
+  ---
+  duration_ms: 1.497655
+  type: 'test'
+  ...
+# Subtest: validates fresh location without requiring browser globals and returns only needed fields
+ok 145 - validates fresh location without requiring browser globals and returns only needed fields
+  ---
+  duration_ms: 2.041832
+  type: 'test'
+  ...
+# Subtest: accepts coordinate boundaries, the exact age limit, and up to five seconds clock skew
+ok 146 - accepts coordinate boundaries, the exact age limit, and up to five seconds clock skew
+  ---
+  duration_ms: 0.289364
+  type: 'test'
+  ...
+# Subtest: rejects malformed location shapes and nonfinite, out-of-range, or nonnumeric coordinates
+ok 147 - rejects malformed location shapes and nonfinite, out-of-range, or nonnumeric coordinates
+  ---
+  duration_ms: 0.893153
+  type: 'test'
+  ...
+# Subtest: rejects nonpositive, nonfinite, or nonnumeric reported accuracy
+ok 148 - rejects nonpositive, nonfinite, or nonnumeric reported accuracy
+  ---
+  duration_ms: 0.506368
+  type: 'test'
+  ...
+# Subtest: rejects stale, excessively future, invalid, and absent capture timestamps
+ok 149 - rejects stale, excessively future, invalid, and absent capture timestamps
+  ---
+  duration_ms: 0.316162
+  type: 'test'
+  ...
+# Subtest: honors an explicitly provided age and accuracy limit including their boundaries
+ok 150 - honors an explicitly provided age and accuracy limit including their boundaries
+  ---
+  duration_ms: 0.456095
+  type: 'test'
+  ...
+# Subtest: fails closed on invalid local validation settings instead of accepting coercion
+ok 151 - fails closed on invalid local validation settings instead of accepting coercion
+  ---
+  duration_ms: 0.380599
+  type: 'test'
+  ...
+# Subtest: one foreground request asks for high accuracy, no cached fix, and a 15 second timeout
+ok 152 - one foreground request asks for high accuracy, no cached fix, and a 15 second timeout
+  ---
+  duration_ms: 1.428304
+  type: 'test'
+  ...
+# Subtest: denied and revoked permission responses reject without a verification bypass
+ok 153 - denied and revoked permission responses reject without a verification bypass
+  ---
+  duration_ms: 1.632638
+  type: 'test'
+  ...
+# Subtest: maps browser timeout and unavailable/error responses to distinct coded failures
+ok 154 - maps browser timeout and unavailable/error responses to distinct coded failures
+  ---
+  duration_ms: 0.883701
+  type: 'test'
+  ...
+# Subtest: missing geolocation or an explicitly insecure browser context fails closed
+ok 155 - missing geolocation or an explicitly insecure browser context fails closed
+  ---
+  duration_ms: 0.849591
+  type: 'test'
+  ...
+# Subtest: synchronous permission restrictions and provider errors reject, not throw outside the promise
+ok 156 - synchronous permission restrictions and provider errors reject, not throw outside the promise
+  ---
+  duration_ms: 0.8848
+  type: 'test'
+  ...
+# Subtest: one-shot request validates browser coordinates, accuracy, and actual capture timestamps
+ok 157 - one-shot request validates browser coordinates, accuracy, and actual capture timestamps
+  ---
+  duration_ms: 0.759506
+  type: 'test'
+  ...
+# Subtest: malformed provider callbacks reject instead of leaving the promise unresolved
+ok 158 - malformed provider callbacks reject instead of leaving the promise unresolved
+  ---
+  duration_ms: 0.590258
+  type: 'test'
+  ...
+# Subtest: same property coordinates pass with zero distance and accuracy exactly at the limit
+ok 159 - same property coordinates pass with zero distance and accuracy exactly at the limit
+  ---
+  duration_ms: 0.357656
+  type: 'test'
+  ...
+# Subtest: geofence uses computed Haversine meters, accepts the boundary, and rejects outside
+ok 160 - geofence uses computed Haversine meters, accepts the boundary, and rejects outside
+  ---
+  duration_ms: 0.279117
+  type: 'test'
+  ...
+# Subtest: poor accuracy takes precedence over outside and does not claim moving inside improves GPS
+ok 161 - poor accuracy takes precedence over outside and does not claim moving inside improves GPS
+  ---
+  duration_ms: 0.559791
+  type: 'test'
+  ...
+# Subtest: stale or invalid fixes never pass the geofence and do not fabricate a distance
+ok 162 - stale or invalid fixes never pass the geofence and do not fabricate a distance
+  ---
+  duration_ms: 0.274037
+  type: 'test'
+  ...
+# Subtest: missing or invalid property configuration fails closed without invented coordinates or defaults
+ok 163 - missing or invalid property configuration fails closed without invented coordinates or defaults
+  ---
+  duration_ms: 0.950573
+  type: 'test'
+  ...
+# Subtest: Haversine remains finite at poles, the antimeridian, and antipodes
+ok 164 - Haversine remains finite at poles, the antimeridian, and antipodes
+  ---
+  duration_ms: 0.33917
+  type: 'test'
+  ...
+# Subtest: pure location evaluation does not mutate inputs or persist data
+ok 165 - pure location evaluation does not mutate inputs or persist data
+  ---
+  duration_ms: 0.363761
+  type: 'test'
+  ...
+# Subtest: short pointer hold cancels and a tap needs an explicit second confirmation
+ok 166 - short pointer hold cancels and a tap needs an explicit second confirmation
+  ---
+  duration_ms: 10.444018
+  type: 'test'
+  ...
+# Subtest: full continuous 1000ms hold submits once, with no generated-click dialog
+ok 167 - full continuous 1000ms hold submits once, with no generated-click dialog
+  ---
+  duration_ms: 2.669153
+  type: 'test'
+  ...
+# Subtest: promise ref lock prevents duplicate pointer/click/dialog submission until completion
+ok 168 - promise ref lock prevents duplicate pointer/click/dialog submission until completion
+  ---
+  duration_ms: 8.481694
+  type: 'test'
+  ...
+# Subtest: pointer cancellation, lost capture, exit, blur, hidden tab, and unmount cancel the timer
+ok 169 - pointer cancellation, lost capture, exit, blur, hidden tab, and unmount cancel the timer
+  ---
+  duration_ms: 12.517276
+  type: 'test'
+  ...
+# Subtest: separate interrupted holds cannot accumulate time
+ok 170 - separate interrupted holds cannot accumulate time
+  ---
+  duration_ms: 4.311572
+  type: 'test'
+  ...
+# Subtest: Enter and Space open a labelled modal and require its second button
+ok 171 - Enter and Space open a labelled modal and require its second button
+  ---
+  duration_ms: 3.879912
+  type: 'test'
+  ...
+# Subtest: disabled, busy, secondary pointers, and repeated keyboard events cannot initiate confirmation
+ok 172 - disabled, busy, secondary pointers, and repeated keyboard events cannot initiate confirmation
+  ---
+  duration_ms: 9.01664
+  type: 'test'
+  ...
+# Subtest: new disabled/busy props cancel an in-progress hold
+ok 173 - new disabled/busy props cancel an in-progress hold
+  ---
+  duration_ms: 4.907163
+  type: 'test'
+  ...
+# Subtest: rejected confirmation releases the lock and reports a retryable status
+ok 174 - rejected confirmation releases the lock and reports a retryable status
+  ---
+  duration_ms: 5.781411
+  type: 'test'
+  ...
+# Subtest: zero duration is recorded, not unknown
+ok 175 - zero duration is recorded, not unknown
+  ---
+  duration_ms: 25.030563
+  type: 'test'
+  ...
+# Subtest: unknown duration stays unknown
+ok 176 - unknown duration stays unknown
+  ---
+  duration_ms: 0.319297
+  type: 'test'
+  ...
+# Subtest: invalid negative duration is not displayed
+ok 177 - invalid negative duration is not displayed
+  ---
+  duration_ms: 0.604092
+  type: 'test'
+  ...
+# Subtest: nonfinite duration is not displayed
+ok 178 - nonfinite duration is not displayed
+  ---
+  duration_ms: 0.205778
+  type: 'test'
+  ...
+# Subtest: duration includes complete seconds without submission delay
+ok 179 - duration includes complete seconds without submission delay
+  ---
+  duration_ms: 0.176453
+  type: 'test'
+  ...
+# Subtest: unknown cleaning fee is not illustrative estimated earnings
+ok 180 - unknown cleaning fee is not illustrative estimated earnings
+  ---
+  duration_ms: 0.210989
+  type: 'test'
+  ...
+# Subtest: exact CAD minor units are formatted correctly
+ok 181 - exact CAD minor units are formatted correctly
+  ---
+  duration_ms: 31.480485
+  type: 'test'
+  ...
+# Subtest: zero-decimal currency uses currency precision
+ok 182 - zero-decimal currency uses currency precision
+  ---
+  duration_ms: 0.430034
+  type: 'test'
+  ...
+# Subtest: invalid amount is flagged
+ok 183 - invalid amount is flagged
+  ---
+  duration_ms: 0.906954
+  type: 'test'
+  ...
+# Subtest: bad currency is not silently changed to CAD
+ok 184 - bad currency is not silently changed to CAD
+  ---
+  duration_ms: 0.959188
+  type: 'test'
+  ...
+# Subtest: property date uses its local day, not UTC day
+ok 185 - property date uses its local day, not UTC day
+  ---
+  duration_ms: 16.694438
+  type: 'test'
+  ...
+# Subtest: unknown timestamp is not replaced with current time
+ok 186 - unknown timestamp is not replaced with current time
+  ---
+  duration_ms: 0.377177
+  type: 'test'
+  ...
+# Subtest: invalid timestamp is visible
+ok 187 - invalid timestamp is visible
+  ---
+  duration_ms: 0.151846
+  type: 'test'
+  ...
+# Subtest: invalid timezone gets explicitly labelled UTC fallback
+ok 188 - invalid timezone gets explicitly labelled UTC fallback
+  ---
+  duration_ms: 6.462992
+  type: 'test'
+  ...
+# Subtest: historical winter time conversion is property local
+ok 189 - historical winter time conversion is property local
+  ---
+  duration_ms: 10.076285
+  type: 'test'
+  ...
+# Subtest: calendar summer conversion accounts for DST
+ok 190 - calendar summer conversion accounts for DST
+  ---
+  duration_ms: 2.241341
+  type: 'test'
+  ...
+# Subtest: nonexistent DST time is rejected
+ok 191 - nonexistent DST time is rejected
+  ---
+  duration_ms: 2.58354
+  type: 'test'
+  ...
+# Subtest: historical ambiguous DST time is rejected
+ok 192 - historical ambiguous DST time is rejected
+  ---
+  duration_ms: 2.028884
+  type: 'test'
+  ...
+# Subtest: nonexistent calendar date is rejected
+ok 193 - nonexistent calendar date is rejected
+  ---
+  duration_ms: 0.253688
+  type: 'test'
+  ...
+# Subtest: invalid local time hour is rejected
+ok 194 - invalid local time hour is rejected
+  ---
+  duration_ms: 0.198057
+  type: 'test'
+  ...
+# Subtest: unknown timezone is rejected for scheduling
+ok 195 - unknown timezone is rejected for scheduling
+  ---
+  duration_ms: 0.30932
+  type: 'test'
+  ...
+# Subtest: scheduled work never implies submission
+ok 196 - scheduled work never implies submission
+  ---
+  duration_ms: 0.232741
+  type: 'test'
+  ...
+# Subtest: clock out without submission stays distinct
+ok 197 - clock out without submission stays distinct
+  ---
+  duration_ms: 0.159682
+  type: 'test'
+  ...
+# Subtest: cancelled record is explicitly cancelled
+ok 198 - cancelled record is explicitly cancelled
+  ---
+  duration_ms: 0.21866
+  type: 'test'
+  ...
+# Subtest: local completion is never described as OPS approval
+ok 199 - local completion is never described as OPS approval
+  ---
+  duration_ms: 0.189155
+  type: 'test'
+  ...
+# Subtest: lateness is provisional when scheduled assigned but not arrived
+ok 200 - lateness is provisional when scheduled assigned but not arrived
+  ---
+  duration_ms: 0.222188
+  type: 'test'
+  ...
+# Subtest: arrival clears provisional lateness
+ok 201 - arrival clears provisional lateness
+  ---
+  duration_ms: 0.159575
+  type: 'test'
+  ...
+# Subtest: cancelled assignment never counts as late
+ok 202 - cancelled assignment never counts as late
+  ---
+  duration_ms: 0.14122
+  type: 'test'
+  ...
+# Subtest: unassigned appointment is not a late cleaner
+ok 203 - unassigned appointment is not a late cleaner
+  ---
+  duration_ms: 0.15155
+  type: 'test'
+  ...
+# Subtest: combined property/cleaner/status filters use intersection
+ok 204 - combined property/cleaner/status filters use intersection
+  ---
+  duration_ms: 2.150026
+  type: 'test'
+  ...
+# Subtest: completion date is first saved submission, not schedule date
+ok 205 - completion date is first saved submission, not schedule date
+  ---
+  duration_ms: 0.554459
+  type: 'test'
+  ...
+# Subtest: schedule filtering uses schedule rather than completion
+ok 206 - schedule filtering uses schedule rather than completion
+  ---
+  duration_ms: 0.373369
+  type: 'test'
+  ...
+# Subtest: unsubmitted work has no completion date
+ok 207 - unsubmitted work has no completion date
+  ---
+  duration_ms: 0.766826
+  type: 'test'
+  ...
+# Subtest: needs review does not include changes requested
+ok 208 - needs review does not include changes requested
+  ---
+  duration_ms: 0.258439
+  type: 'test'
+  ...
+# Subtest: history ordering has deterministic job ID tie breaker
+ok 209 - history ordering has deterministic job ID tie breaker
+  ---
+  duration_ms: 1.26388
+  type: 'test'
+  ...
+# Subtest: native status wins over current submission and practice review state
+ok 210 - native status wins over current submission and practice review state
+  ---
+  duration_ms: 0.342765
+  type: 'test'
+  ...
+# Subtest: unknown native status remains visible, never completed locally
+ok 211 - unknown native status remains visible, never completed locally
+  ---
+  duration_ms: 0.313767
+  type: 'test'
+  ...
+# Subtest: native late classification requires known grace
+ok 212 - native late classification requires known grace
+  ---
+  duration_ms: 0.185134
+  type: 'test'
+  ...
+# Subtest: native lateness starts strictly after scheduled plus grace
+ok 213 - native lateness starts strictly after scheduled plus grace
+  ---
+  duration_ms: 0.165253
+  type: 'test'
+  ...
+# Subtest: native zero grace is a real recorded policy
+ok 214 - native zero grace is a real recorded policy
+  ---
+  duration_ms: 0.150409
+  type: 'test'
+  ...
+# Subtest: native test work is excluded from late counts
+ok 215 - native test work is excluded from late counts
+  ---
+  duration_ms: 0.169741
+  type: 'test'
+  ...
+# Subtest: native lateness applies only to scheduled status
+ok 216 - native lateness applies only to scheduled status
+  ---
+  duration_ms: 0.193594
+  type: 'test'
+  ...
+# Subtest: arrival intent is not check-in and does not clear native late status
+ok 217 - arrival intent is not check-in and does not clear native late status
+  ---
+  duration_ms: 0.165442
+  type: 'test'
+  ...
+# Subtest: invalid native grace cannot imply a late cleaner
+ok 218 - invalid native grace cannot imply a late cleaner
+  ---
+  duration_ms: 0.198476
+  type: 'test'
+  ...
+# Subtest: manual OPS approval is explicitly not GPS verification
+ok 219 - manual OPS approval is explicitly not GPS verification
+  ---
+  duration_ms: 0.26534
+  type: 'test'
+  ...
+# Subtest: manual pending and rejected verification remain distinct
+ok 220 - manual pending and rejected verification remain distinct
+  ---
+  duration_ms: 0.159821
+  type: 'test'
+  ...
+# Subtest: test verification bypass never proves physical attendance
+ok 221 - test verification bypass never proves physical attendance
+  ---
+  duration_ms: 0.256774
+  type: 'test'
+  ...
+# Subtest: native attendance exposes separate check in and checkout verification
+ok 222 - native attendance exposes separate check in and checkout verification
+  ---
+  duration_ms: 0.233717
+  type: 'test'
+  ...
+# Subtest: native readiness remains declared by the cleaner, not certified by a manager
+ok 223 - native readiness remains declared by the cleaner, not certified by a manager
+  ---
+  duration_ms: 0.279002
+  type: 'test'
+  ...
+# Subtest: unrecorded native readiness stays unknown, not ready
+ok 224 - unrecorded native readiness stays unknown, not ready
+  ---
+  duration_ms: 0.180465
+  type: 'test'
+  ...
+# Subtest: native pending filter follows awaiting_qc even without a submitted timestamp
+ok 225 - native pending filter follows awaiting_qc even without a submitted timestamp
+  ---
+  duration_ms: 1.724906
+  type: 'test'
+  ...
+# Subtest: native correction filter does not require an immutable submission row
+ok 226 - native correction filter does not require an immutable submission row
+  ---
+  duration_ms: 0.188326
+  type: 'test'
+  ...
+# Subtest: native incomplete departure awaiting_qc stays pending, not approved
+ok 227 - native incomplete departure awaiting_qc stays pending, not approved
+  ---
+  duration_ms: 0.188219
+  type: 'test'
+  ...
+# Subtest: native active status is not hidden by retained current submission
+ok 228 - native active status is not hidden by retained current submission
+  ---
+  duration_ms: 0.142115
+  type: 'test'
+  ...
+# Subtest: native scheduled and unassigned status filters are distinct
+ok 229 - native scheduled and unassigned status filters are distinct
+  ---
+  duration_ms: 0.119148
+  type: 'test'
+  ...
+# Subtest: native report date uses current submitted timestamp, never scheduled date
+ok 230 - native report date uses current submitted timestamp, never scheduled date
+  ---
+  duration_ms: 0.569662
+  type: 'test'
+  ...
+# Subtest: existing manager live sections render truthful read-only markup and verified external administration links
+ok 231 - existing manager live sections render truthful read-only markup and verified external administration links
+  ---
+  duration_ms: 350.42403
+  type: 'test'
+  ...
+# Subtest: private references validate only the exact existing HTTPS signed origin, owner and canonical bucket path
+ok 232 - private references validate only the exact existing HTTPS signed origin, owner and canonical bucket path
+  ---
+  duration_ms: 2.38956
+  type: 'test'
+  ...
+# Subtest: private reference fetch omits credentials and auth headers, disables HTTP cache and rejects redirects
+ok 233 - private reference fetch omits credentials and auth headers, disables HTTP cache and rejects redirects
+  ---
+  duration_ms: 68.856327
+  type: 'test'
+  ...
+# Subtest: private reference reads enforce both declared and streaming byte bounds and reject empty or non-media bodies
+ok 234 - private reference reads enforce both declared and streaming byte bounds and reject empty or non-media bodies
+  ---
+  duration_ms: 11.868703
+  type: 'test'
+  ...
+# Subtest: private fetch and stalled streamed reads abort without leaking backend details or signed capabilities
+ok 235 - private fetch and stalled streamed reads abort without leaking backend details or signed capabilities
+  ---
+  duration_ms: 7.987338
+  type: 'test'
+  ...
+# Subtest: identical private reference leases share one fetch and revoke their blob only after the last view closes
+ok 236 - identical private reference leases share one fetch and revoke their blob only after the last view closes
+  ---
+  duration_ms: 14.796254
+  type: 'test'
+  ...
+# Subtest: private media errors are explicitly retryable even while another failed lease is still mounted
+ok 237 - private media errors are explicitly retryable even while another failed lease is still mounted
+  ---
+  duration_ms: 21.83691
+  type: 'test'
+  ...
+# Subtest: private reference concurrency is bounded and queued views cancel before fetching when unmounted
+ok 238 - private reference concurrency is bounded and queued views cancel before fetching when unmounted
+  ---
+  duration_ms: 18.135633
+  type: 'test'
+  ...
+# Subtest: private hero and implicit room references never expose signed URLs in SSR, while practice references keep original links
+ok 239 - private hero and implicit room references never expose signed URLs in SSR, while practice references keep original links
+  ---
+  duration_ms: 12.225785
+  type: 'test'
+  ...
+# Subtest: additional evidence association includes unsectioned arrival, unlinked inventory and unrepresented native references without guessing a supply FK
+ok 240 - additional evidence association includes unsectioned arrival, unlinked inventory and unrepresented native references without guessing a supply FK
+  ---
+  duration_ms: 42.523318
+  type: 'test'
+  ...
+# Subtest: detail SSR displays unlinked evidence and separate native checkout/readiness explanations; print waits for actual photo loads and fails closed
+ok 241 - detail SSR displays unlinked evidence and separate native checkout/readiness explanations; print waits for actual photo loads and fails closed
+  ---
+  duration_ms: 132.68224
+  type: 'test'
+  ...
+# Subtest: fallback private references gate print until actual image or video display readiness and fail closed on display errors
+ok 242 - fallback private references gate print until actual image or video display readiness and fail closed on display errors
+  ---
+  duration_ms: 99.827736
+  type: 'test'
+  ...
+# Subtest: private active-view fetches have a finite timeout that aborts stalled work and reports a retryable error
+ok 243 - private active-view fetches have a finite timeout that aborts stalled work and reports a retryable error
+  ---
+  duration_ms: 1.038844
+  type: 'test'
+  ...
+# Subtest: strict manager sources import without browser globals or live calls
+ok 244 - strict manager sources import without browser globals or live calls
+  ---
+  duration_ms: 4.841218
+  type: 'test'
+  ...
+# Subtest: read-only seed snapshots are fixed Calgary fixtures, detached and do not slide or write
+ok 245 - read-only seed snapshots are fixed Calgary fixtures, detached and do not slide or write
+  ---
+  duration_ms: 8.734997
+  type: 'test'
+  ...
+# Subtest: empty practice has no invented completion, evidence, attendance, receipts, fee or notifications
+ok 246 - empty practice has no invented completion, evidence, attendance, receipts, fee or notifications
+  ---
+  duration_ms: 1.705156
+  type: 'test'
+  ...
+# Subtest: roster contains existing Maya, clearly fictional Alex and inactive historical-friendly Nora
+ok 247 - roster contains existing Maya, clearly fictional Alex and inactive historical-friendly Nora
+  ---
+  duration_ms: 1.552646
+  type: 'test'
+  ...
+# Subtest: assign and reassign persist only in the separate schedule store with idempotent retries
+ok 248 - assign and reassign persist only in the separate schedule store with idempotent retries
+  ---
+  duration_ms: 10.515518
+  type: 'test'
+  ...
+# Subtest: stale assignment revisions fail without overwriting the newer assignment
+ok 249 - stale assignment revisions fail without overwriting the newer assignment
+  ---
+  duration_ms: 4.531808
+  type: 'test'
+  ...
+# Subtest: unknown, inactive and invalid assignment IDs are rejected without writes
+ok 250 - unknown, inactive and invalid assignment IDs are rejected without writes
+  ---
+  duration_ms: 5.248056
+  type: 'test'
+  ...
+# Subtest: Willow cannot be reassigned away from the existing Maya-coupled cleaner journey even before start
+ok 251 - Willow cannot be reassigned away from the existing Maya-coupled cleaner journey even before start
+  ---
+  duration_ms: 3.726032
+  type: 'test'
+  ...
+# Subtest: reschedule updates a fictional appointment and does not rewrite reservation example metadata
+ok 252 - reschedule updates a fictional appointment and does not rewrite reservation example metadata
+  ---
+  duration_ms: 3.96674
+  type: 'test'
+  ...
+# Subtest: cancelled appointments remain visible and reject every further scheduling mutation
+ok 253 - cancelled appointments remain visible and reject every further scheduling mutation
+  ---
+  duration_ms: 8.338604
+  type: 'test'
+  ...
+# Subtest: manual appointments accept known active fictional identities and retain dates and duration across refresh
+ok 254 - manual appointments accept known active fictional identities and retain dates and duration across refresh
+  ---
+  duration_ms: 8.531262
+  type: 'test'
+  ...
+# Subtest: manual appointments never borrow Willow completed evidence, issues, receipts or attendance
+ok 255 - manual appointments never borrow Willow completed evidence, issues, receipts or attendance
+  ---
+  duration_ms: 21.609363
+  type: 'test'
+  ...
+# Subtest: manual appointments reject invalid clock inputs, unknown properties, inactive cleaners and invalid intervals
+ok 256 - manual appointments reject invalid clock inputs, unknown properties, inactive cleaners and invalid intervals
+  ---
+  duration_ms: 3.343711
+  type: 'test'
+  ...
+# Subtest: active saved Willow clock blocks assign, reschedule and cancel and keeps duration unknown until finish
+ok 257 - active saved Willow clock blocks assign, reschedule and cancel and keeps duration unknown until finish
+  ---
+  duration_ms: 7.504823
+  type: 'test'
+  ...
+# Subtest: an injected actual clock session blocks scheduling for any matching known fictional appointment
+ok 258 - an injected actual clock session blocks scheduling for any matching known fictional appointment
+  ---
+  duration_ms: 1.608318
+  type: 'test'
+  ...
+# Subtest: saved inventory raw input is honest: actual zero stays zero, invalid counts stay unknown, and saved records map exactly
+ok 259 - saved inventory raw input is honest: actual zero stays zero, invalid counts stay unknown, and saved records map exactly
+  ---
+  duration_ms: 5.833424
+  type: 'test'
+  ...
+# Subtest: finished mapping uses frozen rooms, quantities, issues, receipts, checks, clock and session not current drafts
+ok 260 - finished mapping uses frozen rooms, quantities, issues, receipts, checks, clock and session not current drafts
+  ---
+  duration_ms: 8.085826
+  type: 'test'
+  ...
+# Subtest: submitted Willow remains schedule-locked even after the active clock is reset
+ok 261 - submitted Willow remains schedule-locked even after the active clock is reset
+  ---
+  duration_ms: 9.286797
+  type: 'test'
+  ...
+# Subtest: reference and hero originals are reviewable media but not counted as submitted cleaning evidence
+ok 262 - reference and hero originals are reviewable media but not counted as submitted cleaning evidence
+  ---
+  duration_ms: 5.644991
+  type: 'test'
+  ...
+# Subtest: unfinished getMedia returns only actual saved device originals, without implying a submitted clean
+ok 263 - unfinished getMedia returns only actual saved device originals, without implying a submitted clean
+  ---
+  duration_ms: 1.444665
+  type: 'test'
+  ...
+# Subtest: media reader failure surfaces warning, unknown evidence and disabled review instead of zero
+ok 264 - media reader failure surfaces warning, unknown evidence and disabled review instead of zero
+  ---
+  duration_ms: 6.009146
+  type: 'test'
+  ...
+# Subtest: missing frozen originals, wrong linkage or invalid Blobs fail closed without synthetic replacement
+ok 265 - missing frozen originals, wrong linkage or invalid Blobs fail closed without synthetic replacement
+  ---
+  duration_ms: 26.428927
+  type: 'test'
+  ...
+# Subtest: local reviews require a changes reason, retain canonical history and do not unlock or resubmit originals
+ok 266 - local reviews require a changes reason, retain canonical history and do not unlock or resubmit originals
+  ---
+  duration_ms: 23.383057
+  type: 'test'
+  ...
+# Subtest: review rejects stale same-timestamp revisions and non-submitted fictional jobs
+ok 267 - review rejects stale same-timestamp revisions and non-submitted fictional jobs
+  ---
+  duration_ms: 8.631046
+  type: 'test'
+  ...
+# Subtest: review verifies original media first and re-reads canonical current state before mutation
+ok 268 - review verifies original media first and re-reads canonical current state before mutation
+  ---
+  duration_ms: 8.373353
+  type: 'test'
+  ...
+# Subtest: schedule changes detect a concurrently started clock after asynchronous original-media reading
+ok 269 - schedule changes detect a concurrently started clock after asynchronous original-media reading
+  ---
+  duration_ms: 1.439357
+  type: 'test'
+  ...
+# Subtest: derived local attendance/completion observations use actual stable timestamps and never claim delivery
+ok 270 - derived local attendance/completion observations use actual stable timestamps and never claim delivery
+  ---
+  duration_ms: 7.648957
+  type: 'test'
+  ...
+# Subtest: malformed or unsupported schedule state is never overwritten or default-repaired
+ok 271 - malformed or unsupported schedule state is never overwritten or default-repaired
+  ---
+  duration_ms: 10.02817
+  type: 'test'
+  ...
+# Subtest: storage getter failures and nonstring schedule values fail closed without mutation
+ok 272 - storage getter failures and nonstring schedule values fail closed without mutation
+  ---
+  duration_ms: 1.006336
+  type: 'test'
+  ...
+# Subtest: corrupt original clock, rooms or turnover storage is not overwritten through manager mutations
+ok 273 - corrupt original clock, rooms or turnover storage is not overwritten through manager mutations
+  ---
+  duration_ms: 0.958557
+  type: 'test'
+  ...
+# Subtest: denied or discarded schedule writes never claim success and block follow-up overwrites in that adapter
+ok 274 - denied or discarded schedule writes never claim success and block follow-up overwrites in that adapter
+  ---
+  duration_ms: 4.740039
+  type: 'test'
+  ...
+# Subtest: altered or denied schedule readback is unverified without rollback or a second overwrite
+ok 275 - altered or denied schedule readback is unverified without rollback or a second overwrite
+  ---
+  duration_ms: 3.341914
+  type: 'test'
+  ...
+# Subtest: bounded schedule reaches its maximum without eviction, sliding dates or invented completions
+ok 276 - bounded schedule reaches its maximum without eviction, sliding dates or invented completions
+  ---
+  duration_ms: 649.638984
+  type: 'test'
+  ...
+# Subtest: offline manager actions are rejected immediately without queueing or local writes
+ok 277 - offline manager actions are rejected immediately without queueing or local writes
+  ---
+  duration_ms: 5.603793
+  type: 'test'
+  ...
+# Subtest: verified local uploaded hero and ordered room references project into Homes without object URLs or evidence inflation
+ok 278 - verified local uploaded hero and ordered room references project into Homes without object URLs or evidence inflation
+  ---
+  duration_ms: 9.128264
+  type: 'test'
+  ...
+# Subtest: manual request retries preserve one original appointment across reload, reassignment, reschedule and cancellation
+ok 279 - manual request retries preserve one original appointment across reload, reassignment, reschedule and cancellation
+  ---
+  duration_ms: 6.484022
+  type: 'test'
+  ...
+# Subtest: manual request reuse with different original input conflicts, while a new deliberate request creates a new appointment
+ok 280 - manual request reuse with different original input conflicts, while a new deliberate request creates a new appointment
+  ---
+  duration_ms: 3.160275
+  type: 'test'
+  ...
+# Subtest: a caller timing out after a persisted manual request can safely retry without a second appointment
+ok 281 - a caller timing out after a persisted manual request can safely retry without a second appointment
+  ---
+  duration_ms: 28.836785
+  type: 'test'
+  ...
+# Subtest: post-write snapshot failure reports an unverified manual outcome and a same-request retry returns exactly one appointment
+ok 282 - post-write snapshot failure reports an unverified manual outcome and a same-request retry returns exactly one appointment
+  ---
+  duration_ms: 2.760985
+  type: 'test'
+  ...
+# Subtest: post-write review snapshot failure reports uncertainty and rereading/retrying the saved decision adds no duplicate history
+ok 283 - post-write review snapshot failure reports uncertainty and rereading/retrying the saved decision adds no duplicate history
+  ---
+  duration_ms: 12.498609
+  type: 'test'
+  ...
+# Subtest: a corrupt current clock draft does not replace or hide the completed frozen session and blocks unsafe scheduling
+ok 284 - a corrupt current clock draft does not replace or hide the completed frozen session and blocks unsafe scheduling
+  ---
+  duration_ms: 9.831762
+  type: 'test'
+  ...
+# Subtest: browser without Web Locks rejects every manager mutation without an unsafe storage queue fallback
+ok 285 - browser without Web Locks rejects every manager mutation without an unsafe storage queue fallback
+  ---
+  duration_ms: 4.834686
+  type: 'test'
+  ...
+# Subtest: browser lock acquisition rejection never enters the storage critical section
+ok 286 - browser lock acquisition rejection never enters the storage critical section
+  ---
+  duration_ms: 0.556518
+  type: 'test'
+  ...
+# Subtest: browser lock acquisition is bounded and aborts the request before any mutation
+ok 287 - browser lock acquisition is bounded and aborts the request before any mutation
+  ---
+  duration_ms: 3.510145
+  type: 'test'
+  ...
+# Subtest: browser tabs serialize colliding manual writes and hold the lock through the original post-save snapshot
+ok 288 - browser tabs serialize colliding manual writes and hold the lock through the original post-save snapshot
+  ---
+  duration_ms: 14.820206
+  type: 'test'
+  ...
+# Subtest: browser tabs cannot acknowledge two schedule changes with one stale revision
+ok 289 - browser tabs cannot acknowledge two schedule changes with one stale revision
+  ---
+  duration_ms: 3.247275
+  type: 'test'
+  ...
+# Subtest: an injectable exclusive lock coordinates distinct Node tab storage wrappers without browser globals
+ok 290 - an injectable exclusive lock coordinates distinct Node tab storage wrappers without browser globals
+  ---
+  duration_ms: 2.811742
+  type: 'test'
+  ...
+# Subtest: explicit private-turnover review retries preserve the original decision time and note for denied, discarded and unreadable saves
+ok 291 - explicit private-turnover review retries preserve the original decision time and note for denied, discarded and unreadable saves
+  ---
+  duration_ms: 52.772856
+  type: 'test'
+  ...
+# Subtest: review retry cannot overwrite changed or corrupt state, and missing original Blobs keep the attempt pending
+ok 292 - review retry cannot overwrite changed or corrupt state, and missing original Blobs keep the attempt pending
+  ---
+  duration_ms: 29.842448
+  type: 'test'
+  ...
+# Subtest: browser review retry holds the shared lock during original verification and rejects a competing stale review
+ok 293 - browser review retry holds the shared lock during original verification and rejects a competing stale review
+  ---
+  duration_ms: 13.413456
+  type: 'test'
+  ...
+# Subtest: a retry with no retained manager attempt reports no attempt instead of manufacturing success
+ok 294 - a retry with no retained manager attempt reports no attempt instead of manufacturing success
+  ---
+  duration_ms: 5.965183
+  type: 'test'
+  ...
+# Subtest: a saved retry with an unreadable post-save snapshot remains reachable and verifies without another history entry
+ok 295 - a saved retry with an unreadable post-save snapshot remains reachable and verifies without another history entry
+  ---
+  duration_ms: 12.102494
+  type: 'test'
+  ...
+# Subtest: browser tabs serialize two reviews using the same loaded revision and preserve the exact frozen original
+ok 296 - browser tabs serialize two reviews using the same loaded revision and preserve the exact frozen original
+  ---
+  duration_ms: 12.384466
+  type: 'test'
+  ...
+# Subtest: client inputs require the existing project and publishable format
+ok 297 - client inputs require the existing project and publishable format
+  ---
+  duration_ms: 8.518839
+  type: 'test'
+  ...
+# Subtest: secret and legacy keys fail without reflecting their value
+ok 298 - secret and legacy keys fail without reflecting their value
+  ---
+  duration_ms: 0.730419
+  type: 'test'
+  ...
+# Subtest: active server-confirmed admin is allowed with exact profile and RPC calls
+ok 299 - active server-confirmed admin is allowed with exact profile and RPC calls
+  ---
+  duration_ms: 2.249145
+  type: 'test'
+  ...
+# Subtest: test admin remains explicitly identified
+ok 300 - test admin remains explicitly identified
+  ---
+  duration_ms: 0.342559
+  type: 'test'
+  ...
+# Subtest: missing server user
+ok 301 - missing server user
+  ---
+  duration_ms: 0.473539
+  type: 'test'
+  ...
+# Subtest: server auth error
+ok 302 - server auth error
+  ---
+  duration_ms: 0.19681
+  type: 'test'
+  ...
+# Subtest: missing profile
+ok 303 - missing profile
+  ---
+  duration_ms: 0.362817
+  type: 'test'
+  ...
+# Subtest: profile read error
+ok 304 - profile read error
+  ---
+  duration_ms: 0.171226
+  type: 'test'
+  ...
+# Subtest: inactive admin
+ok 305 - inactive admin
+  ---
+  duration_ms: 0.80443
+  type: 'test'
+  ...
+# Subtest: cleaner cannot become manager
+ok 306 - cleaner cannot become manager
+  ---
+  duration_ms: 0.985765
+  type: 'test'
+  ...
+# Subtest: different profile owner
+ok 307 - different profile owner
+  ---
+  duration_ms: 0.388238
+  type: 'test'
+  ...
+# Subtest: password change required
+ok 308 - password change required
+  ---
+  duration_ms: 0.167673
+  type: 'test'
+  ...
+# Subtest: database denies role
+ok 309 - database denies role
+  ---
+  duration_ms: 0.311716
+  type: 'test'
+  ...
+# Subtest: admin RPC error
+ok 310 - admin RPC error
+  ---
+  duration_ms: 0.1873
+  type: 'test'
+  ...
+# Subtest: offline check
+ok 311 - offline check
+  ---
+  duration_ms: 0.217963
+  type: 'test'
+  ...
+# Subtest: no inputs means disconnected practice
+ok 312 - no inputs means disconnected practice
+  ---
+  duration_ms: 4.414744
+  type: 'test'
+  ...
+# Subtest: existing URL alone can be staged without a key or connection
+ok 313 - existing URL alone can be staged without a key or connection
+  ---
+  duration_ms: 1.095936
+  type: 'test'
+  ...
+# Subtest: staged publishable format never establishes authenticated live readiness
+ok 314 - staged publishable format never establishes authenticated live readiness
+  ---
+  duration_ms: 0.377956
+  type: 'test'
+  ...
+# Subtest: key without URL is rejected
+ok 315 - key without URL is rejected
+  ---
+  duration_ms: 0.49502
+  type: 'test'
+  ...
+# Subtest: different landing Supabase project is rejected
+ok 316 - different landing Supabase project is rejected
+  ---
+  duration_ms: 0.312881
+  type: 'test'
+  ...
+# Subtest: malformed and insecure targets are rejected
+ok 317 - malformed and insecure targets are rejected
+  ---
+  duration_ms: 0.921395
+  type: 'test'
+  ...
+# Subtest: same target trailing slash and surrounding whitespace are safe
+ok 318 - same target trailing slash and surrounding whitespace are safe
+  ---
+  duration_ms: 0.275284
+  type: 'test'
+  ...
+# Subtest: live mode is blocked even with well formatted public inputs
+ok 319 - live mode is blocked even with well formatted public inputs
+  ---
+  duration_ms: 0.286017
+  type: 'test'
+  ...
+# Subtest: unknown modes are rejected while blank defaults to practice
+ok 320 - unknown modes are rejected while blank defaults to practice
+  ---
+  duration_ms: 0.79972
+  type: 'test'
+  ...
+# Subtest: secret key format is rejected without leaking its value
+ok 321 - secret key format is rejected without leaking its value
+  ---
+  duration_ms: 1.014688
+  type: 'test'
+  ...
+# Subtest: legacy service role JWT is rejected under any Vite variable
+ok 322 - legacy service role JWT is rejected under any Vite variable
+  ---
+  duration_ms: 0.43586
+  type: 'test'
+  ...
+# Subtest: legacy anon JWT is not mistaken for an existing publishable key
+ok 323 - legacy anon JWT is not mistaken for an existing publishable key
+  ---
+  duration_ms: 0.274521
+  type: 'test'
+  ...
+# Subtest: known server credential names are rejected even for arbitrary token formats
+ok 324 - known server credential names are rejected even for arbitrary token formats
+  ---
+  duration_ms: 9.378309
+  type: 'test'
+  ...
+# Subtest: server-only variables are not exposed or treated as browser configuration
+ok 325 - server-only variables are not exposed or treated as browser configuration
+  ---
+  duration_ms: 0.273373
+  type: 'test'
+  ...
+# Subtest: empty commented-style server values and harmless public settings do not fail practice
+ok 326 - empty commented-style server values and harmless public settings do not fail practice
+  ---
+  duration_ms: 0.191813
+  type: 'test'
+  ...
+# Subtest: inspection does not mutate environment or return keys
+ok 327 - inspection does not mutate environment or return keys
+  ---
+  duration_ms: 0.310247
+  type: 'test'
+  ...
+# Subtest: elapsed estimate uses saved OPS start and handles missing/future device time
+ok 328 - elapsed estimate uses saved OPS start and handles missing/future device time
+  ---
+  duration_ms: 1.325542
+  type: 'test'
+  ...
+# Subtest: scheduled display keeps recorded date and property timezone
+ok 329 - scheduled display keeps recorded date and property timezone
+  ---
+  duration_ms: 50.737219
+  type: 'test'
+  ...
+# Subtest: existing client and server identity are reused; cleaner profile is explicit and bounded
+ok 330 - existing client and server identity are reused; cleaner profile is explicit and bounded
+  ---
+  duration_ms: 0.513474
+  type: 'test'
+  ...
+# Subtest: auth callback is synchronous and private identity changes invalidate the view
+ok 331 - auth callback is synchronous and private identity changes invalidate the view
+  ---
+  duration_ms: 0.571008
+  type: 'test'
+  ...
+# Subtest: assigned job reads are scoped and bounded, active first then accepted scheduled
+ok 332 - assigned job reads are scoped and bounded, active first then accepted scheduled
+  ---
+  duration_ms: 0.368833
+  type: 'test'
+  ...
+# Subtest: storage is private, revocable, uncached; location is explicit and attendance is disabled
+ok 333 - storage is private, revocable, uncached; location is explicit and attendance is disabled
+  ---
+  duration_ms: 0.677315
+  type: 'test'
+  ...
+# Subtest: no configured client fails closed, keeps truthful exported unsupported constant and legacy regex
+ok 334 - no configured client fails closed, keeps truthful exported unsupported constant and legacy regex
+  ---
+  duration_ms: 4.577863
+  type: 'test'
+  ...
+# Subtest: real native projection keeps job snapshots separate from current templates, exact fields and no invented quantities/history
+ok 335 - real native projection keeps job snapshots separate from current templates, exact fields and no invented quantities/history
+  ---
+  duration_ms: 42.95291
+  type: 'test'
+  ...
+# Subtest: foreign-property reservation with matching external pair never links to a job
+ok 336 - foreign-property reservation with matching external pair never links to a job
+  ---
+  duration_ms: 4.154253
+  type: 'test'
+  ...
+# Subtest: real external pair AND property pairing is stable, including cancelled work and inactive bookings
+ok 337 - real external pair AND property pairing is stable, including cancelled work and inactive bookings
+  ---
+  duration_ms: 4.803646
+  type: 'test'
+  ...
+# Subtest: manual, unknown imported and seed sources are distinct; seed/test verification is not GPS proof
+ok 338 - manual, unknown imported and seed sources are distinct; seed/test verification is not GPS proof
+  ---
+  duration_ms: 18.433014
+  type: 'test'
+  ...
+# Subtest: manual pending/approved/rejected and failed verification never become GPS attendance
+ok 339 - manual pending/approved/rejected and failed verification never become GPS attendance
+  ---
+  duration_ms: 19.190814
+  type: 'test'
+  ...
+# Subtest: native statuses, cleaner readiness and review state are independent without fake QC note or timestamp
+ok 340 - native statuses, cleaner readiness and review state are independent without fake QC note or timestamp
+  ---
+  duration_ms: 7.151778
+  type: 'test'
+  ...
+# Subtest: unfinished work has unknown ongoing duration, no submission and no fabricated count/final checks
+ok 341 - unfinished work has unknown ongoing duration, no submission and no fabricated count/final checks
+  ---
+  duration_ms: 3.093477
+  type: 'test'
+  ...
+# Subtest: decimal major money conversion keeps zero/null exact and never calculates historical pay
+ok 342 - decimal major money conversion keeps zero/null exact and never calculates historical pay
+  ---
+  duration_ms: 0.84073
+  type: 'test'
+  ...
+# Subtest: optional caller journal failure is clearly unavailable, not empty successful shared history
+ok 343 - optional caller journal failure is clearly unavailable, not empty successful shared history
+  ---
+  duration_ms: 6.091018
+  type: 'test'
+  ...
+# Subtest: deterministic pages read over 1000 native jobs and count/read every table without silent truncation
+ok 344 - deterministic pages read over 1000 native jobs and count/read every table without silent truncation
+  ---
+  duration_ms: 55.053337
+  type: 'test'
+  ...
+# Subtest: server short cap, missing exact count, pagination drift and duplicate identity all fail explicitly
+ok 345 - server short cap, missing exact count, pagination drift and duplicate identity all fail explicitly
+  ---
+  duration_ms: 27.899562
+  type: 'test'
+  ...
+# Subtest: read bounds fail instead of truncating an otherwise authorized database
+ok 346 - read bounds fail instead of truncating an otherwise authorized database
+  ---
+  duration_ms: 1.120724
+  type: 'test'
+  ...
+# Subtest: every core table failure fails closed; null data and thrown token-bearing errors never produce empty success
+ok 347 - every core table failure fails closed; null data and thrown token-bearing errors never produce empty success
+  ---
+  duration_ms: 17.56396
+  type: 'test'
+  ...
+# Subtest: fresh getUser, active server admin profile AND is_admin are required for both read methods
+ok 348 - fresh getUser, active server admin profile AND is_admin are required for both read methods
+  ---
+  duration_ms: 3.083671
+  type: 'test'
+  ...
+# Subtest: silent user switch while reading refuses old result and permanently invalidates adapter
+ok 349 - silent user switch while reading refuses old result and permanently invalidates adapter
+  ---
+  duration_ms: 2.283279
+  type: 'test'
+  ...
+# Subtest: profile deactivation before returning data is caught by final server check
+ok 350 - profile deactivation before returning data is caught by final server check
+  ---
+  duration_ms: 2.174362
+  type: 'test'
+  ...
+# Subtest: auth event clears memory signed paths and refuses later old-adapter snapshot/media
+ok 351 - auth event clears memory signed paths and refuses later old-adapter snapshot/media
+  ---
+  duration_ms: 5.757624
+  type: 'test'
+  ...
+# Subtest: auth change during signing never returns an old caller URL snapshot
+ok 352 - auth change during signing never returns an old caller URL snapshot
+  ---
+  duration_ms: 2.046566
+  type: 'test'
+  ...
+# Subtest: all mutations return precise unsupported gaps with zero auth, HTTP writes, assignment RPCs or queues
+ok 353 - all mutations return precise unsupported gaps with zero auth, HTTP writes, assignment RPCs or queues
+  ---
+  duration_ms: 0.684659
+  type: 'test'
+  ...
+# Subtest: getMedia downloads actual stored bytes only from private buckets with precise native scope keys
+ok 354 - getMedia downloads actual stored bytes only from private buckets with precise native scope keys
+  ---
+  duration_ms: 19.861754
+  type: 'test'
+  ...
+# Subtest: unknown/invalid current job never downloads evidence from caller-supplied keys
+ok 355 - unknown/invalid current job never downloads evidence from caller-supplied keys
+  ---
+  duration_ms: 12.493587
+  type: 'test'
+  ...
+# Subtest: any missing associated evidence/receipt/reference/hero file aborts the whole media result without leaking keys/errors
+ok 356 - any missing associated evidence/receipt/reference/hero file aborts the whole media result without leaking keys/errors
+  ---
+  duration_ms: 29.779653
+  type: 'test'
+  ...
+# Subtest: auth switch during download refuses all Blobs, with no cached records for next user
+ok 357 - auth switch during download refuses all Blobs, with no cached records for next user
+  ---
+  duration_ms: 2.293379
+  type: 'test'
+  ...
+# Subtest: foreign property/job/item/issue/reference/receipt paths fail association checks before download
+ok 358 - foreign property/job/item/issue/reference/receipt paths fail association checks before download
+  ---
+  duration_ms: 14.302343
+  type: 'test'
+  ...
+# Subtest: signed URL failure and public URL substitution fail snapshot rather than silently omitting referenced media
+ok 359 - signed URL failure and public URL substitution fail snapshot rather than silently omitting referenced media
+  ---
+  duration_ms: 5.232294
+  type: 'test'
+  ...
+# Subtest: removed reference source does not invent historical refs; unsectioned and inventory photos keep job keys
+ok 360 - removed reference source does not invent historical refs; unsectioned and inventory photos keep job keys
+  ---
+  duration_ms: 3.733081
+  type: 'test'
+  ...
+# Subtest: deleted supply item identity preserves recorded historical name/par rather than current labels
+ok 361 - deleted supply item identity preserves recorded historical name/par rather than current labels
+  ---
+  duration_ms: 2.863804
+  type: 'test'
+  ...
+# Subtest: media count and receipt streaming byte bounds fail before claiming full evidence
+ok 362 - media count and receipt streaming byte bounds fail before claiming full evidence
+  ---
+  duration_ms: 15.407526
+  type: 'test'
+  ...
+# Subtest: private signed URL must refer to the actual associated configuration path, not another private key
+ok 363 - private signed URL must refer to the actual associated configuration path, not another private key
+  ---
+  duration_ms: 1.925162
+  type: 'test'
+  ...
+# Subtest: bad native shapes and cross-property default template are explicit failures, never invented defaults
+ok 364 - bad native shapes and cross-property default template are explicit failures, never invented defaults
+  ---
+  duration_ms: 8.147759
+  type: 'test'
+  ...
+# Subtest: dispose unsubscribes once, clears caller adapter usability and never performs a network write
+ok 365 - dispose unsubscribes once, clears caller adapter usability and never performs a network write
+  ---
+  duration_ms: 2.533152
+  type: 'test'
+  ...
+# Subtest: dispose aborts an active metadata read and prevents its late response from escaping
+ok 366 - dispose aborts an active metadata read and prevents its late response from escaping
+  ---
+  duration_ms: 1.036162
+  type: 'test'
+  ...
+# Subtest: signed URLs reject every external or look-alike origin, even with a correct private bucket/path
+ok 367 - signed URLs reject every external or look-alike origin, even with a correct private bucket/path
+  ---
+  duration_ms: 8.740683
+  type: 'test'
+  ...
+# Subtest: signed paths expire in adapter memory and are always requested as temporary 3600-second access
+ok 368 - signed paths expire in adapter memory and are always requested as temporary 3600-second access
+  ---
+  duration_ms: 4.152711
+  type: 'test'
+  ...
+# Subtest: native incomplete departure preserves reason and historical room titles separately from readiness and QC
+ok 369 - native incomplete departure preserves reason and historical room titles separately from readiness and QC
+  ---
+  duration_ms: 4.152514
+  type: 'test'
+  ...
+# Subtest: nullable native exception strings/arrays retain null, empty, and recorded strings without fabricated defaults
+ok 370 - nullable native exception strings/arrays retain null, empty, and recorded strings without fabricated defaults
+  ---
+  duration_ms: 6.13846
+  type: 'test'
+  ...
+# Subtest: native nullable text-array decoder rejects JSON objects, nonstrings, sparse arrays, missing fields and excessive entries
+ok 371 - native nullable text-array decoder rejects JSON objects, nonstrings, sparse arrays, missing fields and excessive entries
+  ---
+  duration_ms: 22.736619
+  type: 'test'
+  ...
+# Subtest: snapshot and media auth failures notify the host once using only the exported static safe message
+ok 372 - snapshot and media auth failures notify the host once using only the exported static safe message
+  ---
+  duration_ms: 4.680396
+  type: 'test'
+  ...
+# Subtest: final profile and is_admin rechecks notify host when authority silently disappears after snapshot or media reads
+ok 373 - final profile and is_admin rechecks notify host when authority silently disappears after snapshot or media reads
+  ---
+  duration_ms: 4.851884
+  type: 'test'
+  ...
+# Subtest: auth listener reports invalidation once and aborts concurrent snapshot/media work without exposing old results
+ok 374 - auth listener reports invalidation once and aborts concurrent snapshot/media work without exposing old results
+  ---
+  duration_ms: 3.3476
+  type: 'test'
+  ...
+# Subtest: core HTTP 401/403 and SQL 42501 failures invalidate snapshot/media even if getUser/profile/is_admin still say admin
+ok 375 - core HTTP 401/403 and SQL 42501 failures invalidate snapshot/media even if getUser/profile/is_admin still say admin
+  ---
+  duration_ms: 10.544409
+  type: 'test'
+  ...
+# Subtest: private signing, download and optional journal permission failures notify host and cannot downgrade to storage/unavailable
+ok 376 - private signing, download and optional journal permission failures notify host and cannot downgrade to storage/unavailable
+  ---
+  duration_ms: 34.355966
+  type: 'test'
+  ...
+# Subtest: generic core failure reauthorizes before returning storage so a concurrent silent revoke clears stale host identity
+ok 377 - generic core failure reauthorizes before returning storage so a concurrent silent revoke clears stale host identity
+  ---
+  duration_ms: 29.186483
+  type: 'test'
+  ...
+# Subtest: generic storage failure reauthorizes snapshot and media before returning a stale nonauth error
+ok 378 - generic storage failure reauthorizes snapshot and media before returning a stale nonauth error
+  ---
+  duration_ms: 10.902591
+  type: 'test'
+  ...
+# Subtest: still-authorized nonauth errors do not report auth failure and the same adapter can retry a fresh complete read
+ok 379 - still-authorized nonauth errors do not report auth failure and the same adapter can retry a fresh complete read
+  ---
+  duration_ms: 5.23885
+  type: 'test'
+  ...
+# Subtest: new adapter after permission recovery is the retry boundary; the invalidated adapter never revives
+ok 380 - new adapter after permission recovery is the retry boundary; the invalidated adapter never revives
+  ---
+  duration_ms: 4.676449
+  type: 'test'
+  ...
+# Subtest: normal disposal is silent and late in-flight errors never call the old host auth callback
+ok 381 - normal disposal is silent and late in-flight errors never call the old host auth callback
+  ---
+  duration_ms: 28.126247
+  type: 'test'
+  ...
+# Subtest: host callback exceptions cannot leak strings or bypass permanent invalidation
+ok 382 - host callback exceptions cannot leak strings or bypass permanent invalidation
+  ---
+  duration_ms: 0.750858
+  type: 'test'
+  ...
+# Subtest: private attendance projection uses exact native saved GPS, timestamps and review columns separately from current settings
+ok 383 - private attendance projection uses exact native saved GPS, timestamps and review columns separately from current settings
+  ---
+  duration_ms: 4.37211
+  type: 'test'
+  ...
+# Subtest: nullable saved GPS never falls back to property coordinates, address or the other event; zero coordinates/accuracy remain exact
+ok 384 - nullable saved GPS never falls back to property coordinates, address or the other event; zero coordinates/accuracy remain exact
+  ---
+  duration_ms: 4.88258
+  type: 'test'
+  ...
+# Subtest: numeric GPS reads reject missing, nonnumeric and nonfinite data; invalid ranged GPS/negative radii are never plotted or clamped
+ok 385 - numeric GPS reads reject missing, nonnumeric and nonfinite data; invalid ranged GPS/negative radii are never plotted or clamped
+  ---
+  duration_ms: 24.045381
+  type: 'test'
+  ...
+# Subtest: seed/test bypass keeps native saved results and missing GPS honest without conferring physical attendance verification
+ok 386 - seed/test bypass keeps native saved results and missing GPS honest without conferring physical attendance verification
+  ---
+  duration_ms: 4.158151
+  type: 'test'
+  ...
+# Subtest: recorded map source is opt-in, dynamic/local, private-print excluded and never collects GPS or interpolates popup HTML
+ok 387 - recorded map source is opt-in, dynamic/local, private-print excluded and never collects GPS or interpolates popup HTML
+  ---
+  duration_ms: 10.383086
+  type: 'test'
+  ...
+# Subtest: imports without browser globals and reads an empty clock
+ok 388 - imports without browser globals and reads an empty clock
+  ---
+  duration_ms: 3.241908
+  type: 'test'
+  ...
+# Subtest: records the actual injected device timestamp and verifies persistence
+ok 389 - records the actual injected device timestamp and verifies persistence
+  ---
+  duration_ms: 1.147998
+  type: 'test'
+  ...
+# Subtest: default clock uses current device time rather than a fictional timestamp
+ok 390 - default clock uses current device time rather than a fictional timestamp
+  ---
+  duration_ms: 0.52519
+  type: 'test'
+  ...
+# Subtest: round trips across factory instances sharing the same storage adapter
+ok 391 - round trips across factory instances sharing the same storage adapter
+  ---
+  duration_ms: 0.502814
+  type: 'test'
+  ...
+# Subtest: same job duplicate returns the original timestamp and location without writing
+ok 392 - same job duplicate returns the original timestamp and location without writing
+  ---
+  duration_ms: 0.538976
+  type: 'test'
+  ...
+# Subtest: rejects unknown practice jobs and live jobs without writing
+ok 393 - rejects unknown practice jobs and live jobs without writing
+  ---
+  duration_ms: 0.670406
+  type: 'test'
+  ...
+# Subtest: rejects invalid allowlists even when a live job was explicitly included
+ok 394 - rejects invalid allowlists even when a live job was explicitly included
+  ---
+  duration_ms: 0.579402
+  type: 'test'
+  ...
+# Subtest: snapshots the allowlist and does not accept an empty allowlist
+ok 395 - snapshots the allowlist and does not accept an empty allowlist
+  ---
+  duration_ms: 0.217257
+  type: 'test'
+  ...
+# Subtest: rejects a conflicting active job without changing the clock
+ok 396 - rejects a conflicting active job without changing the clock
+  ---
+  duration_ms: 0.949473
+  type: 'test'
+  ...
+# Subtest: accepts each noncaptured location status and coordinate boundary values
+ok 397 - accepts each noncaptured location status and coordinate boundary values
+  ---
+  duration_ms: 1.489219
+  type: 'test'
+  ...
+# Subtest: rejects invalid location status and nonfinite or out of range coordinates
+ok 398 - rejects invalid location status and nonfinite or out of range coordinates
+  ---
+  duration_ms: 0.612716
+  type: 'test'
+  ...
+# Subtest: corrupted JSON is reported and never silently deleted or overwritten
+ok 399 - corrupted JSON is reported and never silently deleted or overwritten
+  ---
+  duration_ms: 0.387942
+  type: 'test'
+  ...
+# Subtest: rejects wrong version, wrong mode, invalid job, and invalid stored shapes
+ok 400 - rejects wrong version, wrong mode, invalid job, and invalid stored shapes
+  ---
+  duration_ms: 0.368307
+  type: 'test'
+  ...
+# Subtest: rejects invalid stored coordinates and location statuses
+ok 401 - rejects invalid stored coordinates and location statuses
+  ---
+  duration_ms: 0.393792
+  type: 'test'
+  ...
+# Subtest: rejects invalid and noncanonical stored ISO timestamps without resetting
+ok 402 - rejects invalid and noncanonical stored ISO timestamps without resetting
+  ---
+  duration_ms: 0.363769
+  type: 'test'
+  ...
+# Subtest: reports unavailable storage and storage getter access denial
+ok 403 - reports unavailable storage and storage getter access denial
+  ---
+  duration_ms: 0.674894
+  type: 'test'
+  ...
+# Subtest: reports read exceptions without attempting a write
+ok 404 - reports read exceptions without attempting a write
+  ---
+  duration_ms: 0.189081
+  type: 'test'
+  ...
+# Subtest: reports write exceptions instead of success
+ok 405 - reports write exceptions instead of success
+  ---
+  duration_ms: 0.199378
+  type: 'test'
+  ...
+# Subtest: reports discarded writes after actually checking storage
+ok 406 - reports discarded writes after actually checking storage
+  ---
+  duration_ms: 0.202258
+  type: 'test'
+  ...
+# Subtest: reports read back denial and leaves the saved clock intact
+ok 407 - reports read back denial and leaves the saved clock intact
+  ---
+  duration_ms: 0.240815
+  type: 'test'
+  ...
+# Subtest: reports corrupt or altered read back without trying to repair it
+ok 408 - reports corrupt or altered read back without trying to repair it
+  ---
+  duration_ms: 0.300762
+  type: 'test'
+  ...
+# Subtest: invalid or unavailable device time is an error before any write
+ok 409 - invalid or unavailable device time is an error before any write
+  ---
+  duration_ms: 0.365755
+  type: 'test'
+  ...
+# Subtest: successful reset verifies removal and touches only the practice key
+ok 410 - successful reset verifies removal and touches only the practice key
+  ---
+  duration_ms: 0.267826
+  type: 'test'
+  ...
+# Subtest: explicit reset can remove corrupted data and is idempotent
+ok 411 - explicit reset can remove corrupted data and is idempotent
+  ---
+  duration_ms: 0.216339
+  type: 'test'
+  ...
+# Subtest: reports remove exceptions and keeps the active clock
+ok 412 - reports remove exceptions and keeps the active clock
+  ---
+  duration_ms: 0.194972
+  type: 'test'
+  ...
+# Subtest: reports a reset that did not actually remove storage
+ok 413 - reports a reset that did not actually remove storage
+  ---
+  duration_ms: 0.183509
+  type: 'test'
+  ...
+# Subtest: reports reset verification read failures even after removal succeeded
+ok 414 - reports reset verification read failures even after removal succeeded
+  ---
+  duration_ms: 0.166951
+  type: 'test'
+  ...
+# Subtest: elapsed seconds uses device timestamps, floors fractions, and clamps clock rollback
+ok 415 - elapsed seconds uses device timestamps, floors fractions, and clamps clock rollback
+  ---
+  duration_ms: 0.229845
+  type: 'test'
+  ...
+# Subtest: elapsed seconds clamps nonfinite time and invalid timestamps
+ok 416 - elapsed seconds clamps nonfinite time and invalid timestamps
+  ---
+  duration_ms: 0.18963
+  type: 'test'
+  ...
+# Subtest: formats hours minutes and seconds without wrapping at a day
+ok 417 - formats hours minutes and seconds without wrapping at a day
+  ---
+  duration_ms: 0.451139
+  type: 'test'
+  ...
+# Subtest: config provides only the eight Seton Social rooms with the expected friendly names
+ok 418 - config provides only the eight Seton Social rooms with the expected friendly names
+  ---
+  duration_ms: 12.302972
+  type: 'test'
+  ...
+# Subtest: config references the ten supplied samples only in matching configured rooms
+ok 419 - config references the ten supplied samples only in matching configured rooms
+  ---
+  duration_ms: 0.770477
+  type: 'test'
+  ...
+# Subtest: config deeply copies room objects, checklists and references on every call
+ok 420 - config deeply copies room objects, checklists and references on every call
+  ---
+  duration_ms: 0.778469
+  type: 'test'
+  ...
+# Subtest: imports without browser globals and defaults all eight rooms without any write
+ok 421 - imports without browser globals and defaults all eight rooms without any write
+  ---
+  duration_ms: 6.607626
+  type: 'test'
+  ...
+# Subtest: default snapshots are independent and opening a room does not persist state
+ok 422 - default snapshots are independent and opening a room does not persist state
+  ---
+  duration_ms: 1.295544
+  type: 'test'
+  ...
+# Subtest: unknown jobs are rejected by every operation without storage access
+ok 423 - unknown jobs are rejected by every operation without storage access
+  ---
+  duration_ms: 3.523191
+  type: 'test'
+  ...
+# Subtest: unknown rooms are rejected without reading or changing storage
+ok 424 - unknown rooms are rejected without reading or changing storage
+  ---
+  duration_ms: 0.628674
+  type: 'test'
+  ...
+# Subtest: valid edits become in progress using the injected actual device timestamp and verified write
+ok 425 - valid edits become in progress using the injected actual device timestamp and verified write
+  ---
+  duration_ms: 0.995217
+  type: 'test'
+  ...
+# Subtest: the default clock records current device time rather than a fixture timestamp
+ok 426 - the default clock records current device time rather than a fixture timestamp
+  ---
+  duration_ms: 4.30957
+  type: 'test'
+  ...
+# Subtest: notes preserve whitespace and accept the exact note limit
+ok 427 - notes preserve whitespace and accept the exact note limit
+  ---
+  duration_ms: 1.536819
+  type: 'test'
+  ...
+# Subtest: rejects oversized and nonstring notes without persisting anything
+ok 428 - rejects oversized and nonstring notes without persisting anything
+  ---
+  duration_ms: 0.523935
+  type: 'test'
+  ...
+# Subtest: rejects unknown, duplicate, foreign and invalid checklist IDs
+ok 429 - rejects unknown, duplicate, foreign and invalid checklist IDs
+  ---
+  duration_ms: 2.531592
+  type: 'test'
+  ...
+# Subtest: rejects malformed input and nonboolean Done flags
+ok 430 - rejects malformed input and nonboolean Done flags
+  ---
+  duration_ms: 0.329701
+  type: 'test'
+  ...
+# Subtest: unchanged empty not started save never writes or consults device time
+ok 431 - unchanged empty not started save never writes or consults device time
+  ---
+  duration_ms: 0.298637
+  type: 'test'
+  ...
+# Subtest: normal save of all checked tasks remains in progress until explicit Done
+ok 432 - normal save of all checked tasks remains in progress until explicit Done
+  ---
+  duration_ms: 0.255732
+  type: 'test'
+  ...
+# Subtest: Done rejects incomplete checklists and preserves any existing state
+ok 433 - Done rejects incomplete checklists and preserves any existing state
+  ---
+  duration_ms: 0.263715
+  type: 'test'
+  ...
+# Subtest: Done checks every configured task and writes the complete room snapshot
+ok 434 - Done checks every configured task and writes the complete room snapshot
+  ---
+  duration_ms: 0.607718
+  type: 'test'
+  ...
+# Subtest: explicit Done on an unchanged complete in progress room updates status and timestamp
+ok 435 - explicit Done on an unchanged complete in progress room updates status and timestamp
+  ---
+  duration_ms: 0.371458
+  type: 'test'
+  ...
+# Subtest: revisiting Done for a notes correction preserves Done and records the new timestamp
+ok 436 - revisiting Done for a notes correction preserves Done and records the new timestamp
+  ---
+  duration_ms: 0.340352
+  type: 'test'
+  ...
+# Subtest: unchecking a Done room reopens it and permits zero checks in progress
+ok 437 - unchecking a Done room reopens it and permits zero checks in progress
+  ---
+  duration_ms: 0.362464
+  type: 'test'
+  ...
+# Subtest: checking every task after reopening does not automatically mark Done again
+ok 438 - checking every task after reopening does not automatically mark Done again
+  ---
+  duration_ms: 0.32422
+  type: 'test'
+  ...
+# Subtest: duplicate Done and unchanged normal saves are idempotent with no new timestamp or write
+ok 439 - duplicate Done and unchanged normal saves are idempotent with no new timestamp or write
+  ---
+  duration_ms: 0.358436
+  type: 'test'
+  ...
+# Subtest: unchanged in progress saves and reordered task selections are idempotent
+ok 440 - unchanged in progress saves and reordered task selections are idempotent
+  ---
+  duration_ms: 1.796218
+  type: 'test'
+  ...
+# Subtest: fresh factory instances round trip edits and return detached state
+ok 441 - fresh factory instances round trip edits and return detached state
+  ---
+  duration_ms: 0.498236
+  type: 'test'
+  ...
+# Subtest: saving another room preserves all earlier room data and timestamps
+ok 442 - saving another room preserves all earlier room data and timestamps
+  ---
+  duration_ms: 0.467787
+  type: 'test'
+  ...
+# Subtest: every configured room can be saved and marked Done using its own checklist
+ok 443 - every configured room can be saved and marked Done using its own checklist
+  ---
+  duration_ms: 0.822752
+  type: 'test'
+  ...
+# Subtest: malformed JSON is never silently deleted, repaired or overwritten
+ok 444 - malformed JSON is never silently deleted, repaired or overwritten
+  ---
+  duration_ms: 0.647801
+  type: 'test'
+  ...
+# Subtest: stored snapshot shape, version, mode and exact job identity are validated
+ok 445 - stored snapshot shape, version, mode and exact job identity are validated
+  ---
+  duration_ms: 2.297416
+  type: 'test'
+  ...
+# Subtest: stored rooms must contain exactly the configured room IDs
+ok 446 - stored rooms must contain exactly the configured room IDs
+  ---
+  duration_ms: 1.362778
+  type: 'test'
+  ...
+# Subtest: stored individual room identity and shape are validated
+ok 447 - stored individual room identity and shape are validated
+  ---
+  duration_ms: 1.147071
+  type: 'test'
+  ...
+# Subtest: stored statuses must be known and not started must have no data or timestamp
+ok 448 - stored statuses must be known and not started must have no data or timestamp
+  ---
+  duration_ms: 1.725645
+  type: 'test'
+  ...
+# Subtest: stored Done requires every configured task as well as a valid timestamp
+ok 449 - stored Done requires every configured task as well as a valid timestamp
+  ---
+  duration_ms: 0.647957
+  type: 'test'
+  ...
+# Subtest: stored edited timestamps must be finite canonical ISO strings
+ok 450 - stored edited timestamps must be finite canonical ISO strings
+  ---
+  duration_ms: 5.330847
+  type: 'test'
+  ...
+# Subtest: stored notes must be strings within the same note limit
+ok 451 - stored notes must be strings within the same note limit
+  ---
+  duration_ms: 1.138439
+  type: 'test'
+  ...
+# Subtest: stored checks must be a unique list of known tasks belonging to that room
+ok 452 - stored checks must be a unique list of known tasks belonging to that room
+  ---
+  duration_ms: 1.450926
+  type: 'test'
+  ...
+# Subtest: valid zero check in progress state and canonical reordered checks remain readable without writes
+ok 453 - valid zero check in progress state and canonical reordered checks remain readable without writes
+  ---
+  duration_ms: 0.810419
+  type: 'test'
+  ...
+# Subtest: unknown schema fields are sanitized in returned copies without a storage repair
+ok 454 - unknown schema fields are sanitized in returned copies without a storage repair
+  ---
+  duration_ms: 0.491377
+  type: 'test'
+  ...
+# Subtest: unavailable storage and denied property access return errors rather than throwing
+ok 455 - unavailable storage and denied property access return errors rather than throwing
+  ---
+  duration_ms: 1.28267
+  type: 'test'
+  ...
+# Subtest: storage read exceptions are reported without any mutation
+ok 456 - storage read exceptions are reported without any mutation
+  ---
+  duration_ms: 0.462216
+  type: 'test'
+  ...
+# Subtest: nonstring adapter data is invalid rather than mistaken for empty storage
+ok 457 - nonstring adapter data is invalid rather than mistaken for empty storage
+  ---
+  duration_ms: 0.527611
+  type: 'test'
+  ...
+# Subtest: write exceptions report failure and preserve previous persisted state
+ok 458 - write exceptions report failure and preserve previous persisted state
+  ---
+  duration_ms: 0.441464
+  type: 'test'
+  ...
+# Subtest: discarded writes report failed verification and do not remove older state
+ok 459 - discarded writes report failed verification and do not remove older state
+  ---
+  duration_ms: 0.490015
+  type: 'test'
+  ...
+# Subtest: readback denial reports failure even if the write succeeded and leaves it intact
+ok 460 - readback denial reports failure even if the write succeeded and leaves it intact
+  ---
+  duration_ms: 0.40308
+  type: 'test'
+  ...
+# Subtest: corrupt, altered and mismatched readback is never reported as success or repaired
+ok 461 - corrupt, altered and mismatched readback is never reported as success or repaired
+  ---
+  duration_ms: 0.608703
+  type: 'test'
+  ...
+# Subtest: invalid or unavailable device time fails before any write and preserves older data
+ok 462 - invalid or unavailable device time fails before any write and preserves older data
+  ---
+  duration_ms: 0.97669
+  type: 'test'
+  ...
+# Subtest: explicit reset removes only the selected room key and verifies null before returning defaults
+ok 463 - explicit reset removes only the selected room key and verifies null before returning defaults
+  ---
+  duration_ms: 0.43568
+  type: 'test'
+  ...
+# Subtest: explicit reset may remove corrupt data and repeated reset is idempotent
+ok 464 - explicit reset may remove corrupt data and repeated reset is idempotent
+  ---
+  duration_ms: 0.354859
+  type: 'test'
+  ...
+# Subtest: reset remove exceptions fail without destroying existing state
+ok 465 - reset remove exceptions fail without destroying existing state
+  ---
+  duration_ms: 0.273807
+  type: 'test'
+  ...
+# Subtest: discarded reset removals report that data is still present
+ok 466 - discarded reset removals report that data is still present
+  ---
+  duration_ms: 0.432619
+  type: 'test'
+  ...
+# Subtest: reset verification read exceptions report failure even after removal succeeded
+ok 467 - reset verification read exceptions report failure even after removal succeeded
+  ---
+  duration_ms: 0.286222
+  type: 'test'
+  ...
+# Subtest: reset requires actual null rather than an undefined or empty adapter value
+ok 468 - reset requires actual null rather than an undefined or empty adapter value
+  ---
+  duration_ms: 0.310928
+  type: 'test'
+  ...
+# Subtest: explicit restore recovers the confirmed room after a successful save with denied verification
+ok 469 - explicit restore recovers the confirmed room after a successful save with denied verification
+  ---
+  duration_ms: 0.690476
+  type: 'test'
+  ...
+# Subtest: restore writes the original default not started room instead of deleting the snapshot
+ok 470 - restore writes the original default not started room instead of deleting the snapshot
+  ---
+  duration_ms: 0.44665
+  type: 'test'
+  ...
+# Subtest: restore preserves current other rooms, their timestamps, clock data and unrelated keys
+ok 471 - restore preserves current other rooms, their timestamps, clock data and unrelated keys
+  ---
+  duration_ms: 0.655957
+  type: 'test'
+  ...
+# Subtest: restore validates and deeply copies previous state using canonical checklist order
+ok 472 - restore validates and deeply copies previous state using canonical checklist order
+  ---
+  duration_ms: 1.463816
+  type: 'test'
+  ...
+# Subtest: restore accepts a prior empty in progress room without changing status or timestamp
+ok 473 - restore accepts a prior empty in progress room without changing status or timestamp
+  ---
+  duration_ms: 0.476238
+  type: 'test'
+  ...
+# Subtest: restore can target every configured room using only its own previous state
+ok 474 - restore can target every configured room using only its own previous state
+  ---
+  duration_ms: 4.296811
+  type: 'test'
+  ...
+# Subtest: restore rejects malformed previous state and unknown room identity without storage access
+ok 475 - restore rejects malformed previous state and unknown room identity without storage access
+  ---
+  duration_ms: 0.573462
+  type: 'test'
+  ...
+# Subtest: restore rejects previous invalid notes and checklist choices before reading storage
+ok 476 - restore rejects previous invalid notes and checklist choices before reading storage
+  ---
+  duration_ms: 0.946298
+  type: 'test'
+  ...
+# Subtest: restore rejects invalid status and nonempty not started state before reading storage
+ok 477 - restore rejects invalid status and nonempty not started state before reading storage
+  ---
+  duration_ms: 0.619559
+  type: 'test'
+  ...
+# Subtest: restore rejects invalid previous timestamps before reading storage
+ok 478 - restore rejects invalid previous timestamps before reading storage
+  ---
+  duration_ms: 0.750218
+  type: 'test'
+  ...
+# Subtest: unchanged restore validates the read and returns current rooms without writing or consulting time
+ok 479 - unchanged restore validates the read and returns current rooms without writing or consulting time
+  ---
+  duration_ms: 0.533822
+  type: 'test'
+  ...
+# Subtest: unchanged default restore reads once and does not create a storage key
+ok 480 - unchanged default restore reads once and does not create a storage key
+  ---
+  duration_ms: 0.271322
+  type: 'test'
+  ...
+# Subtest: unchanged canonical restore does not repair unknown metadata or reordered stored checks
+ok 481 - unchanged canonical restore does not repair unknown metadata or reordered stored checks
+  ---
+  duration_ms: 0.422748
+  type: 'test'
+  ...
+# Subtest: restore uses the canonical snapshot shape when an explicit room replacement needs a write
+ok 482 - restore uses the canonical snapshot shape when an explicit room replacement needs a write
+  ---
+  duration_ms: 0.378375
+  type: 'test'
+  ...
+# Subtest: restore write exceptions report failure without removing or replacing previous data
+ok 483 - restore write exceptions report failure without removing or replacing previous data
+  ---
+  duration_ms: 0.371417
+  type: 'test'
+  ...
+# Subtest: discarded restore writes fail verification and leave existing data intact
+ok 484 - discarded restore writes fail verification and leave existing data intact
+  ---
+  duration_ms: 0.349936
+  type: 'test'
+  ...
+# Subtest: denied restore readback returns an honest error after writing and a recovered retry is idempotent
+ok 485 - denied restore readback returns an honest error after writing and a recovered retry is idempotent
+  ---
+  duration_ms: 0.588083
+  type: 'test'
+  ...
+# Subtest: restore requires exact readback and never rolls back or repairs altered writes
+ok 486 - restore requires exact readback and never rolls back or repairs altered writes
+  ---
+  duration_ms: 1.202439
+  type: 'test'
+  ...
+# Subtest: strict TypeScript compiled and service imports without browser globals
+ok 487 - strict TypeScript compiled and service imports without browser globals
+  ---
+  duration_ms: 2.673116
+  type: 'test'
+  ...
+# Subtest: configuration is only Willow with exactly seven relevant fixed inventory quantities and units
+ok 488 - configuration is only Willow with exactly seven relevant fixed inventory quantities and units
+  ---
+  duration_ms: 3.349717
+  type: 'test'
+  ...
+# Subtest: configuration returns detached property specific inventory and departure copies
+ok 489 - configuration returns detached property specific inventory and departure copies
+  ---
+  duration_ms: 0.489498
+  type: 'test'
+  ...
+# Subtest: read creates defaults without any writes and defaults are independent
+ok 490 - read creates defaults without any writes and defaults are independent
+  ---
+  duration_ms: 0.952452
+  type: 'test'
+  ...
+# Subtest: every operation rejects all non Willow jobs without storage access
+ok 491 - every operation rejects all non Willow jobs without storage access
+  ---
+  duration_ms: 4.977432
+  type: 'test'
+  ...
+# Subtest: inventory saves raw invalid count strings and notes across factory refresh without coercion
+ok 492 - inventory saves raw invalid count strings and notes across factory refresh without coercion
+  ---
+  duration_ms: 6.639495
+  type: 'test'
+  ...
+# Subtest: inventory validates configured item, input object, string limits and unique photo IDs
+ok 493 - inventory validates configured item, input object, string limits and unique photo IDs
+  ---
+  duration_ms: 1.042767
+  type: 'test'
+  ...
+# Subtest: inventory accepts exact raw input and note limits and unchanged save is idempotent
+ok 494 - inventory accepts exact raw input and note limits and unchanged save is idempotent
+  ---
+  duration_ms: 0.524862
+  type: 'test'
+  ...
+# Subtest: quantity parser accepts zero, integers, whitespace and limits without accidental coercion
+ok 495 - quantity parser accepts zero, integers, whitespace and limits without accidental coercion
+  ---
+  duration_ms: 1.268352
+  type: 'test'
+  ...
+# Subtest: quantity parser rejects NaN, fraction, negative, exponent, Infinity and excessive quantities
+ok 496 - quantity parser rejects NaN, fraction, negative, exponent, Infinity and excessive quantities
+  ---
+  duration_ms: 1.151518
+  type: 'test'
+  ...
+# Subtest: money conversion uses exact decimal cents, including common floating point traps
+ok 497 - money conversion uses exact decimal cents, including common floating point traps
+  ---
+  duration_ms: 0.654594
+  type: 'test'
+  ...
+# Subtest: money rejects zero, negative, NaN, Infinity, exponent, fraction cents, currency and over limit
+ok 498 - money rejects zero, negative, NaN, Infinity, exponent, fraction cents, currency and over limit
+  ---
+  duration_ms: 0.462437
+  type: 'test'
+  ...
+# Subtest: issue and purchase partial forms preserve all raw inputs and stable IDs across refresh
+ok 499 - issue and purchase partial forms preserve all raw inputs and stable IDs across refresh
+  ---
+  duration_ms: 1.299179
+  type: 'test'
+  ...
+# Subtest: forms reject oversized and malformed fields, unknown urgency and nonboolean acknowledgement
+ok 500 - forms reject oversized and malformed fields, unknown urgency and nonboolean acknowledgement
+  ---
+  duration_ms: 0.719605
+  type: 'test'
+  ...
+# Subtest: explicit null form discard clears only that draft and retains the other form and saved evidence
+ok 501 - explicit null form discard clears only that draft and retains the other form and saved evidence
+  ---
+  duration_ms: 2.062074
+  type: 'test'
+  ...
+# Subtest: committed issues save all fields and actual timestamps with no notification or assigned blame
+ok 502 - committed issues save all fields and actual timestamps with no notification or assigned blame
+  ---
+  duration_ms: 1.306432
+  type: 'test'
+  ...
+# Subtest: issue commit requires saved matching draft, location, category, note, urgency and photo
+ok 503 - issue commit requires saved matching draft, location, category, note, urgency and photo
+  ---
+  duration_ms: 1.852481
+  type: 'test'
+  ...
+# Subtest: issue photo verification rejects missing, wrong scope, wrong draft and duplicate metadata
+ok 504 - issue photo verification rejects missing, wrong scope, wrong draft and duplicate metadata
+  ---
+  duration_ms: 1.570476
+  type: 'test'
+  ...
+# Subtest: duplicate issue commit is a no write idempotent retry and does not clear a different new form
+ok 505 - duplicate issue commit is a no write idempotent retry and does not clear a different new form
+  ---
+  duration_ms: 3.787916
+  type: 'test'
+  ...
+# Subtest: purchase commit records exact cents and absolute observed count preserving existing inventory notes and photos
+ok 506 - purchase commit records exact cents and absolute observed count preserving existing inventory notes and photos
+  ---
+  duration_ms: 1.317469
+  type: 'test'
+  ...
+# Subtest: purchase requires inventory match, positive integer quantity, positive exact money and nonnegative updated count
+ok 507 - purchase requires inventory match, positive integer quantity, positive exact money and nonnegative updated count
+  ---
+  duration_ms: 4.001243
+  type: 'test'
+  ...
+# Subtest: purchase accepts zero updated absolute inventory count without adding purchased quantity
+ok 508 - purchase accepts zero updated absolute inventory count without adding purchased quantity
+  ---
+  duration_ms: 3.32122
+  type: 'test'
+  ...
+# Subtest: receipt linkage rejects missing media, wrong scope, wrong purchase ID and duplicate metadata
+ok 509 - receipt linkage rejects missing media, wrong scope, wrong purchase ID and duplicate metadata
+  ---
+  duration_ms: 1.599407
+  type: 'test'
+  ...
+# Subtest: duplicate purchase never adds quantity or overwrites a subsequently corrected count or new draft
+ok 510 - duplicate purchase never adds quantity or overwrites a subsequently corrected count or new draft
+  ---
+  duration_ms: 1.403049
+  type: 'test'
+  ...
+# Subtest: departure validates exact configured choices, canonical order and unchanged idempotence
+ok 511 - departure validates exact configured choices, canonical order and unchanged idempotence
+  ---
+  duration_ms: 1.095018
+  type: 'test'
+  ...
+# Subtest: finish rejects absent, foreign, live, malformed and future starting clocks
+ok 512 - finish rejects absent, foreign, live, malformed and future starting clocks
+  ---
+  duration_ms: 7.701461
+  type: 'test'
+  ...
+# Subtest: finish rejects every incomplete configured room, checklist and mismatching room set
+ok 513 - finish rejects every incomplete configured room, checklist and mismatching room set
+  ---
+  duration_ms: 21.322222
+  type: 'test'
+  ...
+# Subtest: finish requires at least one correctly scoped persisted photo for each configured room
+ok 514 - finish requires at least one correctly scoped persisted photo for each configured room
+  ---
+  duration_ms: 12.98736
+  type: 'test'
+  ...
+# Subtest: finish rejects duplicate, unknown scope, foreign room and oversized persisted photo metadata
+ok 515 - finish rejects duplicate, unknown scope, foreign room and oversized persisted photo metadata
+  ---
+  duration_ms: 5.487722
+  type: 'test'
+  ...
+# Subtest: finish rejects missing and invalid actual counts on each of the seven inventory items
+ok 516 - finish rejects missing and invalid actual counts on each of the seven inventory items
+  ---
+  duration_ms: 16.215509
+  type: 'test'
+  ...
+# Subtest: finish verifies inventory photo IDs against their actual item linkage
+ok 517 - finish verifies inventory photo IDs against their actual item linkage
+  ---
+  duration_ms: 9.704146
+  type: 'test'
+  ...
+# Subtest: finish requires complete departure, no open forms and an explicit false unsaved media flag
+ok 518 - finish requires complete departure, no open forms and an explicit false unsaved media flag
+  ---
+  duration_ms: 8.952148
+  type: 'test'
+  ...
+# Subtest: urgent saved issue blocks finish until explicit safety acknowledgement and never claims manager contacted
+ok 519 - urgent saved issue blocks finish until explicit safety acknowledgement and never claims manager contacted
+  ---
+  duration_ms: 3.229421
+  type: 'test'
+  ...
+# Subtest: explicit urgent acknowledgement in draft is saved, and revocation blocks finish again
+ok 520 - explicit urgent acknowledgement in draft is saved, and revocation blocks finish again
+  ---
+  duration_ms: 1.870212
+  type: 'test'
+  ...
+# Subtest: finish revalidates saved issue and receipt media rather than trusting commit counts
+ok 521 - finish revalidates saved issue and receipt media rather than trusting commit counts
+  ---
+  duration_ms: 10.600261
+  type: 'test'
+  ...
+# Subtest: orphan issue, receipt and inventory evidence is not silently omitted from completion
+ok 522 - orphan issue, receipt and inventory evidence is not silently omitted from completion
+  ---
+  duration_ms: 3.962506
+  type: 'test'
+  ...
+# Subtest: finish creates full immutable snapshot of actual clock, locations, duration, rooms, inventory and saved evidence
+ok 523 - finish creates full immutable snapshot of actual clock, locations, duration, rooms, inventory and saved evidence
+  ---
+  duration_ms: 4.404676
+  type: 'test'
+  ...
+# Subtest: finish is idempotent across factories with same end and snapshot, even absent new inputs or device time
+ok 524 - finish is idempotent across factories with same end and snapshot, even absent new inputs or device time
+  ---
+  duration_ms: 3.330533
+  type: 'test'
+  ...
+# Subtest: all cleaner methods are locked after finish, including duplicate commits and draft discard
+ok 525 - all cleaner methods are locked after finish, including duplicate commits and draft discard
+  ---
+  duration_ms: 6.538374
+  type: 'test'
+  ...
+# Subtest: practice review requires finish and an explicit local practice flag, and validates status and notes
+ok 526 - practice review requires finish and an explicit local practice flag, and validates status and notes
+  ---
+  duration_ms: 19.240251
+  type: 'test'
+  ...
+# Subtest: practice review keeps previous evidence and leaves finished cleaner snapshot locked and unchanged
+ok 527 - practice review keeps previous evidence and leaves finished cleaner snapshot locked and unchanged
+  ---
+  duration_ms: 10.152281
+  type: 'test'
+  ...
+# Subtest: unchanged review is idempotent and optional note can be empty
+ok 528 - unchanged review is idempotent and optional note can be empty
+  ---
+  duration_ms: 3.358472
+  type: 'test'
+  ...
+# Subtest: malformed JSON and invalid shape/version/mode/job return corruption without erasing or overwriting
+ok 529 - malformed JSON and invalid shape/version/mode/job return corruption without erasing or overwriting
+  ---
+  duration_ms: 1.779946
+  type: 'test'
+  ...
+# Subtest: stored inventory and form field corruption is reported without silent repair
+ok 530 - stored inventory and form field corruption is reported without silent repair
+  ---
+  duration_ms: 1.622062
+  type: 'test'
+  ...
+# Subtest: stored committed records require unique IDs, actual exact amounts and no fabricated notification/blame
+ok 531 - stored committed records require unique IDs, actual exact amounts and no fabricated notification/blame
+  ---
+  duration_ms: 18.727277
+  type: 'test'
+  ...
+# Subtest: stored fabricated finish duration, inventory summary, snapshot or media is rejected rather than trusted
+ok 532 - stored fabricated finish duration, inventory summary, snapshot or media is rejected rather than trusted
+  ---
+  duration_ms: 13.061649
+  type: 'test'
+  ...
+# Subtest: storage read failure and missing or denied adapter return structured errors without mutation
+ok 533 - storage read failure and missing or denied adapter return structured errors without mutation
+  ---
+  duration_ms: 0.75501
+  type: 'test'
+  ...
+# Subtest: nonstring storage values are corruption rather than empty defaults
+ok 534 - nonstring storage values are corruption rather than empty defaults
+  ---
+  duration_ms: 0.323646
+  type: 'test'
+  ...
+# Subtest: write exceptions preserve saved data and provide detached visible attempted draft for explicit retry
+ok 535 - write exceptions preserve saved data and provide detached visible attempted draft for explicit retry
+  ---
+  duration_ms: 0.68013
+  type: 'test'
+  ...
+# Subtest: discarded writes fail exact readback and explicit retry saves attempted inventory strings without rollback
+ok 536 - discarded writes fail exact readback and explicit retry saves attempted inventory strings without rollback
+  ---
+  duration_ms: 0.428681
+  type: 'test'
+  ...
+# Subtest: denied commit readback preserves visible purchase form and explicit retry recognizes actual stored commit only once
+ok 537 - denied commit readback preserves visible purchase form and explicit retry recognizes actual stored commit only once
+  ---
+  duration_ms: 0.743407
+  type: 'test'
+  ...
+# Subtest: altered or corrupt readback is never repaired, erased or overwritten even by explicit retry
+ok 538 - altered or corrupt readback is never repaired, erased or overwritten even by explicit retry
+  ---
+  duration_ms: 1.80617
+  type: 'test'
+  ...
+# Subtest: explicit retry refuses another factory edit after failed save rather than silently rolling it back
+ok 539 - explicit retry refuses another factory edit after failed save rather than silently rolling it back
+  ---
+  duration_ms: 0.488243
+  type: 'test'
+  ...
+# Subtest: unverified finish retry preserves the first device end and immutable snapshot without a second clock calculation
+ok 540 - unverified finish retry preserves the first device end and immutable snapshot without a second clock calculation
+  ---
+  duration_ms: 2.621045
+  type: 'test'
+  ...
+# Subtest: invalid injected device timestamps fail without writing or losing existing drafts
+ok 541 - invalid injected device timestamps fail without writing or losing existing drafts
+  ---
+  duration_ms: 6.205095
+  type: 'test'
+  ...
+# Subtest: default device timestamp is current rather than a fixture
+ok 542 - default device timestamp is current rather than a fixture
+  ---
+  duration_ms: 0.360726
+  type: 'test'
+  ...
+# Subtest: saved issue and purchase record limits reject additional commits while preserving the visible draft
+ok 543 - saved issue and purchase record limits reject additional commits while preserving the visible draft
+  ---
+  duration_ms: 675.093371
+  type: 'test'
+  ...
+# Subtest: practice review history has an explicit limit without overwriting previous evidence
+ok 544 - practice review history has an explicit limit without overwriting previous evidence
+  ---
+  duration_ms: 94.787502
+  type: 'test'
+  ...
+# Subtest: readiness returns each missing room, room photo, inventory count and departure task rather than only the first
+ok 545 - readiness returns each missing room, room photo, inventory count and departure task rather than only the first
+  ---
+  duration_ms: 1.642214
+  type: 'test'
+  ...
+# Subtest: ready helper reports an empty list without saving and pure export gives the same result
+ok 546 - ready helper reports an empty list without saving and pure export gives the same result
+  ---
+  duration_ms: 2.056413
+  type: 'test'
+  ...
+# Subtest: readiness independently lists forms, unsaved media, urgent safety and missing receipt and issue evidence
+ok 547 - readiness independently lists forms, unsaved media, urgent safety and missing receipt and issue evidence
+  ---
+  duration_ms: 2.171441
+  type: 'test'
+  ...
+# Subtest: readiness lists unverified save recovery explicitly while leaving visible drafts and storage untouched
+ok 548 - readiness lists unverified save recovery explicitly while leaving visible drafts and storage untouched
+  ---
+  duration_ms: 1.576827
+  type: 'test'
+  ...
+# Subtest: finished readiness is empty without consulting new finish inputs and preserves immutable evidence
+ok 549 - finished readiness is empty without consulting new finish inputs and preserves immutable evidence
+  ---
+  duration_ms: 1.950673
+  type: 'test'
+  ...
+# Subtest: inventory photo reconciliation makes ordinary optional supply photos finishable
+ok 550 - inventory photo reconciliation makes ordinary optional supply photos finishable
+  ---
+  duration_ms: 1.924473
+  type: 'test'
+  ...
+# Subtest: committed issue and purchase Add/Delete corrections reconcile IDs without altering their facts
+ok 551 - committed issue and purchase Add/Delete corrections reconcile IDs without altering their facts
+  ---
+  duration_ms: 2.292493
+  type: 'test'
+  ...
+# Subtest: deleting last required report receipt photo stays incomplete until new verified photo exists
+ok 552 - deleting last required report receipt photo stays incomplete until new verified photo exists
+  ---
+  duration_ms: 2.962801
+  type: 'test'
+  ...
+# Subtest: reconcile media remains locked after finish and rejects unknown jobs
+ok 553 - reconcile media remains locked after finish and rejects unknown jobs
+  ---
+  duration_ms: 1.590906
+  type: 'test'
+  ...
+# Subtest: unverified media reconciliation requires explicit retry and preserves final photo IDs
+ok 554 - unverified media reconciliation requires explicit retry and preserves final photo IDs
+  ---
+  duration_ms: 2.334749
+  type: 'test'
+  ...
+# Subtest: ordinary local QC note typing does not exhaust decision history or imply approval
+ok 555 - ordinary local QC note typing does not exhaust decision history or imply approval
+  ---
+  duration_ms: 114.457409
+  type: 'test'
+  ...
+# Subtest: Entry renders its matching duotone icon, not a house
+ok 556 - Entry renders its matching duotone icon, not a house
+  ---
+  duration_ms: 19.346441
+  type: 'test'
+  ...
+# Subtest: Kitchen renders its matching duotone icon, not a house
+ok 557 - Kitchen renders its matching duotone icon, not a house
+  ---
+  duration_ms: 2.705017
+  type: 'test'
+  ...
+# Subtest: Living Room renders its matching duotone icon, not a house
+ok 558 - Living Room renders its matching duotone icon, not a house
+  ---
+  duration_ms: 2.63351
+  type: 'test'
+  ...
+# Subtest: Primary Bedroom renders its matching duotone icon, not a house
+ok 559 - Primary Bedroom renders its matching duotone icon, not a house
+  ---
+  duration_ms: 8.628165
+  type: 'test'
+  ...
+# Subtest: Bedroom 2 renders its matching duotone icon, not a house
+ok 560 - Bedroom 2 renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.514919
+  type: 'test'
+  ...
+# Subtest: Bathroom renders its matching duotone icon, not a house
+ok 561 - Bathroom renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.223962
+  type: 'test'
+  ...
+# Subtest: Laundry renders its matching duotone icon, not a house
+ok 562 - Laundry renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.313867
+  type: 'test'
+  ...
+# Subtest: Balcony renders its matching duotone icon, not a house
+ok 563 - Balcony renders its matching duotone icon, not a house
+  ---
+  duration_ms: 1.133812
+  type: 'test'
+  ...
+# Subtest: Matching tolerates case/whitespace and unknown rooms use a neutral tile icon
+ok 564 - Matching tolerates case/whitespace and unknown rooms use a neutral tile icon
+  ---
+  duration_ms: 2.062575
+  type: 'test'
+  ...
+# Subtest: Both room grids use shared icons without changing navigation or completion labels
+ok 565 - Both room grids use shared icons without changing navigation or completion labels
+  ---
+  duration_ms: 49.70306
+  type: 'test'
+  ...
+# Subtest: sample name, address and kitchen cover are updated with stable job/cleaner identity
+ok 566 - sample name, address and kitchen cover are updated with stable job/cleaner identity
+  ---
+  duration_ms: 1.752434
+  type: 'test'
+  ...
+# Subtest: other sample properties and assignments are unchanged
+ok 567 - other sample properties and assignments are unchanged
+  ---
+  duration_ms: 1.812906
+  type: 'test'
+  ...
+# Subtest: eight rooms and existing check identities remain intact
+ok 568 - eight rooms and existing check identities remain intact
+  ---
+  duration_ms: 0.579623
+  type: 'test'
+  ...
+# Subtest: all ten supplied photos are read-only references, not cleaning evidence
+ok 569 - all ten supplied photos are read-only references, not cleaning evidence
+  ---
+  duration_ms: 0.98003
+  type: 'test'
+  ...
+# Subtest: turnover display name changes without altering inventory or final-check identities
+ok 570 - turnover display name changes without altering inventory or final-check identities
+  ---
+  duration_ms: 0.36962
+  type: 'test'
+  ...
+# Subtest: preserved property originals and browser copies match the recorded hashes
+ok 571 - preserved property originals and browser copies match the recorded hashes
+  ---
+  duration_ms: 78.138717
+  type: 'test'
+  ...
+# Subtest: both supplied Laundry originals are unchanged and add no cleaning or inventory requirements
+ok 572 - both supplied Laundry originals are unchanged and add no cleaning or inventory requirements
+  ---
+  duration_ms: 8.121437
+  type: 'test'
+  ...
+# Subtest: new header branding, wordmark and favicon remain local runtime assets
+ok 573 - new header branding, wordmark and favicon remain local runtime assets
+  ---
+  duration_ms: 17.346661
+  type: 'test'
+  ...
+# Subtest: all new bundled photos and logos are in the explicit safe shell asset list
+ok 574 - all new bundled photos and logos are in the explicit safe shell asset list
+  ---
+  duration_ms: 3.275583
+  type: 'test'
+  ...
+1..574
+# tests 574
+# suites 0
+# pass 574
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14828.853881

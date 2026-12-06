@@ -1,0 +1,64 @@
+PASS actual sandbox home locked; fictional scenario controls absent
+PASS 375px no horizontal overflow
+PASS 375px existing cobalt primary action and touch size
+PASS 390px no horizontal overflow
+PASS 390px existing cobalt primary action and touch size
+PASS 430px no horizontal overflow
+PASS 430px existing cobalt primary action and touch size
+PASS 1440px no horizontal overflow
+PASS 1440px existing cobalt primary action and touch size
+PASS sandbox words-only Analyze is disabled with Report Issue guidance
+PASS failed conversion persists original bytes and a stable capture before any upload
+PASS conversion failure reload retains same request, capture and original
+PASS lost actual upload response preserves original and same pending request
+PASS pending original blocks return without losing input
+PASS 409 uncertain upload recovers registration without second capture
+PASS unavailable headless microphone is visible without discarding notes or other originals
+PASS actual JPEG/PNG/WebP/HEIC/video/voice originals all register
+PASS every original byte hash equals selected fixture
+PASS PNG/WebP/HEIC use separately encoded JPEG uploads, not relabeled originals
+Traceback (most recent call last):
+  File "/home/ubuntu/royalclean/qa/analyzer-v23-browser.py", line 96, in <module>
+    g.reload();g.get_by_text('Not ready · retry or remove',exact=True).wait_for();idle(g);requeued=next(x for x in g.evaluate(MEDIA,DB) if x['metadata']['name']=='public-icon-fixture.jpg');R['authoritative_requeue']=requeued
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py", line 13635, in wait_for
+    self._sync(
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_locator.py", line 767, in wait_for
+    await self._frame.wait_for_selector(
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py", line 395, in wait_for_selector
+    await self._channel.send(
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_text("Not ready · retry or remove", exact=True) to be visible
+
+
+Traceback (most recent call last):
+  File "/home/ubuntu/royalclean/qa/analyzer-v23-browser.py", line 96, in <module>
+    g.reload();g.get_by_text('Not ready · retry or remove',exact=True).wait_for();idle(g);requeued=next(x for x in g.evaluate(MEDIA,DB) if x['metadata']['name']=='public-icon-fixture.jpg');R['authoritative_requeue']=requeued
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py", line 13635, in wait_for
+    self._sync(
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_locator.py", line 767, in wait_for
+    await self._frame.wait_for_selector(
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py", line 395, in wait_for_selector
+    await self._channel.send(
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_text("Not ready · retry or remove", exact=True) to be visible
+
