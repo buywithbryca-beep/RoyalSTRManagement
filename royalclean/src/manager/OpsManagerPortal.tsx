@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftIcon, ShieldCheckIcon, SignOutIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { BrandWordmark } from "../components/BrandWordmark";
 import { ForgotPasswordRequest } from "../auth/ForgotPasswordRequest";
 import { ManagerWorkspace } from "./ManagerWorkspace";
@@ -135,7 +135,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
     ? <OpsCleanerPortal key={`${identity.id}:${selectedJobId}`} administrator selectedJobId={selectedJobId} navigate={navigate} onBack={() => navigate(PORTAL)} registerNavigationGuard={registerChildGuard} onRequirePasswordChange={onRequirePasswordChange} />
     : <main className="ops-access-page"><p role="alert">Choose an actual authorized cleaning job from Calendar or Homes. No job was selected.</p><button type="button" onClick={() => navigate(PORTAL)}>Back to manager workspace</button></main>;
   if (identity && adapter) return <>
-    <div className="ops-account-bar"><span>{identity.name}{identity.isTest ? " · Open testing · No sign in required" : " · Existing OPS account"}</span><button type="button" onClick={() => void signOut()} disabled={busy}><SignOutIcon size={17} />{identity.isTest ? "Restart testing session" : "Sign out this device"}</button></div>
+    <div className="ops-account-bar"><span>Manager</span><button type="button" onClick={() => navigate("/clean/worker")}>Cleaner</button></div>
     <ManagerWorkspace key={identity.id} sourceMode="ops" path={`${INTERNAL}${path.slice(PORTAL.length)}`} navigate={go} now={now} adapter={adapter}
       registerNavigationGuard={registerChildGuard} onExit={() => navigate("/clean/profile")}
       renderDetail={(job, snapshot, refresh) => <ManagerCleanDetail key={job.id} job={job} snapshot={snapshot} adapter={adapter} navigate={go} refresh={refresh} registerNavigationGuard={registerChildGuard} />} />

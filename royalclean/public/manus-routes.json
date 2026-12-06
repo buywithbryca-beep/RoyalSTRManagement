@@ -2,11 +2,11 @@
   "routes": [
     {
       "path": "/",
-      "title": "TenOuttaTen account sign in"
+      "title": "Choose Cleaner or Manager"
     },
     {
       "path": "/clean/",
-      "title": "TenOuttaTen account sign in"
+      "title": "Choose Cleaner or Manager"
     },
     {
       "path": "/clean/jobs",
@@ -18,7 +18,7 @@
     },
     {
       "path": "/clean/profile",
-      "title": "Profile"
+      "title": "Choose Cleaner or Manager"
     },
     {
       "path": "/clean/analyzer-preview",
@@ -98,7 +98,7 @@
     },
     {
       "path": "/clean/ops",
-      "title": "Existing OPS Manager Access"
+      "title": "Live Manager"
     },
     {
       "path": "/clean/ops/calendar",
@@ -134,7 +134,7 @@
     },
     {
       "path": "/clean/worker",
-      "title": "Cleaner Check In"
+      "title": "Live Cleaner"
     },
     {
       "path": "/clean/try",

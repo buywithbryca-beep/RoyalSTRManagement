@@ -161,7 +161,7 @@ test('missing configured client fails closed with no Practice fallback', async (
   await assert.rejects(open(null), /existing OPS client is not configured/);
   const ui = mount(null, false);
   try {
-    assert.match(ui.text, /Opening testing workspace…/);
+    assert.match(ui.text, /Opening workspace…/);
     await until(() => ui.text.includes('not configured'));
     assert.equal(ui.ready, false);
     assert.match(ui.text, /Retry/);
@@ -179,7 +179,7 @@ test('StrictMode replay has one bootstrap; sign-out immediately blocks children 
     assert.equal(f.calls.otp.length, 1);
     f.signOut();
     assert.equal(ui.ready, false);
-    assert.match(ui.text, /Opening testing workspace…/);
+    assert.match(ui.text, /Opening workspace…/);
     await until(() => ui.ready);
     assert.equal(f.calls.bootstrap, 2);
   } finally { ui.unmount(); }

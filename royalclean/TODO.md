@@ -1,6 +1,10 @@
+## Urgent live Cleaner and Manager entry — December 6, 12:43 UTC
+
+- [ ] Both Cleaner and Manager must open directly from the normal website without login. Remove Open testing, duplicate name and Restart testing session controls. Cleaner must select actual live cleaning work instead of redirecting to Manager. Native records, six apps, media, Analyzer and actual clocks remain real; no fictional practice substitution or assignment/account impersonation.
+
 ## Reported repeated loading message — December 6, 12:35 UTC
 
-- [ ] Replace the obsolete “Loading OPS records / authenticated admin session” wording with ordinary records-loading language. Preserve the public no-login entry and all shared data. Reuse an already successful in-memory gateway view when returning from a clean, refresh without blanking it, and clear that view on real identity invalidation/disposal. No persistent/offline record cache, auth loosening, backend writes, simulated data or new provider.
+- [x] Replace the obsolete “Loading OPS records / authenticated admin session” wording with ordinary records-loading language. Preserve the public no-login entry and all shared data. Reuse an already successful in-memory gateway view when returning from a clean, refresh without blanking it, and clear that view on real identity invalidation/disposal. No persistent/offline record cache, auth loosening, backend writes, simulated data or new provider.
 
 ## Immediate owner override — December 6, 12:23 UTC
 

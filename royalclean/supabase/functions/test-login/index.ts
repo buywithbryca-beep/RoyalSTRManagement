@@ -32,33 +32,33 @@ Deno.serve(async (req) => {
   // separate real Test Mode actor preserves native Auth/RLS and owner identity.
   if (body.action === 'tenouttaten_open') {
     if (!OPEN_ORIGINS.has(req.headers.get('Origin') ?? '') || Deno.env.get('TENOUTTATEN_OPEN_TESTING') === 'false') {
-      return reply({ error: 'Open testing is not available.' }, 403)
+      return reply({ error: 'Workspace access is not available.' }, 403)
     }
     let { data: profile, error: readError } = await admin.from('profiles')
       .select('id,role,active,must_change_password,is_test').eq('email', TEST_EMAIL).maybeSingle()
-    if (readError) return reply({ error: 'Could not open the testing workspace. Please retry.' }, 503)
+    if (readError) return reply({ error: 'Could not open the live workspace. Please retry.' }, 503)
     if (!profile) {
       const { data: created, error } = await admin.auth.admin.createUser({
         email: TEST_EMAIL, password: crypto.randomUUID() + crypto.randomUUID(),
-        email_confirm: true, user_metadata: { full_name: 'Open testing' },
+        email_confirm: true, user_metadata: { full_name: 'TenOuttaTen' },
       })
       if (!error && created.user) {
         const { error: setupError } = await admin.from('profiles').update({
-          role: 'admin', full_name: 'Open testing', active: true, is_test: true, must_change_password: false,
+          role: 'admin', full_name: 'TenOuttaTen', active: true, is_test: true, must_change_password: false,
         }).eq('id', created.user.id)
-        if (setupError) return reply({ error: 'Could not prepare the testing workspace. Please retry.' }, 503)
+        if (setupError) return reply({ error: 'Could not prepare the live workspace. Please retry.' }, 503)
       }
       // A concurrent clean-device request may have created this same account.
       const result = await admin.from('profiles').select('id,role,active,must_change_password,is_test').eq('email', TEST_EMAIL).maybeSingle()
       profile = result.data
-      if (result.error || !profile) return reply({ error: 'Could not open the testing workspace. Please retry.' }, 503)
+      if (result.error || !profile) return reply({ error: 'Could not open the live workspace. Please retry.' }, 503)
     }
     // Never re-enable an existing disabled account or edit an owner's profile.
     if (profile.role !== 'admin' || profile.active !== true || profile.must_change_password === true || profile.is_test !== true) {
-      return reply({ error: 'Open testing is not available.' }, 403)
+      return reply({ error: 'Workspace access is not available.' }, 403)
     }
     const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: 'magiclink', email: TEST_EMAIL })
-    if (linkError || !link?.properties?.hashed_token) return reply({ error: 'Could not open the testing workspace. Please retry.' }, 503)
+    if (linkError || !link?.properties?.hashed_token) return reply({ error: 'Could not open the live workspace. Please retry.' }, 503)
     return reply({ token_hash: link.properties.hashed_token, until: null, mode: 'tenouttaten_open' })
   }
 

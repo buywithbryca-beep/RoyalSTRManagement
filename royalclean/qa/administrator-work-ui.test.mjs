@@ -230,17 +230,19 @@ test('normal manager route reuses native UI and sends the actual administrator I
   assert.match(manager, /readOpsManagerIdentity\(api\)/);
   assert.match(manager, /<OpsCleanerPortal[^>]*administrator selectedJobId=\{selectedJobId\}/);
   assert.match(manager, /onRequirePasswordChange\?\.\(\)/); assert.match(portal, /onRequirePasswordChange\?\.\(\)/);
-  assert.match(portal, /navigate\("\/clean\/ops"\)/);
+  assert.match(portal, /navigate\?\.\("\/clean\/ops"\)/);
   assert.match(detail, /Open cleaning job/); assert.match(detail, /navigate\(`\/clean\/ops\/work\/\$\{encodeURIComponent\(job.id\)\}`\)/);
   assert.doesNotMatch(detail, /Open as cleaner|\/clean\/try|clipboard\.writeText/);
-  assert.match(portal, /Acting as administrator/); assert.match(portal, /Job assignee:/);
+  assert.match(portal, /Choose a clean/); assert.match(portal, /current\.assigneeName/);
   assert.match(portal, /jobId = current.job.id, cleanerId = current.identity.id/);
   assert.match(portal, /createProductionAnalyzerClient\(\{ client: api, jobId, cleanerId \}\)/);
   assert.match(portal, /cleanerId=\{current.identity.id\}/);
-  assert.match(portal, /current\?\.identity.role === "admin"/);
+  assert.match(portal, /verifyAdministrator\(api, uid\)/);
   assert.match(portal, /!administrator && current.job\?\.offer_status === "offered"/);
   assert.match(portal, /\(!administrator && current.job.offer_status !== "accepted"\)/);
   const titles = [...apps.matchAll(/\btitle: "([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(titles, ['Rooms', 'Inventory', 'Report Issue', 'Purchases', 'Before You Leave']); assert.match(apps, /KDABRA Analyzer/);
-  for (const source of [portal, manager]) { assert.match(source, /ForgotPasswordRequest api=\{api\}/); assert.doesNotMatch(source, /mint.*[Tt]oken|signInWithOtp|setSession\(|service_role/); }
+  assert.match(manager, /ForgotPasswordRequest api=\{api\}/);
+  assert.doesNotMatch(portal, /signInWithPassword|type="password"|Open testing|Restart testing session/);
+  for (const source of [portal, manager]) assert.doesNotMatch(source, /mint.*[Tt]oken|signInWithOtp|setSession\(|service_role/);
 });
