@@ -115,7 +115,14 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     if (!administrator) query = query.eq('cleaner_id', cleanerId);
     const job = checked<NativeJob | null>(await query.limit(1).maybeSingle(), 'Verify selected job');
     if (!job || job.id !== jobId || (!administrator && job.cleaner_id !== cleanerId) || job.property_id !== propertyId || job.status === 'cancelled') throw new NativeCleanerError('This job is no longer authorized for this actor and property. Pending work was not discarded.');
-    if (edit && !ACTIVE.includes(job.status) && !(openAccess && job.status === 'scheduled')) throw new NativeCleanerError('OPS does not allow editing this job now. Refresh its recorded status.');
+    if (edit && openAccess && job.status === 'scheduled') {
+      // Open access (Dec 6, 2026): no mandatory clock in. The first change to a scheduled clean records its start
+      // time on the server (check_in stamps now(), no location), then the work continues as usual.
+      const started = await client.rpc('check_in', { p_job_id: jobId, p_lat: null, p_lng: null, p_accuracy: null, p_manual_reason: null });
+      if (started.error) throw new NativeCleanerError('The start of this clean could not be recorded. Refresh and try again; work on this device is kept.');
+      return authorize(edit);
+    }
+    if (edit && !ACTIVE.includes(job.status)) throw new NativeCleanerError('OPS does not allow editing this job now. Refresh its recorded status.');
     return job;
   }
   async function rows<T>(table: string, fields: string, column: string, value: string, order = 'id'): Promise<T[]> {
@@ -209,7 +216,7 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     return photo;
   }
   return {
-    jobId, cleanerId, propertyId, read, authorize,
+    jobId, cleanerId, propertyId, read, authorize, isOpen: () => openAccess,
     async loadDraft() { await authorize(); return local.readDraft(); },
     async saveDraft(draft: NativeDraft) { await localIdentity(); return local.saveDraft(draft); },
     async listMedia() { await authorize(); return local.listMedia(); },
@@ -318,7 +325,9 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
       await authorize(true);
       // Only the internal capability server can accept a null-location test submission.
       // Ordinary OPS RPCs still receive GPS and enforce their existing server rules.
-      const valid = internalTesting ? null : validateFreshLocation(location!);
+      // Open access (Dec 6, 2026): no GPS enforcement; a location is sent only when the phone gave one.
+      const noGps = internalTesting || openAccess;
+      const valid = noGps ? (location ? validateFreshLocation(location) : null) : validateFreshLocation(location!);
       if (valid && !valid.ok) throw valid.error;
       const media = await local.listMedia(); const localDraft = await local.readDraft();
       const attachedReceipts = new Set([localDraft.purchase.itemMediaId, localDraft.purchase.receiptMediaId]);
@@ -328,7 +337,7 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
       const gps = { p_job_id: jobId, p_lat: valid?.ok ? valid.value.latitude : null, p_lng: valid?.ok ? valid.value.longitude : null, p_accuracy: valid?.ok ? valid.value.accuracy : null };
       if (draft.kind === 'incomplete') {
         if (!draft.consent || draft.reason.trim().length < 10) throw new NativeCleanerError('A reason of at least ten characters and explicit consent are required.');
-        await authorize(true); if (!internalTesting) { const again = validateFreshLocation(location!); if (!again.ok) throw again.error; }
+        await authorize(true); if (!noGps) { const again = validateFreshLocation(location!); if (!again.ok) throw again.error; }
         const result = await rpc('clock_out_incomplete', { ...gps, p_reason: draft.reason.trim(), p_consent: true });
         if (!result || typeof result !== 'object' || !('ok' in result) || result.ok !== true) throw new NativeCleanerError('Incomplete checkout response is uncertain. Verify the recorded job before retrying.', true);
         return result;
@@ -343,7 +352,7 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
       for (const s of snapshot.sections.filter(s => s.mandatory && !s.not_applicable)) { await section(s.id, false); await authorize(true); const missing = checked<unknown>(await client.rpc('section_missing', { p_section_id: s.id }), 'Validate configured checklist'); if (!Array.isArray(missing) || missing.length) throw new NativeCleanerError(`Required checks/photos are still missing in ${s.title}.`); }
       // This is actual JSON snapshot content in the existing unconstrained final_checklist column, not invented tables.
       const checklist = { sections: snapshot.sections, items: snapshot.items };
-      await authorize(true); if (!internalTesting) { const again = validateFreshLocation(location!); if (!again.ok) throw again.error; }
+      await authorize(true); if (!noGps) { const again = validateFreshLocation(location!); if (!again.ok) throw again.error; }
       const result = await rpc('finish_clean', { ...gps, p_readiness: draft.readiness, p_note: draft.note, p_checklist: checklist });
       if (!result || typeof result !== 'object' || !('ok' in result) || result.ok !== true) throw new NativeCleanerError('Final submission response is uncertain. Verify the recorded job before retrying.', true);
       return result;

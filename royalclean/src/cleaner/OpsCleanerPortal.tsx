@@ -241,7 +241,7 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard, sele
             choices = rows.map((row) => {
               const property = properties.data.find((value) => value.id === row.property_id);
               const worker = workers.data.find((value) => value.id === row.cleaner_id);
-              return { ...row, propertyName: property?.name || `Property ${row.property_id}`, address: property?.address ?? null, timezone: property?.timezone, assigneeName: row.cleaner_id ? worker?.full_name || `Assigned worker (${row.cleaner_id})` : "Unassigned" };
+              return { ...row, propertyName: property?.name || `Property ${row.property_id}`, address: property?.address ?? null, timezone: property?.timezone, assigneeName: row.cleaner_id ? worker?.full_name || "Team member" : "Unassigned" };
             });
           }
         } else if (administrator) {
@@ -251,7 +251,7 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard, sele
           if (!valid()) return;
           if (selected.error || !selected.data || selected.data.id !== selectedJobId || !OPS_UUID.test(selected.data.property_id) || !Number.isFinite(Date.parse(selected.data.scheduled_start)) || !Number.isFinite(Date.parse(selected.data.scheduled_end)) || (selected.data.cleaner_id !== null && !OPS_UUID.test(selected.data.cleaner_id))) throw new Error("The selected authorized job could not be read. No substitute job was opened.");
           job = selected.data as Job;
-          assigneeName = job.cleaner_id ? `Assigned worker (${job.cleaner_id})` : "Unassigned";
+          assigneeName = job.cleaner_id ? "Team member" : "Unassigned";
           if (job.cleaner_id) {
             await verifyAdministrator(api, uid);
             const assignee = await api.from("profiles").select("id,full_name").eq("id", job.cleaner_id).limit(1).maybeSingle();
