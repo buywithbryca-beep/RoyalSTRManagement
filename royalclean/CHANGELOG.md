@@ -1,5 +1,11 @@
 # RoyalClean — Changelog
 
+## 2026-12-06 — Existing production hosting verified
+
+Recorded the feature freeze/production release authorization and subsequent instruction to reuse verified existing hosting, not create another Netlify site or change DNS during preparation. Existing www deployment is Manus static hosting, live source `ba7afca0a82c6a5e8601993e1aa177c7c8830568` at `2026-12-06T06:12:06.542513376Z`, confirmed by live metadata and bound infra. Current isolated GitHub source remains `7eaa2d8d7f5261c66ff4b299b54e51ac7f0fb806`. This direct observation resolves the historical unknown publication outcome; no new publication was requested.
+
+Documented mixed/unbound apex routing and the observed HTTPS failure without modifying DNS. Updated exact existing-host build/release and portable-host/suspension instructions. Runtime UI/transport/stores, Electric Cobalt and Practice are unchanged; wait for Claude's real endpoint-ready confirmation before frontend connection/deployment. No production data write, new provider, new hosting resource, headless reacceptance or actual iPhone/auth/upload/AI test is claimed.
+
 **December 6 final publication correction:** Checkpoint `41773eb` reported automatic publication submitted unexpectedly after the earlier accepted off setting. Configuration was read as on, requested off again, and then read back false. No manual publication was requested; live completion is not confirmed. This supersedes Preview-only/no-publication assumptions below, not the preserved production Analyzer lock. No further publication was requested.
 
 ## 2026-12-06 — Compact profile access cards
