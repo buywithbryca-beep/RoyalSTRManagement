@@ -54,6 +54,13 @@ function Avatar({ client, path, company }: { client: SupabaseClient; path: strin
   useEffect(() => { let live = true; if (path) void client.storage.from("team").createSignedUrl(path, 3600).then(({ data }) => { if (live && data?.signedUrl) setUrl(data.signedUrl); }); else setUrl(""); return () => { live = false; }; }, [client, path]);
   return <span className="team-avatar">{url ? <img src={url} alt="" /> : company ? <UsersThreeIcon size={24} weight="duotone" /> : <UserIcon size={24} weight="duotone" />}</span>;
 }
+/** An error message that scrolls itself into view, so a problem from a button low on the page is seen on a phone. */
+function Err({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (text) ref.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [text]);
+  return text ? <p ref={ref} className="practice-error" role="alert">{text}</p> : null;
+}
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 function Armed({ label, armed: armedLabel, onConfirm, disabled }: { label: string; armed: string; onConfirm: () => void; disabled?: boolean }) {
   const [on, setOn] = useState(false);
   useEffect(() => { if (!on) return; const t = window.setTimeout(() => setOn(false), 5000); return () => window.clearTimeout(t); }, [on]);
@@ -115,7 +122,7 @@ export function TeamPage({ client, go }: { client: SupabaseClient; go: (p?: stri
           <section className="tot-section">{team.companies.length ? <div className="team-list">{team.companies.filter((c) => showOff || !c.archived_at).map((c) => (
             <button type="button" className="team-row" key={c.id} onClick={() => go(`team/company/${c.id}`)}>
               <Avatar client={client} path={c.photo_path} company />
-              <span className="team-row-main"><strong>{c.name}</strong><small>{[`${team.people.filter((p) => p.company_id === c.id).length} cleaners`, c.phone, c.archived_at ? "Archived" : ""].filter(Boolean).join(" · ")}</small></span>
+              <span className="team-row-main"><strong>{c.name}</strong><small>{[count(team.people.filter((p) => p.company_id === c.id).length, "cleaner"), c.phone, c.archived_at ? "Archived" : ""].filter(Boolean).join(" · ")}</small></span>
               <CaretRightIcon size={18} />
             </button>
           ))}</div> : <p className="section-description">No cleaning companies yet.</p>}</section>
@@ -151,7 +158,7 @@ function AddPerson({ client, team, onDone, onCancel, company }: { client: Supaba
           {f.pay_type === "hourly_minimum" && <label>Minimum hours<input type="number" min="0" step="0.25" inputMode="decimal" value={f.minimum_hours} onChange={(e) => setF({ ...f, minimum_hours: e.target.value })} /></label>}</div>}
       </fieldset>
       <p className="section-description">They get one RoyalSTR identity. With no email, a private placeholder is used and nothing is ever emailed.</p>
-      {error && <p className="practice-error" role="alert">{error}</p>}
+      <Err text={error} />
       <div className="tot-actions"><button type="button" className="primary-button" disabled={busy || !f.full_name.trim()} onClick={() => void save()}>{busy ? "Adding…" : "Add cleaner"}</button><button type="button" className="text-button" onClick={onCancel}>Cancel</button></div>
     </section>
   );
@@ -176,7 +183,7 @@ function CompanyForm({ client, company, onDone, onCancel }: { client: SupabaseCl
         <div className="tot-two"><label>Phone<input type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label><label>Email<input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label></div>
         <label>Management notes<textarea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
       </fieldset>
-      {error && <p className="practice-error" role="alert">{error}</p>}{saved && <p className="room-save-state">{saved}</p>}
+      <Err text={error} />{saved && <p className="room-save-state">{saved}</p>}
       <div className="tot-actions"><button type="button" className="primary-button" disabled={busy || !f.name.trim()} onClick={() => void save()}>{busy ? "Saving…" : company ? "Save company" : "Add company"}</button>{onCancel && <button type="button" className="text-button" onClick={onCancel}>Cancel</button>}</div>
     </section>
   );
@@ -354,7 +361,7 @@ function PersonProfile({ client, team, person, can, onChanged, onGone, go }: { c
           </> : <p className="section-description">Name, sign in and role are changed in RoyalSTR.</p>}
           <label>Management notes<textarea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
         </fieldset>
-        {error && <p className="practice-error" role="alert">{error}</p>}{notice && <p className="room-save-state">{notice}</p>}
+        <Err text={error} />{notice && <p className="room-save-state">{notice}</p>}
         {can && <button type="button" className="primary-button" disabled={busy || (person.role === "cleaner" && !String(f.full_name).trim())} onClick={() => void save()}>{busy ? "Saving…" : "Save"}</button>}
         {!can && <p className="section-description">Changing admins needs a signed in admin in RoyalSTR.</p>}
       </section>
@@ -397,9 +404,9 @@ export function CompanyPage({ client, id, go }: { client: SupabaseClient; id: st
   return (
     <>
       <button type="button" className="text-button tot-back" onClick={() => go("team?view=companies")}>All companies</button>
-      <article className="team-head"><Avatar client={client} path={company.photo_path} company /><div><p className="eyebrow">{company.archived_at ? "ARCHIVED COMPANY" : "CLEANING COMPANY"}</p><h1>{company.name}</h1><p>{[company.phone, company.email, `${members.length} cleaners`].filter(Boolean).join(" · ")}</p></div></article>
+      <article className="team-head"><Avatar client={client} path={company.photo_path} company /><div><p className="eyebrow">{company.archived_at ? "ARCHIVED COMPANY" : "CLEANING COMPANY"}</p><h1>{company.name}</h1><p>{[company.phone, company.email, count(members.length, "cleaner")].filter(Boolean).join(" · ")}</p></div></article>
       <div className="tot-seg hub-tabs">{CTABS.map(([k, label]) => <button key={k} type="button" className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>)}</div>
-      {error && <p className="practice-error" role="alert">{error}</p>}
+      <Err text={error} />
       {tab === "details" && <>
         <section className="section-preview flow-section"><h2>Logo or photo</h2>
           <div className="team-photo-row"><Avatar client={client} path={company.photo_path} company /><button type="button" className="secondary-button hub-auto" disabled={busy || !can} onClick={() => file.current?.click()}><CameraIcon size={18} /> {company.photo_path ? "Replace" : "Add photo"}</button></div>
