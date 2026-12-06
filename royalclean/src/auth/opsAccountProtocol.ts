@@ -18,6 +18,8 @@ export function parseOpsAccountEntry(url: URL): OpsAccountEntry {
   const query = url.searchParams;
   const fragment = new URLSearchParams(url.hash.slice(1));
   const reset = url.pathname === "/reset-password";
+  // Manager pages never receive sign in links; their own ?type= (Reports) is not an auth key there (Dec 6, 2026).
+  if (url.pathname.startsWith("/clean/ops/") && !url.hash && ![...query.keys()].some((key) => authKeys.has(key.toLowerCase()) && key.toLowerCase() !== "type")) return { kind: "none" };
   const relevant = reset || [...query.keys(), ...fragment.keys()].some((key) => authKeys.has(key.toLowerCase()));
   if (!relevant) return { kind: "none" };
   if (!/^https?:$/.test(url.protocol) || url.username || url.password) return invalid();
