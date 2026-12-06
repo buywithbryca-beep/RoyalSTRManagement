@@ -5,9 +5,6 @@ import type { MediaRecord } from '../services/practiceMedia';
 import { createOpsGraph, mapOpsSnapshot, opsMediaForJob } from './opsMapping';
 import { OPS_READ_SCHEMA, OPS_UUID, OpsReadError, decodeOpsRows, readFailure } from './opsReadTypes';
 import type { OpsMediaPointer, OpsRows, OpsTable, OpsRow } from './opsReadTypes';
-import { decorateInternalManagerSnapshot, fetchInternalManagerMedia, internalManagerMediaForJob, internalManagerResultData, mergeInternalManagerRows, validateInternalManagerSignedUrl } from '../internal/internalManagerAdapter';
-import type { InternalManagerData, InternalManagerMediaPointer } from '../internal/internalManagerAdapter';
-import type { RemoteResult } from '../internal/internalClient';
 import { archiveNativeProperty, createNativeCleaner, createNativeMasterHome, createNativeProperty, deleteNativeEntity, editNativeCleaner, editNativeMasterHome, editNativeProperty, NativeManagementError, readNativeCleanerDeletionTargets, readNativeCleaners, readNativeDeletionPreview, readNativeMasterHomeDetails, readNativeMasterHomes, readNativeProperties, readNativePropertyDetails, setNativeCleanerActive } from './nativeManagement';
 import type { NativeManagementAdapter, NativeManagementContext } from './nativeManagement';
 import { applyNativeWorkActors } from './workActors';
@@ -223,37 +220,17 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   function approvableJob(row: OpsRow<'jobs'>): boolean {
     return row.status === 'awaiting_qc' && !!row.submitted_at && !!row.checked_in_at && !!row.checked_out_at;
   }
-  async function internalAction<T>(action: string, body: Record<string, unknown>, caller: string, version: number, signal: AbortSignal): Promise<T> {
-    checkOwner(caller, version, signal);
-    // The existing SDK supplies its actual admin bearer; the edge independently
-    // verifies active profile/is_admin. No invitation or forged admin identity.
-    const response = await bounded(ops.functions.invoke('tenouttaten-internal', { body: { ...body, action } }), signal, 'shared internal manager metadata');
-    checkOwner(caller, version, signal);
-    const httpStatus = (response.error as { context?: Response } | null)?.context?.status;
-    if (httpStatus === 401 || httpStatus === 403) throw new OpsReadError(OPS_MANAGER_AUTH_FAILURE, 'auth');
-    checkPermission(response);
-    if (response.error || !response.data) throw new OpsReadError('Shared internal manager records are unavailable. No successful empty dashboard or partial complete report was returned. Refresh to retry.');
-    return internalManagerResultData(response.data as RemoteResult<T>);
-  }
-  // Manus's invitation-only internal testing records are retired (Dec 6, 2026): Manager reads the real tables only.
-  async function internalMetadata(_caller: string, _version: number, _signal: AbortSignal): Promise<InternalManagerData> {
-    const rows = Object.fromEntries(Object.keys(OPS_READ_SCHEMA).map((table) => [table, []])) as unknown as InternalManagerData['rows'];
-    return { rows, sessions: [], reports: [], media: [], internalJobIds: new Set(), delegatedJobIds: new Set() };
-  }
 
   async function snapshotFor(caller: string, version: number, signal: AbortSignal, notice?: string): Promise<OpsWritableSnapshot> {
-    const nativeRows = await readCore(caller, version, signal), internal = await internalMetadata(caller, version, signal);
-    const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds, internal.delegatedJobIds);
+    const graph = createOpsGraph(await readCore(caller, version, signal));
     let snapshot = await mapOpsSnapshot(graph, caller, new Date().toISOString(), await journal(signal), signer(caller, version, signal));
     snapshot.jobs = snapshot.jobs.map((job) => {
       const row = graph.jobs.get(job.id)!;
-      const scoped = !internal.internalJobIds.has(job.id);
       return { ...job, opsTestJob: testJob(row, caller),
-        canEditSchedule: scoped && openJob(row), canReview: scoped && row.status === 'awaiting_qc' && !!row.submitted_at };
+        canEditSchedule: openJob(row), canReview: row.status === 'awaiting_qc' && !!row.submitted_at };
     });
     const nativeClocks = new Map(snapshot.jobs.filter(job => job.recordedAttendance?.checkin.serverTimestamp || job.recordedAttendance?.checkout.serverTimestamp).map(job => [job.id, job]));
     const nativeSnapshot = snapshot;
-    snapshot = decorateInternalManagerSnapshot(snapshot, internal);
     const clockJobs = [...nativeClocks.keys()];
     if (clockJobs.length) {
       try {
@@ -271,12 +248,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
         snapshot.jobs = snapshot.jobs.map(job => {
           const native = audited.get(job.id);
           if (!nativeClocks.has(job.id) || !native) return job;
-          // Preserve the existing invitation record unless the native clock
-          // change actually names an administrator, never merely an assignee.
-          const administratorClock = native.recordedAttendance?.checkin.actor?.currentRole === 'admin' || native.recordedAttendance?.checkout.actor?.currentRole === 'admin';
-          if (job.internalTesting && !administratorClock) return job;
-          return { ...job, attendance: native.attendance, recordedAttendance: native.recordedAttendance,
-            ...(administratorClock ? { internalTesting: undefined } : {}) };
+          return { ...job, attendance: native.attendance, recordedAttendance: native.recordedAttendance };
         });
       } catch (error) {
         if (permissionFailure(error) || (error instanceof OpsReadError && error.code === 'auth')) throw error;
@@ -285,8 +257,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     }
     // Remove the mapping's obsolete blanket read-only claims, retaining provenance limits.
     snapshot.warnings = snapshot.warnings.filter((warning) => !warning.startsWith('Read only:') && !warning.startsWith('Read projection of inspected OPS'));
-    snapshot.warnings.push('Server-verified internal invitation jobs use actual internal session clocks, review notes and Analyzer request/capture records. Historical missing GPS stays unknown. Only those exact job IDs receive the internal null-checkin exception; ordinary business validation is unchanged.');
-    snapshot.warnings.unshift('Actual native cleaning management: active admins can create, assign, reschedule or cancel unstarted cleaning jobs and review submitted jobs. Internal invitation schedules and their service cleaner remain protected. Reservation/booking records, guest messaging and payments are not edited.',
+    snapshot.warnings.unshift('Actual native cleaning management: active admins can create, assign, reschedule or cancel unstarted cleaning jobs and review submitted jobs. Reservation/booking records, guest messaging and payments are not edited.',
       'Job updates use native updated_at/status predicates. The offer RPC has no revision/idempotency parameter: save plus offer is not atomic, native cleaner notices and existing offer lifecycle may run, and offers are never automatically retried. No delivery receipt or immutable submission history is promised.');
     return { ...snapshot, capabilities: { ...snapshot.capabilities, assignments: 'native', manualJobs: 'native', qc: 'native' },
       opsWrites: { manualJobs: true, assignments: true, qcApproval: true, callerId: caller,
@@ -327,8 +298,6 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   async function scopedJob(id: string, expected: string, caller: string, signal: AbortSignal): Promise<NativeJob> {
     const row = await jobById(id, signal);
     if (!row) throw new OpsMutationError('The current cleaning job is unavailable. Refresh before making changes.');
-    const internal = await internalMetadata(caller, generation, signal);
-    if (internal.internalJobIds.has(row.id)) throw new OpsMutationError('Internal invitation jobs retain their assigned protected service cleaner and schedule.');
     if (typeof expected !== 'string' || expected !== `ops-current:${row.updated_at}`) throw new OpsMutationError('This OPS job changed. Refresh and review its current record before saving.', 'conflict');
     await property(row.property_id, signal);
     return row;
@@ -477,20 +446,12 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     getMedia: (jobId) => operation<MediaRecord[]>(async (caller, version, signal) => {
       if (typeof jobId !== 'string' || !OPS_UUID.test(jobId)) throw new OpsReadError('A valid current OPS job identity is required for stored media.', 'validation');
       // Re-read associations, never download from an earlier snapshot or caller cache.
-      const nativeRows = await readCore(caller, version, signal), internal = await internalMetadata(caller, version, signal);
-      const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds, internal.delegatedJobIds);
-      const pointers: InternalManagerMediaPointer[] = [...opsMediaForJob(graph, jobId), ...internalManagerMediaForJob(internal, jobId)];
+      const graph = createOpsGraph(await readCore(caller, version, signal));
+      const pointers = opsMediaForJob(graph, jobId);
       if (pointers.length > OPS_READ_LIMITS.mediaPerJob) readFailure('job media count bound');
       const media: MediaRecord[] = []; let bytes = 0;
       for (const pointer of pointers) {
-        let record: MediaRecord;
-        if (pointer.bucket === 'rs-media' || internal.delegatedJobIds.has(jobId)) {
-          if (!internal.internalJobIds.has(jobId)) readFailure('internal admin media scope');
-          const signed = await internalAction<{ signedUrl: string }>('admin_manager_download', { bucket: pointer.bucket, path: pointer.path }, caller, version, signal);
-          const source = validateInternalManagerSignedUrl(signed.signedUrl, pointer, value => { const url = new URL(value, OPS_STORAGE_ORIGIN); if (url.origin !== OPS_STORAGE_ORIGIN) readFailure('internal admin storage origin'); return url.href; });
-          record = await bounded(fetchInternalManagerMedia(pointer, source, signal, OPS_READ_LIMITS.totalMediaBytes - bytes), signal, 'internal admin private media bytes');
-          checkOwner(caller, version, signal);
-        } else record = await download(pointer as OpsMediaPointer, OPS_READ_LIMITS.totalMediaBytes - bytes, caller, version, signal);
+        const record = await download(pointer, OPS_READ_LIMITS.totalMediaBytes - bytes, caller, version, signal);
         bytes += record.size; media.push(record);
       }
       return media;
@@ -562,18 +523,6 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       return 'Cleaning job cancelled in RoyalSTR OPS, not deleted. Native cleaner notices may run. No reservation or payment was changed; cleanup provenance remains.';
     }),
     review: (input) => writeOperation(async (context) => {
-      const internal = await internalMetadata(context.caller, context.version, context.signal);
-      if (internal.internalJobIds.has(input.jobId)) {
-        const row = internal.rows.jobs.find(job => job.id === input.jobId)!;
-        if (!['approved', 'changes_requested'].includes(input.status) || typeof input.note !== 'string' || input.note.length > 2000 || (input.status === 'changes_requested' && !input.note.trim())) throw new OpsMutationError('Enter a valid QC decision and a reason for corrections.');
-        if (row.status !== 'awaiting_qc' || !row.submitted_at) throw new OpsMutationError('Only an actual submitted internal test job awaiting QC can be reviewed.');
-        if (input.expectedRevision !== `ops-current:${row.updated_at}`) throw new OpsMutationError('The internal test job changed. Refresh and reconcile its current record.', 'conflict');
-        await authorize(context.signal); checkOwner(context.caller, context.version, context.signal);
-        const saved = await internalAction<{ ok: boolean; job_id: string; status: string; updated_at: string }>('admin_manager_review', { job_id: row.id, expected_updated_at: row.updated_at, decision: input.status === 'approved' ? 'approve' : 'corrections', note: input.note.trim() }, context.caller, context.version, context.signal);
-        if (!saved.ok || saved.job_id !== row.id || saved.status !== (input.status === 'approved' ? 'approved' : 'corrections_required') || !Number.isFinite(Date.parse(saved.updated_at))) readFailure('internal admin QC acknowledgement');
-        context.saved(row.id);
-        return 'Actual internal test QC saved, with durable session review notes. Corrections reopen mandatory rooms and preserve evidence. No clock prerequisite, payment or guest communication is implied.';
-      }
       if (!['approved', 'changes_requested'].includes(input.status) || typeof input.note !== 'string' || input.note.length > 2000 || (input.status === 'changes_requested' && !input.note.trim())) throw new OpsMutationError('Enter a valid QC decision and a reason for corrections.');
       const row = await scopedJob(input.jobId, input.expectedRevision, context.caller, context.signal);
       if (row.status !== 'awaiting_qc' || !row.submitted_at) throw new OpsMutationError('QC requires an actual submitted job awaiting review.');
