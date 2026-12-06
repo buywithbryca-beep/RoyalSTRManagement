@@ -68,6 +68,7 @@ import { createManagerPracticeAdapter } from "./manager/practiceAdapter";
 const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
 const OpsCleanerPortal = lazy(() => import("./cleaner/OpsCleanerPortal"));
 const AnalyzerPreview = lazy(() => import("./analyzer/AnalyzerPreview"));
+const SandboxAnalyzerPreview = lazy(() => import("./analyzer/SandboxAnalyzerPreview"));
 
 // Practice services never initialize the separately entered live OPS client.
 // Privacy restrictions remain visible failures of the local service.
@@ -613,6 +614,12 @@ export default function App() {
 
   if (path === "/clean/analyzer-preview") {
     return <Suspense fallback={<main className="app-shell"><p role="status">Opening local Analyzer demo…</p></main>}>
+      <SandboxAnalyzerPreview onReturn={() => navigate("/clean/job")} registerNavigationGuard={registerManagerNavigationGuard} />
+    </Suspense>;
+  }
+
+  if (path === "/clean/analyzer-practice") {
+    return <Suspense fallback={<main className="app-shell"><p role="status">Opening local Analyzer practice…</p></main>}>
       <AnalyzerPreview onReturn={() => navigate("/clean/job")} registerNavigationGuard={registerManagerNavigationGuard} />
     </Suspense>;
   }
@@ -965,7 +972,7 @@ export default function App() {
                     className="secondary-button"
                     onClick={() => navigate("/clean/analyzer-preview")}
                   >
-                    Try local Analyzer demo
+                    Try Analyzer sandbox
                     <SparkleIcon size={20} weight="duotone" />
                   </button>
                   <PreviewNote>
@@ -1327,7 +1334,11 @@ export default function App() {
                 className="secondary-button"
                 onClick={() => navigate("/clean/analyzer-preview")}
               >
-                Try local Analyzer demo
+                Try Analyzer sandbox
+                <SparkleIcon size={20} weight="duotone" />
+              </button>
+              <button className="secondary-button" onClick={() => navigate("/clean/analyzer-practice")}>
+                Try local Analyzer practice
                 <SparkleIcon size={20} weight="duotone" />
               </button>
               <button

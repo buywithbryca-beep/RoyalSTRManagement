@@ -1,4 +1,4 @@
-import type { AnalyzerDraft, CleanerAnalysis, FinalFinding, LocalMedia, OpenIssue, Receipt } from './contract';
+import type { AnalyzerDraft, CleanerAnalysis, FinalCorrection, FinalFinding, LocalMedia, OpenIssue, Receipt, ServerDraft } from './contract';
 
 export interface StoredMedia {
   metadata: LocalMedia;
@@ -14,6 +14,9 @@ export interface StoredRequest {
   analysis_key: string | null;
   attempt_token: string | null;
   timeout_delivered: boolean;
+  /** Optional only for earlier V2 persisted snapshots; upgraded in place. */
+  draft?: ServerDraft;
+  final?: FinalCorrection | null;
 }
 export interface StoredIssue extends OpenIssue {
   job_id: string;

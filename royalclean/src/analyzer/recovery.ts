@@ -11,6 +11,9 @@ export function analyzerStepAfterReceipt(current: DraftPosition, receipt: Receip
     if (current.step === 'capture' && current.receipt?.state === 'analyzed' && action !== 'analyze') return 'capture';
     return 'review';
   }
+  // The actual gateway clears analysis and reopens a finding when media change.
+  // Never strand Review with an obsolete assessment and no analyze control.
+  if (receipt.state === 'open' && current.step === 'review') return 'capture';
   if (current.step === 'home' && current.home_confirmed) return 'capture';
   return current.step;
 }
