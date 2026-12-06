@@ -3,6 +3,7 @@
 // home's rooms when it starts, so changing a home never changes a past clean or its photos.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { InventoryPage } from "./Inventory";
+import { CompanyPage, PersonPage, TeamPage, useTeam } from "./Team";
 import { AddHome, HOME_FIELDS, HomeDetails, HomeIssues, HomeReport, type HomeRow } from "./HomeHub";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -19,7 +20,7 @@ type Home = { id: string; name: string; address: string | null; timezone: string
 type Job = {
   id: string; property_id: string; status: string; scheduled_start: string; scheduled_end: string; checked_in_at: string | null; checked_out_at: string | null;
   submitted_at: string | null; readiness: string | null; readiness_note: string | null; special_instructions: string | null; incomplete_reason: string | null;
-  external_source: string | null; payment_status: string; qc_note: string | null; qc_at: string | null; cleaner_id: string | null;
+  external_source: string | null; payment_status: string; qc_note: string | null; qc_at: string | null; cleaner_id: string | null; company_id?: string | null; company?: { full_name: string | null } | null;
   properties: { name: string; timezone: string } | null; cleaner: { full_name: string | null } | null;
 };
 type Section = { id: string; template_id: string; position: number; title: string; instructions: string | null; mandatory: boolean; allow_na: boolean };
@@ -27,19 +28,19 @@ type Item = { id: string; section_id: string; position: number; kind: "check" | 
 type Ref = { id: string; section_id: string; property_id: string | null; storage_path: string; caption: string | null; media_kind: string; position: number };
 
 const BASE = "/clean/ops";
-const JOB_FIELDS = "id,property_id,status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,submitted_at,readiness,readiness_note,special_instructions,incomplete_reason,external_source,payment_status,qc_note,qc_at,cleaner_id,properties(name,timezone),cleaner:profiles!jobs_cleaner_id_fkey(full_name)";
+const JOB_FIELDS = "id,property_id,status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,submitted_at,readiness,readiness_note,special_instructions,incomplete_reason,external_source,payment_status,qc_note,qc_at,cleaner_id,company_id,properties(name,timezone),cleaner:profiles!jobs_cleaner_id_fkey(full_name),company:rs_contacts!jobs_company_id_fkey(full_name)";
 const STATUS: Record<string, string> = {
   unassigned: "Not started", scheduled: "Not started", in_progress: "In progress", corrections_required: "Sent back",
   awaiting_qc: "Waiting for review", approved: "Approved", not_guest_ready: "Not guest ready", cancelled: "Cancelled",
 };
-const TABS = [["", "Home"], ["calendar", "Calendar"], ["review", "Quality"], ["homes", "Homes"], ["inventory", "Inventory"], ["reports", "Reports"]] as const;
+const TABS = [["", "Home"], ["calendar", "Calendar"], ["review", "Quality"], ["homes", "Homes"], ["inventory", "Inventory"], ["team", "Team"], ["reports", "Reports"]] as const;
 const words = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 const plain = (e: unknown) => (e instanceof Error ? e.message : (e as { message?: string })?.message ?? "Something went wrong.");
 const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).replace(":00", "");
 const day = (iso: string, tz?: string) => new Date(iso).toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", timeZone: tz });
 const minutes = (a: string | null, b: string | null) => (a && b ? Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 60000)) : null);
 const hm = (m: number | null) => (m === null ? "" : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`);
-const who = (j: Job) => j.cleaner?.full_name || (j.cleaner_id ? "Team member" : "Not assigned");
+const who = (j: Job) => j.cleaner?.full_name ? `${j.cleaner.full_name}${j.company?.full_name ? ` (${j.company.full_name})` : ""}` : j.cleaner_id ? "Team member" : j.company?.full_name ? `${j.company.full_name}, cleaner not chosen` : "Not assigned";
 // A date and time typed for the home's time zone, as an exact moment.
 function zoned(date: string, clock: string, tz: string) {
   const guess = Date.parse(`${date}T${clock}:00Z`);
@@ -91,6 +92,9 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   else if (parts[0] === "homes" && parts[1] && parts[2] === "rooms" && parts[3]) body = <RoomEditor key={parts[3]} client={client} homeId={parts[1]} sectionId={parts[3]} go={go} />;
   else if (parts[0] === "homes" && parts[1]) body = <HomeView key={parts[1]} client={client} id={parts[1]} go={go} navigate={navigate} />;
   else if (parts[0] === "homes") body = <Homes client={client} go={go} />;
+  else if (parts[0] === "team" && parts[1] === "company" && parts[2]) body = <CompanyPage key={parts[2]} client={client} id={parts[2]} go={go} />;
+  else if (parts[0] === "team" && parts[1]) body = <PersonPage key={parts[1]} client={client} id={parts[1]} go={go} />;
+  else if (parts[0] === "team") body = <TeamPage client={client} go={go} />;
   else if (parts[0] === "inventory") body = <InventoryPage client={client} />;
   else if (parts[0] === "reports") body = <Reports client={client} go={go} />;
   else body = <OpsHome client={client} go={go} />;
@@ -566,27 +570,44 @@ function Assessments({ client, jobId, navigate }: { client: SupabaseClient; jobI
 
 // Reassign (before it starts) and duplicate to another day (Dec 6, 2026).
 function CleanTools({ client, job, tz, open, onChanged, go }: { client: SupabaseClient; job: Job; tz: string; open: boolean; onChanged: () => void; go: (p?: string) => void }) {
-  const [people, setPeople] = useState<{ id: string; full_name: string | null; role: string }[]>([]);
+  const { team } = useTeam(client);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [dup, setDup] = useState<{ date: string; clock: string } | null>(null);
-  useEffect(() => { void client.from("profiles").select("id,full_name,role").eq("active", true).eq("is_test", false).order("full_name").then(({ data }) => setPeople((data ?? []) as typeof people)); }, [client]);
   const run = async (fn: () => PromiseLike<{ data?: unknown; error: { message: string } | null }>, after?: (d: unknown) => void) => {
     setBusy(true); setError("");
     const { data, error } = await fn();
     setBusy(false);
     if (error) setError(error.message); else if (after) after(data); else onChanged();
   };
+  const companies = (team?.companies ?? []).filter((c) => !c.archived_at || c.id === job.company_id);
+  const cleaners = (team?.people ?? []).filter((p) => p.active && !p.is_test);
+  const value = job.company_id ? `c:${job.company_id}` : job.cleaner_id ? `p:${job.cleaner_id}` : "";
+  const assign = (cleaner: string | null, company: string | null) => void run(() => client.rpc("tot_assign_team", { p_job: job.id, p_cleaner: cleaner, p_company: company }));
+  const members = job.company_id ? cleaners.filter((p) => p.company_id === job.company_id) : [];
   return (
     <section className="tot-tools">
       {open && (
-        <label className="tot-field">Cleaner
-          <select value={job.cleaner_id ?? ""} disabled={busy} onChange={(e) => void run(() => client.rpc("tot_assign_clean", { p_job: job.id, p_cleaner: e.target.value || null }))}>
-            <option value="">No cleaner yet</option>
-            {job.cleaner_id && !people.some((p) => p.id === job.cleaner_id) && <option value={job.cleaner_id}>{who(job)}</option>}
-            {people.map((p) => <option key={p.id} value={p.id}>{p.full_name || "Team member"}{p.role === "admin" ? " (admin)" : ""}</option>)}
-          </select>
-        </label>
+        <>
+          <label className="tot-field">Who cleans
+            <select value={value} disabled={busy} onChange={(e) => { const v = e.target.value; if (!v) assign(null, null); else if (v.startsWith("c:")) assign(null, v.slice(2)); else assign(v.slice(2), null); }}>
+              <option value="">No one yet</option>
+              {companies.length > 0 && <optgroup label="Cleaning companies">{companies.map((c) => <option key={c.id} value={`c:${c.id}`}>{c.name}</option>)}</optgroup>}
+              <optgroup label="Cleaners">
+                {job.cleaner_id && !job.company_id && !cleaners.some((p) => p.id === job.cleaner_id) && <option value={`p:${job.cleaner_id}`}>{who(job)}</option>}
+                {cleaners.map((p) => <option key={p.id} value={`p:${p.id}`}>{p.full_name || "Team member"}{p.role === "admin" ? " (admin)" : companies.find((c) => c.id === p.company_id) ? ` (${companies.find((c) => c.id === p.company_id)!.name})` : ""}</option>)}
+              </optgroup>
+            </select>
+          </label>
+          {job.company_id && (
+            <label className="tot-field">Cleaner from {job.company?.full_name ?? "the company"}
+              <select value={job.cleaner_id ?? ""} disabled={busy} onChange={(e) => assign(e.target.value || null, job.company_id!)}>
+                <option value="">Company to choose</option>
+                {members.map((p) => <option key={p.id} value={p.id}>{p.full_name || "Team member"}</option>)}
+              </select>
+            </label>
+          )}
+        </>
       )}
       {!dup ? <button type="button" className="secondary-button" onClick={() => { const a = localParts(job.scheduled_start, tz); const next = new Date(Date.parse(`${a.date}T12:00:00`) + 86400000).toLocaleDateString("en-CA"); setDup({ date: next, clock: a.clock }); }}>Duplicate</button> : (
         <div className="tot-dup">

@@ -5,17 +5,17 @@ import { CaretLeftIcon, CaretRightIcon, HouseIcon, PlusIcon } from "@phosphor-ic
 
 export type OpsJob = {
   id: string; property_id: string; status: string; scheduled_start: string; scheduled_end: string; checked_in_at: string | null; checked_out_at: string | null;
-  submitted_at: string | null; offer_status: string | null; cleaner_id: string | null; external_source: string | null;
+  submitted_at: string | null; offer_status: string | null; cleaner_id: string | null; external_source: string | null; company_id?: string | null; company?: { full_name: string | null } | null;
   properties: { name: string; timezone: string; photo_path: string | null } | null; cleaner: { full_name: string | null } | null;
 };
 type Home = { id: string; name: string; photo_path: string | null };
 type Stay = { id: string; property_id: string; check_in: string; check_out: string; guests: number | null; platform: string | null; guest: string | null };
 
-const FIELDS = "id,property_id,status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,submitted_at,offer_status,cleaner_id,external_source,properties(name,timezone,photo_path),cleaner:profiles!jobs_cleaner_id_fkey(full_name)";
+const FIELDS = "id,property_id,status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,submitted_at,offer_status,cleaner_id,company_id,external_source,properties(name,timezone,photo_path),cleaner:profiles!jobs_cleaner_id_fkey(full_name),company:rs_contacts!jobs_company_id_fkey(full_name)";
 const GRACE = 15 * 60000;
 const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).replace(":00", "");
 const dayKey = (d: Date | string) => new Date(d).toLocaleDateString("en-CA");
-const who = (j: OpsJob) => j.cleaner?.full_name || (j.cleaner_id ? "Team member" : "No cleaner");
+const who = (j: OpsJob) => j.cleaner?.full_name || (j.cleaner_id ? "Team member" : j.company?.full_name ? `${j.company.full_name} (choosing)` : "No cleaner");
 const OPEN = ["unassigned", "scheduled"];
 
 /** What a clean needs right now, as a word and a colour. */
@@ -28,6 +28,7 @@ export function stateOf(j: OpsJob, now = Date.now()): { label: string; tone: "re
   if (j.status === "cancelled") return { label: "Cancelled", tone: "grey" };
   if (OPEN.includes(j.status) && !j.checked_in_at && now > start + GRACE && now < end) return { label: "Late", tone: "red" };
   if (OPEN.includes(j.status) && now >= end) return { label: "Missed", tone: "red" };
+  if (!j.cleaner_id && j.company_id) return { label: "Company choosing cleaner", tone: "amber" };
   if (!j.cleaner_id || j.status === "unassigned") return { label: "No cleaner", tone: "red" };
   if (j.offer_status === "declined" || j.offer_status === "expired") return { label: j.offer_status === "declined" ? "Declined" : "Not answered", tone: "red" };
   if (j.offer_status === "offered") return { label: "Waiting for answer", tone: "amber" };
@@ -65,7 +66,7 @@ export function OpsHome({ client, go }: { client: SupabaseClient; go: (p?: strin
     { key: "working", label: "Cleaning now", tone: "blue", jobs: list.filter((j) => ["in_progress", "corrections_required"].includes(j.status)) },
     { key: "late", label: "Late arrivals", tone: "red", jobs: list.filter((j) => stateOf(j, now).label === "Late") },
     { key: "qc", label: "Waiting for review", tone: "amber", jobs: list.filter((j) => ["awaiting_qc", "not_guest_ready"].includes(j.status)) },
-    { key: "unassigned", label: "No cleaner", tone: "red", jobs: list.filter((j) => future(j) && (!j.cleaner_id || j.status === "unassigned")) },
+    { key: "unassigned", label: "No cleaner", tone: "red", jobs: list.filter((j) => future(j) && !j.company_id && (!j.cleaner_id || j.status === "unassigned")) },
     { key: "pending", label: "Waiting for answer", tone: "amber", jobs: list.filter((j) => future(j) && j.cleaner_id && j.offer_status === "offered") },
     { key: "declined", label: "Declined", tone: "red", jobs: list.filter((j) => future(j) && ["declined", "expired"].includes(j.offer_status ?? "")) },
     { key: "accepted", label: "Accepted", tone: "green", jobs: list.filter((j) => future(j) && j.cleaner_id && j.status === "scheduled" && (j.offer_status === "accepted" || !j.offer_status)) },
@@ -177,7 +178,7 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
                 const list = jobs.filter((j) => j.property_id === h.id && dayKey(j.scheduled_start) === dayKey(d));
                 return (
                   <div key={d.toISOString()} style={{ gridColumn: i + 2 }} className={`cal-cell ${dayKey(d) === today ? "today" : ""}`}>
-                    {list.map((j) => { const s = stateOf(j); return <button type="button" key={j.id} className={`cal-clean p-${s.tone}`} title={`${time(j.scheduled_start, j.properties?.timezone)} · ${who(j)} · ${s.label}`} onClick={() => go(`cleans/${j.id}`)}>{time(j.scheduled_start, j.properties?.timezone).replace(/ ?[AP]M/, "")}<small>{(j.cleaner?.full_name ?? (j.cleaner_id ? "Team" : "None")).split(" ")[0]}</small></button>; })}
+                    {list.map((j) => { const s = stateOf(j); return <button type="button" key={j.id} className={`cal-clean p-${s.tone}`} title={`${time(j.scheduled_start, j.properties?.timezone)} · ${who(j)} · ${s.label}`} onClick={() => go(`cleans/${j.id}`)}>{time(j.scheduled_start, j.properties?.timezone).replace(/ ?[AP]M/, "")}<small>{(j.cleaner?.full_name ?? (j.cleaner_id ? "Team" : j.company?.full_name ?? "None")).split(" ")[0]}</small></button>; })}
                   </div>
                 );
               })}
