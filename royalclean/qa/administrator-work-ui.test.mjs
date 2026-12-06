@@ -162,6 +162,43 @@ test('administrator checks in the selected scheduled job with real supplied GPS,
   await assert.rejects(acceptAssignedJob(h.sdk, scope), /does not accept/);
 });
 
+test('self-created marked practice clean permits an honest manual-pending administrator start from real GPS', async () => {
+  const h = harness();
+  Object.assign(h.tables.jobs[0], { status: 'scheduled', checked_in_at: null, external_source: 'analyzer_test', created_by: ADMIN, special_instructions: '[TenOuttaTen owner phone test — cleanup required; not a guest reservation] Practice clean' });
+  const location = gps();
+  const result = await checkInAssignedJob(h.sdk, scope, location);
+  assert.equal(result.verification, 'manual_pending');
+  assert.match(h.writes()[0].args.p_manual_reason, /Owner authorized practice clean.*Real device GPS/);
+  assert.equal(h.writes()[0].args.p_lat, location.latitude);
+  assert.equal(h.writes()[0].args.p_lng, location.longitude);
+  assert.equal(h.tables.jobs[0].cleaner_id, WORKER);
+});
+
+const practiceCheckInJob = { status: 'scheduled', checked_in_at: null, external_source: 'analyzer_test', created_by: ADMIN, special_instructions: '[TenOuttaTen owner phone test — cleanup required; not a guest reservation] Practice clean' };
+for (const [label, changes] of [
+  ['missing marker', { special_instructions: null }],
+  ['incorrect marker prefix', { special_instructions: `Notes: ${practiceCheckInJob.special_instructions}` }],
+  ['missing source', { external_source: null }],
+  ['incorrect source', { external_source: 'ical' }],
+  ['missing creator', { created_by: null }],
+  ['incorrect creator', { created_by: WORKER }],
+]) {
+  test(`administrator practice check-in sends no manual exception with ${label}`, async () => {
+    const h = harness(); Object.assign(h.tables.jobs[0], practiceCheckInJob, changes);
+    const location = gps(); await checkInAssignedJob(h.sdk, scope, location);
+    assert.deepEqual(h.writes().map(c => c.name), ['check_in']);
+    assert.deepEqual(h.writes()[0].args, { p_job_id: JOB, p_lat: location.latitude, p_lng: location.longitude, p_accuracy: location.accuracy, p_manual_reason: null });
+  });
+}
+
+test('ordinary assigned cleaner receives no practice manual exception even with all practice fields', async () => {
+  const h = harness({ role: 'cleaner' }); Object.assign(h.tables.jobs[0], practiceCheckInJob, { cleaner_id: ADMIN, offer_status: 'accepted' });
+  const location = gps(); await checkInAssignedJob(h.sdk, scope, location);
+  assert.deepEqual(h.writes().map(c => c.name), ['check_in']);
+  assert.deepEqual(h.writes()[0].args, { p_job_id: JOB, p_lat: location.latitude, p_lng: location.longitude, p_accuracy: location.accuracy, p_manual_reason: null });
+  assert.equal(h.calls.some(c => c.name === 'is_admin'), false);
+});
+
 test('check-in still refuses stale GPS, inactive admin, mismatched actor, and finalized jobs', async () => {
   const h = harness(); Object.assign(h.tables.jobs[0], { status: 'scheduled', checked_in_at: null });
   await assert.rejects(checkInAssignedJob(h.sdk, scope, { ...gps(), capturedAt: Date.now() - 90_000 }), /fresh/); assert.deepEqual(h.writes(), []);

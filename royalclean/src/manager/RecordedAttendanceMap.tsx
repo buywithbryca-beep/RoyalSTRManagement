@@ -4,6 +4,7 @@ import type { ManagerJob, ManagerProperty, ManagerRecordedAttendanceEvent, OpsVe
 import type { CircleMarker, Map as LeafletMap } from "leaflet";
 import { formatManagerTime } from "./helpers";
 import { workActorLabel } from "./workActors";
+import { RecordedLocationPreview } from "./RecordedLocationPreview";
 
 export interface RecordedAttendanceMapProps {
   job: Pick<ManagerJob, "recordedAttendance"> & { native?: { isTest: boolean } };
@@ -193,7 +194,8 @@ export function RecordedAttendanceMap({ job, property, cleanerName, timeZone }: 
       {open ? <button type="button" className="rc-review-button" onClick={close}><XIcon size={18} />Close recorded map</button>
         : <button ref={openButton} type="button" className="rc-review-button rc-review-primary" onClick={() => setOpen(true)} disabled={!data.points.length} aria-expanded={open} aria-controls={`${id}-map`}>View recorded map</button>}
     </div>
-    <p className="rc-review-muted">Read-only saved arrival and departure positions, not live tracking. OpenStreetMap loads map tiles only when you explicitly open this map. The tile host can infer the viewed area; no cleaner/job IDs or raw GPS payload are sent in tile URLs. This view never requests your device location.</p>
+    <RecordedLocationPreview event={saved?.checkin} timeZone={timeZone} isTest={isTest} />
+    <p className="rc-review-muted">Read-only saved arrival and departure positions, not live tracking. The Google preview displays saved arrival coordinates when visible. The separate detailed OpenStreetMap view loads tiles only when opened; its tile host can infer the viewed area. Neither view sends account or job identifiers, requests device location, or changes the saved attendance.</p>
     <p className="rc-review-muted">Assigned cleaner: {cleanerName}. Actual clock actors are matched to saved native clock changes in the audit log. Missing audit actors stay unknown; current profile names and roles are not historical role snapshots.</p>
     {isTest && <p className="rc-review-warning">Seed/test attendance warning: native check-in can force “verified” for seed jobs or test cleaners, even with missing or remote GPS. The saved native result below is not physical attendance proof.</p>}
     {open && <div id={`${id}-map`} className="rc-attendance-map-region">

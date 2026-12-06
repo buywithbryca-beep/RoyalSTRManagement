@@ -5,7 +5,7 @@ import { validateFreshLocation, type FreshLocation } from '../services/attendanc
 export interface AttendanceScope { cleanerId: string; jobId: string }
 export interface RecordedCheckIn { jobId: string; serverTimestamp: string; verification: string; recovered: boolean }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const JOB_FIELDS = 'id,cleaner_id,status,offer_status,checked_in_at,checkin_verification';
+const JOB_FIELDS = 'id,cleaner_id,status,offer_status,checked_in_at,checkin_verification,external_source,created_by,special_instructions';
 
 async function verifyActor(client: SupabaseClient, scope: AttendanceScope): Promise<boolean> {
   if (!UUID.test(scope.cleanerId) || !UUID.test(scope.jobId)) throw new Error('The actual actor or job identity is invalid. No attendance was recorded.');
@@ -26,7 +26,7 @@ async function readJob(client: SupabaseClient, scope: AttendanceScope) {
   if (!administrator) query = query.eq('cleaner_id', scope.cleanerId);
   const result = await query.neq('status', 'cancelled').limit(1).maybeSingle();
   if (result.error || !result.data || result.data.id !== scope.jobId || (!administrator && result.data.cleaner_id !== scope.cleanerId)) throw new Error('Your authorized OPS job could not be verified. No replacement job was selected.');
-  return { ...result.data as { id: string; cleaner_id: string; status: string; offer_status: string; checked_in_at: string | null; checkin_verification: string }, administrator };
+  return { ...result.data as { id: string; cleaner_id: string; status: string; offer_status: string; checked_in_at: string | null; checkin_verification: string; external_source: string | null; created_by: string | null; special_instructions: string | null }, administrator };
 }
 function recorded(job: Awaited<ReturnType<typeof readJob>>, recovered: boolean): RecordedCheckIn | null {
   return job.status === 'in_progress' && job.checked_in_at && Number.isFinite(Date.parse(job.checked_in_at))
@@ -48,7 +48,8 @@ export async function acceptAssignedJob(client: SupabaseClient, scope: Attendanc
 }
 /** Actual foreground GPS; native server owns the window, geofence and timestamp.
  * Read after an ambiguous RPC instead of issuing a second check-in automatically.
- * Normal check-in uses no manual exception, synthetic coordinates or client time.
+ * Ordinary work uses no manual exception. Owner-authorized self-created practice
+ * jobs may record a manual-pending admin start with real GPS, never verified attendance.
  */
 export async function checkInAssignedJob(client: SupabaseClient, scope: AttendanceScope, location: FreshLocation): Promise<RecordedCheckIn> {
   const job = await readJob(client, scope);
@@ -68,9 +69,13 @@ export async function checkInAssignedJob(client: SupabaseClient, scope: Attendan
   if (latest.status !== 'scheduled' || (!latest.administrator && latest.offer_status !== 'accepted')) throw new Error('This job changed before check in. Refresh its actual record.');
   const fresh = validateFreshLocation(location);
   if (!fresh.ok) throw fresh.error;
+  const ownerPractice = latest.administrator && latest.created_by === scope.cleanerId
+    && ['analyzer_test', 'tenouttaten_test', 'tenouttaten-owner-test'].includes(latest.external_source ?? '')
+    && latest.special_instructions?.startsWith('[TenOuttaTen owner phone test — cleanup required; not a guest reservation]') === true;
+  const manualReason = ownerPractice ? 'Owner authorized practice clean. Real device GPS recorded; property location verification is not required during testing.' : null;
   let response: { data: unknown; error: { message: string } | null };
   try {
-    response = await client.rpc('check_in', { p_job_id: scope.jobId, p_lat: fresh.value.latitude, p_lng: fresh.value.longitude, p_accuracy: fresh.value.accuracy, p_manual_reason: null });
+    response = await client.rpc('check_in', { p_job_id: scope.jobId, p_lat: fresh.value.latitude, p_lng: fresh.value.longitude, p_accuracy: fresh.value.accuracy, p_manual_reason: manualReason });
   } catch {
     const recovered = recorded(await readJob(client, scope), true);
     if (recovered) return recovered;
