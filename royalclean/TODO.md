@@ -1,5 +1,11 @@
 # RoyalClean implementation roadmap
 
+## Property cover photograph — December 6, 08:58 UTC
+
+* [x] Let an authenticated active administrator upload or replace the property photograph shown on the Homes card, including The Seton Social, from its existing TenOuttaTen property configuration. Room reference uploads do not fill this cover slot. Reuse existing `properties.photo_path` and private `reference-photos` storage, preserve the RoyalSTR master link, existing references/history/original files and all unrelated fields, and refresh the shared property card after a verified save. No placeholder, generated photo, new provider/database, automatic image selection or unapproved actual upload. Show supported formats/size, preview the selected file, require an explicit save, and report uncertain/failed uploads truthfully. Keep complete portable source synchronized before automatic publication; distinguish saved/build/published from a user-performed upload.
+
+Connected control and hero jump checked by **222/222 affected checks**, TypeScript/build and bounded read-only review; see `qa/internal-testing/property-cover-build-check.json`. Source synchronization, checkpoint and successful publication are separate release receipts. No actual intended cover was supplied or uploaded; hands-on owner upload and full operational acceptance remain unclaimed. The earlier production/master-first checkpoint `99fd6ef` is independently confirmed live by metadata read08:59:31UTC (publication08:48:59UTC), not still waiting for its original publication.
+
 ## Master property authority — December 6, 08:32 UTC
 
 RoyalSTR Homes is the master directory. Airbnb → Hospitable → RoyalSTR → TenOuttaTen; manual RoyalSTR and completed walkthrough permanent profiles are equally valid. Select/link existing master profiles to activate cleaning; do not create independent TenOuttaTen property identities or duplicate profiles. Preserve mappings. Hospitable is optional for cleaning, attendance, QC, Analyzer and reports. Any optional TenOuttaTen creation convenience must use that shared master backend, not a separate directory.

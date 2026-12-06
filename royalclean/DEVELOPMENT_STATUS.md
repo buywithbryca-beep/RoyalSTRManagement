@@ -1,5 +1,15 @@
 # RoyalClean development status
 
+## Property cover photograph — December 6, 2026, 09:05 UTC
+
+The missing cover control is connected in the existing authenticated administrator property configuration, with a direct jump beside the property hero. **Add or change property photo** is separate from room reference uploads: choose a JPEG, PNG or WebP up to 10 MB, review its local preview, then explicitly **Save property photo**. The action uses existing native `properties.photo_path` and private `reference-photos/<native property UUID>/<request UUID>.<extension>`, not the master UUID or cleaning evidence. The normal shared snapshot refresh updates the Homes card after confirmed storage/database readback.
+
+Fresh active-administrator checks, file validation, property revision/path comparison and conditional update protect the change. Only `photo_path` changes; the existing update trigger handles its revision. The RoyalSTR master mapping, Seton name/template protections, room references, original files, historical reports and unrelated fields remain intact. No automatic overwrite, old-file deletion or uncertain replay is introduced. Existing source and a live read at **09:02:05 UTC** confirmed the private bucket and allowed image formats; the existing administrator property/storage policies were read at **09:05:05 UTC**. No migration, provider, key or environment variable is added. No intended property photograph has been supplied, so no actual cover was uploaded as part of verification.
+
+**222/222 affected checks** passed, including the new cover helper/form and existing property configuration, manager helpers, OPS gateway and navigation. Standalone TypeScript and the production build passed **09:06:40 UTC**, PWA cache **`12e3503df064eeea`**; the existing nonfatal chunk-size warning remains. A bounded read-only review found no confirmed blocker in the helper/form/hero/snapshot wiring. `qa/internal-testing/property-cover-build-check.json` records the exact scope and limits. Complete isolated GitHub source, the canonical checkpoint and actual publication are separate subsequent release receipts; none implies a user-performed photo upload.
+
+The preceding production/master-first release **`99fd6efaffac752ea042b4465197c459b3f8d558`** is confirmed live: public metadata read **08:59:31 UTC** reported that exact source and publication **08:48:59.421799010 UTC**. Earlier publication-pending observations were snapshots, not a deployment failure. This prior publication does not by itself prove this subsequent photo-control fix is live.
+
 ## Production owner-operation release — December 6, 2026, 08:39 UTC
 
 The primary `/`, `/clean/` and `/clean/worker` entry uses the actual authenticated cleaner portal; `/clean/ops` is the existing production Manager Dashboard. Fictional Practice is secondary at `/clean/practice` and remains isolated. The scoped private Seton entry remains available separately, not the definition of the production product. No test-label restriction was added to ordinary calendar operations; real role, assignment, attendance and GPS authorization remain in force.

@@ -1,5 +1,11 @@
 # RoyalClean — Changelog
 
+## 2026-12-06, 09:05 UTC — Missing property cover upload
+
+Added the missing **Add or change property photo** control in the existing property configuration and a direct jump beside its hero. Room reference uploads remain distinct. An administrator selects a JPEG, PNG or WebP up to 10 MB, previews it and explicitly saves. The existing private RoyalSTR storage and `properties.photo_path` supply the shared Homes cover; no new schema, provider or environment input is required.
+
+Fresh administrator authority, strict file validation, request-scoped native property paths, revision/path guards and durable readback protect the operation. No old file, room reference, cleaning evidence, master mapping, history or unrelated property field is replaced/deleted. Existing navigation protection covers the selected file; uncertain storage/database outcomes stop replay. No intended cover photograph was supplied or actually uploaded during implementation checks. Checked source, independent GitHub synchronization, checkpoint publication and a user-performed upload remain distinct evidence.
+
 ## 2026-12-06, 08:39 UTC — Production entry and RoyalSTR master-first cleaning
 
 Made the actual cleaner portal primary at `/`, `/clean/` and `/clean/worker`, with existing Manager Dashboard at `/clean/ops`. Preserved explicit isolated Practice at `/clean/practice`, its existing routes/data, private Seton access, originals, navigation/update protection and the approved interface. Removed misleading test-only production copy without weakening ordinary authentication, assignments or real attendance/GPS checks.

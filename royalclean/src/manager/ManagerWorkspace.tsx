@@ -1745,7 +1745,7 @@ function SourcePropertyImage({ property, live }: { property: ManagerProperty; li
     : property.image ? <PrivateOpsMedia key={property.image} source={property.image} alt={property.imageAlt} hero />
     : <div className="manager-image-placeholder">No stored OPS property photograph available in this read.</div>;
 }
-function PropertyConfiguration({ property, navigate, sourceMode, internalTesting = false }: { property: ManagerProperty; navigate: Navigate; sourceMode: "practice" | "ops"; internalTesting?: boolean }) {
+function PropertyConfiguration({ property, navigate, sourceMode, internalTesting = false, photoEditable = false }: { property: ManagerProperty; navigate: Navigate; sourceMode: "practice" | "ops"; internalTesting?: boolean; photoEditable?: boolean }) {
   const live = sourceMode === "ops" || property.opsConfiguration === true;
   const configurationAvailable = property.configurationAvailable || (live && property.opsConfiguration === true);
   return (
@@ -1779,7 +1779,8 @@ function PropertyConfiguration({ property, navigate, sourceMode, internalTesting
               ? "Hero photograph saved on this device · not uploaded to OPS"
               : "User supplied sample or stock hero · not a verified property photograph"}
           </p>
-          <p>{internalTesting ? "Actual Seton property configuration scoped to this invitation. This test capability does not grant property administration." : live ? "Existing OPS property · no inferred rs_* property intelligence bridge. Edits reuse existing OPS administration; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity." : "Fictional practice property · not verified RoyalSTR property records"}</p>
+          <p>{internalTesting ? "Actual Seton property configuration scoped to this invitation. This test capability does not grant property administration." : live ? "Edit the property photo and current cleaning configuration below. Saved cleaning evidence and completed reports stay unchanged." : "Fictional practice property · not verified RoyalSTR property records"}</p>
+          {photoEditable && !internalTesting && <a href="#native-property-photo" className="manager-button">{property.heroMedia || property.image ? "Change property photo" : "Add property photo"}</a>}
         </div>
       </div>
       {!configurationAvailable ? (
@@ -2554,7 +2555,7 @@ export function ManagerWorkspace({
     const property = snapshot.properties.find((record) => record.id === id);
     content = id ? (
       property ? (
-        <><PropertyConfiguration property={property} navigate={go} sourceMode={snapshot.mode} internalTesting={snapshot.internalTesting === true} />
+        <><PropertyConfiguration property={property} navigate={go} sourceMode={snapshot.mode} internalTesting={snapshot.internalTesting === true} photoEditable={Boolean(adapter.management && adapter.nativeClient && !snapshot.internalTesting)} />
         {adapter.management && adapter.nativeClient && !snapshot.internalTesting && <NativePropertyConfiguration key={property.id} client={adapter.nativeClient} propertyId={property.id} onSaved={refreshDetail} onDirtyChange={setConfigurationDirty} />}</>
       ) : (
         <>

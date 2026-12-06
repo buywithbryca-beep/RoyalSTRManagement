@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { PlusIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { changeNativePropertyConfiguration, readNativePropertyConfiguration } from './nativePropertyConfiguration.ts';
 import type { NativePropertyConfigState, PropertyConfigurationChange, PropertyConfigItem, PropertyConfigReference, PropertyConfigSection, PropertyConfigSupply } from './nativePropertyConfiguration';
+import { readNativePropertyCover, saveNativePropertyCover } from './nativePropertyCover';
+import type { NativePropertyCoverState } from './nativePropertyCover';
 import './nativePropertyConfiguration.css';
 
 export interface NativePropertyConfigurationProps {
@@ -14,11 +16,11 @@ export interface NativePropertyConfigurationProps {
 }
 type ConfigurationRow = PropertyConfigSection | PropertyConfigItem | PropertyConfigSupply | PropertyConfigReference;
 type Editor = {
-  mode: 'home' | 'initialize' | 'section' | 'item' | 'supply' | 'reference' | 'upload' | 'map' | 'delete';
+  mode: 'home' | 'initialize' | 'section' | 'item' | 'supply' | 'reference' | 'upload' | 'map' | 'delete' | 'cover';
   id: string; sectionId: string; name: string; instructions: string; required: boolean; allow: boolean;
   itemKind: 'check' | 'photo'; par: string; floor: string; roomId: string; confirmed: boolean;
   expected?: ConfigurationRow; table?: 'template_sections' | 'template_items' | 'supply_items' | 'reference_photos';
-  confirmation: string; file: File | null; homeId: string;
+  confirmation: string; file: File | null; homeId: string; cover?: NativePropertyCoverState;
 };
 function rowName(row: ConfigurationRow) {
   return 'title' in row ? row.title : 'label' in row ? row.label : 'name' in row ? row.name : row.caption ?? 'Reference';
@@ -26,6 +28,11 @@ function rowName(row: ConfigurationRow) {
 function newEditor(mode: Editor['mode'], sectionId = ''): Editor {
   return { mode, id: crypto.randomUUID(), sectionId, name: '', instructions: '', required: true, allow: false,
     itemKind: 'check', par: '1', floor: 'Main', roomId: '', confirmed: false, confirmation: '', file: null, homeId: '' };
+}
+function coverFileError(file: File | null) {
+  if (!file) return 'Choose a JPEG, PNG or WebP property photo.';
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size <= 0 || file.size > 10 * 1024 * 1024) return 'Choose a JPEG, PNG or WebP photo up to 10 MB. Videos, SVG and arbitrary URLs are not accepted.';
+  return '';
 }
 /** Native property-only configuration. Never writes jobs, reports, global templates or public invitation data. */
 export function NativePropertyConfiguration({ client, propertyId, onSaved, onDirtyChange }: NativePropertyConfigurationProps) {
@@ -37,8 +44,13 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
   const [notice, setNotice] = useState('');
   const [uncertain, setUncertain] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [coverPreview, setCoverPreview] = useState<{ file: File; editorId: string; url: string } | null>(null);
   const sequence = useRef(0);
   const inFlight = useRef(false);
+  const editorRef = useRef(editor);
+  const scopeRef = useRef({ client, propertyId });
+  editorRef.current = editor;
+  scopeRef.current = { client, propertyId };
   const heading = useRef<HTMLHeadingElement>(null);
   const callbacks = useRef({ onSaved, onDirtyChange });
   callbacks.current = { onSaved, onDirtyChange };
@@ -51,6 +63,7 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
   }, [dirty]);
   useEffect(() => {
     const request = ++sequence.current;
+    editorRef.current = null;
     setLoading(true); setState(null); setEditor(null); setError(''); setUncertain(false); setNotice('');
     void readNativePropertyConfiguration(client, propertyId).then(value => {
       if (sequence.current !== request) return;
@@ -61,11 +74,39 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
     return () => { ++sequence.current; };
   }, [client, propertyId, attempt]);
   useEffect(() => { if (editor) heading.current?.focus(); }, [editor?.id, editor?.mode]);
+  useEffect(() => {
+    if (editor?.mode !== 'cover' || !editor.file || editor.cover?.id !== propertyId) { setCoverPreview(null); return; }
+    const url = URL.createObjectURL(editor.file);
+    setCoverPreview({ file: editor.file, editorId: editor.id, url });
+    return () => URL.revokeObjectURL(url);
+  }, [editor?.id, editor?.mode, editor?.file, editor?.cover?.id, propertyId]);
   const patch = (value: Partial<Editor>) => setEditor(form => form ? { ...form, ...value } : null);
   function open(form: Editor | null) {
-    if (uncertain) { setError('Refresh current configuration before another action. Home recovery always retains this cleaning configuration ID as its request ID.'); return; }
-    if (busy || inFlight.current || (editor && !window.confirm('Close this configuration form and discard its inputs? If a save was uncertain, refresh before retrying.'))) return;
+    if (uncertain) { setError('Refresh current configuration before another action. Home recovery always retains this cleaning configuration ID as its request ID.'); return false; }
+    if (busy || inFlight.current || (editor && !window.confirm('Close this configuration form and discard its inputs? If a save was uncertain, refresh before retrying.'))) return false;
+    editorRef.current = form;
     setEditor(form); setError(''); setUncertain(false);
+    return true;
+  }
+  function openCover() {
+    if (!state || state.property.id !== propertyId || loading) return;
+    const form = newEditor('cover');
+    if (!open(form)) return; // A refused discard must not start a read or replace another draft.
+    const request = sequence.current;
+    const current = () => sequence.current === request && scopeRef.current.client === client && scopeRef.current.propertyId === propertyId && editorRef.current?.id === form.id && editorRef.current.mode === 'cover';
+    void readNativePropertyCover(client, propertyId).then(cover => {
+      if (!current()) return;
+      if (cover.id !== propertyId) throw new Error('The property photo read did not match this property. Close this form and open it again.');
+      setEditor(value => value?.id === form.id && value.mode === 'cover' ? { ...value, cover } : value);
+    }).catch(cause => {
+      if (current()) setError(cause instanceof Error ? cause.message : 'The property photo could not be read. Close this form and open it again.');
+    });
+  }
+  function chooseCoverFile(file: File | null) {
+    if (editor?.mode !== 'cover' || editor.cover?.id !== propertyId || busy || uncertain) return;
+    const message = coverFileError(file);
+    patch({ file: message ? null : file }); // Keep the freshly opened cover metadata and request ID.
+    setError(message);
   }
   function openHome() {
     if (!state || state.property.rs_property_id) return;
@@ -86,9 +127,14 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
   }
   async function save() {
     if (!editor || !state || loading || busy || inFlight.current || uncertain) return;
+    if (state.property.id !== propertyId) return;
     const form = editor; const request = sequence.current;
-    let change: PropertyConfigurationChange;
-    if (form.mode === 'home') {
+    let change: PropertyConfigurationChange | undefined;
+    if (form.mode === 'cover') {
+      if (!form.cover || form.cover.id !== propertyId) { setError('Open the property photo form again to verify this property before saving.'); return; }
+      const message = coverFileError(form.file);
+      if (message) { setError(message); return; }
+    } else if (form.mode === 'home') {
       if (!form.homeId || !form.confirmed) { setError('Select the correct existing master Home and explicitly confirm your review before saving.'); return; }
       const selected = state.homes.find(home => home.id === form.homeId);
       if (!selected) { setError('Refresh and choose a visible RoyalSTR master Home.'); return; }
@@ -113,8 +159,11 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
     }
     inFlight.current = true; setBusy(true); setError(''); setNotice('');
     try {
-      const message = await changeNativePropertyConfiguration(client, state, change);
+      const message = form.mode === 'cover'
+        ? await saveNativePropertyCover(client, form.cover!, form.id, form.file!)
+        : await changeNativePropertyConfiguration(client, state, change!);
       if (sequence.current !== request) return;
+      editorRef.current = null;
       setNotice(message); setEditor(null);
       // A confirmed write remains confirmed even if the following read fails.
       callbacks.current.onSaved();
@@ -129,9 +178,12 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
   }
   function refresh() {
     if (busy || inFlight.current || (editor && !window.confirm('Refresh current configuration and discard this form? Home recovery keeps this cleaning configuration ID as its request ID. Retain other uncertain request IDs first.'))) return;
+    editorRef.current = null;
+    ++sequence.current; // Invalidate any outstanding cover read before the refresh effect runs.
     setAttempt(value => value + 1);
   }
-  const locked = loading || busy || uncertain;
+  const propertyMatches = state?.property.id === propertyId;
+  const locked = loading || busy || uncertain || !propertyMatches;
   const templateLocked = locked || !state?.templateEditable;
   return <section className="manager-property-configuration manager-panel" aria-label="Native property checklist and supplies">
     <div className="manager-panel-heading"><div><h2>Rooms, checklist & supplies</h2><p>Property-only configuration · existing RoyalSTR OPS records</p></div><button type="button" className="manager-button manager-button-quiet" disabled={busy || loading} onClick={refresh}>Refresh configuration</button></div>
@@ -140,10 +192,19 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
     {notice && <p className="manager-form-success" role="status">{notice}</p>}
     {error && <p className="manager-form-error" role="alert"><WarningCircleIcon size={18} />{error}</p>}
     {!loading && !state && <button type="button" className="manager-button" onClick={refresh}>Retry configuration read</button>}
+    {state && <div id="native-property-photo" className="manager-panel-heading"><div><h3>Property photo</h3><p>The Homes cover belongs to this OPS property, not its room references or shared checklist. Choose a photo, review the preview, then save explicitly.</p></div><button type="button" className="manager-button" disabled={locked} onClick={openCover}>Add or change property photo</button></div>}
     {editor && <form className="manager-config-editor" onSubmit={event => { event.preventDefault(); void save(); }}>
-      <div className="manager-panel-heading"><h3 tabIndex={-1} ref={heading}>{editor.mode === 'home' ? 'Recover the existing master Home link' : editor.mode === 'delete' ? 'Remove configuration only' : editor.mode === 'map' ? 'Confirm canonical room mapping' : editor.mode === 'initialize' ? 'Create property-only checklist' : `${editor.expected ? 'Edit' : 'Add'} ${editor.mode === 'section' ? 'room / checklist section' : editor.mode === 'item' ? 'checklist item' : editor.mode === 'upload' ? 'private reference' : editor.mode === 'reference' ? 'reference caption' : 'supply'}`}</h3><button type="button" className="manager-button manager-button-quiet" disabled={busy || uncertain} onClick={() => open(null)}>Close form</button></div>
-      <fieldset disabled={locked}>
-        {editor.mode === 'home' ? <>
+      <div className="manager-panel-heading"><h3 tabIndex={-1} ref={heading}>{editor.mode === 'cover' ? 'Add or change property photo' : editor.mode === 'home' ? 'Recover the existing master Home link' : editor.mode === 'delete' ? 'Remove configuration only' : editor.mode === 'map' ? 'Confirm canonical room mapping' : editor.mode === 'initialize' ? 'Create property-only checklist' : `${editor.expected ? 'Edit' : 'Add'} ${editor.mode === 'section' ? 'room / checklist section' : editor.mode === 'item' ? 'checklist item' : editor.mode === 'upload' ? 'private reference' : editor.mode === 'reference' ? 'reference caption' : 'supply'}`}</h3><button type="button" className="manager-button manager-button-quiet" disabled={busy || uncertain} onClick={() => open(null)}>Close form</button></div>
+      <fieldset disabled={locked || editor.mode === 'cover' && editor.cover?.id !== propertyId}>
+        {editor.mode === 'cover' ? <>
+          <p>Property: <strong>{editor.cover?.name ?? state?.property.name}</strong> · {propertyId}</p>
+          {!editor.cover ? <p role="status">Verifying active administrator and reading this property’s current photo…</p> : <>
+            <p>{editor.cover.photoPath ? 'A stored property photo is currently set. It is replaced only after a confirmed save.' : 'No stored OPS property photograph is currently set. Add one below.'}</p>
+            <label>Choose property photo (JPEG, PNG or WebP, up to 10 MB)<input key={editor.id} type="file" required accept="image/jpeg,image/png,image/webp" onChange={event => chooseCoverFile(event.target.files?.[0] ?? null)} /></label>
+            {editor.file && <div><p>Selected: <strong>{editor.file.name}</strong> · Not uploaded yet.</p>{coverPreview?.file === editor.file && coverPreview.editorId === editor.id && <img src={coverPreview.url} alt="Selected property photo preview" width={160} height={120} style={{ objectFit: 'cover', borderRadius: 8 }} />}</div>}
+            <p>Only Save property photo uploads the selected file to private property storage and updates this property’s Homes cover. No arbitrary URL, video or SVG is accepted. Room references, master Home records, jobs, original reports and evidence are unchanged.</p>
+          </>}
+        </> : editor.mode === 'home' ? <>
           <p>Cleaning property: <strong>{state?.property.name}</strong> · {state?.property.address || 'No address recorded'} · {propertyId}. No canonical Home is currently linked.</p>
           <label>Existing RoyalSTR master Home — verify name, address and ID<select required value={editor.homeId} onChange={event => patch({ homeId: event.target.value, confirmed: false })}><option value="">Choose the same physical Home</option>{state?.homes.map(home => <option key={home.id} value={home.id}>{home.name} · {home.address || 'No address recorded'} · {home.id}</option>)}</select></label>
           <p>{state?.homes.length ?? 0} existing Homes in the current count-checked, bounded RLS read. Only Home IDs, names and addresses are requested. No automatic name/address matching or relinking occurs.</p>
@@ -161,7 +222,7 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
         </>}
       </fieldset>
       <p className="manager-context-note">Request ID: {editor.id}. Keep this ID after an uncertain save. No automatic retry runs.</p>
-      <div className="manager-config-actions"><button className={`manager-button${editor.mode === 'delete' ? ' manager-button-danger' : ''}`} disabled={locked || editor.mode === 'delete' && editor.confirmation !== editor.name || (editor.mode === 'map' || editor.mode === 'home') && !editor.confirmed || editor.mode === 'home' && !editor.homeId}>{busy ? 'Verifying native save…' : editor.mode === 'home' ? 'Link selected existing Home' : editor.mode === 'delete' ? 'Remove configuration only' : 'Save configuration'}</button>{uncertain && <button type="button" className="manager-button manager-button-quiet" disabled={busy} onClick={refresh}>Refresh before another action</button>}</div>
+      <div className="manager-config-actions"><button className={`manager-button${editor.mode === 'delete' ? ' manager-button-danger' : ''}`} disabled={locked || editor.mode === 'cover' && (editor.cover?.id !== propertyId || !editor.file) || editor.mode === 'delete' && editor.confirmation !== editor.name || (editor.mode === 'map' || editor.mode === 'home') && !editor.confirmed || editor.mode === 'home' && !editor.homeId}>{busy ? 'Verifying native save…' : editor.mode === 'cover' ? 'Save property photo' : editor.mode === 'home' ? 'Link selected existing Home' : editor.mode === 'delete' ? 'Remove configuration only' : 'Save configuration'}</button>{uncertain && <button type="button" className="manager-button manager-button-quiet" disabled={busy} onClick={refresh}>Refresh before another action</button>}</div>
     </form>}
     {state && <>
       <div className="manager-panel-heading"><div><h3>Master Home link recovery</h3>{state.property.rs_property_id ? <p>Linked Home: {state.homes.find(home => home.id === state.property.rs_property_id)?.name || 'Name unavailable'} · {state.property.rs_property_id}. Existing link is preserved; room mappings are managed below.</p> : <p>This historical cleaning configuration has no RoyalSTR master Home link. Select the same existing physical Home to recover it. Analyzer needs Home (HOME_LINK_MISSING), not an Other room. New cleaning services start with Activate cleaning service; master Home creation belongs in RoyalSTR or completed-walkthrough promotion.</p>}</div>{!state.property.rs_property_id && <button type="button" className="manager-button" disabled={locked} onClick={openHome}>Select existing master Home</button>}</div>

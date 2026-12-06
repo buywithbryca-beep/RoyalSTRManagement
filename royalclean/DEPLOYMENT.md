@@ -1,5 +1,11 @@
 # RoyalClean independent deployment
 
+## Property cover upload patch — December 6, 2026, 09:05 UTC
+
+This patch requires **no migration, environment input, provider or hosting change**. It adds an explicit administrator photo picker/preview/save to the existing property configuration, using existing `properties.photo_path` and the private `reference-photos` bucket under the native cleaning property UUID. Existing backend RLS, authenticated accounts and SDK storage calls remain authoritative. JPEG, PNG and WebP are supported up to 10 MB by this cover control; the bucket's larger general media allowance does not raise that limit. Original files and room references are not deleted/reclassified.
+
+The full source follows the same `royalclean-c1` / `royalclean` isolated GitHub delivery and canonical checkpoint procedure below. Railway, Render and Vercel remain supported by the existing exact recipes. Suspending this workspace does not delete independent Supabase files, accounts or records; suspending the builder/hosting account can interrupt this www frontend until independently hosted. No critical upload logic is hidden in a builder backend. The existing `.env.example` is unchanged because all required public Supabase inputs are already documented. Actual photo selection/upload and physical-phone acceptance are not inferred from build or publication.
+
 ## Current production owner-operation release — December 6, 2026, 08:39 UTC
 
 The production application is primary: `/clean/` and `/clean/worker` open actual cleaner authentication; `/clean/ops` opens the existing Manager Dashboard. `/clean/practice` is explicitly secondary and isolated. The private Seton invitation remains separate; it is not required for normal production management. RoyalSTR Homes (`rs_properties`) is the master directory, while existing `properties` rows are linked cleaning configurations. **Activate cleaning service** selects a master, reuses its exact existing mapping or explicitly recovers an older unlinked configuration, and otherwise creates only the linked native configuration. There is no independent master creation or automatic relink. Name/address come from RoyalSTR; the linked cleaning editor cannot replace that identity. Hospitable is optional for every cleaning/attendance/QC/Analyzer/report path, including manual and walkthrough-derived permanent homes.

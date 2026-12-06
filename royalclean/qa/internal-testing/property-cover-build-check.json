@@ -1,0 +1,56 @@
+{
+  "checked_at_utc": "2026-12-06T09:06:40Z",
+  "scope": "Property cover control source and production build, plus bounded read-only existing backend configuration. Not a user-selected upload or authenticated device acceptance.",
+  "source_parent": "99fd6efaffac752ea042b4465197c459b3f8d558",
+  "checks": {
+    "command": "node --test qa/native-property-cover.test.mjs qa/native-property-cover-ui.test.mjs qa/native-property-configuration.test.mjs qa/manager-helpers.test.mjs qa/ops-gateway.test.mjs qa/profile-navigation.test.mjs",
+    "tests": 222,
+    "passed": 222,
+    "failed": 0,
+    "skipped": 0,
+    "file_and_sdk_operations": "Mocked. No actual property photo uploaded.",
+    "standalone_typescript": "npm run check passed",
+    "production_build": "npm run build passed",
+    "pwa_cache": "12e3503df064eeea",
+    "build_warning": "Existing nonfatal large-chunk warning remains.",
+    "bounded_read_only_review": "No confirmed implementation blocker found in the helper, form, hero jump and existing shared snapshot refresh."
+  },
+  "existing_backend": {
+    "project_id": "gshyqoxhlzlcscvpecah",
+    "property_field": "public.properties.photo_path",
+    "bucket": "reference-photos",
+    "private": true,
+    "bucket_read_at_utc": "2026-12-06T09:02:05Z",
+    "policy_read_at_utc": "2026-12-06T09:05:05Z",
+    "property_policy": "properties_admin_all uses existing is_admin() for ALL",
+    "storage_insert_policy": "reference_photos_write requires existing is_admin()",
+    "storage_read_policy": "Existing administrator or has_job_at_property(native property UUID folder)",
+    "new_schema_or_provider_or_env": false
+  },
+  "preserved": [
+    "RoyalSTR master property identity and properties.rs_property_id",
+    "Native property IDs, Seton name/template protections and ordinary production authorization",
+    "Room references, cleaning evidence, jobs, reports and historical/original files",
+    "Existing Manager Dashboard, cleaner layout, separate invitation and isolated Practice"
+  ],
+  "save_contract": [
+    "Explicit JPEG, PNG or WebP selection, local preview and explicit save, up to 10 MiB",
+    "Fresh active administrator, exact native UUID reads, format header validation and request-scoped private path",
+    "Storage upsert false and exact object receipt; no automatic overwrite, retry or cleanup",
+    "Reauthorization and current-row comparison after upload, photo_path-only conditional update and exact saved-path readback",
+    "Retained request ID and truthful partial/uncertain outcome; existing snapshot refresh after confirmation"
+  ],
+  "prior_release": {
+    "source": "99fd6efaffac752ea042b4465197c459b3f8d558",
+    "live_metadata_read_at_utc": "2026-12-06T08:59:31Z",
+    "published_at_utc": "2026-12-06T08:48:59.421799010Z",
+    "note": "This prior master-first release is confirmed live; it does not prove this subsequent cover patch is published."
+  },
+  "limitations": [
+    "No intended cover photo supplied, selected or uploaded; the attached screenshot was not reused as a cover.",
+    "Header signatures are checked, not full image decoding or malware scanning.",
+    "Storage and database are non-atomic; uncertain/new uploads are retained for explicit reconciliation.",
+    "Full isolated GitHub source verification, canonical checkpoint and successful publication are separate subsequent release receipts.",
+    "No property activation, relink, deletion, reset, credential change, GPS or SMS operation was performed."
+  ]
+}
