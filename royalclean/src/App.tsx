@@ -70,6 +70,7 @@ import { hasOpsAccountEntryIntent } from "./auth/routeIntent";
 const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
 const OpsCleanerPortal = lazy(() => import("./cleaner/OpsCleanerPortal"));
 const OpsAccountRoute = lazy(() => import("./auth/OpsAccountRoute"));
+const OpenTestingAccess = lazy(() => import("./auth/OpenTestingAccess"));
 const InternalTestingPortal = lazy(() => import("./internal/InternalTestingPortal"));
 const AnalyzerPreview = lazy(() => import("./analyzer/AnalyzerPreview"));
 const SandboxAnalyzerPreview = lazy(() => import("./analyzer/SandboxAnalyzerPreview"));
@@ -667,7 +668,7 @@ export default function App() {
 
   if (path === "/clean/ops" || path.startsWith("/clean/ops/")) {
     return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing OPS access…</p></main>}>
-      <OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} onRequirePasswordChange={requirePasswordChange} />
+      <OpenTestingAccess><OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} onRequirePasswordChange={requirePasswordChange} /></OpenTestingAccess>
     </Suspense>;
   }
 
@@ -679,7 +680,7 @@ export default function App() {
 
   if (path === "/" || path === "/clean" || path === "/clean/worker") {
     return <>{(pwaUpdate || pwaMessage) && <div className="flow-status" role="status">{pwaMessage || "An app update is ready. Finish current work before choosing to reload."}{pwaUpdate && <button className="text-button" onClick={() => void applyPwaUpdate()}>Update and reload</button>}</div>}<Suspense fallback={<main className="app-shell"><p role="status">Loading existing cleaner access…</p></main>}>
-      <OpsCleanerPortal onBack={() => navigate("/clean/profile")} navigate={navigate} onRequirePasswordChange={requirePasswordChange} registerNavigationGuard={registerManagerNavigationGuard} />
+      <OpenTestingAccess><OpsCleanerPortal onBack={() => navigate("/clean/profile")} navigate={navigate} onRequirePasswordChange={requirePasswordChange} registerNavigationGuard={registerManagerNavigationGuard} /></OpenTestingAccess>
     </Suspense></>;
   }
 

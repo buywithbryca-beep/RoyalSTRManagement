@@ -1,0 +1,24 @@
+{
+  "checked_at": "2026-12-06T12:26:57.202Z",
+  "endpoint_http": 200,
+  "cors": "https://www.tenouttaten.ca",
+  "session_verified": true,
+  "identity": {
+    "id": "2139f781-2968-48cd-9d8a-c6fe3e31a361",
+    "email": "test-mode@royalstr-ops.app",
+    "role": "admin",
+    "active": true,
+    "is_test": true,
+    "must_change_password": false
+  },
+  "is_admin": true,
+  "visible_counts": {
+    "cleaning_properties": 4,
+    "jobs": 14,
+    "profiles": 6
+  },
+  "mode": "tenouttaten_open",
+  "until": null,
+  "no_existing_assignment_writes": true,
+  "no_tokens_in_receipt": true
+}

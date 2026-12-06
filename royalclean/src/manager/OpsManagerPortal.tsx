@@ -94,6 +94,10 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
         onRequirePasswordChange?.();
         return;
       }
+      if (!ownProfile.error && ownProfile.data?.active === true && ownProfile.data.role === "cleaner") {
+        navigate("/clean/worker");
+        return;
+      }
       const result = await readOpsManagerIdentity(api);
       if (!current || request !== sequence.current) return;
       if (result.ok) { verifiedUid.current = result.value.id; setIdentity(result.value); setError(""); }
@@ -101,7 +105,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
     })().catch(() => { if (current && request === sequence.current) setError("Your OPS session could not be verified. Reconnect and retry."); })
       .finally(() => { if (current && request === sequence.current) setChecking(false); });
     return () => { current = false; };
-  }, [api, checkAttempt, onRequirePasswordChange]);
+  }, [api, checkAttempt, onRequirePasswordChange, navigate]);
 
   const signIn = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -131,7 +135,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
     ? <OpsCleanerPortal key={`${identity.id}:${selectedJobId}`} administrator selectedJobId={selectedJobId} navigate={navigate} onBack={() => navigate(PORTAL)} registerNavigationGuard={registerChildGuard} onRequirePasswordChange={onRequirePasswordChange} />
     : <main className="ops-access-page"><p role="alert">Choose an actual authorized cleaning job from Calendar or Homes. No job was selected.</p><button type="button" onClick={() => navigate(PORTAL)}>Back to manager workspace</button></main>;
   if (identity && adapter) return <>
-    <div className="ops-account-bar"><span>{identity.name}{identity.isTest ? " · OPS test account" : " · Existing OPS account"}</span><button type="button" onClick={() => void signOut()} disabled={busy}><SignOutIcon size={17} />Sign out this device</button></div>
+    <div className="ops-account-bar"><span>{identity.name}{identity.isTest ? " · Open testing · No sign in required" : " · Existing OPS account"}</span><button type="button" onClick={() => void signOut()} disabled={busy}><SignOutIcon size={17} />{identity.isTest ? "Restart testing session" : "Sign out this device"}</button></div>
     <ManagerWorkspace key={identity.id} sourceMode="ops" path={`${INTERNAL}${path.slice(PORTAL.length)}`} navigate={go} now={now} adapter={adapter}
       registerNavigationGuard={registerChildGuard} onExit={() => navigate("/clean/profile")}
       renderDetail={(job, snapshot, refresh) => <ManagerCleanDetail key={job.id} job={job} snapshot={snapshot} adapter={adapter} navigate={go} refresh={refresh} registerNavigationGuard={registerChildGuard} />} />
