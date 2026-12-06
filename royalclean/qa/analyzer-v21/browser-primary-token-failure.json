@@ -1,0 +1,68 @@
+{
+  "at": "2026-12-06T04:08:18.087116+00:00",
+  "scope": "Actual headless Chromium, mobile viewports/file inputs/device IndexedDB and real supplied HTTP gateway/SQL. Auth/storage/AI stand-ins. GPS mock only for separate fictional cleaning clock. Not physical-phone/real-AI/deployed Supabase acceptance.",
+  "checks": [
+    {
+      "name": "actual sandbox home locked; fictional scenario controls absent",
+      "pass": true
+    },
+    {
+      "name": "375px no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "375px existing cobalt primary action and touch size",
+      "pass": false
+    }
+  ],
+  "runtime_errors": [],
+  "external_requests": [],
+  "requests": [
+    {
+      "action": "context",
+      "job_id": "30000000-5a4d-0000-0000-000000000001",
+      "frames": {}
+    },
+    {
+      "action": "receipts",
+      "job_id": "30000000-5a4d-0000-0000-000000000001",
+      "frames": {}
+    }
+  ],
+  "screenshots": [],
+  "dropped_responses": [],
+  "progress_before": {
+    "storage": {
+      "royalclean.practice.clock.v1": "{\"version\":1,\"mode\":\"practice\",\"jobId\":\"practice-willow\",\"startedAt\":\"2026-12-06T04:08:21.979Z\",\"location\":{\"status\":\"captured\",\"latitude\":51.04,\"longitude\":-114.07,\"accuracy\":12}}",
+      "royalclean.practice.rooms.v1.practice-willow": "{\"version\":1,\"mode\":\"practice\",\"jobId\":\"practice-willow\",\"rooms\":{\"entry\":{\"roomId\":\"entry\",\"checkedItemIds\":[],\"notes\":\"\",\"status\":\"not_started\",\"updatedAt\":null},\"kitchen\":{\"roomId\":\"kitchen\",\"checkedItemIds\":[\"kitchen-counters\"],\"notes\":\"Fictional cleaning progress stays intact during Analyzer.\",\"status\":\"in_progress\",\"updatedAt\":\"2026-12-06T04:08:22.478Z\"},\"living-room\":{\"roomId\":\"living-room\",\"checkedItemIds\":[],\"notes\":\"\",\"status\":\"not_started\",\"updatedAt\":null},\"primary-bedroom\":{\"roomId\":\"primary-bedroom\",\"checkedItemIds\":[],\"notes\":\"\",\"status\":\"not_started\",\"updatedAt\":null},\"bedroom-2\":{\"roomId\":\"bedroom-2\",\"checkedItemIds\":[],\"notes\":\"\",\"status\":\"not_started\",\"updatedAt\":null},\"bathroom\":{\"roomId\":\"bathroom\",\"checkedItemIds\":[],\"notes\":\"\",\"status\":\"not_started\",\"updatedAt\":null},\"laundry\":{\"roomId\":\"laundry\",\"checkedItemIds\":[],\"notes\":\"\",\"status\":\"not_started\",\"updatedAt\":null},\"balcony\":{\"roomId\":\"balcony\",\"checkedItemIds\":[],\"notes\":\"\",\"status\":\"not_started\",\"updatedAt\":null}}}"
+    },
+    "databases": {
+      "royalclean.practice.media.v1": {
+        "blobs": [
+          {
+            "type": "image/jpeg",
+            "size": 7687,
+            "hash": "125,238,117,45,255,156,99,40,254,184,244,240,223,160,113,205,37,106,30,200,220,252,72,227,108,55,234,150,49,143,41,167"
+          }
+        ],
+        "metadata": [
+          {
+            "jobId": "practice-willow",
+            "scope": "room",
+            "key": "kitchen",
+            "id": "99cb6581-e9c5-46c1-92db-4949bd5a107e",
+            "name": "public-icon-fixture.jpg",
+            "type": "image/jpeg",
+            "size": 7687,
+            "caption": "",
+            "createdAt": "2026-12-06T04:08:22.591Z"
+          }
+        ]
+      }
+    }
+  },
+  "error": "375px existing cobalt primary action and touch size",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/royalclean/qa/analyzer-v21-browser.py\", line 57, in <module>\n    g.set_viewport_size({'width':width,'height':844});check(f'{width}px no horizontal overflow',g.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));check(f'{width}px existing cobalt primary action and touch size',g.locator('.ap-home-card .ap-primary').evaluate('(e)=>getComputedStyle(e).backgroundColor===\"rgb(47, 107, 255)\" && e.getBoundingClientRect().height>=44'));shot(g,f'{width}-home.png')\n                                                                                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/royalclean/qa/analyzer-v21-browser.py\", line 21, in check\n    if not v:raise AssertionError(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 375px existing cobalt primary action and touch size\n",
+  "passed": 2,
+  "failed": 1
+}
