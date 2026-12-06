@@ -23,6 +23,8 @@ try {
     const response = await page.goto(base, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
     assert.equal(await page.locator('article.portfolio').count(), 2);
+    assert.match(await page.locator('article.radium .file-note').innerText(), /7 pages/);
+    assert.match(await page.locator('article.radium .file-note').innerText(), /Private identifiers redacted/);
     assert.match(await page.title(), /Currie & Radium/);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow, noarchive');
     assert.equal(await page.locator('script').count(), 0);
@@ -30,7 +32,7 @@ try {
     assert.equal(layout.overflow, false, `Overflow at ${width}`);
     assert.ok(layout.images.every(i => i.loaded && i.fit === 'contain' && Math.abs(i.ratio - 850/1100) < .001));
     assert.ok(layout.targets.every(h => h >= 44));
-    assert.ok(layout.links.every(url => /(?:Currie|Radium)-Investor-Portfolio(?:-(?:Updated|Complete))?\.pdf/.test(url)));
+    assert.ok(layout.links.every(url => /(?:Currie|Radium)-Investor-Portfolio(?:-(?:Updated|Complete|Seven-Pages-Redacted))?\.pdf/.test(url)));
     assert.ok(layout.links.every(url => !url.includes('370Dieppe_Portfolio') && !url.includes('Radium_Portfolio.pdf')));
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').getAttribute('class'), 'skip');

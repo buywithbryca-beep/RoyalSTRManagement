@@ -7,8 +7,8 @@
     },
     {
       "filename": "Radium-Investor-Portfolio.pdf",
-      "bytes": 12060085,
-      "sha256": "750b76430ccc9a40d0a7bf99491a69fe6a83d116403a3437e9ebb351a7d8f639"
+      "bytes": 12154592,
+      "sha256": "7dee8b1772a4d8710efe37471881af89932cd4cc19ab00708c6bc5cb891baa3d"
     },
     {
       "filename": "Currie-cover.webp",
@@ -21,6 +21,6 @@
       "sha256": "2d12ab96522e4c6be4191fd180379e84284281045a98924c6d1790ec0d1348db"
     }
   ],
-  "privacy": "Investor copies only; private appendices, both embedded Radium transaction-report attachments and profile details removed. Originals excluded.",
+  "privacy": "Investor copies only. Currie private appendix excluded. Radium retains all seven pages with only private identifiers truly redacted; unredacted embedded duplicate reports excluded. Originals excluded.",
   "financials": "Supplied figures preserved; not independently audited."
 }
