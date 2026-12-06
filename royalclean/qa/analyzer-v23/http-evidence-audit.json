@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-06T04:43:04.007223+00:00",
+  "mode": "file-only post-run audit; no new HTTP or SQL actions",
+  "preserved_preflight_sha256_and_sizes_verified": true,
+  "preserved_preflight_checks": {
+    "pass": 3,
+    "harness_fail": 1
+  },
+  "prior_writes": 0,
+  "outcome": "PASS",
+  "checks": {
+    "pass": 47,
+    "fail": 0
+  },
+  "sql_count_deltas": {
+    "requests": 3,
+    "issues": 3,
+    "assessments": 3,
+    "captures": 3,
+    "alerts": 3,
+    "photos": 1,
+    "evidence": 3,
+    "staged_files": 4
+  },
+  "other_jobs_requests_issues_sections_unchanged": true,
+  "settings_unchanged": true,
+  "native_issue_notes_and_urgency_not_overwritten_by_attachment": true,
+  "remaining_limits": {
+    "max_mb": {
+      "photo": 15,
+      "video": 50,
+      "voice": 10
+    },
+    "max_media": 6,
+    "max_voice": 1,
+    "left_today": 8,
+    "left_this_job": 2
+  },
+  "controls_touched": []
+}

@@ -1,0 +1,267 @@
+{
+  "captured_at": "2026-12-06T04:41:49.065Z",
+  "state": {
+    "requests": [
+      {
+        "id": "e1314996-cbfc-47ec-b2ff-c46dccc33ec6",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "state": "submitted",
+        "analysis_attempts": 2,
+        "media_version": 2,
+        "analyzed_version": 2,
+        "final": {
+          "title": "Sink drain dripping",
+          "urgency": "before_next_guest",
+          "category": "maintenance",
+          "disagrees": true,
+          "description": "Towel under it"
+        },
+        "previous_analyses": 1,
+        "submitted_at": "2026-12-06T04:28:23.763Z"
+      },
+      {
+        "id": "910df4aa-fd39-44b0-afb6-10934761fc81",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "state": "submitted",
+        "analysis_attempts": 2,
+        "media_version": 1,
+        "analyzed_version": null,
+        "final": {
+          "title": "Fan",
+          "urgency": "needs_attention",
+          "category": "appliance",
+          "disagrees": false,
+          "description": "Bathroom fan rattles"
+        },
+        "previous_analyses": 0,
+        "submitted_at": "2026-12-06T04:28:23.838Z"
+      },
+      {
+        "id": "c9133561-a7b5-409b-8aae-70e2039c1f9a",
+        "job_id": "30000000-5a4d-0000-0000-000000000002",
+        "state": "analyzed",
+        "analysis_attempts": 1,
+        "media_version": 1,
+        "analyzed_version": 1,
+        "final": null,
+        "previous_analyses": 0,
+        "submitted_at": null
+      }
+    ],
+    "issues": [
+      {
+        "id": "60000000-5a4d-0000-0000-000000000001",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "job_section_id": "72000000-5a4d-0001-0000-000000000003",
+        "section_label": "Bathrooms",
+        "category": "maintenance",
+        "urgency": "needs_attention",
+        "status": "open",
+        "notes": "Bathroom fan is loud"
+      },
+      {
+        "id": "898a9c93-334e-4db7-9bbc-dc20bfd2a762",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "job_section_id": "72000000-5a4d-0001-0000-000000000003",
+        "section_label": "Bathrooms",
+        "category": "maintenance",
+        "urgency": "before_next_guest",
+        "status": "open",
+        "notes": "Sink drain dripping (Ensuite): Towel under it"
+      },
+      {
+        "id": "7f2cc89e-ead3-4e9d-98d0-26045debfdc5",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "job_section_id": "72000000-5a4d-0001-0000-000000000002",
+        "section_label": "Kitchen",
+        "category": "maintenance",
+        "urgency": "low",
+        "status": "open",
+        "notes": "Tap is loose"
+      },
+      {
+        "id": "143485ca-f1f9-4171-b8c8-9293cb08d53b",
+        "job_id": "30000000-5a4d-0000-0000-000000000002",
+        "job_section_id": "72000000-5a4d-0002-0000-000000000003",
+        "section_label": "Bathrooms",
+        "category": "maintenance",
+        "urgency": "low",
+        "status": "open",
+        "notes": "HTTP V23 notes-only Report Issue fixture 2026-12-06T04:41:48.646Z"
+      }
+    ],
+    "issue_photos": [
+      {
+        "issue_id": "898a9c93-334e-4db7-9bbc-dc20bfd2a762",
+        "job_section_id": "72000000-5a4d-0001-0000-000000000003",
+        "storage_path": "30000000-5a4d-0000-0000-000000000001/45ea6e15-dd63-4311-b7b9-253033c9f3fa.jpg",
+        "caption": "Closer look"
+      },
+      {
+        "issue_id": "143485ca-f1f9-4171-b8c8-9293cb08d53b",
+        "job_section_id": "72000000-5a4d-0002-0000-000000000003",
+        "storage_path": "30000000-5a4d-0000-0000-000000000002/90602cfd-65af-4098-8cb1-d3a39be3722a.jpg",
+        "caption": "Existing native issue JPEG fixture 2026-12-06T04:41:48.646Z"
+      }
+    ],
+    "sections": [
+      {
+        "id": "72000000-5a4d-0001-0000-000000000001",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "title": "Arrival and initial condition",
+        "status": "not_started"
+      },
+      {
+        "id": "72000000-5a4d-0001-0000-000000000002",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "title": "Kitchen",
+        "status": "needs_attention"
+      },
+      {
+        "id": "72000000-5a4d-0001-0000-000000000003",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "title": "Bathrooms",
+        "status": "needs_attention"
+      },
+      {
+        "id": "72000000-5a4d-0001-0000-000000000004",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "title": "Primary bedroom",
+        "status": "not_started"
+      },
+      {
+        "id": "72000000-5a4d-0001-0000-000000000005",
+        "job_id": "30000000-5a4d-0000-0000-000000000001",
+        "title": "Final inspection",
+        "status": "not_started"
+      },
+      {
+        "id": "72000000-5a4d-0002-0000-000000000001",
+        "job_id": "30000000-5a4d-0000-0000-000000000002",
+        "title": "Arrival and initial condition",
+        "status": "not_started"
+      },
+      {
+        "id": "72000000-5a4d-0002-0000-000000000002",
+        "job_id": "30000000-5a4d-0000-0000-000000000002",
+        "title": "Kitchen",
+        "status": "not_started"
+      },
+      {
+        "id": "72000000-5a4d-0002-0000-000000000003",
+        "job_id": "30000000-5a4d-0000-0000-000000000002",
+        "title": "Bathrooms",
+        "status": "needs_attention"
+      },
+      {
+        "id": "72000000-5a4d-0002-0000-000000000004",
+        "job_id": "30000000-5a4d-0000-0000-000000000002",
+        "title": "Primary bedroom",
+        "status": "not_started"
+      },
+      {
+        "id": "72000000-5a4d-0002-0000-000000000005",
+        "job_id": "30000000-5a4d-0000-0000-000000000002",
+        "title": "Final inspection",
+        "status": "not_started"
+      }
+    ],
+    "issue_evidence": [
+      {
+        "issue_id": "898a9c93-334e-4db7-9bbc-dc20bfd2a762",
+        "observation_id": "978b7d47-f2b1-4123-ab77-83bc7aeab332"
+      }
+    ],
+    "assessments": [
+      {
+        "id": "978b7d47-f2b1-4123-ab77-83bc7aeab332",
+        "room_id": "21000000-5a4d-0000-0000-000000000004",
+        "condition": "Slow drip at the sink drain",
+        "engine_urgency": "moderate",
+        "cleaner_report": {
+          "note": null,
+          "title": "Sink drain dripping",
+          "urgency": "before_next_guest",
+          "category": "maintenance",
+          "disagrees": true,
+          "description": "Towel under it"
+        },
+        "source": "tenouttaten"
+      }
+    ],
+    "captures": [
+      {
+        "id": "fef89294-19a8-47b4-8109-7eca4433a167",
+        "kind": "photo",
+        "room_id": "21000000-5a4d-0000-0000-000000000004",
+        "storage_path": "cleaning/30000000-5a4d-0000-0000-000000000001/cccccccc-5a4d-0000-0000-000000000001/e1314996-cbfc-47ec-b2ff-c46dccc33ec6/fef89294-19a8-47b4-8109-7eca4433a167.jpg"
+      },
+      {
+        "id": "36aee878-a180-4963-b27c-6bdae9cafd93",
+        "kind": "photo",
+        "room_id": "21000000-5a4d-0000-0000-000000000004",
+        "storage_path": "cleaning/30000000-5a4d-0000-0000-000000000001/cccccccc-5a4d-0000-0000-000000000001/e1314996-cbfc-47ec-b2ff-c46dccc33ec6/36aee878-a180-4963-b27c-6bdae9cafd93.jpg"
+      },
+      {
+        "id": "adad4ba2-ab54-459f-9567-d2fa45b224f4",
+        "kind": "photo",
+        "room_id": null,
+        "storage_path": "cleaning/30000000-5a4d-0000-0000-000000000001/cccccccc-5a4d-0000-0000-000000000001/910df4aa-fd39-44b0-afb6-10934761fc81/adad4ba2-ab54-459f-9567-d2fa45b224f4.png"
+      }
+    ],
+    "notifications": [
+      {
+        "title": "Cleaner finding at Sandbox Condo",
+        "body": "Casey Cleaner sent an Analyzer finding in Ensuite: Sink drain dripping."
+      },
+      {
+        "title": "More evidence on an issue at Sandbox Condo",
+        "body": "Casey Cleaner sent photos and a description: Fan."
+      }
+    ],
+    "staged_files": [
+      {
+        "name": "cleaning/30000000-5a4d-0000-0000-000000000001/cccccccc-5a4d-0000-0000-000000000001/e1314996-cbfc-47ec-b2ff-c46dccc33ec6/fef89294-19a8-47b4-8109-7eca4433a167.jpg",
+        "metadata": {
+          "size": 7,
+          "mimetype": "image/jpeg"
+        }
+      },
+      {
+        "name": "cleaning/30000000-5a4d-0000-0000-000000000001/cccccccc-5a4d-0000-0000-000000000001/e1314996-cbfc-47ec-b2ff-c46dccc33ec6/36aee878-a180-4963-b27c-6bdae9cafd93.jpg",
+        "metadata": {
+          "size": 7,
+          "mimetype": "image/jpeg"
+        }
+      },
+      {
+        "name": "30000000-5a4d-0000-0000-000000000001/45ea6e15-dd63-4311-b7b9-253033c9f3fa.jpg",
+        "metadata": {
+          "size": 7,
+          "mimetype": "image/jpeg"
+        }
+      },
+      {
+        "name": "cleaning/30000000-5a4d-0000-0000-000000000001/cccccccc-5a4d-0000-0000-000000000001/910df4aa-fd39-44b0-afb6-10934761fc81/adad4ba2-ab54-459f-9567-d2fa45b224f4.png",
+        "metadata": {
+          "size": 4,
+          "mimetype": "image/png"
+        }
+      },
+      {
+        "name": "30000000-5a4d-0000-0000-000000000002/90602cfd-65af-4098-8cb1-d3a39be3722a.jpg",
+        "metadata": {
+          "size": 7687,
+          "mimetype": "image/jpeg"
+        }
+      },
+      {
+        "name": "cleaning/30000000-5a4d-0000-0000-000000000002/cccccccc-5a4d-0000-0000-000000000001/c9133561-a7b5-409b-8aae-70e2039c1f9a/18c00222-566c-41f2-8e75-fdb3239b54d0.jpg",
+        "metadata": {
+          "size": 7687,
+          "mimetype": "image/jpeg"
+        }
+      }
+    ]
+  }
+}

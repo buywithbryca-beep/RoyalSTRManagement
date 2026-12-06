@@ -1,0 +1,35 @@
+ok context: locked home and rooms
+ok context: checklist sections with their verified rooms
+ok practice context
+ok practice analyze: sample
+ok start
+ok upload as Blob (multipart)
+ok upload as bytes
+ok another cleaner cannot upload to this clean
+ok HEIC refused
+ok add_media
+ok analyze
+ok no management fields in the cleaner response
+ok open issues listed
+ok new photo makes the analysis out of date
+ok submit refused until analyzed again
+ok a room outside the section is refused
+ok analyze again, Bathrooms section
+ok submit
+ok repeat submit: same receipt
+ok another cleaner cannot see it
+ok Report Issue reads open issues on the clean, including the Analyzer one
+ok the Analyzer issue is filed on the checklist section
+ok Report Issue reads the checklist sections
+ok report_issue creates an issue
+ok Report Issue photo upload
+ok register_photo adds the photo to the Analyzer issue
+ok another cleaner cannot report on this clean
+ok AI down
+ok second failure: failed
+ok failed request added to the existing Report Issue item
+ok clean ended: refused
+ok receipts still readable
+ok unlinked home
+ok manager view: 3 issues, 1 assessment, 2 alerts, 1 issue photo
+34 smoke checks passed

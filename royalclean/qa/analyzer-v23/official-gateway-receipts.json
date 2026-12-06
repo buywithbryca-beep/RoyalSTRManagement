@@ -1,0 +1,399 @@
+{
+  "captured_at": "2026-12-06T04:30:06.779715+00:00",
+  "note": "Real supplied gateway and SQL; sandbox token transport. Read-only post-smoke receipts, not the unavailable standalone 12-test gateway suite.",
+  "responses": [
+    {
+      "path": "/auth/v1/token?grant_type=password",
+      "request_body": {
+        "email": "casey@sandbox.test",
+        "password": "sandbox-pass"
+      },
+      "status": 200,
+      "headers": {
+        "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-upsert, cache-control, x-supabase-api-version",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-origin": "*",
+        "content-type": "application/json",
+        "content-length": "530",
+        "date": "Sun, 06 Dec 2026 04:30:06 GMT",
+        "connection": "close"
+      },
+      "body": {
+        "token_type": "bearer",
+        "expires_in": 3600,
+        "expires_at": 1796535006,
+        "user": {
+          "id": "cccccccc-5a4d-0000-0000-000000000001",
+          "email": "casey@sandbox.test",
+          "aud": "authenticated",
+          "role": "authenticated",
+          "app_metadata": {},
+          "user_metadata": {}
+        },
+        "tokens_omitted": true
+      }
+    },
+    {
+      "path": "/functions/v1/cleaner-analyzer",
+      "request_body": {
+        "action": "context",
+        "job_id": "30000000-5a4d-0000-0000-000000000001"
+      },
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://8328-iy0j8cmaxenomhbkqmdtr-51a94513.us5.manus.computer",
+        "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-cron-key",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "vary": "Origin",
+        "content-type": "application/json",
+        "content-length": "1414",
+        "date": "Sun, 06 Dec 2026 04:30:06 GMT",
+        "connection": "close"
+      },
+      "body": {
+        "job": {
+          "id": "30000000-5a4d-0000-0000-000000000001",
+          "date": "2026-12-05",
+          "status": "in_progress"
+        },
+        "home": {
+          "name": "Sandbox Condo",
+          "locked": true
+        },
+        "rooms": [
+          {
+            "id": "21000000-5a4d-0000-0000-000000000001",
+            "name": "Kitchen",
+            "floor": "Main"
+          },
+          {
+            "id": "21000000-5a4d-0000-0000-000000000002",
+            "name": "Bathroom",
+            "floor": "Main"
+          },
+          {
+            "id": "21000000-5a4d-0000-0000-000000000003",
+            "name": "Primary bedroom",
+            "floor": "Main"
+          },
+          {
+            "id": "21000000-5a4d-0000-0000-000000000004",
+            "name": "Ensuite",
+            "floor": "Main"
+          }
+        ],
+        "limits": {
+          "max_mb": {
+            "photo": 15,
+            "video": 50,
+            "voice": 10
+          },
+          "max_media": 6,
+          "max_voice": 1,
+          "left_today": 11,
+          "left_this_job": 3
+        },
+        "practice": false,
+        "sections": [
+          {
+            "rooms": [],
+            "title": "Arrival and initial condition",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000001"
+          },
+          {
+            "rooms": [
+              {
+                "id": "21000000-5a4d-0000-0000-000000000001",
+                "name": "Kitchen",
+                "floor": "Main"
+              }
+            ],
+            "title": "Kitchen",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000002"
+          },
+          {
+            "rooms": [
+              {
+                "id": "21000000-5a4d-0000-0000-000000000002",
+                "name": "Bathroom",
+                "floor": "Main"
+              },
+              {
+                "id": "21000000-5a4d-0000-0000-000000000004",
+                "name": "Ensuite",
+                "floor": "Main"
+              }
+            ],
+            "title": "Bathrooms",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000003"
+          },
+          {
+            "rooms": [
+              {
+                "id": "21000000-5a4d-0000-0000-000000000003",
+                "name": "Primary bedroom",
+                "floor": "Main"
+              }
+            ],
+            "title": "Primary bedroom",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000004"
+          },
+          {
+            "rooms": [],
+            "title": "Final inspection",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000005"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/functions/v1/cleaner-analyzer",
+      "request_body": {
+        "action": "open_issues",
+        "job_id": "30000000-5a4d-0000-0000-000000000001"
+      },
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://8328-iy0j8cmaxenomhbkqmdtr-51a94513.us5.manus.computer",
+        "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-cron-key",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "vary": "Origin",
+        "content-type": "application/json",
+        "content-length": "844",
+        "date": "Sun, 06 Dec 2026 04:30:06 GMT",
+        "connection": "close"
+      },
+      "body": {
+        "issues": [
+          {
+            "from": "report",
+            "room": "Kitchen",
+            "title": "Tap is loose",
+            "urgency": "low",
+            "category": "maintenance",
+            "issue_id": "7f2cc89e-ead3-4e9d-98d0-26045debfdc5",
+            "created_at": "2026-12-06T04:28:23.791265+00:00",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000002"
+          },
+          {
+            "from": "analyzer",
+            "room": "Bathrooms",
+            "title": "Sink drain dripping (Ensuite): Towel under it",
+            "urgency": "before_next_guest",
+            "category": "maintenance",
+            "issue_id": "898a9c93-334e-4db7-9bbc-dc20bfd2a762",
+            "created_at": "2026-12-06T04:28:23.763948+00:00",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000003"
+          },
+          {
+            "from": "report",
+            "room": "Bathrooms",
+            "title": "Bathroom fan is loud",
+            "urgency": "needs_attention",
+            "category": "maintenance",
+            "issue_id": "60000000-5a4d-0000-0000-000000000001",
+            "created_at": "2026-12-06T04:27:51.261583+00:00",
+            "job_section_id": "72000000-5a4d-0001-0000-000000000003"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/functions/v1/cleaner-analyzer",
+      "request_body": {
+        "action": "receipts",
+        "job_id": "30000000-5a4d-0000-0000-000000000001"
+      },
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://8328-iy0j8cmaxenomhbkqmdtr-51a94513.us5.manus.computer",
+        "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-cron-key",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "vary": "Origin",
+        "content-type": "application/json",
+        "content-length": "1103",
+        "date": "Sun, 06 Dec 2026 04:30:06 GMT",
+        "connection": "close"
+      },
+      "body": {
+        "receipts": [
+          {
+            "media": [
+              {
+                "kind": "photo",
+                "capture_id": "fef89294-19a8-47b4-8109-7eca4433a167"
+              },
+              {
+                "kind": "photo",
+                "capture_id": "36aee878-a180-4963-b27c-6bdae9cafd93"
+              }
+            ],
+            "state": "submitted",
+            "job_id": "30000000-5a4d-0000-0000-000000000001",
+            "issue_id": "898a9c93-334e-4db7-9bbc-dc20bfd2a762",
+            "created_at": "2026-12-06T04:28:23.670105+00:00",
+            "request_id": "e1314996-cbfc-47ec-b2ff-c46dccc33ec6",
+            "updated_at": "2026-12-06T04:28:23.763948+00:00",
+            "submitted_at": "2026-12-06T04:28:23.763948+00:00",
+            "assessment_id": "978b7d47-f2b1-4123-ab77-83bc7aeab332",
+            "analysis_current": false,
+            "analysis_attempts": 2,
+            "attached_to_existing": false
+          },
+          {
+            "media": [
+              {
+                "kind": "photo",
+                "capture_id": "adad4ba2-ab54-459f-9567-d2fa45b224f4"
+              }
+            ],
+            "state": "submitted",
+            "job_id": "30000000-5a4d-0000-0000-000000000001",
+            "issue_id": "60000000-5a4d-0000-0000-000000000001",
+            "created_at": "2026-12-06T04:28:23.80639+00:00",
+            "request_id": "910df4aa-fd39-44b0-afb6-10934761fc81",
+            "updated_at": "2026-12-06T04:28:23.838266+00:00",
+            "submitted_at": "2026-12-06T04:28:23.838266+00:00",
+            "assessment_id": null,
+            "analysis_current": false,
+            "analysis_attempts": 2,
+            "attached_to_existing": true
+          }
+        ]
+      }
+    },
+    {
+      "path": "/functions/v1/cleaner-analyzer",
+      "request_body": {
+        "action": "status",
+        "request_id": "e1314996-cbfc-47ec-b2ff-c46dccc33ec6"
+      },
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://8328-iy0j8cmaxenomhbkqmdtr-51a94513.us5.manus.computer",
+        "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-cron-key",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "vary": "Origin",
+        "content-type": "application/json",
+        "content-length": "1522",
+        "date": "Sun, 06 Dec 2026 04:30:06 GMT",
+        "connection": "close"
+      },
+      "body": {
+        "draft": {
+          "note": null,
+          "room_id": "21000000-5a4d-0000-0000-000000000004",
+          "room_label": null,
+          "job_section_id": "72000000-5a4d-0001-0000-000000000003"
+        },
+        "final": {
+          "title": "Sink drain dripping",
+          "urgency": "before_next_guest",
+          "category": "maintenance",
+          "disagrees": true,
+          "description": "Towel under it"
+        },
+        "receipt": {
+          "media": [
+            {
+              "kind": "photo",
+              "capture_id": "fef89294-19a8-47b4-8109-7eca4433a167"
+            },
+            {
+              "kind": "photo",
+              "capture_id": "36aee878-a180-4963-b27c-6bdae9cafd93"
+            }
+          ],
+          "state": "submitted",
+          "job_id": "30000000-5a4d-0000-0000-000000000001",
+          "issue_id": "898a9c93-334e-4db7-9bbc-dc20bfd2a762",
+          "created_at": "2026-12-06T04:28:23.670105+00:00",
+          "request_id": "e1314996-cbfc-47ec-b2ff-c46dccc33ec6",
+          "updated_at": "2026-12-06T04:28:23.763948+00:00",
+          "submitted_at": "2026-12-06T04:28:23.763948+00:00",
+          "assessment_id": "978b7d47-f2b1-4123-ab77-83bc7aeab332",
+          "analysis_current": false,
+          "analysis_attempts": 2,
+          "attached_to_existing": false
+        },
+        "analysis": {
+          "retake": "",
+          "summary": "Most likely a loose connection on the drain under the sink.",
+          "urgency": "moderate",
+          "component": "Sink drain",
+          "condition": "Slow drip at the sink drain",
+          "questions": [
+            "Is the cabinet floor wet or soft?"
+          ],
+          "safety_now": "Nothing unsafe. Keep the area dry.",
+          "urgency_reason": "A slow drip can damage the cabinet floor over time.",
+          "cleaner_guidance": {
+            "do_not": [
+              "Do not take the pipe apart"
+            ],
+            "safe_steps": [
+              "Put a towel or bowl under the drip",
+              "Wipe the cabinet floor dry"
+            ],
+            "guest_ready": "unsure"
+          },
+          "suggested_urgency": "needs_attention",
+          "visible_condition": "Water drops on the drain pipe under the sink"
+        }
+      }
+    },
+    {
+      "path": "/functions/v1/cleaner-analyzer",
+      "request_body": {
+        "action": "status",
+        "request_id": "910df4aa-fd39-44b0-afb6-10934761fc81"
+      },
+      "status": 200,
+      "headers": {
+        "access-control-allow-origin": "https://8328-iy0j8cmaxenomhbkqmdtr-51a94513.us5.manus.computer",
+        "access-control-allow-headers": "authorization, x-client-info, apikey, content-type, x-cron-key",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "vary": "Origin",
+        "content-type": "application/json",
+        "content-length": "732",
+        "date": "Sun, 06 Dec 2026 04:30:06 GMT",
+        "connection": "close"
+      },
+      "body": {
+        "draft": {
+          "note": "#ai-down",
+          "room_id": null,
+          "room_label": null,
+          "job_section_id": null
+        },
+        "final": {
+          "title": "Fan",
+          "urgency": "needs_attention",
+          "category": "appliance",
+          "disagrees": false,
+          "description": "Bathroom fan rattles"
+        },
+        "receipt": {
+          "media": [
+            {
+              "kind": "photo",
+              "capture_id": "adad4ba2-ab54-459f-9567-d2fa45b224f4"
+            }
+          ],
+          "state": "submitted",
+          "job_id": "30000000-5a4d-0000-0000-000000000001",
+          "issue_id": "60000000-5a4d-0000-0000-000000000001",
+          "created_at": "2026-12-06T04:28:23.80639+00:00",
+          "request_id": "910df4aa-fd39-44b0-afb6-10934761fc81",
+          "updated_at": "2026-12-06T04:28:23.838266+00:00",
+          "submitted_at": "2026-12-06T04:28:23.838266+00:00",
+          "assessment_id": null,
+          "analysis_current": false,
+          "analysis_attempts": 2,
+          "attached_to_existing": true
+        },
+        "analysis": null
+      }
+    }
+  ]
+}
