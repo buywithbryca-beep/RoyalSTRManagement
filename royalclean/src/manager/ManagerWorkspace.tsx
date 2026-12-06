@@ -55,6 +55,7 @@ import { opsOwnerTestJob, opsSavedPartial, opsWriteCapabilities, opsWriteNotice 
 import { NativeManagementControls } from "./NativeManagementControls";
 import { NativePropertyConfiguration } from "./NativePropertyConfiguration.tsx";
 import { InternalTestReset } from "./InternalTestReset";
+import { workActorCsvFields, workActorLabel } from "./workActors";
 import "./manager.css";
 
 export interface ManagerWorkspaceProps {
@@ -1567,10 +1568,10 @@ function CleanerView({
           <div className="manager-metric">
             <div className="manager-metric-label">
               <ClockIcon size={18} />
-              Recorded working duration
+              {snapshot.mode === "ops" ? "Assigned job clock duration" : "Recorded working duration"}
             </div>
             <DurationSummary jobs={jobs} />
-            <p>{snapshot.mode === "ops" ? "Server timestamps · verification and test status shown per job" : "Device attendance only · unverified"}</p>
+            <p>{snapshot.mode === "ops" ? "Assigned job server clocks, not this person's attributed working hours. Actual clock actors are shown in each report." : "Device attendance only · unverified"}</p>
           </div>
           <Metric
             label="Fees and payments"
@@ -2008,7 +2009,7 @@ function exportCsv(jobs: ManagerJob[], snapshot: ManagerSnapshot, now: number) {
   const columns = [
     snapshot.mode === "ops" ? "OPS job ID" : "Practice job ID",
     "Property",
-    "Cleaner",
+    snapshot.mode === "ops" ? "Assigned cleaner" : "Cleaner",
     "Property time zone",
     "Scheduled start ISO",
     snapshot.mode === "ops" ? "Current submitted ISO" : "First submitted ISO",
@@ -2027,6 +2028,7 @@ function exportCsv(jobs: ManagerJob[], snapshot: ManagerSnapshot, now: number) {
     "Purchase records",
     "Saved receipt photos",
     ...(snapshot.mode === "ops" ? ["Check in verification", "Check out verification", "Test work (not physical attendance proof)", "Offer status", "Paid at ISO", "Submission/media provenance"] : []),
+    ...(snapshot.mode === "ops" ? ["Clock in actor ID", "Clock in actor name", "Clock in current profile role", "Clock out actor ID", "Clock out actor name", "Clock out current profile role"] : []),
   ];
   const rows = jobs.map((job) => [
     job.id,
@@ -2050,6 +2052,7 @@ function exportCsv(jobs: ManagerJob[], snapshot: ManagerSnapshot, now: number) {
     job.purchases.length,
     job.purchases.reduce((count, purchase) => count + purchase.photoIds.length, 0),
     ...(snapshot.mode === "ops" ? [job.native?.checkinVerification || "Not recorded", job.native?.checkoutVerification || "Not recorded", job.native?.isTest ? "Yes" : "No", job.native?.offerStatus || "Not recorded", job.native?.paidAt || "Not recorded", "Current submitted_at; mutable stored media may be compressed; no guarantee of an immutable first submission"] : []),
+    ...(snapshot.mode === "ops" ? workActorCsvFields(job) : []),
   ]);
   const content =
     "\uFEFF" + [columns, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -2153,7 +2156,7 @@ function ReportsView({
             <table className="manager-table manager-report-table">
               <thead>
                 <tr>
-                  <th scope="col">Home and cleaner</th>
+                  <th scope="col">{snapshot.mode === "ops" ? "Home and assigned cleaner" : "Home and cleaner"}</th>
                   <th scope="col">Schedule and completion</th>
                   <th scope="col">Attendance</th>
                   <th scope="col">Submission and QC</th>
@@ -2184,6 +2187,10 @@ function ReportsView({
                       <td>
                         <span>In {formatManagerTime(job.attendance?.startedAt ?? null, zone, true)}</span>
                         <span>Out {formatManagerTime(job.attendance?.endedAt ?? null, zone, true)}</span>
+                        {snapshot.mode === "ops" && <>
+                          <small>Clock in actor: {workActorLabel(job.recordedAttendance?.checkin.actor)}</small>
+                          <small>Clock out actor: {workActorLabel(job.recordedAttendance?.checkout.actor)}</small>
+                        </>}
                         <small>{snapshot.mode === "ops" ? managerAttendanceLabel(job) : "Device records · unverified"}</small>
                       </td>
                       <td>

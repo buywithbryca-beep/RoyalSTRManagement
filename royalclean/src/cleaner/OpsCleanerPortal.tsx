@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowLeftIcon, ArrowRightIcon, ClockIcon, MapPinIcon, SignOutIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { BrandWordmark } from "../components/BrandWordmark";
 import { HoldToConfirm } from "../components/HoldToConfirm";
-import { getExplicitOpsClient } from "../manager/opsAuth";
+import { ForgotPasswordRequest } from "../auth/ForgotPasswordRequest";
+import { getExplicitOpsClient, readOpsManagerIdentity } from "../manager/opsAuth";
 import { CleaningApplications } from "../components/CleaningApplications";
 import AnalyzerPreview from "../analyzer/AnalyzerPreview";
 import { createProductionAnalyzerClient } from "../analyzer/productionApi";
@@ -19,10 +20,17 @@ import NativeCleanerWorkflow from "./NativeCleanerWorkflow";
 import "../components/cleanerCheckIn.css";
 import "./opsCleanerPortal.css";
 
-export interface Props { onBack: () => void; registerNavigationGuard?: (guard: (() => boolean) | null) => void }
-type Identity = { id: string; name: string; isTest: boolean };
+export interface Props {
+  onBack: () => void;
+  registerNavigationGuard?: (guard: (() => boolean) | null) => void;
+  selectedJobId?: string;
+  administrator?: boolean;
+  navigate?: (path: string) => void;
+  onRequirePasswordChange?: () => void;
+}
+type Identity = { id: string; name: string; isTest: boolean; role: "admin" | "cleaner" };
 type Job = {
-  id: string; cleaner_id: string; property_id: string; status: string; offer_status: string;
+  id: string; cleaner_id: string | null; property_id: string; status: string; offer_status: string;
   scheduled_start: string; scheduled_end: string; checked_in_at: string | null;
   checked_out_at: string | null; checkin_verification: OpsVerification; checkout_verification: OpsVerification | null; checkin_accuracy_m: number | null;
   checkin_lat: number | null; checkin_lng: number | null; checkout_lat: number | null; checkout_lng: number | null; checkout_accuracy_m: number | null; checkout_distance_m: number | null;
@@ -31,7 +39,7 @@ type Job = {
 };
 type Property = { id: string; name: string; address: string | null; timezone: string; photo_path: string | null; lat: number | null; lng: number | null; checkin_radius_m: number | null };
 type Room = { id: string; job_id: string; title: string; instructions: string | null; status: string; mandatory: boolean };
-type View = { revision: number; identity: Identity; job: Job | null; property: Property | null; rooms: Room[]; roomsError: string };
+type View = { revision: number; scope: string; identity: Identity; assigneeName: string; job: Job | null; property: Property | null; rooms: Room[]; roomsError: string };
 const JOB_FIELDS = "id,cleaner_id,property_id,status,offer_status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,checkin_verification,checkin_accuracy_m,checkin_distance_m,external_source,special_instructions,checkin_lat,checkin_lng,checkout_lat,checkout_lng,checkout_accuracy_m,checkout_distance_m,checkout_verification,checkin_manual_reason,checkin_reviewed_by,checkin_reviewed_at";
 const ACTIVE_STATUSES = ["in_progress", "corrections_required"];
 const ATTENDANCE_NOTICE = "Check in records your actual foreground location through existing OPS. The server applies the assigned job window and property location policy and supplies the start timestamp. No guest, booking or payment action is called here.";
@@ -59,8 +67,15 @@ function assertJobs(data: unknown, owner: string): Job[] {
   return data as Job[];
 }
 
+async function verifyAdministrator(api: SupabaseClient, actorId: string): Promise<void> {
+  const identity = await readOpsManagerIdentity(api);
+  if (!identity.ok || identity.value.id !== actorId) throw new Error(identity.ok ? "The administrator account changed. No substitute actor was used." : identity.error);
+  const session = await api.auth.getSession();
+  if (session.error || session.data.session?.user.id !== actorId || !session.data.session.access_token) throw new Error("The actual administrator and saved session no longer match.");
+}
+
 /** Existing authenticated storage download only. This lease never retains a signed URL or browser cache. */
-function PrivatePropertyHero({ api, property }: { api: SupabaseClient; property: Property }) {
+function PrivatePropertyHero({ api, property, administratorId }: { api: SupabaseClient; property: Property; administratorId?: string }) {
   const [attempt, setAttempt] = useState(0);
   const [file, setFile] = useState({ attempt: -1, url: "", error: "" });
   const [displayFailed, setDisplayFailed] = useState(false);
@@ -73,6 +88,7 @@ function PrivatePropertyHero({ api, property }: { api: SupabaseClient; property:
       try {
         let path = property.photo_path;
         if (!path) {
+          if (administratorId) await verifyAdministrator(api, administratorId);
           const references = await api.from("reference_photos").select("property_id,storage_path,media_kind").eq("property_id", property.id).order("position", { ascending: true }).limit(8);
           if (!committed) return;
           if (references.error || !Array.isArray(references.data)) throw new Error();
@@ -81,6 +97,7 @@ function PrivatePropertyHero({ api, property }: { api: SupabaseClient; property:
         if (!committed) return;
         if (!path) { setFile({ attempt, url: "", error: "No property photograph is recorded in OPS." }); return; }
         privatePath(path, property.id);
+        if (administratorId) await verifyAdministrator(api, administratorId);
         const downloaded = await api.storage.from("reference-photos").download(path);
         if (!committed) return;
         if (downloaded.error || !downloaded.data || downloaded.data.size === 0 || downloaded.data.size > 20 * 1024 * 1024 || !/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(downloaded.data.type)) throw new Error();
@@ -91,7 +108,7 @@ function PrivatePropertyHero({ api, property }: { api: SupabaseClient; property:
       }
     })();
     return () => { committed = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [api, property.id, property.photo_path, attempt]);
+  }, [api, property.id, property.photo_path, attempt, administratorId]);
   const current = file.attempt === attempt ? file : { url: "", error: "" };
   return <div className="time-clock-property ops-worker-property">
     {current.url && !displayFailed ? <img src={current.url} alt={`OPS property photograph · ${property.name}`} referrerPolicy="no-referrer" onError={() => setDisplayFailed(true)} /> : <div className="ops-worker-photo-status" role={current.error || displayFailed ? "alert" : "status"}>{current.error || (displayFailed ? "OPS stored photograph could not be displayed." : "Reading private OPS property photograph…")}{(current.error || displayFailed) && <button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry photograph</button>}</div>}
@@ -99,10 +116,11 @@ function PrivatePropertyHero({ api, property }: { api: SupabaseClient; property:
   </div>;
 }
 
-/** Native attendance remains read-only; the released Analyzer uses the existing authenticated gateway. */
-export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Props) {
+/** Reuses native cleaning and attendance under the real current OPS actor. */
+export default function OpsCleanerPortal({ onBack, registerNavigationGuard, selectedJobId, administrator = false, navigate, onRequirePasswordChange }: Props) {
   const configured = useMemo(() => getExplicitOpsClient(), []);
   const api = configured.ok ? configured.value : null;
+  const portalScope = administrator ? `administrator:${selectedJobId ?? ""}` : "assigned-cleaner";
   const revisionRef = useRef(0);
   const [revision, setRevision] = useState(0);
   const [view, setView] = useState<View | null>(null);
@@ -139,9 +157,10 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
     registerNavigationGuard?.(guard);
     return () => registerNavigationGuard?.(null);
   }, [registerNavigationGuard]);
-  const current = view?.revision === revision ? view : null;
+  const current = view?.revision === revision && view.scope === portalScope ? view : null;
   // A prior checkout must not exclude a reopened corrections job from Analyzer.
   const active = !!current?.job && ACTIVE_STATUSES.includes(current.job.status);
+  const scheduled = current?.job?.status === "scheduled";
   const analyzerScope = current?.job ? `production:${revision}:${current.identity.id}:${current.job.id}` : "";
   const currentAnalyzer = analyzerGate.scope === analyzerScope ? analyzerGate.client : null;
   const recordedMap = useMemo<RecordedAttendanceMapProps | null>(() => {
@@ -154,14 +173,15 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
         externalSource: j.external_source, checkinManualReason: j.checkin_manual_reason ?? null, checkinReviewedBy: j.checkin_reviewed_by ?? null, checkinReviewedAt: j.checkin_reviewed_at ?? null,
       } },
       property: { name: p.name, currentLocationConfiguration: { latitude: p.lat ?? null, longitude: p.lng ?? null, checkinRadiusMetres: p.checkin_radius_m ?? null, maxGpsAccuracyMetres: null } },
-      cleanerName: current.identity.name, timeZone: p.timezone,
+      cleanerName: current.assigneeName, timeZone: p.timezone,
     };
   }, [current]);
 
   // Callback is deliberately synchronous: never await auth or query OPS while Supabase holds its auth lock.
   useEffect(() => {
     if (!api) return;
-    api.auth.startAutoRefresh();
+    // The containing manager portal owns the shared client's refresh lifecycle.
+    if (!administrator) api.auth.startAutoRefresh();
     const subscription = api.auth.onAuthStateChange((_event, session) => {
       // Same-account token refresh must not unmount a draft or discard unsaved originals.
       if (["TOKEN_REFRESHED", "SIGNED_IN"].includes(_event) && session?.user.id === verifiedUid.current) return;
@@ -171,8 +191,8 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
       setView(null); setLocation(null); setArrivalConsent(false); setLocating(false); setLocationError(""); setAssistance(false);
       setAccountPresent(!!session?.user); setChecking(true); setRevision(revisionRef.current);
     });
-    return () => { subscription.data.subscription.unsubscribe(); api.auth.stopAutoRefresh(); ++revisionRef.current; ++locationSequence.current; };
-  }, [api]);
+    return () => { subscription.data.subscription.unsubscribe(); if (!administrator) api.auth.stopAutoRefresh(); ++revisionRef.current; ++locationSequence.current; };
+  }, [api, administrator]);
 
   useEffect(() => {
     let committed = true;
@@ -184,51 +204,82 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
       try {
         const user = await api.auth.getUser();
         if (!valid()) return;
-        if (user.error || !user.data.user) { setAccountPresent(false); setError("Sign in with your existing OPS cleaner account. The current session could not be verified."); return; }
+        if (user.error || !user.data.user) { setAccountPresent(false); setError("Sign in with your existing OPS account. The current session could not be verified."); return; }
         setAccountPresent(true);
         const uid = user.data.user.id;
+        const session = await api.auth.getSession();
+        if (!valid()) return;
+        if (session.error || session.data.session?.user.id !== uid || !session.data.session.access_token) throw new Error("Your actual OPS account and saved session no longer match. Sign in again.");
         const profile = await api.from("profiles").select("id,full_name,role,active,must_change_password,is_test").eq("id", uid).limit(1).maybeSingle();
         if (!valid()) return;
         if (profile.error || !profile.data || profile.data.id !== uid) throw new Error("Your own OPS profile could not be verified. Reconnect and retry.");
-        if (profile.data.role !== "cleaner" || profile.data.active !== true) throw new Error("This timeclock requires an active OPS cleaner account. Administrator and inactive accounts cannot use cleaner access. Your account is still signed in; sign out this device only if you want to switch accounts.");
-        if (profile.data.must_change_password) throw new Error("Your OPS account requires a password change. Complete it in the existing OPS application, then retry here. No password reset was requested.");
-        const identity: Identity = { id: uid, name: profile.data.full_name || "OPS cleaner", isTest: profile.data.is_test === true };
-        verifiedUid.current = uid;
-        const activeRead = await api.from("jobs").select(JOB_FIELDS).eq("cleaner_id", uid).neq("status", "cancelled").in("status", ACTIVE_STATUSES).order("checked_in_at", { ascending: true }).limit(2);
-        if (!valid()) return;
-        if (activeRead.error) throw new Error("OPS active assignments could not be read. Reconnect and retry.");
-        const activeJobs = assertJobs(activeRead.data, uid);
-        if (activeJobs.length > 1) throw new Error("OPS has more than one active assigned job. Contact Management to reconcile your attendance; no session was selected automatically.");
-        let job = activeJobs[0] ?? null;
-        if (!job) {
-          // Earliest current/upcoming assignment. Only explicit acceptance enables check-in.
-          const nextRead = await api.from("jobs").select(JOB_FIELDS).eq("cleaner_id", uid).neq("status", "cancelled").eq("status", "scheduled").in("offer_status", ["accepted", "offered"]).gte("scheduled_end", new Date().toISOString()).order("scheduled_start", { ascending: true }).limit(1);
+        if (profile.data.must_change_password) { onRequirePasswordChange?.(); throw new Error("Change your existing OPS password before opening cleaning work."); }
+        if (profile.data.active !== true) throw new Error("An active OPS account is required. Your existing account remains signed in.");
+        if (profile.data.role === "admin") {
+          await verifyAdministrator(api, uid);
           if (!valid()) return;
-          if (nextRead.error) throw new Error("OPS next assignment could not be read. Reconnect and retry.");
-          job = assertJobs(nextRead.data, uid)[0] ?? null;
-          if (job && (job.status !== "scheduled" || !["accepted", "offered"].includes(job.offer_status))) throw new Error("OPS did not confirm an available scheduled assignment.");
+          if (!administrator) {
+            if (navigate) { navigate("/clean/ops"); return; }
+            throw new Error("Open the manager workspace to select a cleaning job as yourself, the administrator.");
+          }
+        } else if (administrator || profile.data.role !== "cleaner") throw new Error("An active authorized account is required for this workspace. Cleaner access remains limited to your assigned jobs.");
+        const identity: Identity = { id: uid, name: profile.data.full_name || (administrator ? "OPS administrator" : "OPS cleaner"), isTest: profile.data.is_test === true, role: administrator ? "admin" : "cleaner" };
+        verifiedUid.current = uid;
+        let job: Job | null = null;
+        let assigneeName = identity.name;
+        if (administrator) {
+          if (!selectedJobId || !OPS_UUID.test(selectedJobId)) throw new Error("Select an actual authorized job from Calendar or Homes. No job was chosen automatically.");
+          await verifyAdministrator(api, uid);
+          const selected = await api.from("jobs").select(JOB_FIELDS).eq("id", selectedJobId).neq("status", "cancelled").limit(1).maybeSingle();
+          if (!valid()) return;
+          if (selected.error || !selected.data || selected.data.id !== selectedJobId || !OPS_UUID.test(selected.data.property_id) || !Number.isFinite(Date.parse(selected.data.scheduled_start)) || !Number.isFinite(Date.parse(selected.data.scheduled_end)) || (selected.data.cleaner_id !== null && !OPS_UUID.test(selected.data.cleaner_id))) throw new Error("The selected authorized job could not be read. No substitute job was opened.");
+          job = selected.data as Job;
+          assigneeName = job.cleaner_id ? `Assigned worker (${job.cleaner_id})` : "Unassigned";
+          if (job.cleaner_id) {
+            await verifyAdministrator(api, uid);
+            const assignee = await api.from("profiles").select("id,full_name").eq("id", job.cleaner_id).limit(1).maybeSingle();
+            if (!valid()) return;
+            if (!assignee.error && assignee.data?.id === job.cleaner_id && assignee.data.full_name) assigneeName = assignee.data.full_name;
+          }
+        } else {
+          const activeRead = await api.from("jobs").select(JOB_FIELDS).eq("cleaner_id", uid).neq("status", "cancelled").in("status", ACTIVE_STATUSES).order("checked_in_at", { ascending: true }).limit(2);
+          if (!valid()) return;
+          if (activeRead.error) throw new Error("OPS active assignments could not be read. Reconnect and retry.");
+          const activeJobs = assertJobs(activeRead.data, uid);
+          if (activeJobs.length > 1) throw new Error("OPS has more than one active assigned job. Contact Management to reconcile your attendance; no session was selected automatically.");
+          job = activeJobs[0] ?? null;
+          if (!job) {
+            // Earliest current/upcoming assignment. Only explicit acceptance enables cleaner check-in.
+            const nextRead = await api.from("jobs").select(JOB_FIELDS).eq("cleaner_id", uid).neq("status", "cancelled").eq("status", "scheduled").in("offer_status", ["accepted", "offered"]).gte("scheduled_end", new Date().toISOString()).order("scheduled_start", { ascending: true }).limit(1);
+            if (!valid()) return;
+            if (nextRead.error) throw new Error("OPS next assignment could not be read. Reconnect and retry.");
+            job = assertJobs(nextRead.data, uid)[0] ?? null;
+            if (job && (job.status !== "scheduled" || !["accepted", "offered"].includes(job.offer_status))) throw new Error("OPS did not confirm an available scheduled assignment.");
+          }
         }
         let property: Property | null = null;
         let rooms: Room[] = [];
         let roomsError = "";
         if (job) {
+          if (administrator) await verifyAdministrator(api, uid);
           const propertyRead = await api.from("properties").select("id,name,address,timezone,photo_path,lat,lng,checkin_radius_m").eq("id", job.property_id).limit(1).maybeSingle();
           if (!valid()) return;
           if (propertyRead.error || !propertyRead.data || propertyRead.data.id !== job.property_id || typeof propertyRead.data.name !== "string") throw new Error("OPS assigned property could not be read. No substitute property was loaded.");
           property = propertyRead.data as Property;
           if (ACTIVE_STATUSES.includes(job.status)) {
+            if (administrator) await verifyAdministrator(api, uid);
             const roomRead = await api.from("job_sections").select("id,job_id,title,instructions,status,mandatory").eq("job_id", job.id).order("position", { ascending: true }).limit(101);
             if (!valid()) return;
             if (roomRead.error || !Array.isArray(roomRead.data) || roomRead.data.length > 100 || roomRead.data.some((row) => row.job_id !== job!.id || !OPS_UUID.test(row.id) || typeof row.title !== "string")) roomsError = "OPS room information could not be read completely. No complete-workflow claim is made.";
             else rooms = roomRead.data as Room[];
           }
         }
-        if (valid()) setView({ revision, identity, job, property, rooms, roomsError });
+        if (valid()) setView({ revision, scope: portalScope, identity, assigneeName, job, property, rooms, roomsError });
       } catch (failure) { if (valid()) setError(failure instanceof Error ? failure.message : "OPS assigned records could not be verified. Reconnect and retry."); }
       finally { if (valid()) setChecking(false); }
     })();
     return () => { committed = false; };
-  }, [api, revision]);
+  }, [api, revision, portalScope, administrator, selectedJobId, navigate, onRequirePasswordChange]);
 
   useEffect(() => {
     let committed = true;
@@ -298,7 +349,7 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
     finally { authPending.current = false; setBusy(false); setPassword(""); }
   };
   const enableLocation = async () => {
-    if (!current?.job || active || locationPending.current) return;
+    if (!current?.job || !scheduled || active || locationPending.current) return;
     locationPending.current = true;
     const sequence = ++locationSequence.current;
     const stamp = revisionRef.current;
@@ -319,14 +370,14 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
   };
 
   const acceptOffer = async () => {
-    if (!api || !current?.job || authPending.current) return;
+    if (!api || !current?.job || administrator || authPending.current) return;
     authPending.current = true; setBusy(true); setError("");
     try { await acceptAssignedJob(api, { cleanerId: current.identity.id, jobId: current.job.id }); setAttendanceMessage("OPS confirmed this assignment is accepted."); refresh(); }
     catch (failure) { setError(failure instanceof Error ? failure.message : "OPS acceptance could not be confirmed. Refresh this same assignment."); }
     finally { authPending.current = false; setBusy(false); }
   };
   const recordArrival = async () => {
-    if (!api || !current?.job || !location || !arrivalConsent || authPending.current || active) return;
+    if (!api || !current?.job || !scheduled || !location || !arrivalConsent || authPending.current || active) return;
     const stamp = revisionRef.current;
     authPending.current = true; setBusy(true); setError("");
     try {
@@ -338,22 +389,24 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
     finally { authPending.current = false; setBusy(false); }
   };
 
+  const administratorNotice = current?.identity.role === "admin" ? <div className="ops-account-bar"><span><strong>{current.identity.name} · Acting as administrator</strong><br />Actual account: {current.identity.id}<br />Job assignee: {current.assigneeName}{current.job?.cleaner_id ? ` · ${current.job.cleaner_id}` : ""}. Assignment and existing evidence are unchanged.</span></div> : null;
   if (analyzerOpen && current && active && currentAnalyzer) {
-    return <AnalyzerPreview key={`production:${current.identity.id}:${current.job!.id}`} apiClient={currentAnalyzer} registerNavigationGuard={registerAnalyzerGuard} onReturn={() => setAnalyzerOpen(false)} />;
+    return <>{administratorNotice}<AnalyzerPreview key={`production:${current.identity.id}:${current.job!.id}`} apiClient={currentAnalyzer} registerNavigationGuard={registerAnalyzerGuard} onReturn={() => setAnalyzerOpen(false)} /></>;
   }
   if (workflowSection && current?.job && active && api) {
-    return <NativeCleanerWorkflow key={`production:${current.identity.id}:${current.job.id}`} client={api} jobId={current.job.id} cleanerId={current.identity.id} propertyId={current.job.property_id} initialSection={workflowSection}
-      registerNavigationGuard={registerAnalyzerGuard} onBack={() => setWorkflowSection(null)} onFinished={() => { setWorkflowSection(null); refresh(); }} onAnalyzer={() => setAnalyzerOpen(true)} analyzerAvailable={!!currentAnalyzer} />;
+    return <>{administratorNotice}<NativeCleanerWorkflow key={`production:${current.identity.id}:${current.job.id}`} client={api} jobId={current.job.id} cleanerId={current.identity.id} propertyId={current.job.property_id} initialSection={workflowSection}
+      registerNavigationGuard={registerAnalyzerGuard} onBack={() => setWorkflowSection(null)} onFinished={() => { setWorkflowSection(null); refresh(); }} onAnalyzer={() => setAnalyzerOpen(true)} analyzerAvailable={!!currentAnalyzer} /></>;
   }
 
-  return <main className="ops-worker-shell"><section className="cleaner-time-clock ops-worker-clock" aria-label="Existing OPS cleaner timeclock">
-    <header className="time-clock-header"><BrandWordmark /><button type="button" className="time-clock-profile" aria-label="Back to Profile" onClick={onBack}><ArrowLeftIcon size={22} /></button></header>
+  return <main className="ops-worker-shell"><section className="cleaner-time-clock ops-worker-clock" aria-label={administrator ? "Administrator cleaning job" : "Existing OPS cleaner timeclock"}>
+    <header className="time-clock-header"><BrandWordmark /><button type="button" className="time-clock-profile" aria-label={administrator ? "Back to manager workspace" : "Back to Profile"} onClick={onBack}><ArrowLeftIcon size={22} /></button></header>
     {current ? <>
-      <div className="ops-worker-account"><span>{current.identity.name} · {current.identity.isTest || current.job?.external_source === "seed" ? "OPS test / practice records" : "Existing OPS cleaner"}</span><button type="button" disabled={busy} onClick={() => void signOut()}><SignOutIcon size={16} />Sign out this device</button></div>
+      {administratorNotice}
+      <div className="ops-worker-account"><span>{current.identity.name} · {administrator ? "Existing OPS administrator" : current.identity.isTest || current.job?.external_source === "seed" ? "OPS test / practice records" : "Existing OPS cleaner"}</span><button type="button" disabled={busy} onClick={() => void signOut()}><SignOutIcon size={16} />Sign out this device</button></div>
       {error && <p className="time-clock-error" role="alert">{error}</p>}
       {attendanceMessage && <p className="time-clock-permission-help" role="status">{attendanceMessage}</p>}
-      <div className="time-clock-assignment"><p className="time-clock-eyebrow">{active ? "YOUR ACTIVE JOB" : "YOUR NEXT ASSIGNED JOB"}</p><h1>{current.property?.name || "No assigned job"}</h1>
-        {current.job && current.property ? <><p className="time-clock-schedule">Scheduled cleaning window<span>{formatOpsScheduledTime(current.job.scheduled_start, current.property.timezone)} — {formatOpsScheduledTime(current.job.scheduled_end, current.property.timezone)}</span></p><PrivatePropertyHero key={`${revision}:${current.identity.id}:${current.property.id}`} api={api!} property={current.property} /></> : <p className="time-clock-empty">No current or upcoming accepted assignment was returned by OPS. Check in is unavailable. Contact Management if a job is missing.</p>}
+      <div className="time-clock-assignment"><p className="time-clock-eyebrow">{administrator ? "SELECTED CLEANING JOB" : active ? "YOUR ACTIVE JOB" : "YOUR NEXT ASSIGNED JOB"}</p><h1>{current.property?.name || "No assigned job"}</h1>
+        {current.job && current.property ? <><p className="time-clock-schedule">Scheduled cleaning window<span>{formatOpsScheduledTime(current.job.scheduled_start, current.property.timezone)} — {formatOpsScheduledTime(current.job.scheduled_end, current.property.timezone)}</span></p><PrivatePropertyHero key={`${revision}:${current.identity.id}:${current.property.id}`} api={api!} property={current.property} administratorId={administrator ? current.identity.id : undefined} /></> : <p className="time-clock-empty">No current or upcoming accepted assignment was returned by OPS. Check in is unavailable. Contact Management if a job is missing.</p>}
       </div>
       {active ? <>
         <div className="time-clock-running"><p>{current.job!.checked_out_at ? "RECORDED PREVIOUS SESSION · CORRECTIONS OPEN" : "RECORDED ACTIVE SESSION"}</p><strong>{opsElapsedEstimate(current.job!.checked_in_at, current.job!.checked_out_at ? Date.parse(current.job!.checked_out_at) : now)}</strong><span>Check-in: {current.job!.checked_in_at ? formatOpsScheduledTime(current.job!.checked_in_at, current.property?.timezone) : "No recorded start timestamp"}</span><small>Recorded OPS server start · elapsed time is a device-clock estimate, not authoritative server current time</small></div>
@@ -365,22 +418,24 @@ export default function OpsCleanerPortal({ onBack, registerNavigationGuard }: Pr
         <CleaningApplications navigate={() => { /* Real sections never enter Practice. */ }} production={{ analyzerAvailable: !!currentAnalyzer, onAnalyzer: () => { if (currentAnalyzer && active) setAnalyzerOpen(true); }, onSection: setWorkflowSection, message: analyzerGate.scope === analyzerScope ? analyzerGate.message : "Checking RoyalSTR Analyzer authorization…" }} />
         <details className="ops-worker-rooms"><summary>Recorded job and room information · read only</summary>{current.job!.special_instructions && <p>{current.job!.special_instructions}</p>}{current.roomsError ? <p role="alert">{current.roomsError}</p> : current.rooms.length ? <ul>{current.rooms.map((room) => <li key={room.id}><strong>{room.title}</strong><span>{room.status.replaceAll("_", " ")}{room.mandatory ? " · mandatory" : ""}</span>{room.instructions && <p>{room.instructions}</p>}</li>)}</ul> : <p>No room records were returned for this job.</p>}</details>
       </> : <>
-        <p className="time-clock-permission-help">Analyzer requires your assigned job to be in progress or reopened for corrections. A scheduled job or a testing account alone does not grant access.</p>
+        <p className="time-clock-permission-help">Cleaning writes and Analyzer require this authorized job to be in progress or open for corrections. A scheduled job alone does not grant access.</p>
+        {administrator && current.job && <CleaningApplications navigate={() => {}} production={{ analyzerAvailable: false, onAnalyzer: () => {}, message: scheduled ? "All six applications are ready to open after OPS confirms your actual check-in on this job. No worker offer acceptance or assignment change is required for administrator work." : `Recorded job status: ${current.job.status.replaceAll("_", " ")}. Cleaning writes and Analyzer stay locked; saved history is not reopened.` }} />}
+        {!scheduled && administrator && <p className="time-clock-permission-help">This job is not available for a new check-in. Return to the manager workspace to read its saved cleaning report and QC record.</p>}
         <div className="time-clock-face" aria-hidden="true"><ClockIcon size={218} weight="duotone" /></div>
         <time className="time-clock-now" dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", hour12: true })}</time><p className="time-clock-ready">Device time · OPS records your actual start</p>
         <div className="time-clock-location" role="status"><MapPinIcon size={23} /><div><strong>{locating ? "Capturing device location…" : `Location permission: ${permission}`}</strong><p>{location ? `Captured at ${new Date(location.capturedAt).toLocaleTimeString()} · reported accuracy ${Math.round(location.accuracy)} m. Not backend verified or recorded.` : "No location is requested automatically or in the background."}</p></div></div>
         <details className="time-clock-disclosure" open><summary>Why location is required</summary><p>{LOCATION_DISCLOSURE}</p><p>Enable Location requests one foreground capture. Only your explicit check-in confirmation sends it to OPS. Browser location is not tamper proof.</p></details>
-        {current.job?.offer_status === "offered" && <button type="button" className="time-clock-enable" disabled={busy} onClick={() => void acceptOffer()}>Accept this assigned job</button>}
-        <button type="button" className="time-clock-enable" disabled={!current.job || locating || busy || !window.isSecureContext || !navigator.geolocation} onClick={() => void enableLocation()}><MapPinIcon size={18} />{locating ? "Capturing…" : locationError ? "Retry Location Verification" : "Enable Location"}</button>
+        {!administrator && current.job?.offer_status === "offered" && <button type="button" className="time-clock-enable" disabled={busy} onClick={() => void acceptOffer()}>Accept this assigned job</button>}
+        <button type="button" className="time-clock-enable" disabled={!scheduled || !current.job || locating || busy || !window.isSecureContext || !navigator.geolocation} onClick={() => void enableLocation()}><MapPinIcon size={18} />{locating ? "Capturing…" : locationError ? "Retry Location Verification" : "Enable Location"}</button>
         <p className="time-clock-permission-help">Allow Location in this website’s browser permissions and your phone’s Location Services, then retry. Denied, restricted, revoked or unavailable location cannot be bypassed for self service.</p>
         {locationError && <p className="time-clock-error" role="alert"><WarningCircleIcon size={19} />{locationError}</p>}
         <label className="time-clock-permission-help"><input type="checkbox" checked={arrivalConsent} onChange={event => setArrivalConsent(event.target.checked)} disabled={busy} /> I agree to record this actual arrival and foreground location in RoyalSTR OPS.</label>
-        <HoldToConfirm label={busy ? "Confirming with OPS…" : "Hold to Check In"} confirmationLabel="Confirm actual OPS check in" disabled={busy || locating || !arrivalConsent || !location || !current.job || current.job.offer_status !== "accepted"} onConfirm={() => void recordArrival()} />
-        <p className="ops-worker-server-block" role="status">{ATTENDANCE_NOTICE}</p>
+        <HoldToConfirm label={busy ? "Confirming with OPS…" : "Hold to Check In"} confirmationLabel="Confirm actual OPS check in" disabled={busy || locating || !arrivalConsent || !location || !scheduled || !current.job || (!administrator && current.job.offer_status !== "accepted")} onConfirm={() => void recordArrival()} />
+        <p className="ops-worker-server-block" role="status">{administrator ? "Check in records your actual foreground location as the signed-in administrator on this selected job. OPS applies administrator attendance rules and supplies the server timestamp. The assigned worker’s offer and assignment remain unchanged." : ATTENDANCE_NOTICE}</p>
       </>}
       <button type="button" className="time-clock-contact" onClick={() => setAssistance((value) => !value)}>Contact Management</button>
       {assistance && <section className="ops-worker-assistance" aria-label="Management assistance"><h2>Attendance assistance</h2><p>Contact your manager through your usual work phone or messaging channel. Give the assigned property, your actual arrival/departure time and any location error. This button does not send a message.</p><p>Management must separately authorize and audit an exception, preserve legitimate working hours and never call missing or failed GPS verified. This entry cannot grant an exception or alter your recorded time.</p><button type="button" onClick={() => setAssistance(false)}>Close assistance</button></section>}
-      <button type="button" className="ops-worker-refresh" disabled={busy} onClick={refresh}>Refresh assigned OPS record</button>
-    </> : <div className="ops-worker-access"><p className="time-clock-eyebrow">EXISTING ROYALSTR OPS</p><h1>Cleaner check in</h1><p>Use your existing OPS cleaner account. Your assigned job opens directly after verification. No account signup or password reset is provided here.</p>{!configured.ok && <p className="time-clock-error" role="alert">{configured.error}</p>}{error && <p className="time-clock-error" role="alert">{error}</p>}{checking ? <p role="status">Verifying your existing OPS account and assigned job…</p> : <>{!accountPresent && <form onSubmit={(event) => void signIn(event)}><label htmlFor="ops-cleaner-email">Existing OPS email</label><input id="ops-cleaner-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={!api || busy} /><label htmlFor="ops-cleaner-password">Password</label><input id="ops-cleaner-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={!api || busy} /><button type="submit" disabled={!api || busy}>{busy ? "Verifying sign in…" : "Sign in to my assigned job"}</button></form>}<div className="ops-worker-access-tools"><button type="button" onClick={refresh} disabled={!api || busy}>Retry saved session</button>{accountPresent && <button type="button" onClick={() => void signOut()} disabled={!api || busy}><SignOutIcon size={17} />Sign out this device</button>}</div></>}</div>}
+      <button type="button" className="ops-worker-refresh" disabled={busy} onClick={refresh}>{administrator ? "Refresh selected OPS job" : "Refresh assigned OPS record"}</button>
+    </> : <div className="ops-worker-access"><p className="time-clock-eyebrow">EXISTING ROYALSTR OPS</p><h1>{administrator ? "Administrator job work" : "Cleaner check in"}</h1><p>Use your existing OPS account. Cleaners open their assigned job; administrators select an authorized job from Calendar or Homes. No account signup is provided here.</p>{!configured.ok && <p className="time-clock-error" role="alert">{configured.error}</p>}{error && <p className="time-clock-error" role="alert">{error}</p>}{checking ? <p role="status">Verifying your existing OPS account and authorized job…</p> : <>{!accountPresent && <><form onSubmit={(event) => void signIn(event)}><label htmlFor="ops-cleaner-email">Existing OPS email</label><input id="ops-cleaner-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={!api || busy} /><label htmlFor="ops-cleaner-password">Password</label><input id="ops-cleaner-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={!api || busy} /><button type="submit" disabled={!api || busy}>{busy ? "Verifying sign in…" : "Sign in to existing OPS"}</button></form>{api && <ForgotPasswordRequest api={api} />}</>}<div className="ops-worker-access-tools"><button type="button" onClick={refresh} disabled={!api || busy}>Retry saved session</button>{accountPresent && <button type="button" onClick={() => void signOut()} disabled={!api || busy}><SignOutIcon size={17} />Sign out this device</button>}</div></>}</div>}
   </section></main>;
 }

@@ -1,11 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ManagerResult, ManagerSnapshot } from './model';
 import { OPS_UUID, OpsReadError } from './opsReadTypes';
+import { deleteNativeAccount, readNativeAccountDeletionPreview } from './nativeAccountManagement';
+import { NativeManagementError } from './nativeManagementErrors';
+export { NativeManagementError } from './nativeManagementErrors';
+export { editNativeCleaner, readNativeCleanerDeletionTargets } from './nativeAccountManagement';
 
 export const PINNED_SETON_PROPERTY = '21a2b118-e252-4e7d-9ab0-a016c06b8d94';
 export const PROTECTED_SERVICE_CLEANER = 'c043746f-bde8-459b-b8b4-060c7d452a9d';
 export const NATIVE_OPS_ADMIN = 'https://royalstr-ops.netlify.app/admin';
-export const NATIVE_CLEANER_LIMIT = 'Add cleaner accounts here; no invitation email is sent. Deactivate access to retain linked history, or permanently delete an unused account after checking its dependencies. Unconfirmed changes are never automatically retried.';
+export const NATIVE_CLEANER_LIMIT = 'Add or edit existing cleaner accounts here; no invitation email is sent automatically. Deactivate access to retain history. Shared account deletion checks real-work/QC/pay blockers and previews test/practice data removal and any unworked cleans requiring explicit unassignment. Unconfirmed changes are never automatically retried.';
 export const NATIVE_TIMEZONES = [
   { value: 'America/Edmonton', label: 'Mountain (Calgary, Radium)' },
   { value: 'America/Vancouver', label: 'Pacific (Vancouver)' },
@@ -18,6 +22,11 @@ export interface NativePropertyState {
   archivedAt: string | null; updatedAt: string; masterHomeId: string | null;
 }
 export interface NativeMasterHome { id: string; name: string; address: string | null }
+export interface NativeMasterHomeDetails extends NativeMasterHome {
+  updatedAt: string; editable: boolean; reason: string | null;
+}
+export interface NativeMasterHomeCreate { masterHomeId: string; name: string; address: string }
+export interface NativeMasterHomeEdit extends NativeMasterHomeCreate { expectedUpdatedAt: string }
 export interface NativePropertyCreate {
   requestId: string; name: string; address: string; timezone: string;
   masterHomeId: string; existingPropertyId?: string;
@@ -39,6 +48,12 @@ export interface NativePropertyEdit {
 }
 export interface NativeCleanerState {
   id: string; name: string; email: string | null; phone: string | null; active: boolean; updatedAt: string;
+  role?: 'cleaner' | 'admin'; isTest?: boolean;
+}
+export interface NativeCleanerEdit {
+  cleanerId: string; expectedUpdatedAt: string;
+  /** Deliberate partial update. Omitted fields, role, test flag and pay settings are retained. */
+  changes: { full_name?: string; email?: string; phone?: string | null };
 }
 export interface NativeCleanerCreate {
   full_name: string; email: string; phone: string; pay_type: 'flat' | 'hourly' | 'hourly_minimum';
@@ -49,30 +64,45 @@ export interface NativeCleanerCredentials { id: string; name: string; email: str
 export interface NativeCleanerActive {
   cleanerId: string; expectedUpdatedAt: string; expectedActive: boolean; confirmedName: string; active: boolean;
 }
-export type NativeEntityKind = 'property' | 'cleaner';
+export type NativeEntityKind = 'property' | 'manual_property' | 'cleaner';
+export interface NativeDeletionScope { table: string; count: number; ids: string[] }
 export interface NativeEntityDeletePreview {
   kind: NativeEntityKind; id: string; name: string; updated_at: string; can_delete: boolean;
   dependencies: Array<{ table: string; column: string; count: number }>;
   warnings: string[];
+  /** Mandatory for manual_property: covers canonical master + every selected setup row. */
+  revision?: string; scope?: NativeDeletionScope[];
+  /** Present only for the shared manage-user account deletion contract. */
+  account?: {
+    email: string | null; blockers: string[]; counts: Record<string, number>;
+    requiresUnassign: boolean; revision: string;
+  };
 }
 export interface NativeEntityDeleteInput {
   kind: NativeEntityKind; id: string; expectedUpdatedAt: string; confirmedName: string;
+  expectedRevision?: string;
+  confirmUnassign?: boolean;
 }
 export interface NativeManagementAdapter {
   getMasterHomes(): Promise<ManagerResult<NativeMasterHome[]>>;
+  /** Optional until wired by the owning gateway through its existing fresh-admin context.
+   * Missing support fails closed in the controls; never construct a separate client. */
+  getMasterHomeDetails?(masterHomeId: string): Promise<ManagerResult<NativeMasterHomeDetails>>;
+  createMasterHome?(input: NativeMasterHomeCreate): Promise<ManagerResult<ManagerSnapshot>>;
+  editMasterHome?(input: NativeMasterHomeEdit): Promise<ManagerResult<ManagerSnapshot>>;
   getProperties(): Promise<ManagerResult<NativePropertyState[]>>;
   getPropertyDetails(propertyId: string): Promise<ManagerResult<NativePropertyDetails>>;
   createProperty(input: NativePropertyCreate): Promise<ManagerResult<ManagerSnapshot>>;
   editProperty(input: NativePropertyEdit): Promise<ManagerResult<ManagerSnapshot>>;
   archiveProperty(input: NativePropertyArchive): Promise<ManagerResult<ManagerSnapshot>>;
   getCleaners(): Promise<ManagerResult<NativeCleanerState[]>>;
+  /** Cleaner-only normal/test targets; protected service identities remain hidden. */
+  getCleanerDeletionTargets?(): Promise<ManagerResult<NativeCleanerState[]>>;
   createCleaner(input: NativeCleanerCreate, reveal: (credentials: NativeCleanerCredentials) => void): Promise<ManagerResult<ManagerSnapshot>>;
+  editCleaner?(input: NativeCleanerEdit): Promise<ManagerResult<ManagerSnapshot>>;
   setCleanerActive(input: NativeCleanerActive): Promise<ManagerResult<ManagerSnapshot>>;
   previewDeletion(kind: NativeEntityKind, id: string): Promise<ManagerResult<NativeEntityDeletePreview>>;
   deleteEntity(input: NativeEntityDeleteInput): Promise<ManagerResult<ManagerSnapshot>>;
-}
-export class NativeManagementError extends Error {
-  constructor(message: string, public readonly code: 'validation' | 'conflict' | 'storage' = 'validation') { super(message); }
 }
 export interface NativeManagementContext {
   signal: AbortSignal;
@@ -108,7 +138,7 @@ function verifyResponse(response: { error: unknown; status?: number }) {
   if (response.error) throw new OpsReadError('Native management operation could not be confirmed. Refresh before retrying; backend details are withheld.');
 }
 function deletionTarget(kind: unknown, id: unknown): asserts kind is NativeEntityKind {
-  if ((kind !== 'property' && kind !== 'cleaner') || typeof id !== 'string' || !OPS_UUID.test(id)) {
+  if ((kind !== 'property' && kind !== 'manual_property' && kind !== 'cleaner') || typeof id !== 'string' || !OPS_UUID.test(id)) {
     throw new NativeManagementError('Choose a valid property or cleaner before checking deletion.');
   }
   if (kind === 'cleaner' && id.toLowerCase() === PROTECTED_SERVICE_CLEANER) {
@@ -135,6 +165,7 @@ async function deletionRpc(client: SupabaseClient, name: 'tenouttaten_management
 }
 export async function readNativeDeletionPreview(client: SupabaseClient, kind: NativeEntityKind, id: string, context: DeletionContext): Promise<NativeEntityDeletePreview> {
   deletionTarget(kind, id);
+  if (kind === 'cleaner') return readNativeAccountDeletionPreview(client, id, context);
   const data = await deletionRpc(client, 'tenouttaten_management_delete_preview', { p_kind: kind, p_id: id }, context);
   const fail = (): never => { throw new OpsReadError('Deletion dependencies could not be verified. No deletion is enabled. Refresh before another action.'); };
   if (!data || typeof data !== 'object' || Array.isArray(data)) return fail();
@@ -155,26 +186,57 @@ export async function readNativeDeletionPreview(client: SupabaseClient, kind: Na
     return { table: value.table, column: value.column, count: value.count };
   });
   if (row.can_delete && dependencies.some((dependency) => dependency.count !== 0)) return fail();
-  return { kind, id, name: row.name, updated_at: row.updated_at, can_delete: row.can_delete, dependencies, warnings: [...row.warnings] as string[] };
+  let scope: NativeDeletionScope[] | undefined;
+  if (kind === 'manual_property') {
+    const expectedTables = ['public.rs_properties', 'public.properties', 'public.templates', 'public.template_sections', 'public.template_items'];
+    if (typeof row.revision !== 'string' || !/^[a-f0-9]{32}$/.test(row.revision) || !Array.isArray(row.scope) || row.scope.length !== expectedTables.length) return fail();
+    const tables = new Set<string>(); let total = 0;
+    scope = row.scope.map((entry: unknown) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return fail();
+      const value = entry as Record<string, unknown>;
+      if (typeof value.table !== 'string' || !expectedTables.includes(value.table) || tables.has(value.table) || !Array.isArray(value.ids) ||
+        typeof value.count !== 'number' || !Number.isSafeInteger(value.count) || value.count < 0 || value.count !== value.ids.length ||
+        !value.ids.every((target) => typeof target === 'string' && OPS_UUID.test(target)) || new Set(value.ids).size !== value.ids.length) return fail();
+      tables.add(value.table); total += value.count;
+      return { table: value.table, count: value.count, ids: [...value.ids] as string[] };
+    });
+    const master = scope.find((entry) => entry.table === 'public.rs_properties');
+    if (total > 500 || master?.count !== 1 || master.ids[0] !== id || (row.can_delete && scope.some((entry) => entry.table === 'public.properties' && entry.count > 1))) return fail();
+  }
+  return { kind, id, name: row.name, updated_at: row.updated_at, can_delete: row.can_delete, dependencies, warnings: [...row.warnings] as string[],
+    ...(kind === 'manual_property' ? { revision: row.revision as string, scope } : {}) };
 }
 export async function deleteNativeEntity(client: SupabaseClient, input: NativeEntityDeleteInput, context: NativeManagementContext): Promise<string> {
   deletionTarget(input.kind, input.id);
+  if (input.kind === 'cleaner') return deleteNativeAccount(client, input, context);
   if (!deletionTimestamp(input.expectedUpdatedAt) || typeof input.confirmedName !== 'string' || !input.confirmedName.trim() || input.confirmedName.length > 2000) {
     throw new NativeManagementError('Refresh deletion checks and type the exact current name to confirm permanent deletion.');
+  }
+  if (input.kind === 'manual_property' && (typeof input.expectedRevision !== 'string' || !/^[a-f0-9]{32}$/.test(input.expectedRevision))) {
+    throw new NativeManagementError('Refresh the exact manual-property deletion scope before confirming permanent deletion.');
   }
   // Re-read rather than trusting a browser preview; the final RPC also locks and rechecks dependencies/CAS.
   const preview = await readNativeDeletionPreview(client, input.kind, input.id, context);
   if (preview.updated_at !== input.expectedUpdatedAt) throw new NativeManagementError('This record changed after the deletion preview. Refresh the checks before confirming again.', 'conflict');
+  if (input.kind === 'manual_property' && preview.revision !== input.expectedRevision) throw new NativeManagementError('The exact deletion scope changed. Refresh the preview and confirm it again.', 'conflict');
   if (input.confirmedName !== preview.name) throw new NativeManagementError('Type the exact current name, including spaces and capitalization, to confirm permanent deletion.');
-  if (!preview.can_delete) throw new NativeManagementError(`This ${input.kind} cannot be permanently deleted. Review its dependencies and ${input.kind === 'property' ? 'archive the property' : 'deactivate the cleaner'} to retain linked history.`, 'conflict');
+  if (!preview.can_delete) throw new NativeManagementError(`This ${input.kind === 'manual_property' ? 'manual property' : input.kind} cannot be permanently deleted. Review its protected source and dependencies; retain linked history.`, 'conflict');
   const data = await deletionRpc(client, 'tenouttaten_management_delete', {
     p_kind: input.kind, p_id: input.id, p_expected: input.expectedUpdatedAt, p_confirmation: input.confirmedName,
+    ...(input.kind === 'manual_property' ? { p_revision: input.expectedRevision! } : {}),
   }, context);
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new OpsReadError('Permanent deletion was not confirmed. Refresh current records before another action. No automatic retry runs.');
   const result = data as Record<string, unknown>;
   if (result.ok !== true || result.deleted !== true || result.kind !== input.kind || result.id !== input.id) throw new OpsReadError('Permanent deletion was not confirmed for the selected record. Refresh current records before another action. No automatic retry runs.');
+  if (input.kind === 'manual_property' && (result.revision !== preview.revision || !Array.isArray(result.scope) || result.scope.length !== preview.scope?.length ||
+    !result.scope.every((entry: unknown, index: number) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+      const value = entry as Record<string, unknown>, expected = preview.scope![index];
+      return value.table === expected.table && value.count === expected.count && JSON.stringify(value.ids) === JSON.stringify(expected.ids);
+    }))) throw new OpsReadError('The exact manual-property deletion scope was not confirmed. Refresh current records before another action. No automatic retry runs.');
   context.saved(input.id);
-  return `${input.kind === 'property' ? 'Cleaning configuration for' : 'Cleaner'} “${preview.name}” permanently deleted. ${input.kind === 'cleaner' ? 'The unused cleaner account and its sign-in identity were removed. ' : 'The RoyalSTR master home was retained. '}Other records and retained audit history were not deleted.`;
+  if (input.kind === 'manual_property') return `Manual property “${preview.name}” permanently deleted from the shared RoyalSTR master directory together with only the linked unused cleaning configuration and checklist definitions listed in the preview. No business history, audit history or stored media was deleted.`;
+  return `Cleaning configuration for “${preview.name}” permanently deleted. The RoyalSTR master home was retained. Other records and retained audit history were not deleted.`;
 }
 export async function readNativeProperties(client: SupabaseClient, context: Pick<NativeManagementContext, 'signal' | 'run'>): Promise<NativePropertyState[]> {
   const rows: NativePropertyState[] = [];
@@ -220,6 +282,77 @@ export async function readNativeMasterHomes(client: SupabaseClient, context: Pic
   }
   if (new Set(homes.map((home) => home.id)).size !== homes.length) throw new OpsReadError('The RoyalSTR home directory changed during reading. Refresh.');
   return homes;
+}
+
+/** Convenience matches only: never merges, relinks, or declares global uniqueness. */
+export function findNativeMasterHomeMatches(homes: NativeMasterHome[], name: string, address: string, excludeId?: string): NativeMasterHome[] {
+  const normalized = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  const normalizedName = normalized(name), normalizedAddress = normalized(address);
+  return homes.filter((home) => home.id !== excludeId &&
+    (!!normalizedName && normalized(home.name) === normalizedName || !!normalizedAddress && normalized(home.address || '') === normalizedAddress));
+}
+function masterHomeInput(input: NativeMasterHomeCreate) {
+  uuid(input.masterHomeId);
+  if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 200 || typeof input.address !== 'string' || input.address.length > 1000) {
+    throw new NativeManagementError('Enter a master property name up to 200 characters and an optional address up to 1000 characters.');
+  }
+  return { p_id: input.masterHomeId, p_name: input.name.trim(), p_address: input.address.trim() };
+}
+type MasterHomeRpc = 'tenouttaten_master_property_details' | 'tenouttaten_create_master_property' | 'tenouttaten_edit_master_property';
+async function masterHomeRpc(client: SupabaseClient, name: MasterHomeRpc, args: Record<string, string>, context: DeletionContext): Promise<unknown> {
+  await context.beforeWrite();
+  if (context.signal.aborted) throw new OpsReadError('OPS authentication changed. Reopen master property management.', 'auth');
+  let response;
+  try {
+    response = await context.run(client.rpc(name, args).abortSignal(context.signal), 'shared RoyalSTR master property management');
+  } catch (cause) {
+    if (context.signal.aborted || cause instanceof OpsReadError && cause.code === 'auth') throw new OpsReadError('OPS authentication changed. Check the current master before another action.', 'auth');
+    throw new OpsReadError('Master property operation could not be confirmed. Refresh the directory and check the same master UUID before another action. No automatic retry runs.');
+  }
+  if (context.signal.aborted) throw new OpsReadError('OPS authentication changed. Check the current master before another action.', 'auth');
+  const code = (response.error as { code?: string } | null)?.code;
+  if (code === '23505') throw new NativeManagementError('A master with this normalized name or address already exists. Refresh the directory and explicitly select the existing home; nothing was merged.', 'conflict');
+  if (code === '40001' || code === 'P0002' || code === '55000') throw new NativeManagementError('The master changed, already exists, is protected or is no longer available. Refresh its current details before another action.', 'conflict');
+  if (code === '22023') throw new NativeManagementError('Check the master name, optional address and current revision before saving.');
+  verifyResponse(response);
+  return response.data;
+}
+export async function readNativeMasterHomeDetails(client: SupabaseClient, masterHomeId: string, context: DeletionContext): Promise<NativeMasterHomeDetails> {
+  uuid(masterHomeId);
+  const data = await masterHomeRpc(client, 'tenouttaten_master_property_details', { p_id: masterHomeId }, context);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new OpsReadError('Master property details could not be verified. No edit is enabled.');
+  const row = data as Record<string, unknown>;
+  if (row.id !== masterHomeId || typeof row.name !== 'string' || !row.name.trim() || row.name.length > 2000 ||
+    (row.address !== null && (typeof row.address !== 'string' || row.address.length > 10000)) ||
+    !deletionTimestamp(row.updated_at) || typeof row.editable !== 'boolean' ||
+    (row.reason !== null && (typeof row.reason !== 'string' || !row.reason.trim() || row.reason.length > 2000)) ||
+    (!row.editable && !row.reason)) throw new OpsReadError('Master property source and revision could not be verified. No edit is enabled.');
+  return { id: masterHomeId, name: row.name, address: row.address as string | null, updatedAt: row.updated_at,
+    editable: row.editable, reason: row.reason as string | null };
+}
+function masterHomeReceipt(data: unknown, id: string, action: 'created' | 'edited', context: NativeManagementContext) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new OpsReadError('The master property save was not confirmed. Refresh the same master UUID before another action. No automatic retry runs.');
+  const row = data as Record<string, unknown>;
+  if (row.ok !== true || row.id !== id || row[action] !== true) throw new OpsReadError('The selected master property save was not confirmed. Refresh the same master UUID before another action. No automatic retry runs.');
+  context.saved(id);
+  if (!deletionTimestamp(row.updated_at)) throw new OpsReadError('The master save was acknowledged but its current revision could not be verified. Refresh; do not create a replacement.');
+}
+export async function createNativeMasterHome(client: SupabaseClient, input: NativeMasterHomeCreate, context: NativeManagementContext): Promise<string> {
+  const args = masterHomeInput(input);
+  const data = await masterHomeRpc(client, 'tenouttaten_create_master_property', args, context);
+  masterHomeReceipt(data, input.masterHomeId, 'created', context);
+  return `Manual master property “${args.p_name}” created in the shared RoyalSTR directory (${input.masterHomeId}). Cleaning is not activated. No provider connection or booking was created. Select this same home to activate cleaning when ready.`;
+}
+export async function editNativeMasterHome(client: SupabaseClient, input: NativeMasterHomeEdit, context: NativeManagementContext): Promise<string> {
+  const args = masterHomeInput(input);
+  if (!deletionTimestamp(input.expectedUpdatedAt)) throw new NativeManagementError('Refresh the current master revision before editing.');
+  const current = await readNativeMasterHomeDetails(client, input.masterHomeId, context);
+  if (!current.editable) throw new NativeManagementError(current.reason || 'This master source is protected.', 'conflict');
+  if (current.updatedAt !== input.expectedUpdatedAt) throw new NativeManagementError('The master changed after you opened it. Refresh current details before saving.', 'conflict');
+  // Final server check locks the source rows and performs a name/address-only CAS.
+  const data = await masterHomeRpc(client, 'tenouttaten_edit_master_property', { ...args, p_expected: input.expectedUpdatedAt }, context);
+  masterHomeReceipt(data, input.masterHomeId, 'edited', context);
+  return `Manual RoyalSTR master “${args.p_name}” updated: name and address only. The same UUID, profile stage, contacts, cover, rooms, cleaning mappings and all other fields were retained. Connected source records are protected; cleaning configuration and booking history were not rewritten.`;
 }
 export async function createNativeProperty(client: SupabaseClient, input: NativePropertyCreate, context: NativeManagementContext): Promise<string> {
   uuid(input.requestId);

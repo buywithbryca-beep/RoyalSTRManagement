@@ -7,8 +7,9 @@ import type { OpsMediaPointer, OpsRows, OpsTable, OpsRow } from './opsReadTypes'
 import { decodeInternalManagerData, decorateInternalManagerSnapshot, fetchInternalManagerMedia, internalManagerMediaForJob, internalManagerResultData, mergeInternalManagerRows, validateInternalManagerSignedUrl } from '../internal/internalManagerAdapter';
 import type { InternalManagerData, InternalManagerMediaPointer } from '../internal/internalManagerAdapter';
 import type { RemoteResult } from '../internal/internalClient';
-import { archiveNativeProperty, createNativeCleaner, createNativeProperty, deleteNativeEntity, editNativeProperty, NativeManagementError, readNativeCleaners, readNativeDeletionPreview, readNativeMasterHomes, readNativeProperties, readNativePropertyDetails, setNativeCleanerActive } from './nativeManagement';
+import { archiveNativeProperty, createNativeCleaner, createNativeMasterHome, createNativeProperty, deleteNativeEntity, editNativeCleaner, editNativeMasterHome, editNativeProperty, NativeManagementError, readNativeCleanerDeletionTargets, readNativeCleaners, readNativeDeletionPreview, readNativeMasterHomeDetails, readNativeMasterHomes, readNativeProperties, readNativePropertyDetails, setNativeCleanerActive } from './nativeManagement';
 import type { NativeManagementAdapter, NativeManagementContext } from './nativeManagement';
+import { applyNativeWorkActors } from './workActors';
 
 export const OPS_MANAGER_UNAVAILABLE = 'Live OPS manager operations require the existing configured, authenticated RoyalSTR OPS client. Sign in as an active admin. No separate backend or practice client is used.';
 export const OPS_MANAGER_AUTH_FAILURE = 'OPS authentication changed or could not be authorized. Sign in again as an active admin to retry with a new adapter.';
@@ -243,7 +244,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   }
   async function snapshotFor(caller: string, version: number, signal: AbortSignal, notice?: string): Promise<OpsWritableSnapshot> {
     const nativeRows = await readCore(caller, version, signal), internal = await internalMetadata(caller, version, signal);
-    const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds);
+    const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds, internal.delegatedJobIds);
     let snapshot = await mapOpsSnapshot(graph, caller, new Date().toISOString(), await journal(signal), signer(caller, version, signal));
     snapshot.jobs = snapshot.jobs.map((job) => {
       const row = graph.jobs.get(job.id)!;
@@ -251,7 +252,38 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       return { ...job, opsTestJob: testJob(row, caller),
         canEditSchedule: scoped && openJob(row), canReview: scoped && row.status === 'awaiting_qc' && !!row.submitted_at };
     });
+    const nativeClocks = new Map(snapshot.jobs.filter(job => job.recordedAttendance?.checkin.serverTimestamp || job.recordedAttendance?.checkout.serverTimestamp).map(job => [job.id, job]));
+    const nativeSnapshot = snapshot;
     snapshot = decorateInternalManagerSnapshot(snapshot, internal);
+    const clockJobs = [...nativeClocks.keys()];
+    if (clockJobs.length) {
+      try {
+        let projected = nativeSnapshot;
+        for (let offset = 0; offset < clockJobs.length; offset += 200) {
+          checkOwner(caller, version, signal);
+          const ids = clockJobs.slice(offset, offset + 200);
+          const result = await bounded(ops.rpc('tenouttaten_manager_work_actors', { p_jobs: ids }), signal, 'saved clock actors');
+          checkOwner(caller, version, signal);
+          checkPermission(result);
+          if (result.error) throw new OpsReadError('Saved clock actors are unavailable.');
+          projected = applyNativeWorkActors(projected, result.data, ids);
+        }
+        const audited = new Map(projected.jobs.map(job => [job.id, job]));
+        snapshot.jobs = snapshot.jobs.map(job => {
+          const native = audited.get(job.id);
+          if (!nativeClocks.has(job.id) || !native) return job;
+          // Preserve the existing invitation record unless the native clock
+          // change actually names an administrator, never merely an assignee.
+          const administratorClock = native.recordedAttendance?.checkin.actor?.currentRole === 'admin' || native.recordedAttendance?.checkout.actor?.currentRole === 'admin';
+          if (job.internalTesting && !administratorClock) return job;
+          return { ...job, attendance: native.attendance, recordedAttendance: native.recordedAttendance,
+            ...(administratorClock ? { internalTesting: undefined } : {}) };
+        });
+      } catch (error) {
+        if (permissionFailure(error) || (error instanceof OpsReadError && error.code === 'auth')) throw error;
+        snapshot.warnings.push('Actual clock actor audit metadata is unavailable or incomplete. Saved job times remain visible; assigned cleaners are not substituted as the people who clocked in or out.');
+      }
+    }
     // Remove the mapping's obsolete blanket read-only claims, retaining provenance limits.
     snapshot.warnings = snapshot.warnings.filter((warning) => !warning.startsWith('Read only:') && !warning.startsWith('Read projection of inspected OPS'));
     snapshot.warnings.push('Server-verified internal invitation jobs use actual internal session clocks, review notes and Analyzer request/capture records. Historical missing GPS stays unknown. Only those exact job IDs receive the internal null-checkin exception; ordinary business validation is unchanged.');
@@ -382,13 +414,18 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   }
   const management: NativeManagementAdapter = {
     getMasterHomes: () => operation((caller, version, signal) => readNativeMasterHomes(ops, managementContext({ caller, version, signal, saved() {} }))),
+    getMasterHomeDetails: masterHomeId => operation((caller, version, signal) => readNativeMasterHomeDetails(ops, masterHomeId, managementContext({ caller, version, signal, saved() {} }))),
+    createMasterHome: input => writeOperation(context => createNativeMasterHome(ops, input, managementContext(context)), 'master property'),
+    editMasterHome: input => writeOperation(context => editNativeMasterHome(ops, input, managementContext(context)), 'master property'),
     getProperties: () => operation((caller, version, signal) => readNativeProperties(ops, managementContext({ caller, version, signal, saved() {} }))),
     getPropertyDetails: propertyId => operation((caller, version, signal) => readNativePropertyDetails(ops, propertyId, managementContext({ caller, version, signal, saved() {} }))),
     createProperty: input => writeOperation(context => createNativeProperty(ops, input, managementContext(context)), 'property'),
     editProperty: input => writeOperation(context => editNativeProperty(ops, input, managementContext(context)), 'property'),
     archiveProperty: input => writeOperation(context => archiveNativeProperty(ops, input, managementContext(context)), 'property'),
     getCleaners: () => operation((caller, version, signal) => readNativeCleaners(ops, managementContext({ caller, version, signal, saved() {} }))),
+    getCleanerDeletionTargets: () => operation((caller, version, signal) => readNativeCleanerDeletionTargets(ops, managementContext({ caller, version, signal, saved() {} }))),
     createCleaner: (input, reveal) => writeOperation(context => createNativeCleaner(ops, input, managementContext(context), reveal), 'cleaner'),
+    editCleaner: input => writeOperation(context => editNativeCleaner(ops, input, managementContext(context)), 'cleaner'),
     setCleanerActive: input => writeOperation(context => setNativeCleanerActive(ops, input, managementContext(context)), 'cleaner'),
     previewDeletion: (kind, id) => operation((caller, version, signal) => readNativeDeletionPreview(ops, kind, id, managementContext({ caller, version, signal, saved() {} }))),
     deleteEntity: input => writeOperation(context => deleteNativeEntity(ops, input, managementContext(context)), 'entity'),
@@ -435,13 +472,13 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       if (typeof jobId !== 'string' || !OPS_UUID.test(jobId)) throw new OpsReadError('A valid current OPS job identity is required for stored media.', 'validation');
       // Re-read associations, never download from an earlier snapshot or caller cache.
       const nativeRows = await readCore(caller, version, signal), internal = await internalMetadata(caller, version, signal);
-      const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds);
+      const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds, internal.delegatedJobIds);
       const pointers: InternalManagerMediaPointer[] = [...opsMediaForJob(graph, jobId), ...internalManagerMediaForJob(internal, jobId)];
       if (pointers.length > OPS_READ_LIMITS.mediaPerJob) readFailure('job media count bound');
       const media: MediaRecord[] = []; let bytes = 0;
       for (const pointer of pointers) {
         let record: MediaRecord;
-        if (pointer.bucket === 'rs-media') {
+        if (pointer.bucket === 'rs-media' || internal.delegatedJobIds.has(jobId)) {
           if (!internal.internalJobIds.has(jobId)) readFailure('internal admin media scope');
           const signed = await internalAction<{ signedUrl: string }>('admin_manager_download', { bucket: pointer.bucket, path: pointer.path }, caller, version, signal);
           const source = validateInternalManagerSignedUrl(signed.signedUrl, pointer, value => { const url = new URL(value, OPS_STORAGE_ORIGIN); if (url.origin !== OPS_STORAGE_ORIGIN) readFailure('internal admin storage origin'); return url.href; });

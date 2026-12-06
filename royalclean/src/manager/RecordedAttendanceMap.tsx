@@ -3,6 +3,7 @@ import { MapPinIcon, XIcon } from "@phosphor-icons/react";
 import type { ManagerJob, ManagerProperty, ManagerRecordedAttendanceEvent, OpsVerification } from "./model";
 import type { CircleMarker, Map as LeafletMap } from "leaflet";
 import { formatManagerTime } from "./helpers";
+import { workActorLabel } from "./workActors";
 
 export interface RecordedAttendanceMapProps {
   job: Pick<ManagerJob, "recordedAttendance"> & { native?: { isTest: boolean } };
@@ -68,7 +69,9 @@ function EventDetails({ kind, event, zone }: { kind: "checkin" | "checkout"; eve
     <h3><span className={`rc-attendance-dot rc-attendance-dot-${kind}`} aria-hidden="true" />{LABELS[kind]}</h3>
     <dl className="rc-attendance-facts">
       <div><dt>Server event timestamp</dt><dd>{serverTime(event?.serverTimestamp, zone)}</dd></div>
-      <div><dt>Recorded cleaner coordinates</dt><dd>{coordinates(event?.latitude, event?.longitude)}</dd></div>
+      <div><dt>Actual clock actor</dt><dd>{workActorLabel(event?.actor)}</dd></div>
+      <div><dt>Recorded actor ID</dt><dd>{event?.actor?.id || NOT_RECORDED}</dd></div>
+      <div><dt>Recorded device coordinates</dt><dd>{coordinates(event?.latitude, event?.longitude)}</dd></div>
       <div><dt>Reported accuracy</dt><dd>{metric(event?.accuracyMetres)}</dd></div>
       <div><dt>Saved distance from property</dt><dd>{metric(event?.distanceMetres)}</dd></div>
       <div><dt>Native verification status</dt><dd>{verificationLabel(event?.verification)}</dd></div>
@@ -141,7 +144,7 @@ export function RecordedAttendanceMap({ job, property, cleanerName, timeZone }: 
           `Current configured radius: ${metric(config?.checkinRadiusMetres)} (not captured event radius)`,
         ] : (() => {
           const event = saved?.[point.kind];
-          return [cleanerName, `Server timestamp: ${serverTime(event?.serverTimestamp, timeZone)}`,
+          return [`Assigned cleaner: ${cleanerName}`, `Actual clock actor: ${workActorLabel(event?.actor)}`, `Server timestamp: ${serverTime(event?.serverTimestamp, timeZone)}`,
             `Saved distance: ${metric(event?.distanceMetres)}`, `Reported accuracy: ${metric(event?.accuracyMetres)}`,
             verificationLabel(event?.verification), ...(isTest ? ["Seed/test verification may be forced; not physical attendance proof."] : [])];
         })();
@@ -191,6 +194,7 @@ export function RecordedAttendanceMap({ job, property, cleanerName, timeZone }: 
         : <button ref={openButton} type="button" className="rc-review-button rc-review-primary" onClick={() => setOpen(true)} disabled={!data.points.length} aria-expanded={open} aria-controls={`${id}-map`}>View recorded map</button>}
     </div>
     <p className="rc-review-muted">Read-only saved arrival and departure positions, not live tracking. OpenStreetMap loads map tiles only when you explicitly open this map. The tile host can infer the viewed area; no cleaner/job IDs or raw GPS payload are sent in tile URLs. This view never requests your device location.</p>
+    <p className="rc-review-muted">Assigned cleaner: {cleanerName}. Actual clock actors are matched to saved native clock changes in the audit log. Missing audit actors stay unknown; current profile names and roles are not historical role snapshots.</p>
     {isTest && <p className="rc-review-warning">Seed/test attendance warning: native check-in can force “verified” for seed jobs or test cleaners, even with missing or remote GPS. The saved native result below is not physical attendance proof.</p>}
     {open && <div id={`${id}-map`} className="rc-attendance-map-region">
       <p className="rc-review-muted">Dashed boundary: current configured property radius, not the captured applicable radius. Shaded arrival/departure circles: reported accuracy, not an assurance of the cleaner's true position.</p>

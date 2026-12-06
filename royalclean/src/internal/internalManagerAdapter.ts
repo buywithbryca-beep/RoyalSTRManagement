@@ -10,8 +10,8 @@ import type { OpsMediaPointer, OpsRows, OpsTable } from '../manager/opsReadTypes
 export const INTERNAL_MANAGER_CLOCK_PROVENANCE = 'Internal test server clock · device GPS where recorded, not independently verified physical attendance';
 export const INTERNAL_MANAGER_LIMITS = Object.freeze({ rows: 50000, mediaPerJob: 200, fileBytes: 100 * 1024 * 1024, receiptBytes: 10 * 1024 * 1024, totalBytes: 128 * 1024 * 1024, timeoutMs: 90000 });
 type Row = Record<string, unknown>;
-interface InternalManagerSession { job_id: string; checked_in_at: string | null; checked_out_at: string | null; review_notes: ManagerReview[]; checkin: NonNullable<ManagerJob['recordedAttendance']>['checkin']; checkout: NonNullable<ManagerJob['recordedAttendance']>['checkout'] }
-export interface InternalManagerData { rows: OpsRows; sessions: InternalManagerSession[]; reports: ManagerAnalyzerReport[]; media: InternalManagerMediaPointer[]; internalJobIds: ReadonlySet<string> }
+interface InternalManagerSession { job_id: string; checked_in_at: string | null; checked_out_at: string | null; review_notes: ManagerReview[]; reviewable: boolean; checkin: NonNullable<ManagerJob['recordedAttendance']>['checkin']; checkout: NonNullable<ManagerJob['recordedAttendance']>['checkout'] }
+export interface InternalManagerData { rows: OpsRows; sessions: InternalManagerSession[]; reports: ManagerAnalyzerReport[]; media: InternalManagerMediaPointer[]; internalJobIds: ReadonlySet<string>; delegatedJobIds: ReadonlySet<string> }
 export type InternalManagerMediaPointer = Omit<OpsMediaPointer, 'bucket'> & { bucket: OpsMediaPointer['bucket'] | 'rs-media'; expectedBytes?: number; kind?: string };
 const rowOf = (value: unknown): Row => { if (!value || typeof value !== 'object' || Array.isArray(value)) readFailure('internal manager record'); return value as Row; };
 const listOf = (value: unknown): Row[] => { if (!Array.isArray(value) || value.length > INTERNAL_MANAGER_LIMITS.rows) readFailure('internal manager array'); return value.map(rowOf); };
@@ -48,26 +48,39 @@ export function decodeInternalManagerData(value: unknown, invitation?: InternalS
   if (rows.notifications.length || rows.reservations.length) readFailure('internal manager business scope');
   if (invitation && (rows.properties.length !== 1 || rows.properties[0].id !== invitation.property_id || rows.profiles.length !== 1 || rows.profiles[0].id !== invitation.cleaner_id || !rows.jobs.some(job => job.id === invitation.job_id))) readFailure('internal invitation scope');
   const jobs = new Map(rows.jobs.map(job => [job.id, job]));
+  const delegatedJobIds = new Set<string>(), homeByJob = new Map<string, string | null>(), issuedCleanerByJob = new Map<string, string>();
   const sessions = listOf(data.internal_sessions).map((record): InternalManagerSession => {
     const jobId = uuid(record.job_id), job = jobs.get(jobId);
-    if (!job || job.external_source !== 'seed' || !job.cleaner_id || !rows.profiles.some(profile => profile.id === job.cleaner_id && profile.is_test === false && profile.active && profile.role === 'cleaner') || (invitation && (job.property_id !== invitation.property_id || job.cleaner_id !== invitation.cleaner_id))) readFailure('verified internal job association');
+    const delegated = record.launch_kind === 'admin_job';
+    if (record.launch_kind !== undefined && record.launch_kind !== 'seton_invite' && !delegated) readFailure('internal launch provenance');
+    if (!job || job.external_source !== 'seed' || (!delegated && (!job.cleaner_id || !rows.profiles.some(profile => profile.id === job.cleaner_id && profile.is_test === false && profile.active && profile.role === 'cleaner'))) || (invitation && (delegated || job.property_id !== invitation.property_id || job.cleaner_id !== invitation.cleaner_id))) readFailure('verified internal job association');
+    if (delegated) {
+      // Marker alone is not enough: require the complete server-associated issuance tuple.
+      if (job.external_id !== uuid(record.id) || record.property_id !== job.property_id || record.cleaner_id !== job.cleaner_id) readFailure('admin-issued internal job association');
+      uuid(record.link_id); uuid(record.launched_by);
+      const issuedCleaner = uuid(record.issued_cleaner_id);
+      if (typeof record.scope_active !== 'boolean' || typeof record.reviewable !== 'boolean' || (issuedCleaner !== job.cleaner_id && record.scope_active !== false) || !rows.profiles.some(profile => profile.id === issuedCleaner)) readFailure('admin-issued historical cleaner association');
+      issuedCleanerByJob.set(jobId, issuedCleaner);
+      if (!Object.hasOwn(record, 'home_id')) readFailure('admin-issued home configuration');
+      homeByJob.set(jobId, record.home_id === null ? null : uuid(record.home_id)); delegatedJobIds.add(jobId);
+    }
     const start = time(record.checked_in_at, true), end = time(record.checked_out_at, true);
     if (end && (!start || Date.parse(end) < Date.parse(start))) readFailure('internal clock relationship');
     const reviews = listOf(record.review_notes).map((review): ManagerReview => {
       if (!['approve', 'corrections'].includes(String(review.decision))) readFailure('internal review decision');
       return { status: review.decision === 'approve' ? 'approved' : 'changes_requested', note: text(review.note)!, at: time(review.at), localOnly: false };
     });
-    return { job_id: jobId, checked_in_at: start, checked_out_at: end, review_notes: reviews, checkin: internalGps(record, 'checkin', start), checkout: internalGps(record, 'checkout', end) };
+    return { job_id: jobId, checked_in_at: start, checked_out_at: end, review_notes: reviews, reviewable: !delegated || record.reviewable === true, checkin: internalGps(record, 'checkin', start), checkout: internalGps(record, 'checkout', end) };
   });
   const ids = new Set(sessions.map(record => record.job_id));
   if (ids.size !== sessions.length || ids.size !== jobs.size) readFailure('complete internal session coverage');
   // Only these exact server-associated IDs receive the null-checkin exception.
   // An admin's wholly empty internal projection is merged with ordinary native
   // business rows/settings before full graph validation (e.g. after a reset).
-  if (count > 0 || invitation) createOpsGraph(rows, ids);
+  if (count > 0 || invitation) createOpsGraph(rows, ids, delegatedJobIds);
   const reports = listOf(data.analyzer_reports).map((record): ManagerAnalyzerReport => {
     const jobId = uuid(record.job_id), job = jobs.get(jobId)!;
-    if (!ids.has(jobId) || record.cleaner_id !== job.cleaner_id || record.property_id !== job.property_id) readFailure('internal analyzer job association');
+    if (!ids.has(jobId) || record.cleaner_id !== (issuedCleanerByJob.get(jobId) ?? job.cleaner_id) || record.property_id !== job.property_id || (delegatedJobIds.has(jobId) && record.home_id !== homeByJob.get(jobId))) readFailure('internal analyzer job association');
     const sectionId = optionalId(record.job_section_id);
     if (sectionId && !rows.job_sections.some(section => section.id === sectionId && section.job_id === jobId)) readFailure('internal analyzer section association');
     const state = text(record.state)!;
@@ -90,10 +103,11 @@ export function decodeInternalManagerData(value: unknown, invitation?: InternalS
     const path = text(record.storage_path)!;
     privatePath(path, 'cleaning');
     const pathParts = path.split('/'), job = jobs.get(report.jobId)!;
-    if (pathParts.length < 5 || pathParts[1] !== report.jobId || pathParts[2] !== job.cleaner_id || pathParts[3] !== report.id) readFailure('internal analyzer actual storage pointer');
+    const issuedCleaner = issuedCleanerByJob.get(report.jobId) ?? job.cleaner_id;
+    if (pathParts.length < 5 || pathParts[1] !== report.jobId || pathParts[2] !== issuedCleaner || pathParts[3] !== report.id) readFailure('internal analyzer actual storage pointer');
     const capture = captures.find(candidate => candidate.id === captureId);
     if (capture) {
-      if (capture.storage_path !== path || capture.kind !== kind) readFailure('internal capture pointer association');
+      if (capture.storage_path !== path || capture.kind !== kind || (delegatedJobIds.has(report.jobId) && (capture.property_id !== homeByJob.get(report.jobId) || capture.created_by !== issuedCleaner))) readFailure('internal capture pointer association');
       report.captures.push(capture);
     }
     const mediaId = `internal-analyzer:${captureId}`;
@@ -104,18 +118,22 @@ export function decodeInternalManagerData(value: unknown, invitation?: InternalS
   for (const assessment of assessments) {
     const id = uuid(assessment.id), report = reports.find(candidate => candidate.assessmentId === id);
     if (!report) readFailure('internal assessment request association');
+    if (delegatedJobIds.has(report.jobId) && (assessment.property_id !== homeByJob.get(report.jobId) || assessment.created_by !== issuedCleanerByJob.get(report.jobId))) readFailure('internal assessment home association');
     report.assessments.push(assessment);
   }
   for (const capture of captures) if (!media.some(pointer => pointer.id === `internal-analyzer:${uuid(capture.id)}`)) readFailure('internal capture request association');
-  return { rows, sessions, reports, media, internalJobIds: ids };
+  return { rows, sessions, reports, media, internalJobIds: ids, delegatedJobIds };
 }
 /** Keep ordinary RLS business rows. Only positively scoped internal rows are added/refreshed. */
 export function mergeInternalManagerRows(native: OpsRows, internal: InternalManagerData): OpsRows {
   const result = {} as OpsRows;
+  let count = 0;
   for (const table of Object.keys(OPS_READ_SCHEMA) as OpsTable[]) {
     const merged = new Map<string | number, unknown>();
     for (const row of native[table]) merged.set(row.id, row);
     for (const row of internal.rows[table]) merged.set(row.id, row);
+    count += merged.size;
+    if (merged.size > 10000 || count > INTERNAL_MANAGER_LIMITS.rows) readFailure('merged internal manager row bound');
     Object.assign(result, { [table]: [...merged.values()] });
   }
   return result;
@@ -132,7 +150,7 @@ export function decorateInternalManagerSnapshot(snapshot: ManagerSnapshot, data:
       review: job.submission || latest ? { status: currentStatus, note: latest?.note ?? '', at: latest?.at ?? null, localOnly: false } : null,
       reviewHistory: [...reviews], actualAnalyzerReports: data.reports.filter(report => report.jobId === job.id),
       evidenceCount: (job.evidenceCount ?? 0) + data.media.filter(pointer => pointer.jobId === job.id).length,
-      canReview: !!job.submission && job.native?.status === 'awaiting_qc', canEditSchedule: false,
+      canReview: session.reviewable && !!job.submission && job.native?.status === 'awaiting_qc', canEditSchedule: false,
       native: job.native ? { ...job.native, isTest: true } : job.native };
   });
   return { ...snapshot, jobs, ...(invitation ? { internalTesting: true, notifications: [], reservations: [],
@@ -179,7 +197,7 @@ export function createInternalManagerAdapter(transport: InternalTransport, sessi
     const result = await transport.request<RemoteResult<{ signedUrl: string }>>('manager_download', { bucket: pointer.bucket, path: pointer.path }, session.token);
     return validateInternalManagerSignedUrl(internalManagerResultData(result).signedUrl, pointer, transport.storageUrl);
   }
-  async function snapshot(): Promise<ManagerSnapshot> { const data = await actual(); const graph = createOpsGraph(data.rows, data.internalJobIds); return decorateInternalManagerSnapshot(await mapOpsSnapshot(graph, session.cleaner_id, new Date().toISOString(), null, path => sign({ bucket: 'reference-photos', path })), data, true); }
+  async function snapshot(): Promise<ManagerSnapshot> { const data = await actual(); const graph = createOpsGraph(data.rows, data.internalJobIds, data.delegatedJobIds); return decorateInternalManagerSnapshot(await mapOpsSnapshot(graph, session.cleaner_id, new Date().toISOString(), null, path => sign({ bucket: 'reference-photos', path })), data, true); }
   async function operation<T>(work: () => Promise<T>): Promise<ManagerResult<T>> { try { if (disposed) throw new OpsReadError('Internal manager view closed.', 'auth'); return { ok: true, value: await work() }; } catch (error) { return failure(error); } }
   const unsupported = async (): Promise<ManagerResult<ManagerSnapshot>> => ({ ok: false, code: 'unsupported', error: 'This invitation only reads shared test records and records explicit test QC. It cannot modify production schedules or assignments.' });
   return {
@@ -200,7 +218,7 @@ export function createInternalManagerAdapter(transport: InternalTransport, sessi
     }),
     retryReview: unsupported, hasPendingReview: () => false,
     getMedia: jobId => operation(async () => {
-      const data = await actual(), graph = createOpsGraph(data.rows, data.internalJobIds);
+      const data = await actual(), graph = createOpsGraph(data.rows, data.internalJobIds, data.delegatedJobIds);
       const pointers = [...opsMediaForJob(graph, jobId), ...internalManagerMediaForJob(data, jobId)];
       if (pointers.length > INTERNAL_MANAGER_LIMITS.mediaPerJob) readFailure('internal manager media count');
       const controller = new AbortController(); controllers.add(controller);

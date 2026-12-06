@@ -39,6 +39,10 @@ export interface ManagerProperty {
 }
 export interface ManagerReview { status: "pending" | "approved" | "changes_requested"; note: string; at: string | null; localOnly: boolean }
 export type OpsVerification = "not_checked" | "verified" | "failed" | "manual_pending" | "manual_approved" | "manual_rejected";
+export interface ManagerWorkActor {
+  id: string; fullName: string | null; currentRole: "admin" | "cleaner" | null;
+  at: string; provenance: "native_audit";
+}
 /** Existing jobs columns only; no location-capture/consent/policy snapshots exist in this source. */
 export interface ManagerRecordedAttendanceEvent {
   serverTimestamp: string | null;
@@ -46,6 +50,8 @@ export interface ManagerRecordedAttendanceEvent {
   accuracyMetres: number | null; distanceMetres: number | null;
   verification: OpsVerification | null;
   deviceCapturedAt?: string | null;
+  /** Null/absent is unknown; assignment is never substituted for this actor. */
+  actor?: ManagerWorkActor | null;
 }
 /** Actual Analyzer request fields and linked server observations; never synthetic issue-photo links. */
 export interface ManagerAnalyzerReport {

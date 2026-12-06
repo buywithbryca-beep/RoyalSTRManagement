@@ -34,7 +34,7 @@ export async function readOpsManagerIdentity(api: SupabaseClient): Promise<Manag
     const profile = await api.from("profiles").select("id,full_name,role,active,must_change_password,is_test").eq("id", user.data.user.id).single();
     if (profile.error || !profile.data) return { ok: false, code: "auth", error: "Your existing OPS profile could not be verified. Reconnect and try again." };
     if (profile.data.id !== user.data.user.id || profile.data.role !== "admin" || profile.data.active !== true) return { ok: false, code: "auth", error: "This manager workspace requires an active existing OPS administrator. Cleaner accounts do not grant manager access." };
-    if (profile.data.must_change_password) return { ok: false, code: "auth", error: "Your existing OPS account requires a password change. Complete that in the existing OPS application, then sign in here. No password reset was requested." };
+    if (profile.data.must_change_password) return { ok: false, code: "auth", error: "Your existing OPS account requires a password change. Choose a new password on TenOuttaTen at /reset-password, then continue with the same account. No reset email was requested." };
     const admin = await api.rpc("is_admin");
     if (admin.error || admin.data !== true) return { ok: false, code: "auth", error: "OPS did not confirm administrator permission. No manager records were loaded." };
     return { ok: true, value: { id: profile.data.id, name: profile.data.full_name || "OPS administrator", isTest: profile.data.is_test === true } };

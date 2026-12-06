@@ -2,7 +2,7 @@ import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js';
 import { getExplicitOpsClient, inspectOpsClientInputs } from '../manager/opsAuth';
 
 export const INTERNAL_NAMESPACE = 'tenouttaten.internal.v1';
-export const INTERNAL_SMS_BODY = 'TenOuttaTen internal test for The Seton Social. This is a test message.';
+export const INTERNAL_SMS_BODY = 'TenOuttaTen internal test. This is a test message.';
 const LINK_KEY = /^[0-9a-f]{64}$/i;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export interface InternalSession { id: string; token: string; job_id: string; cleaner_id: string; property_id: string }

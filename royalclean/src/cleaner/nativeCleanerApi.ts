@@ -9,7 +9,7 @@ export const ISSUE_URGENCIES = ['low', 'needs_attention', 'before_next_guest', '
 export type Readiness = 'guest_ready' | 'guest_ready_minor' | 'not_guest_ready';
 export type IssueCategory = typeof ISSUE_CATEGORIES[number];
 export type IssueUrgency = typeof ISSUE_URGENCIES[number];
-export interface NativeJob { id: string; cleaner_id: string; property_id: string; status: string; checked_in_at: string | null; checked_out_at: string | null; submitted_at: string | null; readiness: Readiness | null; readiness_note: string | null; require_arrival_photo: boolean; special_instructions: string | null; incomplete_checkout: boolean; incomplete_reason: string | null; checkout_verification: string; }
+export interface NativeJob { id: string; cleaner_id: string | null; property_id: string; status: string; checked_in_at: string | null; checked_out_at: string | null; submitted_at: string | null; readiness: Readiness | null; readiness_note: string | null; require_arrival_photo: boolean; special_instructions: string | null; incomplete_checkout: boolean; incomplete_reason: string | null; checkout_verification: string; }
 export interface NativeSection { id: string; job_id: string; source_section_id: string | null; position: number; title: string; instructions: string | null; mandatory: boolean; allow_na: boolean; status: string; not_applicable: boolean; notes: string | null; completed_at: string | null; }
 export interface NativeItem { id: string; job_id: string; job_section_id: string; position: number; kind: 'check' | 'photo'; label: string; required: boolean; allow_gallery: boolean; checked: boolean; }
 export interface NativePhoto { id: string; job_id: string; property_id: string; job_section_id: string | null; job_item_id: string | null; issue_id: string | null; photo_type: string; storage_path: string; caption: string | null; uploaded_by: string | null; uploaded_at: string; }
@@ -31,7 +31,7 @@ export class NativeCleanerError extends Error {
   constructor(message: string, readonly ambiguous = false) { super(message); this.name = 'NativeCleanerError'; }
 }
 export function nativeCleanerDatabaseName(cleanerId: string, jobId: string): string {
-  if (!UUID.test(cleanerId) || !UUID.test(jobId)) throw new NativeCleanerError('An actual OPS cleaner and job UUID are required.');
+  if (!UUID.test(cleanerId) || !UUID.test(jobId)) throw new NativeCleanerError('An actual OPS actor and job UUID are required.');
   return `royalclean.production.native.gshyqoxhlzlcscvpecah.v1:${cleanerId}:${jobId}`;
 }
 /** Device-only preservation, not another backend or an automatic retry outbox. No original is deleted. */
@@ -88,7 +88,7 @@ function ambiguous(error: unknown): boolean {
 }
 function message(error: unknown): string { return error && typeof error === 'object' && 'message' in error ? String(error.message) : 'OPS response could not be confirmed.'; }
 export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, store, photoConverter = convertPhotoToJpeg, internalTesting = false }: { client: SupabaseClient; jobId: string; cleanerId: string; propertyId: string; store?: NativeLocalStore; photoConverter?: (blob: Blob) => Promise<Blob>; internalTesting?: boolean }) {
-  if (!client?.auth || !client?.storage || !client?.rpc || !UUID.test(jobId) || !UUID.test(cleanerId) || !UUID.test(propertyId)) throw new NativeCleanerError('Pass the existing authenticated OPS SDK and actual assigned UUIDs.');
+  if (!client?.auth || !client?.storage || !client?.rpc || !UUID.test(jobId) || !UUID.test(cleanerId) || !UUID.test(propertyId)) throw new NativeCleanerError('Pass the existing authenticated OPS SDK and actual actor, job and property UUIDs.');
   const local = store ?? createIndexedDbNativeStore(cleanerId, jobId);
   let operation = false;
   async function localIdentity(): Promise<void> {
@@ -99,22 +99,36 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
   }
   async function identity(): Promise<void> {
     const user = await client.auth.getUser();
-    if (user.error || user.data.user?.id !== cleanerId) throw new NativeCleanerError('The existing OPS cleaner identity could not be verified. Sign in to the same account; pending originals are retained.');
+    if (user.error || user.data.user?.id !== cleanerId) throw new NativeCleanerError('The existing OPS actor identity could not be verified. Sign in to the same account; pending originals are retained.');
     const session = await client.auth.getSession();
     if (session.error || session.data.session?.user.id !== cleanerId || !session.data.session.access_token) throw new NativeCleanerError('The OPS session changed or expired. No action was sent under another account.');
   }
-  async function authorize(edit = false): Promise<NativeJob> {
+  async function actorPermission(): Promise<boolean> {
     await identity();
-    const profile = checked<{ id: string; role: string; active: boolean; must_change_password: boolean } | null>(await client.from('profiles').select('id,role,active,must_change_password').eq('id', cleanerId).limit(1).maybeSingle(), 'Verify cleaner profile');
-    if (!profile || profile.id !== cleanerId || profile.role !== 'cleaner' || !profile.active || profile.must_change_password) throw new NativeCleanerError('An active existing OPS cleaner account without a pending password change is required.');
-    const job = checked<NativeJob | null>(await client.from('jobs').select(JOB_FIELDS).eq('id', jobId).eq('cleaner_id', cleanerId).limit(1).maybeSingle(), 'Verify assigned job');
-    if (!job || job.id !== jobId || job.cleaner_id !== cleanerId || job.property_id !== propertyId || job.status === 'cancelled') throw new NativeCleanerError('This job is no longer assigned to this cleaner and property. Pending work was not discarded.');
+    const profile = checked<{ id: string; role: string; active: boolean; must_change_password: boolean } | null>(await client.from('profiles').select('id,role,active,must_change_password').eq('id', cleanerId).limit(1).maybeSingle(), 'Verify actual actor profile');
+    if (!profile || profile.id !== cleanerId || !profile.active || !['cleaner', 'admin'].includes(profile.role) || ((!internalTesting || profile.role === 'admin') && profile.must_change_password)) throw new NativeCleanerError('An active existing OPS cleaner or administrator account is required. Ordinary sign-in also requires any pending password change.');
+    if (profile.role !== 'admin') return false;
+    // cleanerId is always the real current Auth actor, never the job assignee.
+    // Internal capability clients must not acquire ordinary administrator access.
+    if (internalTesting) throw new NativeCleanerError('Internal testing cannot grant administrator job-work access.');
+    const admin = await client.rpc('is_admin');
+    if (admin.error || admin.data !== true) throw new NativeCleanerError('OPS did not confirm active administrator authority. Pending work was retained.');
+    await identity();
+    return true;
+  }
+  async function authorize(edit = false): Promise<NativeJob> {
+    const administrator = await actorPermission();
+    let query = client.from('jobs').select(JOB_FIELDS).eq('id', jobId);
+    if (!administrator) query = query.eq('cleaner_id', cleanerId);
+    const job = checked<NativeJob | null>(await query.limit(1).maybeSingle(), 'Verify selected job');
+    if (!job || job.id !== jobId || (!administrator && job.cleaner_id !== cleanerId) || job.property_id !== propertyId || job.status === 'cancelled') throw new NativeCleanerError('This job is no longer authorized for this actor and property. Pending work was not discarded.');
     if (edit && !ACTIVE.includes(job.status)) throw new NativeCleanerError('OPS does not allow editing this job now. Refresh its recorded status.');
     return job;
   }
   async function rows<T>(table: string, fields: string, column: string, value: string, order = 'id'): Promise<T[]> {
     const output: T[] = [];
     for (let offset = 0; offset < 10_000; offset += 200) {
+      await authorize();
       const query = client.from(table).select(fields).eq(column, value).order(order, { ascending: true });
       if (order !== 'id') query.order('id', { ascending: true });
       const data = checked<unknown>(await query.range(offset, offset + 199), `Read ${table}`);
@@ -125,17 +139,20 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
   }
   async function section(id: string, edit = true): Promise<NativeSection> {
     if (!UUID.test(id)) throw new NativeCleanerError('Choose an actual job section.');
+    await authorize();
     const s = checked<NativeSection | null>(await client.from('job_sections').select(SECTION_FIELDS).eq('id', id).eq('job_id', jobId).limit(1).maybeSingle(), 'Verify job section');
     if (!s || s.id !== id || s.job_id !== jobId) throw new NativeCleanerError('Section does not belong to this job.');
     if (edit && s.status === 'completed') throw new NativeCleanerError('This section is complete and locked. Management must reopen it before changes.');
     return s;
   }
   async function item(id: string, kind: 'check' | 'photo'): Promise<NativeItem> {
+    await authorize();
     const i = checked<NativeItem | null>(await client.from('job_items').select(ITEM_FIELDS).eq('id', id).eq('job_id', jobId).limit(1).maybeSingle(), 'Verify checklist item');
     if (!i || i.id !== id || i.job_id !== jobId || i.kind !== kind) throw new NativeCleanerError('Checklist item is not the correct kind on this job.');
     await section(i.job_section_id); return i;
   }
   async function rpc(name: string, args: Record<string, unknown>): Promise<unknown> {
+    await authorize(true);
     await identity();
     let response;
     try { response = await client.rpc(name, args); } catch (error) { throw new NativeCleanerError(`${message(error)} The result is uncertain. Read OPS records before trying again; no automatic retry was made.`, true); }
@@ -153,7 +170,10 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     ]);
     const sectionIds = new Set(sections.map(s => s.id));
     for (const group of [sections, items, photos, issues, counts]) for (const row of group) if (row.job_id !== jobId || !UUID.test(row.id)) throw new NativeCleanerError('OPS returned a record outside this job.');
-    if (items.some(i => !sectionIds.has(i.job_section_id)) || photos.some(p => p.property_id !== propertyId || (p.job_section_id && !sectionIds.has(p.job_section_id))) || issues.some(i => i.property_id !== propertyId || (i.job_section_id && !sectionIds.has(i.job_section_id))) || supplies.some(s => s.property_id !== propertyId || !UUID.test(s.id)) || purchases.some(p => p.cleaner_id !== cleanerId || p.property_id !== propertyId || p.job_id !== jobId || !UUID.test(p.id))) throw new NativeCleanerError('OPS returned inconsistent assignment links. No substitute records were used.');
+    const administrator = await actorPermission();
+    if (items.some(i => !sectionIds.has(i.job_section_id)) || photos.some(p => p.property_id !== propertyId || (p.job_section_id && !sectionIds.has(p.job_section_id))) || issues.some(i => i.property_id !== propertyId || (i.job_section_id && !sectionIds.has(i.job_section_id))) || supplies.some(s => s.property_id !== propertyId || !UUID.test(s.id)) || purchases.some(p => (!administrator && p.cleaner_id !== cleanerId) || !UUID.test(p.cleaner_id) || p.property_id !== propertyId || p.job_id !== jobId || !UUID.test(p.id))) throw new NativeCleanerError('OPS returned inconsistent assignment links. No substitute records were used.');
+    // Read other actors' job purchases without making their receipt namespace writable.
+    for (const p of purchases) { pathSafe(p.item_photo_path, p.cleaner_id); pathSafe(p.receipt_photo_path, p.cleaner_id); }
     const references: NativeReference[] = [];
     for (const sourceId of new Set(sections.map(s => s.source_section_id).filter((s): s is string => !!s))) {
       const refs = await rows<NativeReference>('reference_photos', 'id,section_id,property_id,storage_path,caption,media_kind,position', 'section_id', sourceId, 'position');
@@ -166,6 +186,7 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     if (link.sectionId) await section(link.sectionId, !link.issueId);
     if (link.itemId) { const i = await item(link.itemId, 'photo'); if (i.job_section_id !== link.sectionId) throw new NativeCleanerError('Photo item must belong to the selected job section.'); }
     if (link.issueId) {
+      await authorize();
       const issue = checked<NativeIssue | null>(await client.from('issues').select(ISSUE_FIELDS).eq('id', link.issueId).eq('job_id', jobId).limit(1).maybeSingle(), 'Verify reported issue');
       if (!issue || issue.job_id !== jobId || issue.id !== link.issueId || issue.property_id !== propertyId || (link.sectionId && issue.job_section_id !== link.sectionId)) throw new NativeCleanerError('Photo issue link is not for this job section.');
     }
@@ -203,6 +224,7 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     saveNotes: (sectionId: string, notes: string) => exclusive(async () => { await authorize(true); await section(sectionId); await rpc('save_section_notes', { p_section_id: sectionId, p_notes: notes }); }),
     completeSection: (sectionId: string) => exclusive(async () => {
       await authorize(true); await section(sectionId);
+      await authorize(true);
       const missing = checked<unknown>(await client.rpc('section_missing', { p_section_id: sectionId }), 'Read required section items');
       if (!Array.isArray(missing) || missing.some(m => typeof m !== 'string')) throw new NativeCleanerError('Required section rules could not be read.');
       if (missing.length) throw new NativeCleanerError(`Still needed: ${missing.join(', ')}`);
@@ -325,7 +347,7 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
       if (draft.readiness !== 'guest_ready' && !draft.note.trim()) throw new NativeCleanerError('Explain what is still not ready.');
       if (draft.readiness === 'guest_ready' && snapshot.issues.some(i => i.urgency === 'critical' && i.status !== 'resolved')) throw new NativeCleanerError('An unresolved critical issue prevents guest ready.');
       // Revalidate server photo/check requirements for each applicable mandatory section, including reopened jobs.
-      for (const s of snapshot.sections.filter(s => s.mandatory && !s.not_applicable)) { await section(s.id, false); const missing = checked<unknown>(await client.rpc('section_missing', { p_section_id: s.id }), 'Validate configured checklist'); if (!Array.isArray(missing) || missing.length) throw new NativeCleanerError(`Required checks/photos are still missing in ${s.title}.`); }
+      for (const s of snapshot.sections.filter(s => s.mandatory && !s.not_applicable)) { await section(s.id, false); await authorize(true); const missing = checked<unknown>(await client.rpc('section_missing', { p_section_id: s.id }), 'Validate configured checklist'); if (!Array.isArray(missing) || missing.length) throw new NativeCleanerError(`Required checks/photos are still missing in ${s.title}.`); }
       // This is actual JSON snapshot content in the existing unconstrained final_checklist column, not invented tables.
       const checklist = { sections: snapshot.sections, items: snapshot.items };
       await authorize(true); if (!internalTesting) { const again = validateFreshLocation(location!); if (!again.ok) throw again.error; }
@@ -334,7 +356,15 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
       return result;
     }),
     async download(bucket: 'job-photos' | 'reference-photos' | 'receipts', path: string): Promise<Blob> {
-      await authorize(); pathSafe(path, bucket === 'job-photos' ? jobId : bucket === 'receipts' ? cleanerId : undefined); await identity();
+      await authorize();
+      if (bucket === 'receipts' && path.split('/')[0] !== cleanerId) {
+        if (!await actorPermission()) throw new NativeCleanerError('This receipt is not owned by the current actor.');
+        const purchases = await rows<SupplyRun>('supply_runs', PURCHASE_FIELDS, 'job_id', jobId);
+        const purchase = purchases.find(p => p.job_id === jobId && p.property_id === propertyId && UUID.test(p.id) && UUID.test(p.cleaner_id) && [p.item_photo_path, p.receipt_photo_path].includes(path));
+        if (!purchase) throw new NativeCleanerError('This receipt is not linked to the selected job and property.');
+        pathSafe(path, purchase.cleaner_id);
+      } else pathSafe(path, bucket === 'job-photos' ? jobId : bucket === 'receipts' ? cleanerId : undefined);
+      await authorize(); await identity();
       const blob = checked<Blob | null>(await client.storage.from(bucket).download(path), 'Read private native media');
       if (!blob?.size || blob.size > (bucket === 'receipts' ? 10 : 100) * 1024 * 1024 || !/^(image\/(jpeg|png|webp|heic|heif)|video\/(mp4|quicktime|webm))$/.test(blob.type)) throw new NativeCleanerError('Private stored media could not be decoded as a supported native file.');
       return blob;

@@ -53,11 +53,11 @@ test('only the optional internal finish branch skips foreground GPS', () => {
   assert.match(nativeApi, /internalTesting \? null : validateFreshLocation\(location!\)/);
   assert.match(nativeApi, /if \(!internalTesting\) \{ const again = validateFreshLocation/);
   assert.match(nativeApi, /p_lat: valid\?\.ok \? valid\.value\.latitude : null/);
-  assert.match(workflow, /internalTesting \? 'INTERNAL TESTING · THE SETON SOCIAL' : 'YOUR ASSIGNED CLEAN'/);
+  assert.match(workflow, /internalTesting \? 'INTERNAL TESTING · THE SETON SOCIAL' : 'SELECTED CLEANING JOB'/);
 });
 
 test('SMS is explicit, fixed, consented and uncertain outcomes are never automatically retried', () => {
-  assert.match(facade, /TenOuttaTen internal test for The Seton Social\. This is a test message\./);
+  assert.match(facade, /TenOuttaTen internal test\. This is a test message\./);
   assert.match(portal, /transport\.request\('sms', \{ to, consent: true \}, runtime\.session\.token\)/);
   assert.match(portal, /onClick=\{\(\) => void sendSms\(\)\}/);
   assert.match(portal, /status === 'sending' \? \{ \.\.\.stored, status: 'uncertain'/);
@@ -75,4 +75,33 @@ test('limited test QC reuses native manager components while retaining capabilit
   assert.doesNotMatch(portal, /InternalTestReport|OpsManagerPortal|role:\s*['"]admin/);
   assert.match(portal, /hasUnsavedChanges: probe/);
   assert.match(portal, /workflowGuard, analyzerGuard, managerGuard, detailGuard/);
+});
+
+test('legacy invitation portal has no rejected administrator launcher or test-share entry branch', () => {
+  assert.doesNotMatch(portal, /adminTestLaunchClient|admin_open_job|launchAdminTestJob|readAdminTestJobId|readSharedTestSession|resumeSharedTestJob|cleanerTestShareUrl|copyCleanerTestLink|Copy cleaner test link/);
+  assert.doesNotMatch(portal, /adminMode|shareMode|scopedJobMode|#test|URLSearchParams|window\.location\.search/);
+  assert.match(portal, /const invite = readInternalInvite\(\); linkKeyRef\.current = invite\.linkKey/);
+  assert.match(portal, /bootPromise\.current \?\?= bootstrapInternal\(transport, invite\.linkKey, invite\.session\)/);
+  assert.match(portal, /internalShareUrl\(linkKeyRef\.current\)/);
+});
+
+test('normal manager renders native cleaning-job entry, not Open as cleaner or a special launcher', () => {
+  const manager = read('../manager/OpsManagerPortal.tsx');
+  const detail = read('../manager/ManagerCleanDetail.tsx');
+  const workspace = read('../manager/ManagerWorkspace.tsx');
+  assert.doesNotMatch(manager + detail + workspace, /Open as cleaner|adminTestLaunchClient|admin_open_job|launchAdminTestJob|InternalTestingPortal|\/clean\/try|Copy cleaner test link/);
+  assert.match(detail, /navigate\(`\/clean\/ops\/work\/\$\{encodeURIComponent\(job\.id\)\}`\)/);
+  assert.match(detail, />Open cleaning job<\/button>/);
+});
+
+test('normal authenticated admin-as-self work still uses OpsCleanerPortal and the actual actor', () => {
+  const manager = read('../manager/OpsManagerPortal.tsx');
+  const cleaner = read('../cleaner/OpsCleanerPortal.tsx');
+  assert.match(manager, /const selectedJobId = administratorWorkJobId\(path\)/);
+  assert.match(manager, /if \(identity && adapter && path\.startsWith\(`\$\{PORTAL\}\/work\/`\)\)/);
+  assert.match(manager, /<OpsCleanerPortal[^>]*administrator selectedJobId=\{selectedJobId\}/);
+  assert.match(manager, /readOpsManagerIdentity\(api\)/);
+  assert.match(cleaner, /jobId = current\.job\.id, cleanerId = current\.identity\.id/);
+  assert.match(cleaner, /cleanerId=\{current\.identity\.id\}/);
+  assert.doesNotMatch(cleaner, /adminTestLaunchClient|admin_open_job|InternalTestingPortal|internalTesting[ =]|#test/);
 });

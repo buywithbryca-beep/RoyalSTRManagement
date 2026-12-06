@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftIcon, ShieldCheckIcon, SignOutIcon } from "@phosphor-icons/react";
 import { BrandWordmark } from "../components/BrandWordmark";
+import { ForgotPasswordRequest } from "../auth/ForgotPasswordRequest";
 import { ManagerWorkspace } from "./ManagerWorkspace";
 import { ManagerCleanDetail } from "./ManagerCleanDetail";
+import OpsCleanerPortal from "../cleaner/OpsCleanerPortal";
+import { OPS_UUID } from "./opsReadTypes";
 import { createOpsManagerGateway } from "./opsGateway";
 import { getExplicitOpsClient, readOpsManagerIdentity, type OpsManagerIdentity } from "./opsAuth";
 import type { ManagerAdapter } from "./model";
@@ -11,15 +14,21 @@ import "./opsPortal.css";
 interface Props {
   path: string; navigate: (path: string) => void; now: number;
   registerNavigationGuard: (guard: (() => boolean) | null) => void;
+  onRequirePasswordChange?: () => void;
 }
 const PORTAL = "/clean/ops";
 const INTERNAL = "/clean/manager";
-export default function OpsManagerPortal({ path, navigate, now, registerNavigationGuard }: Props) {
+export function administratorWorkJobId(path: string): string | null {
+  const match = /^\/clean\/ops\/work\/([^/]+)\/?$/.exec(path);
+  return match && OPS_UUID.test(match[1]) ? match[1] : null;
+}
+export default function OpsManagerPortal({ path, navigate, now, registerNavigationGuard, onRequirePasswordChange }: Props) {
   const configured = useMemo(getExplicitOpsClient, []);
   const api = configured.ok ? configured.value : null;
   const [identity, setIdentity] = useState<OpsManagerIdentity | null>(null);
   const [adapterRecord, setAdapterRecord] = useState<{ identity: OpsManagerIdentity; adapter: ManagerAdapter } | null>(null);
   const [checking, setChecking] = useState(true);
+  const [accountPresent, setAccountPresent] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
@@ -59,6 +68,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       ++sequence.current;
       verifiedUid.current = null;
       setIdentity(null); setChecking(true);
+      setAccountPresent(!!session?.user);
       setCheckAttempt((attempt) => attempt + 1);
     });
     return () => { listener.data.subscription.unsubscribe(); api.auth.stopAutoRefresh(); ++sequence.current; };
@@ -72,7 +82,18 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       const local = await api.auth.getSession();
       if (local.error) throw new Error("The saved session could not be read. Sign in again.");
       // A missing local session is only a negative check, never authorization.
+      if (!current || request !== sequence.current) return;
+      setAccountPresent(!!local.data.session);
       if (!local.data.session) return;
+      const user = await api.auth.getUser();
+      if (user.error || user.data.user?.id !== local.data.session.user.id) throw new Error("Your OPS account and session no longer match. Sign in again.");
+      const ownProfile = await api.from("profiles").select("id,role,active,must_change_password").eq("id", user.data.user.id).limit(1).maybeSingle();
+      if (!current || request !== sequence.current) return;
+      if (!ownProfile.error && ownProfile.data?.id === user.data.user.id && ownProfile.data.active === true && ownProfile.data.must_change_password === true) {
+        setError("Change your existing OPS password before opening the manager workspace.");
+        onRequirePasswordChange?.();
+        return;
+      }
       const result = await readOpsManagerIdentity(api);
       if (!current || request !== sequence.current) return;
       if (result.ok) { verifiedUid.current = result.value.id; setIdentity(result.value); setError(""); }
@@ -80,7 +101,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
     })().catch(() => { if (current && request === sequence.current) setError("Your OPS session could not be verified. Reconnect and retry."); })
       .finally(() => { if (current && request === sequence.current) setChecking(false); });
     return () => { current = false; };
-  }, [api, checkAttempt]);
+  }, [api, checkAttempt, onRequirePasswordChange]);
 
   const signIn = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -100,10 +121,15 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
     try {
       const result = await api.auth.signOut({ scope: "local" });
       if (result.error) setError("Sign out could not be confirmed. Keep this page open and retry signing out.");
+      else setAccountPresent(false);
     } catch { setError("Sign out could not be confirmed. Reconnect and retry."); }
     finally { setBusy(false); setChecking(false); }
   };
 
+  const selectedJobId = administratorWorkJobId(path);
+  if (identity && adapter && path.startsWith(`${PORTAL}/work/`)) return selectedJobId
+    ? <OpsCleanerPortal key={`${identity.id}:${selectedJobId}`} administrator selectedJobId={selectedJobId} navigate={navigate} onBack={() => navigate(PORTAL)} registerNavigationGuard={registerChildGuard} onRequirePasswordChange={onRequirePasswordChange} />
+    : <main className="ops-access-page"><p role="alert">Choose an actual authorized cleaning job from Calendar or Homes. No job was selected.</p><button type="button" onClick={() => navigate(PORTAL)}>Back to manager workspace</button></main>;
   if (identity && adapter) return <>
     <div className="ops-account-bar"><span>{identity.name}{identity.isTest ? " · OPS test account" : " · Existing OPS account"}</span><button type="button" onClick={() => void signOut()} disabled={busy}><SignOutIcon size={17} />Sign out this device</button></div>
     <ManagerWorkspace key={identity.id} sourceMode="ops" path={`${INTERNAL}${path.slice(PORTAL.length)}`} navigate={go} now={now} adapter={adapter}
@@ -122,13 +148,13 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       <div className="ops-access-note"><ShieldCheckIcon size={22} /><span>Live cleaning operations. Active administrators can create cleaning jobs, assign cleaners, reschedule or cancel unstarted jobs, and review submitted cleans. Property and cleaner management uses the same RoyalSTR records. Protected internal invitation schedules stay separate. Reservation records, payments and guest automations are not changed by these controls.</span></div>
       {!configured.ok && <p role="alert" className="ops-access-error">{configured.error}</p>}
       {error && <p role="alert" className="ops-access-error">{error}</p>}
-      {checking || (identity && !adapter) ? <p role="status">Verifying your existing session…</p> : <form onSubmit={(event) => void signIn(event)}>
+      {checking || (identity && !adapter) ? <p role="status">Verifying your existing session…</p> : !accountPresent ? <><form onSubmit={(event) => void signIn(event)}>
         <label htmlFor="ops-email">Existing OPS email</label><input id="ops-email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={!api || busy} />
         <label htmlFor="ops-password">Password</label><input id="ops-password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} disabled={!api || busy} />
         <button className="ops-signin" type="submit" disabled={!api || busy}>{busy ? "Verifying sign in…" : "Sign in to existing OPS"}</button>
-      </form>}
+      </form>{api && <ForgotPasswordRequest api={api} />}</> : <p>Your existing account remains signed in. Retry its saved session or sign out this device to switch accounts.</p>}
       {api && !checking && <div className="ops-access-tools"><button type="button" disabled={busy} onClick={() => setCheckAttempt((attempt) => attempt + 1)}>Retry saved session</button><button type="button" disabled={busy} onClick={() => void signOut()}>Sign out this device</button></div>}
-      <p className="ops-access-footnote">No credential reset, booking sync or payment is invoked. Private records are not saved in the offline shell. Confirmed operations write live RoyalSTR records and native cleaner notifications may run. Sign out on shared devices.</p>
+      <p className="ops-access-footnote">No recovery email is requested automatically. Booking sync and payments are not invoked. Private records are not saved in the offline shell. Confirmed operations write live RoyalSTR records and native cleaner notifications may run. Sign out on shared devices.</p>
     </section>
   </main>;
 }
