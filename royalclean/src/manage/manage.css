@@ -126,3 +126,26 @@
 .inv-row .ops-pill { justify-self: start; width: auto; }
 .inv-row > span:has(> .ops-pill) { justify-items: start; }
 .tot-add-room-form .flow-form { border: 0; padding: 0; margin: 0; }
+
+/* Homes hub (Dec 6, 2026) */
+.hub-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hub-tabs::-webkit-scrollbar { display: none; }
+.hub-tabs button { flex: 0 0 auto; min-height: 44px; }
+.hub-seg { margin: 0; }
+.hub-auto { width: auto !important; align-self: flex-start; padding: 0 18px; min-height: 48px; display: inline-flex; align-items: center; gap: 8px; }
+.hub-cover { border-radius: 18px; overflow: hidden; background: var(--color-frost, #F6F8FB); aspect-ratio: 16 / 9; display: grid; place-items: center; color: #6b7280; margin-bottom: 12px; }
+.hub-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hub-delete { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-silver, #E8EDF5); }
+.hub-reasons { margin: 4px 0 0 18px; color: #4b5563; font-size: 14px; display: grid; gap: 4px; }
+.tot-danger-button { color: #B3262A !important; border-color: #F2C4C5 !important; width: auto; align-self: flex-start; padding: 0 18px; }
+.hub-issue { border-top: 1px solid var(--color-silver, #E8EDF5); padding: 12px 0; display: grid; gap: 6px; }
+.hub-issue p { margin: 0; }
+.hub-issue small { color: #6b7280; }
+.hub-issue-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.hub-tiles { margin-top: 12px; }
+.hub-archived { opacity: .75; }
+@media (max-width: 640px) {
+  .tot-pagehead { flex-wrap: wrap; gap: 12px; }
+  .tot-two { grid-template-columns: 1fr; }
+  .compact-property h1 { font-size: 26px; }
+}

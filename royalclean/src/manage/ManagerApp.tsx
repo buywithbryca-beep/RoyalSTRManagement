@@ -3,6 +3,7 @@
 // home's rooms when it starts, so changing a home never changes a past clean or its photos.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { InventoryPage } from "./Inventory";
+import { AddHome, HOME_FIELDS, HomeDetails, HomeIssues, HomeReport, type HomeRow } from "./HomeHub";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, CameraIcon, CaretRightIcon, HouseIcon, PlusIcon } from "@phosphor-icons/react";
@@ -88,7 +89,7 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   else if (parts[0] === "calendar") body = <OpsCalendar client={client} go={go} />;
   else if (parts[0] === "review") body = <Review client={client} go={go} />;
   else if (parts[0] === "homes" && parts[1] && parts[2] === "rooms" && parts[3]) body = <RoomEditor key={parts[3]} client={client} homeId={parts[1]} sectionId={parts[3]} go={go} />;
-  else if (parts[0] === "homes" && parts[1]) body = <HomeView key={parts[1]} client={client} id={parts[1]} go={go} />;
+  else if (parts[0] === "homes" && parts[1]) body = <HomeView key={parts[1]} client={client} id={parts[1]} go={go} navigate={navigate} />;
   else if (parts[0] === "homes") body = <Homes client={client} go={go} />;
   else if (parts[0] === "inventory") body = <InventoryPage client={client} />;
   else if (parts[0] === "reports") body = <Reports client={client} go={go} />;
@@ -294,28 +295,42 @@ function HomePhoto({ client, home }: { client: SupabaseClient; home: Home }) {
   return url ? <img src={url} alt="" /> : <span className="tot-thumb-blank"><HouseIcon size={26} weight="duotone" /></span>;
 }
 function Homes({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
-  const homes = useHomes(client);
+  const [homes, setHomes] = useState<HomeRow[] | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  useEffect(() => { void client.from("properties").select(HOME_FIELDS).order("name").then(({ data }) => setHomes((data ?? []) as HomeRow[])); }, [client]);
+  const active = (homes ?? []).filter((h) => !h.archived_at), archived = (homes ?? []).filter((h) => h.archived_at);
+  const card = (h: HomeRow) => (
+    <button type="button" className="upcoming-card" key={h.id} onClick={() => go(`homes/${h.id}`)}><HomePhoto client={client} home={h} /><span className="upcoming-details"><strong>{h.name}</strong><span className="upcoming-date">{h.address}</span></span><CaretRightIcon size={18} className="card-caret" /></button>
+  );
   return (<>
-    <div className="tot-pagehead"><div><p className="eyebrow">HOMES</p><h1>Homes</h1><p className="section-description">Each home's rooms, checklists and reference photos are its cleaning standard.</p></div></div>
-    <div className="upcoming-list">{homes?.map((h) => (
-      <button type="button" className="upcoming-card" key={h.id} onClick={() => go(`homes/${h.id}`)}><HomePhoto client={client} home={h} /><span className="upcoming-details"><strong>{h.name}</strong><span className="upcoming-date">{h.address}</span></span><CaretRightIcon size={18} className="card-caret" /></button>
-    ))}</div>
+    <div className="tot-pagehead"><div><p className="eyebrow">HOMES</p><h1>Homes</h1><p className="section-description">Each home holds its rooms, checklists, reference photos, supplies, cleans, issues and reports.</p></div>
+      {!adding && <button type="button" className="primary-button" onClick={() => setAdding(true)}><PlusIcon size={18} />Add home</button>}</div>
+    {adding && <AddHome client={client} onDone={(id) => go(`homes/${id}?tab=details`)} onCancel={() => setAdding(false)} />}
+    {!homes ? <p className="section-description">Loading…</p> : <div className="upcoming-list">{active.map(card)}</div>}
+    {archived.length > 0 && <section className="tot-section">
+      <button type="button" className="text-button" onClick={() => setShowArchived(!showArchived)}>{showArchived ? "Hide" : "Show"} archived homes ({archived.length})</button>
+      {showArchived && <div className="upcoming-list hub-archived">{archived.map(card)}</div>}
+    </section>}
   </>);
 }
 
-function HomeView({ client, id, go }: { client: SupabaseClient; id: string; go: (p?: string) => void }) {
-  const [home, setHome] = useState<Home | null>(null);
+const HUB_TABS = [["rooms", "Rooms"], ["cleans", "Cleans"], ["supplies", "Supplies"], ["issues", "Issues"], ["report", "Report"], ["details", "Details"]] as const;
+type HubTab = (typeof HUB_TABS)[number][0];
+function HomeView({ client, id, go, navigate }: { client: SupabaseClient; id: string; go: (p?: string) => void; navigate: Nav }) {
+  const [home, setHome] = useState<HomeRow | null>(null);
   const [sections, setSections] = useState<Section[]>([]);
   const [counts, setCounts] = useState<Record<string, { items: number; refs: number }>>({});
-  const [view, setView] = useState<"rooms" | "cleans">("rooms");
+  const [view, setViewState] = useState<HubTab>(() => { const t = new URLSearchParams(window.location.search).get("tab"); return (HUB_TABS.some(([k]) => k === t) ? t : "rooms") as HubTab; });
+  const setView = (t: HubTab) => { setViewState(t); window.history.replaceState(null, "", `${window.location.pathname}?tab=${t}`); };
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const { jobs } = useJobs(client, (q) => q.eq("property_id", id).neq("status", "cancelled").order("scheduled_start", { ascending: false }).limit(60), [client, id]);
+  const { jobs } = useJobs(client, (q) => q.eq("property_id", id).neq("status", "cancelled").order("scheduled_start", { ascending: false }).limit(300), [client, id]);
   const load = useCallback(async () => {
-    const { data: h } = await client.from("properties").select("id,name,address,timezone,photo_path,default_template_id").eq("id", id).maybeSingle();
-    if (!h) { setError("This home was not found."); return; }
-    setHome(h as Home);
+    const { data: h } = await client.from("properties").select(HOME_FIELDS).eq("id", id).maybeSingle();
+    if (!h) { setError("This home was not found."); setHome(null); return; }
+    setHome(h as HomeRow);
     if (!h.default_template_id) { setSections([]); return; }
     const { data: s } = await client.from("template_sections").select("id,template_id,position,title,instructions,mandatory,allow_na").eq("template_id", h.default_template_id).order("position");
     const list = (s ?? []) as Section[]; setSections(list);
@@ -351,13 +366,17 @@ function HomeView({ client, id, go }: { client: SupabaseClient; id: string; go: 
     setBusy(false); if (error) setError(error.message); else window.location.reload();
   };
   if (!home) return <><Back onClick={() => go("homes")}>All homes</Back><Problem text={error} /></>;
+  const now = Date.now();
+  const upcoming = (jobs ?? []).filter((j) => !j.submitted_at && new Date(j.scheduled_end).getTime() >= now - 12 * 3600000).reverse();
+  const history = (jobs ?? []).filter((j) => !upcoming.includes(j));
+  const reviewed = history.filter((j) => j.qc_at);
   return (
     <>
       <Back onClick={() => go("homes")}>All homes</Back>
-      <article className="compact-property"><HomePhoto client={client} home={home} /><div><p className="eyebrow">HOME</p><h1>{home.name}</h1>{home.address && <p>{home.address}</p>}</div></article>
-      <div className="tot-seg"><button type="button" className={view === "rooms" ? "active" : ""} onClick={() => setView("rooms")}>Rooms</button><button type="button" className={view === "cleans" ? "active" : ""} onClick={() => setView("cleans")}>Clean history</button></div>
+      <article className="compact-property"><HomePhoto client={client} home={home} /><div><p className="eyebrow">{home.archived_at ? "ARCHIVED HOME" : "HOME"}</p><h1>{home.name}</h1>{home.address && <p>{home.address}</p>}</div></article>
+      <div className="tot-seg hub-tabs" role="tablist">{HUB_TABS.map(([k, label]) => <button key={k} type="button" role="tab" className={view === k ? "active" : ""} onClick={() => setView(k)}>{label}</button>)}</div>
       <Problem text={error} />{notice && <p className="room-save-state">{notice}</p>}
-      {view === "rooms" ? (
+      {view === "rooms" && (
         <section className="tot-section">
           <p className="section-description">Every clean gets a fresh copy of these rooms when it starts. Changes here never alter past cleans.</p>
           <div className="tot-rows">{sections.map((s, i) => (
@@ -368,13 +387,22 @@ function HomeView({ client, id, go }: { client: SupabaseClient; id: string; go: 
           ))}</div>
           <button type="button" className="secondary-button tot-new" disabled={busy} onClick={() => void addRoom()}><PlusIcon size={18} />Add a room</button>
         </section>
-      ) : (
-        <section className="tot-section">
-          <div className="tot-actions"><button type="button" className="primary-button" onClick={() => go(`cleans/new?home=${id}`)}><PlusIcon size={18} />New clean here</button></div>
-          {jobs?.length ? <div className="tot-rows">{jobs.map((j) => <JobRow key={j.id} job={j} go={go} />)}</div> : <p className="section-description">No cleans yet.</p>}
-          <div className="tot-delete"><p className="section-description">Clear removes every clean made in TenOuttaTen for this home, with its photos and KDABRA assessments. Hospitable and paid cleans stay.</p><Confirm label="Clear TenOuttaTen cleans for this home" disabled={busy} onConfirm={() => void clear()} /></div>
-        </section>
       )}
+      {view === "cleans" && (
+        <>
+          {!home.archived_at && <div className="tot-actions"><button type="button" className="primary-button" onClick={() => go(`cleans/new?home=${id}`)}><PlusIcon size={18} />New clean here</button></div>}
+          <List title="Upcoming" jobs={upcoming} go={go} empty="Nothing scheduled." />
+          {reviewed.length > 0 && <section className="tot-section"><h2>Review results</h2><div className="tot-rows">{reviewed.slice(0, 20).map((j) => (
+            <button type="button" className="tot-row" key={j.id} onClick={() => go(`cleans/${j.id}`)}><span><strong>{day(j.scheduled_start, home.timezone)} · {who(j)}</strong><small>{j.qc_note || "No review note"}</small></span><span className={`tot-chip s-${j.status}`}>{STATUS[j.status] ?? words(j.status)}</span><CaretRightIcon size={18} /></button>
+          ))}</div></section>}
+          <List title="History" jobs={history} go={go} empty="No past cleans yet." />
+          <div className="tot-delete"><p className="section-description">Clear removes every clean made in TenOuttaTen for this home, with its photos and KDABRA assessments. Hospitable and paid cleans stay.</p><Confirm label="Clear TenOuttaTen cleans for this home" disabled={busy} onConfirm={() => void clear()} /></div>
+        </>
+      )}
+      {view === "supplies" && <InventoryPage client={client} homeId={id} />}
+      {view === "issues" && <HomeIssues client={client} home={home} openClean={(j) => go(`cleans/${j}`)} openAssessment={(a) => navigate(`/clean/analyzer/${a}`)} />}
+      {view === "report" && <HomeReport client={client} home={home} />}
+      {view === "details" && <HomeDetails client={client} home={home} onSaved={() => void load()} onGone={() => go("homes")} />}
     </>
   );
 }

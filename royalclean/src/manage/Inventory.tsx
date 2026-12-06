@@ -54,9 +54,9 @@ function PhotoPick({ label, onFile }: { label: string; onFile: (f: File) => void
   return <><button type="button" className="text-button" onClick={() => ref.current?.click()}><CameraIcon size={16} /> {label}</button><input ref={ref} type="file" hidden accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} /></>;
 }
 
-export function InventoryPage({ client }: { client: SupabaseClient }) {
+export function InventoryPage({ client, homeId }: { client: SupabaseClient; homeId?: string }) {
   const [d, setD] = useState<Data | null>(null);
-  const [home, setHome] = useState<string>("all");
+  const [home, setHome] = useState<string>(homeId ?? "all");
   const [view, setView] = useState<"stock" | "shortages" | "purchases" | "counts">("stock");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -81,7 +81,7 @@ export function InventoryPage({ client }: { client: SupabaseClient }) {
   };
   const rpc = async (name: string, args: Record<string, unknown>) => { const { data, error } = await client.rpc(name, args); if (error) throw new Error(error.message); return data; };
   if (!d) return <p className="section-description">Loading inventory…</p>;
-  const homes = home === "all" ? d.homes : d.homes.filter((h) => h.id === home);
+  const homes = home === "all" ? d.homes : d.homes.filter((h) => h.id === home).length ? d.homes.filter((h) => h.id === home) : [];
   const name = (id: string | null) => d.homes.find((h) => h.id === id)?.name ?? "No home";
   const open = d.shortages.filter((s) => s.status !== "resolved" && (home === "all" || s.property_id === home));
   const items = d.items.filter((i) => !i.archived_at && (home === "all" || i.property_id === home));
@@ -90,9 +90,9 @@ export function InventoryPage({ client }: { client: SupabaseClient }) {
   const spend = d.lines.filter((l) => home === "all" || l.property_id === home).reduce((n, l) => n + (l.unit_price ?? 0) * l.quantity, 0);
   return (
     <>
-      <div className="tot-pagehead"><div><p className="eyebrow">INVENTORY</p><h1>Supplies and assets</h1></div>
+      <div className="tot-pagehead">{homeId ? <div><h2>Supplies and assets</h2></div> : <div><p className="eyebrow">INVENTORY</p><h1>Supplies and assets</h1></div>}
         <div className="tot-weeknav">
-          <select className="inv-home" value={home} onChange={(e) => setHome(e.target.value)}><option value="all">All homes</option>{d.homes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
+          {!homeId && <select className="inv-home" value={home} onChange={(e) => setHome(e.target.value)}><option value="all">All homes</option>{d.homes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>}
           <button type="button" className="secondary-button" onClick={() => void exportExcel(d, home)}><DownloadSimpleIcon size={18} /> Excel</button>
         </div></div>
       <div className="ops-tiles">
