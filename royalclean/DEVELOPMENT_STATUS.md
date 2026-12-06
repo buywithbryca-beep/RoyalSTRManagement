@@ -4,6 +4,12 @@
 
 **Updated:** December 5, 2026. Independent project `/home/ubuntu/royalclean`.
 
+## December 6: compact profile navigation
+
+Replaced the six long profile entry bars with two-column compact White/Cobalt cards grouped into Workspaces and Analyzer testing. Short visible labels retain explicit live-account/device-practice context and existing accessible action names. Each card retains its exact destination through the existing protected `navigate`; practice management retains its existing manager-state action. Scan and test-tube icons replace Analyzer sparkles; a home icon replaces the sidebar's decorative sparkle. The supplied app icon, six cleaning tiles, Analyzer locks, stores, originals, backend and other pages remain unchanged.
+
+Current verification: 585 offline tests passed, including 10 new render/action/source/layout checks; TypeScript and production build passed, PWA cache `f4c8d22f45c7e22c`; DEV profile returns HTTP 200. The first run had one stale App-only label lookup after component extraction; its 584-pass/1-fail output is retained, and the assertion now checks the imported component and exact route. No new browser or physical-phone journey is claimed. The pre-existing >500 KB bundle warning remains nonfatal. Automatic publication was observed enabled on resumption and explicitly disabled before saving this Preview-only change. Existing `.env.example` and Railway/Render/Vercel instructions remain sufficient; no provider, runtime dependency, environment variable or production mutation was introduced. Checkpoint and isolated-source receipts are separate from publication.
+
 ## Current: Analyzer V2.3 actual sandbox integration
 
 The corrected 12-file package passed unchanged 34 official smoke once on a fresh separate loopback 54330 gateway/private PostgreSQL 16. The existing screen and both adapters now follow final frames/issues/readiness/section-first/visual-only/status-draft/media-recovery rules. Actual additional acceptance: 47 HTTP checks, 54 Chromium checks and 2 read-only SQL postflight assertions; complete current offline suite 575 and successful check/build; production-bundle gate and independent photo-Practice 7. Original bytes, dirty corrections, request identities and original cleaning stores are preserved. No CSS redesign, new provider, production migration/write/activation or publication.

@@ -16,7 +16,7 @@ import {
   InfoIcon,
   MapPinIcon,
   ShieldCheckIcon,
-  SparkleIcon,
+  ScanIcon,
   UserCircleIcon,
   WalletIcon,
   XIcon,
@@ -51,6 +51,7 @@ import {
 import { PracticeManagement } from "./components/PracticeManagement";
 import { InstallHelp } from "./components/InstallHelp";
 import { BrandWordmark } from "./components/BrandWordmark";
+import { ProfileNavigation } from "./components/ProfileNavigation";
 import {
   getPracticeMediaStatus,
   hasPendingMedia,
@@ -670,7 +671,7 @@ export default function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="side-message">
-            <SparkleIcon size={24} weight="duotone" />
+            <HouseIcon size={24} weight="duotone" />
             <p>
               A fresh start,
               <br />
@@ -973,7 +974,7 @@ export default function App() {
                     onClick={() => navigate("/clean/analyzer-preview")}
                   >
                     Try Analyzer sandbox
-                    <SparkleIcon size={20} weight="duotone" />
+                    <ScanIcon size={20} weight="duotone" />
                   </button>
                   <PreviewNote>
                     Your checklist, photos, counts, reports and receipts save on
@@ -1330,47 +1331,13 @@ export default function App() {
                   </span>
                 </div>
               </div>
-              <button
-                className="secondary-button"
-                onClick={() => navigate("/clean/analyzer-preview")}
-              >
-                Try Analyzer sandbox
-                <SparkleIcon size={20} weight="duotone" />
-              </button>
-              <button className="secondary-button" onClick={() => navigate("/clean/analyzer-practice")}>
-                Try local Analyzer practice
-                <SparkleIcon size={20} weight="duotone" />
-              </button>
-              <button
-                className="primary-button"
-                onClick={() => navigate("/clean/worker")}
-              >
-                Cleaner sign in
-                <ArrowRightIcon size={20} />
-              </button>
-              <button
-                className="primary-button"
-                onClick={() => navigate("/clean/manager")}
-              >
-                Open manager dashboard
-                <ArrowRightIcon size={20} />
-              </button>
-              <button
-                className="secondary-button"
-                onClick={() => navigate("/clean/ops")}
-              >
-                Open live OPS manager
-                <ShieldCheckIcon size={20} />
-              </button>
-              <button
-                className="secondary-button"
-                onClick={() => {
+              <ProfileNavigation
+                navigate={navigate}
+                openPracticeManagement={() => {
                   setManager(true);
                   navigate("/clean/management");
                 }}
-              >
-                Open practice management
-              </button>
+              />
               {manager && (
                 <button
                   className="text-button"

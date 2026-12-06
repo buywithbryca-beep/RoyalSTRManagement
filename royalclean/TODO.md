@@ -1,5 +1,9 @@
 # RoyalClean implementation roadmap
 
+## December 6 compact profile navigation
+
+* [ ] Redesign the long Cleaner sign in, manager dashboard, live OPS, practice management and Analyzer entry buttons as compact responsive navigation cards using the existing White and Electric Cobalt identity. Replace the sparkle/star symbol with recognizable Phosphor icons. Preserve all destinations, existing navigation guards, cleaning progress, original media, independent Practice and production-disabled Analyzer; do not change backend, authentication, storage or unrelated pages. Keep this visual update in Preview and sync its portable source to the authorized isolated GitHub branch/folder.
+
 ## December 5 practice finish clarification
 
 * [x] Let the user finish a practice clean without RoyalSTR OPS mapping. Make the local finish action and required remaining tasks/final checks clear; do not show production unavailability as a practice blocker. Preserve original-photo validation, saved notes/progress/timestamps, exact-candidate retry and immutable summary. Verify an isolated incomplete/ready/confirmed practice finish and local summary, without accessing or changing the user’s current clean or claiming production readiness/notification.

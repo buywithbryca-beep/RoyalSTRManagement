@@ -1,0 +1,126 @@
+.profile-navigation {
+  display: grid;
+  gap: 24px;
+  margin: 28px 0;
+  max-width: 760px;
+}
+
+.profile-navigation-group h2 {
+  margin: 0 0 12px;
+  color: var(--color-graphite);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.25px;
+}
+
+.profile-navigation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-navigation-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 100px;
+  padding: 18px;
+  border: 1px solid var(--color-silver);
+  border-radius: 18px;
+  background: var(--color-white);
+  color: var(--color-graphite);
+  text-align: left;
+}
+
+.profile-navigation-card-featured {
+  border-color: var(--color-dark-cobalt);
+  background: var(--color-frost);
+}
+
+.profile-navigation-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--color-ice-blue);
+  color: var(--color-dark-cobalt);
+}
+
+.profile-navigation-card-featured .profile-navigation-icon {
+  background: var(--color-action);
+  color: var(--color-white);
+}
+
+.profile-navigation-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-navigation-copy strong {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.profile-navigation-copy small {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.profile-navigation-caret {
+  color: var(--color-dark-cobalt);
+}
+
+@media (hover: hover) {
+  .profile-navigation-card:hover {
+    border-color: var(--color-dark-cobalt);
+    background: var(--color-frost);
+  }
+}
+
+.profile-navigation-card:focus-visible {
+  outline: 3px solid var(--color-dark-cobalt);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .profile-navigation-grid {
+    gap: 10px;
+  }
+
+  .profile-navigation-card {
+    grid-template-columns: minmax(0, 1fr) 17px;
+    gap: 12px 6px;
+    min-height: 146px;
+    padding: 16px;
+    border-radius: 16px;
+    align-items: start;
+  }
+
+  .profile-navigation-icon {
+    grid-column: 1;
+  }
+
+  .profile-navigation-copy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .profile-navigation-caret {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-navigation-card {
+    transition: none;
+  }
+}

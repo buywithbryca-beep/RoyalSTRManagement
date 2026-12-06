@@ -1,0 +1,23 @@
+# Compact profile navigation
+
+December 6, 2026. Scoped visual update requested by the user.
+
+The six long profile entry bars are now compact two-column navigation cards grouped into **Workspaces** and **Analyzer testing**. Cleaner access is subtly emphasized; all cards retain the existing White/Electric Cobalt tokens and font. Each has an action-specific Phosphor icon, shorter visible label, live-account or device-practice description and directional caret. Analyzer uses scan corners; Analyzer Practice uses a test tube. The sidebar's decorative sparkle is now a home. The supplied app artwork is unchanged.
+
+All six original action names remain accessible labels. The exact routes and existing protected navigation are preserved, including the practice manager state transition. No cleaning progress, original media, stores, authentication, backend services or production Analyzer lock changed.
+
+## Observed verification
+
+- `node --test qa/*.test.mjs`: **585 passed, zero failed**, including 10 new component render/action/isolation/layout checks. Full output: `offline-tests.txt`.
+- `npm run build`: TypeScript check and portable production build passed. PWA cache: `f4c8d22f45c7e22c`. Full output: `build.txt`. Existing >500 KB bundle warning is nonfatal.
+- DEV `/clean/profile`: HTTP 200.
+- Host-managed TypeScript/CSS/HTML diagnostics remain registered.
+- The first full-suite run had 584 passes and one stale test lookup: its `Try local Analyzer practice` assertion read only App after the entry controls moved to ProfileNavigation. Preserved in `offline-preflight.txt`. The test now confirms the component import, accessible label and exact practice route; production-lock assertions remain intact.
+
+These are offline component/action/source checks and build/readiness observations, not new browser screenshots, physical-device acceptance, or live backend tests. No stored user journey was replayed or reset.
+
+## Delivery and portability
+
+Automatic publication was observed enabled at task resumption and explicitly disabled before this Preview-only checkpoint. No publication was requested. Source delivery is confined to `buywithbryca-beep/RoyalSTRManagement`, branch `royalclean-c1`, folder `royalclean/`; unrelated source paths are preserved. Concurrent changes to protected GitHub main by other work are not ours and must never be overwritten.
+
+No dependency, provider, environment variable or backend was added. Existing `.env.example` and `DEPLOYMENT.md` retain independent Railway, Render and Vercel frontend instructions. Workspace suspension affects Preview and temporary sandbox fixtures; independent hosting and GitHub source do not depend on this workspace. Origin-specific browser storage remains device-local.

@@ -1,5 +1,11 @@
 # RoyalClean — Changelog
 
+## 2026-12-06 — Compact profile access cards
+
+Replaced the six long profile access bars with compact responsive White/Cobalt navigation cards, recognizable action icons, shorter visible labels and clear live-account/device-practice descriptions. Grouped workspace access separately from Analyzer testing. Replaced Analyzer sparkle symbols with scan/test-tube icons and the decorative sidebar sparkle with a home. Retained existing accessible action labels, routes and protected navigation; no persistence, original media, auth, backend, cleaning-tile, production-lock or app-icon changes.
+
+585 final offline checks passed, including 10 new focused navigation checks; successful TypeScript/build and HTTP 200 profile readiness. Preserved the initial stale-label source-test failure and corrected its component lookup without weakening production-lock assertions. No fresh browser/physical-phone claim. Automatic publication explicitly off; Preview-only checkpoint and isolated portable GitHub source delivery, not live publication.
+
 ## 2026-12-05 — Analyzer V2.3 actual integration
 
 Adapted the existing Electric Cobalt screen and portable simulator/SDK to the genuinely updated 12-file sandbox and final section 20 answers. Added section-first verified optional physical-room choices, frame maps, final issues/readiness shapes, visual-evidence minimum, restricted status-draft recovery and authoritative-media requeue with exact original bytes/provenance. Corrected unsupported section clearing without changing the supplied backend or resetting cleaner answers. Retained original-first conversion, same-ID/status-first retries, old V2.1 receipts, independent local Practice and unchanged cleaning stores/layout.

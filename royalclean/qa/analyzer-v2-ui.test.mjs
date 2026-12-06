@@ -22,7 +22,10 @@ test('a separate lazy local preview route and explicit demo entries do not enabl
   assert.match(app, /lazy\(\(\) => import\("\.\/analyzer\/AnalyzerPreview"\)\)/);
   assert.match(app, /path === "\/clean\/analyzer-preview"/);
   assert.match(app, /Try Analyzer sandbox/);
-  assert.match(app, /Try local Analyzer practice/);
+  assert.match(app, /import \{ ProfileNavigation \} from "\.\/components\/ProfileNavigation"/);
+  const navigation = await read('src/components/ProfileNavigation.tsx');
+  assert.match(navigation, /Try local Analyzer practice/);
+  assert.match(navigation, /path: "\/clean\/analyzer-practice"/);
   assert.match(app, /path === "\/clean\/analyzer-practice"/);
   assert.match(app, /<SandboxAnalyzerPreview/);
   assert.match(app, /onReturn=\{\(\) => navigate\("\/clean\/job"\)\}/);
