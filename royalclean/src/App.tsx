@@ -14,11 +14,13 @@ const OpsAccountRoute = lazy(() => import("./auth/OpsAccountRoute"));
 const AccessGate = lazy(() => import("./auth/AccessGate"));
 const SignIn = lazy(() => import("./auth/SignIn"));
 
-const normalize = (p: string) => p.replace(/\/$/, "") || "/clean";
+// The route is the path only; screens read their own ?details (Dec 6, 2026: Analyzer ?job=&room=, New clean ?home=).
+const normalize = (p: string) => new URL(p, window.location.origin).pathname.replace(/\/$/, "") || "/clean";
 
 function useRoute(guard: { current: (() => boolean) | null }, onAccepted: () => void) {
   const [path, setPath] = useState(() => normalize(window.location.pathname));
   const current = useRef(path);
+  const [, setTick] = useState(0);
   const canLeave = () => !guard.current || guard.current();
   useEffect(() => {
     const listener = () => {
@@ -36,6 +38,7 @@ function useRoute(guard: { current: (() => boolean) | null }, onAccepted: () => 
     onAccepted();
     current.current = normalize(next);
     setPath(current.current);
+    setTick((t) => t + 1);
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
   return { path, navigate };
