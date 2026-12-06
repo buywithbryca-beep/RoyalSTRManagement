@@ -1,0 +1,442 @@
+TAP version 13
+# Subtest: six application tiles have the exact row-major order and requested Analyzer subtitle
+ok 1 - six application tiles have the exact row-major order and requested Analyzer subtitle
+  ---
+  duration_ms: 3.572791
+  type: 'test'
+  ...
+# Subtest: Before You Leave and Analyzer are standard tiles, not full-width exceptions
+ok 2 - Before You Leave and Analyzer are standard tiles, not full-width exceptions
+  ---
+  duration_ms: 0.522188
+  type: 'test'
+  ...
+# Subtest: all six primary icons use identical 34px Phosphor duotone props and decorative semantics
+ok 3 - all six primary icons use identical 34px Phosphor duotone props and decorative semantics
+  ---
+  duration_ms: 0.52711
+  type: 'test'
+  ...
+# Subtest: the original five routes still go through the injected guarded navigation
+ok 4 - the original five routes still go through the injected guarded navigation
+  ---
+  duration_ms: 0.473473
+  type: 'test'
+  ...
+# Subtest: Analyzer has a real disabled attribute, no handler or URL, and an accessible plain-language reason
+ok 5 - Analyzer has a real disabled attribute, no handler or URL, and an accessible plain-language reason
+  ---
+  duration_ms: 0.381542
+  type: 'test'
+  ...
+# Subtest: no caller-provided active job or identity can enable this unconnected production feature
+ok 6 - no caller-provided active job or identity can enable this unconnected production feature
+  ---
+  duration_ms: 3.540324
+  type: 'test'
+  ...
+# Subtest: the tile component has no client, fetch, auth, storage, analysis, URL or upload side effect
+ok 7 - the tile component has no client, fetch, auth, storage, analysis, URL or upload side effect
+  ---
+  duration_ms: 8.370087
+  type: 'test'
+  ...
+# Subtest: the app uses the grid with its existing save/pending-media/navigation guards
+ok 8 - the app uses the grid with its existing save/pending-media/navigation guards
+  ---
+  duration_ms: 3.577534
+  type: 'test'
+  ...
+# Subtest: the grid keeps two columns at mobile and desktop widths, readable labels and full-contrast disabled content
+ok 9 - the grid keeps two columns at mobile and desktop widths, readable labels and full-contrast disabled content
+  ---
+  duration_ms: 2.881708
+  type: 'test'
+  ...
+# Subtest: historical receipt replacement is blocked for every unfinished draft, including a pending start
+ok 10 - historical receipt replacement is blocked for every unfinished draft, including a pending start
+  ---
+  duration_ms: 1.648852
+  type: 'test'
+  ...
+# Subtest: confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+ok 11 - confirmed remove reconciliation deletes only its capture and preserves unrelated saved/memory originals
+  ---
+  duration_ms: 1.727975
+  type: 'test'
+  ...
+# Subtest: unfulfilled, unrelated or absent actions cannot silently erase a local original
+ok 12 - unfulfilled, unrelated or absent actions cannot silently erase a local original
+  ---
+  duration_ms: 0.225693
+  type: 'test'
+  ...
+# Subtest: media acknowledgments and ordinary status checks preserve intentional Capture editing
+ok 13 - media acknowledgments and ordinary status checks preserve intentional Capture editing
+  ---
+  duration_ms: 0.310567
+  type: 'test'
+  ...
+# Subtest: intentional or recovered completed analysis and manual-review failure advance correctly
+ok 14 - intentional or recovered completed analysis and manual-review failure advance correctly
+  ---
+  duration_ms: 0.20993
+  type: 'test'
+  ...
+# Subtest: read failure of submitted evidence does not trap Return, while unsaved originals still block
+ok 15 - read failure of submitted evidence does not trap Return, while unsaved originals still block
+  ---
+  duration_ms: 0.296068
+  type: 'test'
+  ...
+# Subtest: screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+ok 16 - screen applies removal reconciliation to success and status recovery and uses draft-safe receipt controls
+  ---
+  duration_ms: 13.093232
+  type: 'test'
+  ...
+# Subtest: the original authoritative V2 is preserved byte exactly
+ok 17 - the original authoritative V2 is preserved byte exactly
+  ---
+  duration_ms: 14.938886
+  type: 'test'
+  ...
+# Subtest: a separate lazy local preview route and explicit demo entries do not enable the production tile
+ok 18 - a separate lazy local preview route and explicit demo entries do not enable the production tile
+  ---
+  duration_ms: 7.353897
+  type: 'test'
+  ...
+# Subtest: the local route is listed in the current route manifest
+ok 19 - the local route is listed in the current route manifest
+  ---
+  duration_ms: 2.229116
+  type: 'test'
+  ...
+# Subtest: the bundled local preview has no OPS, Supabase or AI runtime dependency
+ok 20 - the bundled local preview has no OPS, Supabase or AI runtime dependency
+  ---
+  duration_ms: 818.436485
+  type: 'test'
+  ...
+# Subtest: the screen uses verified local drafts, media recovery and registered navigation protection
+ok 21 - the screen uses verified local drafts, media recovery and registered navigation protection
+  ---
+  duration_ms: 2.227869
+  type: 'test'
+  ...
+# Subtest: capture, original preview and review/receipt fields are wired into the screen
+ok 22 - capture, original preview and review/receipt fields are wired into the screen
+  ---
+  duration_ms: 1.856674
+  type: 'test'
+  ...
+# Subtest: the local simulator uses no live configuration switch or production fallback
+ok 23 - the local simulator uses no live configuration switch or production fallback
+  ---
+  duration_ms: 3.458961
+  type: 'test'
+  ...
+# Subtest: factory implements the fixed interface and the browser accessor is a singleton
+ok 24 - factory implements the fixed interface and the browser accessor is a singleton
+  ---
+  duration_ms: 2.56836
+  type: 'test'
+  ...
+# Subtest: context locks Seton Social and only supplies linked-home UUID rooms and provisional MiB limits
+ok 25 - context locks Seton Social and only supplies linked-home UUID rooms and provisional MiB limits
+  ---
+  duration_ms: 5.25595
+  type: 'test'
+  ...
+# Subtest: same-job open issues include clearly labeled sample Analyzer and Report Issue sources
+ok 26 - same-job open issues include clearly labeled sample Analyzer and Report Issue sources
+  ---
+  duration_ms: 2.758918
+  type: 'test'
+  ...
+# Subtest: start is stable and idempotent across clients sharing the persisted simulated server
+ok 27 - start is stable and idempotent across clients sharing the persisted simulated server
+  ---
+  duration_ms: 1.113766
+  type: 'test'
+  ...
+# Subtest: notes-only success preserves immutable sample separately from final corrections and writes once
+ok 28 - notes-only success preserves immutable sample separately from final corrections and writes once
+  ---
+  duration_ms: 2.227245
+  type: 'test'
+  ...
+# Subtest: all analysis/status payloads redact the management-only fields rather than returning the internal original
+ok 29 - all analysis/status payloads redact the management-only fields rather than returning the internal original
+  ---
+  duration_ms: 1.858143
+  type: 'test'
+  ...
+# Subtest: analyze repeats return the exact result without counting twice; changed input permits only two analyses
+ok 30 - analyze repeats return the exact result without counting twice; changed input permits only two analyses
+  ---
+  duration_ms: 3.824741
+  type: 'test'
+  ...
+# Subtest: concurrent analyses return IN_PROGRESS while two clients share the atomic state
+ok 31 - concurrent analyses return IN_PROGRESS while two clients share the atomic state
+  ---
+  duration_ms: 2.034603
+  type: 'test'
+  ...
+# Subtest: concurrent and repeated submits return one receipt and one set of counters
+ok 32 - concurrent and repeated submits return one receipt and one set of counters
+  ---
+  duration_ms: 2.935059
+  type: 'test'
+  ...
+# Subtest: attaching to an open existing issue adds evidence without a new issue
+ok 33 - attaching to an open existing issue adds evidence without a new issue
+  ---
+  duration_ms: 2.449048
+  type: 'test'
+  ...
+# Subtest: closed or other-job issue targets are refused without any partial writes
+ok 34 - closed or other-job issue targets are refused without any partial writes
+  ---
+  duration_ms: 3.204625
+  type: 'test'
+  ...
+# Subtest: two unavailable attempts transition open then failed, allowing a manual description submission
+ok 35 - two unavailable attempts transition open then failed, allowing a manual description submission
+  ---
+  duration_ms: 1.581635
+  type: 'test'
+  ...
+# Subtest: timeout commits exactly once, status and receipts recover after reopen, and retry uses that same receipt
+ok 36 - timeout commits exactly once, status and receipts recover after reopen, and retry uses that same receipt
+  ---
+  duration_ms: 3.230881
+  type: 'test'
+  ...
+# Subtest: offline throws connectivity error but drafts remain locally saveable for recovery
+ok 37 - offline throws connectivity error but drafts remain locally saveable for recovery
+  ---
+  duration_ms: 1.208618
+  type: 'test'
+  ...
+# Subtest: drafts revision-check concurrent edits and reopen with stable request IDs and pending recovery
+ok 38 - drafts revision-check concurrent edits and reopen with stable request IDs and pending recovery
+  ---
+  duration_ms: 1.313161
+  type: 'test'
+  ...
+# Subtest: draft identity, job, mode and receipt bindings cannot cross into another owner or production mode
+ok 39 - draft identity, job, mode and receipt bindings cannot cross into another owner or production mode
+  ---
+  duration_ms: 1.088584
+  type: 'test'
+  ...
+# Subtest: local media keeps original bytes and metadata atomically through stage, registration, and reopen
+ok 40 - local media keeps original bytes and metadata atomically through stage, registration, and reopen
+  ---
+  duration_ms: 4.556965
+  type: 'test'
+  ...
+# Subtest: media metadata cannot be forged and registration verifies staged path, size, type and existing bytes
+ok 41 - media metadata cannot be forged and registration verifies staged path, size, type and existing bytes
+  ---
+  duration_ms: 2.994013
+  type: 'test'
+  ...
+# Subtest: media count limits are six visuals combined and one voice, and allowed MIME types are enforced
+ok 42 - media count limits are six visuals combined and one voice, and allowed MIME types are enforced
+  ---
+  duration_ms: 5.858893
+  type: 'test'
+  ...
+# Subtest: file limits enforce exact 15/60/10 MiB boundaries without registering oversize metadata
+ok 43 - file limits enforce exact 15/60/10 MiB boundaries without registering oversize metadata
+  ---
+  duration_ms: 57.700616
+  type: 'test'
+  ...
+# Subtest: remove_media cleans up local and staged files idempotently, but submitted evidence is retained
+ok 44 - remove_media cleans up local and staged files idempotently, but submitted evidence is retained
+  ---
+  duration_ms: 4.298714
+  type: 'test'
+  ...
+# Subtest: capture IDs are request-bound and cannot be registered or uploaded through another request
+ok 45 - capture IDs are request-bound and cannot be registered or uploaded through another request
+  ---
+  duration_ms: 1.360611
+  type: 'test'
+  ...
+# Subtest: registration and submission fail closed when a persisted original/staged file is missing
+ok 46 - registration and submission fail closed when a persisted original/staged file is missing
+  ---
+  duration_ms: 2.252936
+  type: 'test'
+  ...
+# Subtest: frames are limited to four base64 JPEGs per registered video and voice must reference registered voice
+ok 47 - frames are limited to four base64 JPEGs per registered video and voice must reference registered voice
+  ---
+  duration_ms: 2.594485
+  type: 'test'
+  ...
+# Subtest: invalid notes, IDs, final values, room IDs, unknown actions and missing fields are rejected
+ok 48 - invalid notes, IDs, final values, room IDs, unknown actions and missing fields are rejected
+  ---
+  duration_ms: 2.91594
+  type: 'test'
+  ...
+# Subtest: wrong states include durable receipts; discard is idempotent and cannot discard submitted evidence
+ok 49 - wrong states include durable receipts; discard is idempotent and cannot discard submitted evidence
+  ---
+  duration_ms: 1.99347
+  type: 'test'
+  ...
+# Subtest: scenario home_not_linked maps to HOME_NOT_LINKED without creating a request
+ok 50 - scenario home_not_linked maps to HOME_NOT_LINKED without creating a request
+  ---
+  duration_ms: 0.50261
+  type: 'test'
+  ...
+# Subtest: scenario job_closed maps to JOB_NOT_ACTIVE without creating a request
+ok 51 - scenario job_closed maps to JOB_NOT_ACTIVE without creating a request
+  ---
+  duration_ms: 0.353743
+  type: 'test'
+  ...
+# Subtest: scenario sign_in maps to SIGN_IN without creating a request
+ok 52 - scenario sign_in maps to SIGN_IN without creating a request
+  ---
+  duration_ms: 0.480537
+  type: 'test'
+  ...
+# Subtest: scenario analyzer_off maps to ANALYZER_OFF without creating a request
+ok 53 - scenario analyzer_off maps to ANALYZER_OFF without creating a request
+  ---
+  duration_ms: 1.471103
+  type: 'test'
+  ...
+# Subtest: scenario not_a_cleaner maps to NOT_A_CLEANER without creating a request
+ok 54 - scenario not_a_cleaner maps to NOT_A_CLEANER without creating a request
+  ---
+  duration_ms: 0.396705
+  type: 'test'
+  ...
+# Subtest: scenario not_your_job maps to NOT_YOUR_JOB without creating a request
+ok 55 - scenario not_your_job maps to NOT_YOUR_JOB without creating a request
+  ---
+  duration_ms: 0.307884
+  type: 'test'
+  ...
+# Subtest: upload_refused and loss of job eligibility refuse staging without changing local metadata
+ok 56 - upload_refused and loss of job eligibility refuse staging without changing local metadata
+  ---
+  duration_ms: 1.102393
+  type: 'test'
+  ...
+# Subtest: historical status/receipts remain available after checkout, feature-off or unlinking but require current assignment
+ok 57 - historical status/receipts remain available after checkout, feature-off or unlinking but require current assignment
+  ---
+  duration_ms: 2.198535
+  type: 'test'
+  ...
+# Subtest: job eligibility is enforced for all media mutations, analysis and submit after checkout
+ok 58 - job eligibility is enforced for all media mutations, analysis and submit after checkout
+  ---
+  duration_ms: 3.919765
+  type: 'test'
+  ...
+# Subtest: authorization lost while sample analysis is running revokes the request and discards its result
+ok 59 - authorization lost while sample analysis is running revokes the request and discards its result
+  ---
+  duration_ms: 1.464834
+  type: 'test'
+  ...
+# Subtest: active role, corrections-required and cancellation eligibility are not inferred from the UI
+ok 60 - active role, corrections-required and cancellation eligibility are not inferred from the UI
+  ---
+  duration_ms: 1.362475
+  type: 'test'
+  ...
+# Subtest: both authoritative practice signals return only a sample and create no requests, evidence, captures or notifications
+ok 61 - both authoritative practice signals return only a sample and create no requests, evidence, captures or notifications
+  ---
+  duration_ms: 3.964779
+  type: 'test'
+  ...
+# Subtest: five submitted assessments per job are enforced, while repeated submits do not consume the limit
+ok 62 - five submitted assessments per job are enforced, while repeated submits do not consume the limit
+  ---
+  duration_ms: 16.013694
+  type: 'test'
+  ...
+# Subtest: fifteen analysis attempts per cleaner per day are durable and reset on a new UTC day
+ok 63 - fifteen analysis attempts per cleaner per day are durable and reset on a new UTC day
+  ---
+  duration_ms: 36.306467
+  type: 'test'
+  ...
+# Subtest: stalled analysis older than three minutes may be retried without allowing the old result to overwrite it
+ok 64 - stalled analysis older than three minutes may be retried without allowing the old result to overwrite it
+  ---
+  duration_ms: 1.493617
+  type: 'test'
+  ...
+# Subtest: browser persistence never silently substitutes memory when IndexedDB is unavailable
+ok 65 - browser persistence never silently substitutes memory when IndexedDB is unavailable
+  ---
+  duration_ms: 0.804717
+  type: 'test'
+  ...
+# Subtest: injected commit failure rolls back complete submission including its receipt and all counters
+ok 66 - injected commit failure rolls back complete submission including its receipt and all counters
+  ---
+  duration_ms: 1.710966
+  type: 'test'
+  ...
+# Subtest: injected media commit failure stores neither metadata nor original Blob
+ok 67 - injected media commit failure stores neither metadata nor original Blob
+  ---
+  duration_ms: 0.893916
+  type: 'test'
+  ...
+# Subtest: local adapter source has no production transport, external endpoints, environment secrets, or new service dependencies
+ok 68 - local adapter source has no production transport, external endpoints, environment secrets, or new service dependencies
+  ---
+  duration_ms: 60.17391
+  type: 'test'
+  ...
+# Subtest: a second stalled attempt becomes durably failed and can be manually submitted
+ok 69 - a second stalled attempt becomes durably failed and can be manually submitted
+  ---
+  duration_ms: 0.991295
+  type: 'test'
+  ...
+# Subtest: sign-in and assignment loss deny historical reads, and other-cleaner request IDs are never exposed
+ok 70 - sign-in and assignment loss deny historical reads, and other-cleaner request IDs are never exposed
+  ---
+  duration_ms: 1.743614
+  type: 'test'
+  ...
+# Subtest: submitted media rejects staging, metadata mutation, registration and deletion without changing original evidence
+ok 71 - submitted media rejects staging, metadata mutation, registration and deletion without changing original evidence
+  ---
+  duration_ms: 4.874539
+  type: 'test'
+  ...
+# Subtest: actual IndexedDB adapter waits for transaction completion and never confirms an aborted draft/media save
+ok 72 - actual IndexedDB adapter waits for transaction completion and never confirms an aborted draft/media save
+  ---
+  duration_ms: 4.826276
+  type: 'test'
+  ...
+1..72
+# tests 72
+# suites 0
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1008.606977

@@ -1,5 +1,13 @@
 # RoyalClean — Changelog
 
+## 2026-12-05 — Analyzer V2 local simulated interface
+
+* Preserved Claude's supplied authoritative V2 byte exactly and reconciled the original requirements. Recorded actual OPS email/password/session authentication, `job_sections` versus linked-home Analyzer room IDs and the current local-only Report Issue path. Prepared explicit wire/replay/eligibility/storage/Report Issue/test-origin questions for Claude; no acknowledgment or live coordination result is claimed.
+* Added a separate lazy internal **Try local Analyzer demo**, preserving the natively disabled production tile and approved six-tile grid. Electric Cobalt screen covers locked home confirmation, room/Other context, original photo/video/voice selection and explicit microphone recording, typed notes, sample assessment/manual review, separate cleaner corrections, same-job fictional duplicate selection, simulated receipt/history and safe return without completing/resetting cleaning work.
+* Added a device-only atomic IndexedDB simulation for exact V2 action/receipt/error names with explicitly provisional unspecified envelopes/limits/frames, request/revision/media recovery, status-first retry, same-ID idempotency/concurrency, authorization/quota scenarios, immutable original sample and submitted evidence. Fixed output is conspicuously not real AI; no production upload, management delivery or test-account authorization is implied.
+* Corrected four concrete read-only integration-review findings: protect the unfinished draft from receipt-history replacement, reconcile recovered media removal, preserve Capture during non-analysis responses, and allow read-only submitted-preview retry/Return. Focused recovery tests exercise the extracted rules plus actual source wiring. Display-only hyphens were removed; technical identifiers and supplied contract remain intact.
+* Offline baseline regression suite: 496 passed. Final affected-path suite: 72 passed; TypeScript/build passed. Evidence and limitations are recorded in `qa/analyzer-v2/`. No new browser/phone or deployed backend acceptance. No added provider, runtime dependency, environment variable, secret request, migration, live endpoint, CORS/DNS/feature-switch write or publication. Full source remains portable to the documented independent hosts; checkpoint/source delivery is not deployment.
+
 ## 2026-12-04 — C2 local practice rooms
 
 * Added fictional property specific room configuration, eight clickable room squares, short checklists, optional typed notes, actual local statuses, Done and revisiting/correction. Notes have a 2000 character limit. The relevant licensed Living Room image is a read only reference with a larger viewer; missing references elsewhere are disclosed honestly.

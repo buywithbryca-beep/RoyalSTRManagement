@@ -67,6 +67,7 @@ import { createManagerPracticeAdapter } from "./manager/practiceAdapter";
 
 const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
 const OpsCleanerPortal = lazy(() => import("./cleaner/OpsCleanerPortal"));
+const AnalyzerPreview = lazy(() => import("./analyzer/AnalyzerPreview"));
 
 // Practice services never initialize the separately entered live OPS client.
 // Privacy restrictions remain visible failures of the local service.
@@ -610,6 +611,12 @@ export default function App() {
       ? formatElapsed(elapsedSeconds(session, now.getTime()))
       : "00:00:00";
 
+  if (path === "/clean/analyzer-preview") {
+    return <Suspense fallback={<main className="app-shell"><p role="status">Opening local Analyzer demo…</p></main>}>
+      <AnalyzerPreview onReturn={() => navigate("/clean/job")} registerNavigationGuard={registerManagerNavigationGuard} />
+    </Suspense>;
+  }
+
   if (path === "/clean/ops" || path.startsWith("/clean/ops/")) {
     return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing OPS access…</p></main>}>
       <OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} />
@@ -954,6 +961,13 @@ export default function App() {
                     <h2>Your clean, step by step</h2>
                   </div>
                   <CleaningApplications navigate={navigate} />
+                  <button
+                    className="secondary-button"
+                    onClick={() => navigate("/clean/analyzer-preview")}
+                  >
+                    Try local Analyzer demo
+                    <SparkleIcon size={20} weight="duotone" />
+                  </button>
                   <PreviewNote>
                     Your checklist, photos, counts, reports and receipts save on
                     this device. Practice Mode never uploads or submits to
@@ -1309,6 +1323,13 @@ export default function App() {
                   </span>
                 </div>
               </div>
+              <button
+                className="secondary-button"
+                onClick={() => navigate("/clean/analyzer-preview")}
+              >
+                Try local Analyzer demo
+                <SparkleIcon size={20} weight="duotone" />
+              </button>
               <button
                 className="primary-button"
                 onClick={() => navigate("/clean/worker")}

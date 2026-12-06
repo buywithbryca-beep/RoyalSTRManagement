@@ -1,5 +1,7 @@
 # KDABRA Analyzer — Integration Requirements for Claude Code
 
+> **December 5 V2 precedence:** The user now approves the shared API architecture in principle and requests a cleaner-facing internal Analyzer screen using a local simulated API. `TENOUTTATEN_ANALYZER_INTEGRATION_CONTRACT_V2.md` preserves Claude's supplied authoritative V2 unchanged. No redirect to royalstr.ca, external return URL or token-exchange service is needed. The earlier launch/cross-origin language below is retained as historical requirements; its security, privacy, recovery and practice-isolation outcomes still apply to protected API operations and internal navigation. `ANALYZER_V2_RECONCILIATION.md` records actual current authentication/room/Report Issue behavior, coverage and unresolved details for Claude. Production tile/API access remains disabled until Claude's backend implementation, integration testing and separate user approval. Local simulation is not deployed backend enforcement; no private AI key or Supabase service-role key is requested.
+
 ## Current scope and delivery boundary
 
 RoyalClean needs a sixth application tile inside the active cleaning workflow, not a separate top-level application. Preserve the existing TenOuttaTen Electric Cobalt styling, Phosphor icons and existing fonts. The exact two-column, row-major order is **Rooms | Inventory; Report Issue | Purchases; Before You Leave | KDABRA Analyzer**. Use the exact Analyzer subtitle **“Scan & assess concerns.”**

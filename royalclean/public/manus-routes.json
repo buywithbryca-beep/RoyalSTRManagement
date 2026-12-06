@@ -21,6 +21,10 @@
       "title": "Profile"
     },
     {
+      "path": "/clean/analyzer-preview",
+      "title": "Local Analyzer demo"
+    },
+    {
       "path": "/clean/job",
       "title": "Practice cleaning job"
     },
