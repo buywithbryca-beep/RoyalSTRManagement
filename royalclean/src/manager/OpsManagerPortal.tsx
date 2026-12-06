@@ -1,3 +1,4 @@
+import { whoami } from "../auth/session";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { BrandWordmark } from "../components/BrandWordmark";
@@ -85,19 +86,11 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       if (!current || request !== sequence.current) return;
       setAccountPresent(!!local.data.session);
       if (!local.data.session) return;
-      const user = await api.auth.getUser();
-      if (user.error || user.data.user?.id !== local.data.session.user.id) throw new Error("Your OPS account and session no longer match. Sign in again.");
-      const ownProfile = await api.from("profiles").select("id,role,active,must_change_password").eq("id", user.data.user.id).limit(1).maybeSingle();
+      const who = await whoami(api, local.data.session);
       if (!current || request !== sequence.current) return;
-      if (!ownProfile.error && ownProfile.data?.id === user.data.user.id && ownProfile.data.active === true && ownProfile.data.must_change_password === true) {
-        setError("Change your existing OPS password before opening the manager workspace.");
-        onRequirePasswordChange?.();
-        return;
-      }
-      if (!ownProfile.error && ownProfile.data?.active === true && ownProfile.data.role === "cleaner") {
-        navigate("/clean/worker");
-        return;
-      }
+      if (who?.active && who.must_change_password) { setError("Choose a new password to continue."); onRequirePasswordChange?.(); return; }
+      // A signed-in cleaner (not open access) belongs on the Cleaner screen.
+      if (who?.active && !who.operator) { navigate("/clean/worker"); return; }
       const result = await readOpsManagerIdentity(api);
       if (!current || request !== sequence.current) return;
       if (result.ok) { verifiedUid.current = result.value.id; setIdentity(result.value); setError(""); }

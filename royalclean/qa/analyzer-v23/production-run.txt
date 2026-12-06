@@ -1,7 +1,0 @@
-PASS production static server has no functioning sandbox health proxy
-PASS production sandbox route is a disabled development-only notice
-PASS production sandbox gate made no auth/gateway/storage call
-PASS production-bundle independent Practice photo flow/receipt reload works
-PASS 375px local Practice production receipt has no overflow
-PASS production Practice has no sandbox, auth or provider traffic
-PASS production gate/local Practice have no JavaScript runtime errors

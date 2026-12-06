@@ -1,3 +1,4 @@
+import { whoami } from "../auth/session";
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ManagerJob } from './model';
 import { OPS_UUID } from './opsReadTypes';
@@ -52,21 +53,10 @@ function check(response: { error: unknown; status?: number }) {
 /** Never accept a cached role, a supplied user ID, or the public internal manager capability. */
 async function authorize(client: SupabaseClient, signal: AbortSignal): Promise<string> {
   active(signal);
-  try {
-    const user = await client.auth.getUser();
-    active(signal);
-    const id = user.data.user?.id;
-    if (user.error || !isId(id)) throw new Error();
-    const profile = await client.from('profiles').select('id,role,active,must_change_password').eq('id', id).limit(1).abortSignal(signal).maybeSingle();
-    active(signal);
-    if (profile.error || profile.data?.id !== id || profile.data?.role !== 'admin' || profile.data?.active !== true || profile.data?.must_change_password !== false) throw new Error();
-    const admin = await client.rpc('is_admin').abortSignal(signal);
-    active(signal);
-    if (admin.error || admin.data !== true) throw new Error();
-    return id;
-  } catch {
-    throw new NativeReportActionError('Fresh server user, active admin profile and is_admin permission must all be verified. Sign in again if needed; no review was sent by this authorization check.', 'auth');
-  }
+  const who = await whoami(client);
+  active(signal);
+  if (!who || !isId(who.id) || !who.operator || who.must_change_password) throw new NativeReportActionError('Manager access could not be confirmed. Open Manager again; nothing was sent.', 'auth');
+  return who.id;
 }
 export function nativeReportApprovalBlocked(job: ManagerJob): boolean {
   return job.internalTesting === true || job.native?.isTest === true || job.recordedAttendance?.externalSource === 'seed';

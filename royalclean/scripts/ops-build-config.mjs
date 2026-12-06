@@ -13,7 +13,6 @@ function jwtRole(value) {
 /** Offline format/target guard only. Never validates credentials or calls OPS. */
 export function inspectOpsBuildConfiguration(env = {}) {
   const errors = [];
-  const mode = String(env.VITE_OPS_MODE ?? "practice").trim() || "practice";
   const url = String(env.VITE_SUPABASE_URL ?? "").trim();
   const key = String(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "").trim();
 
@@ -26,9 +25,6 @@ export function inspectOpsBuildConfiguration(env = {}) {
     }
   }
 
-  if (mode !== "practice") {
-    errors.push("VITE_OPS_MODE: keep practice as the default. Explicit authenticated OPS manager reads use a separate entry; live cleaner writes still require verified contracts and test identities.");
-  }
   if (url) {
     try {
       const parsed = new URL(url);

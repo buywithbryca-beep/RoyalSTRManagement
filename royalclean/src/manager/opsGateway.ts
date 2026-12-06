@@ -1,10 +1,11 @@
+import { whoami } from "../auth/session";
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ManagerAdapter, ManagerJournalEntry, ManagerResult, ManagerSnapshot } from './model';
 import type { MediaRecord } from '../services/practiceMedia';
 import { createOpsGraph, mapOpsSnapshot, opsMediaForJob } from './opsMapping';
 import { OPS_READ_SCHEMA, OPS_UUID, OpsReadError, decodeOpsRows, readFailure } from './opsReadTypes';
 import type { OpsMediaPointer, OpsRows, OpsTable, OpsRow } from './opsReadTypes';
-import { decodeInternalManagerData, decorateInternalManagerSnapshot, fetchInternalManagerMedia, internalManagerMediaForJob, internalManagerResultData, mergeInternalManagerRows, validateInternalManagerSignedUrl } from '../internal/internalManagerAdapter';
+import { decorateInternalManagerSnapshot, fetchInternalManagerMedia, internalManagerMediaForJob, internalManagerResultData, mergeInternalManagerRows, validateInternalManagerSignedUrl } from '../internal/internalManagerAdapter';
 import type { InternalManagerData, InternalManagerMediaPointer } from '../internal/internalManagerAdapter';
 import type { RemoteResult } from '../internal/internalClient';
 import { archiveNativeProperty, createNativeCleaner, createNativeMasterHome, createNativeProperty, deleteNativeEntity, editNativeCleaner, editNativeMasterHome, editNativeProperty, NativeManagementError, readNativeCleanerDeletionTargets, readNativeCleaners, readNativeDeletionPreview, readNativeMasterHomeDetails, readNativeMasterHomes, readNativeProperties, readNativePropertyDetails, setNativeCleanerActive } from './nativeManagement';
@@ -92,23 +93,16 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     if (invalid || owner !== expected || version !== generation || signal.aborted) throw new OpsReadError('OPS authentication changed. This adapter is invalidated; create a new adapter for the current authorized caller.', 'auth');
   }
   async function authorize(signal: AbortSignal): Promise<string> {
-    if (invalid) throw new OpsReadError('OPS authentication changed. Create a new adapter for the current authorized caller.', 'auth');
+    if (invalid) throw new OpsReadError('Your session changed. Open Manager again.', 'auth');
     try {
-      const first = await bounded(ops.auth.getUser(), signal, 'server authentication', 'auth');
-      const id = first.data?.user?.id;
-      if (first.error || !id || !OPS_UUID.test(id) || (owner && owner !== id)) throw new OpsReadError('OPS requires a fresh authenticated active admin session; local role/profile caches are not authorization.', 'auth');
+      const who = await whoami(ops);
+      if (signal.aborted) throw new OpsReadError('Cancelled.', 'auth');
+      const id = who?.id;
+      if (!who || !id || !OPS_UUID.test(id) || !who.operator || (owner && owner !== id)) throw new OpsReadError('Manager needs an admin or TenOuttaTen access. Open Manager again.', 'auth');
       owner ??= id;
-      const version = generation;
-      const profile = await bounded(ops.from('profiles').select('id,role,active').eq('id', id).abortSignal(signal).maybeSingle(), signal, 'admin profile authorization', 'auth');
-      if (profile.error || !profile.data || profile.data.id !== id || profile.data.role !== 'admin' || profile.data.active !== true) throw new OpsReadError('OPS manager operations require the current server profile to be active and admin.', 'auth');
-      const admin = await bounded(ops.rpc('is_admin').abortSignal(signal), signal, 'is_admin authorization', 'auth');
-      if (admin.error || admin.data !== true) throw new OpsReadError('OPS server is_admin() did not authorize manager operations.', 'auth');
-      // Detect silent session switches during the profile/RPC round trips as well.
-      const last = await bounded(ops.auth.getUser(), signal, 'server authentication confirmation', 'auth');
-      if (last.error || last.data?.user?.id !== id) throw new OpsReadError('OPS authentication changed during authorization.', 'auth');
-      checkOwner(id, version, signal);
+      checkOwner(id, generation, signal);
       return id;
-    } catch (error) { invalidate(); throw error instanceof OpsReadError ? error : new OpsReadError('OPS server authentication could not be verified.', 'auth'); }
+    } catch (error) { invalidate(); throw error instanceof OpsReadError ? error : new OpsReadError('Your account could not be checked.', 'auth'); }
   }
   async function readTable<T extends OpsTable>(table: T, caller: string, version: number, signal: AbortSignal): Promise<OpsRow<T>[]> {
     const rows: OpsRow<T>[] = [];
@@ -241,9 +235,12 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     if (response.error || !response.data) throw new OpsReadError('Shared internal manager records are unavailable. No successful empty dashboard or partial complete report was returned. Refresh to retry.');
     return internalManagerResultData(response.data as RemoteResult<T>);
   }
-  async function internalMetadata(caller: string, version: number, signal: AbortSignal): Promise<InternalManagerData> {
-    return decodeInternalManagerData(await internalAction<unknown>('admin_manager_snapshot', {}, caller, version, signal));
+  // Manus's invitation-only internal testing records are retired (Dec 6, 2026): Manager reads the real tables only.
+  async function internalMetadata(_caller: string, _version: number, _signal: AbortSignal): Promise<InternalManagerData> {
+    const rows = Object.fromEntries(Object.keys(OPS_READ_SCHEMA).map((table) => [table, []])) as unknown as InternalManagerData['rows'];
+    return { rows, sessions: [], reports: [], media: [], internalJobIds: new Set(), delegatedJobIds: new Set() };
   }
+
   async function snapshotFor(caller: string, version: number, signal: AbortSignal, notice?: string): Promise<OpsWritableSnapshot> {
     const nativeRows = await readCore(caller, version, signal), internal = await internalMetadata(caller, version, signal);
     const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds, internal.delegatedJobIds);

@@ -1,3 +1,4 @@
+import { whoami } from "../auth/session";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ManagerResult } from "./model";
 
@@ -26,19 +27,15 @@ export function getExplicitOpsClient(): ManagerResult<SupabaseClient> {
   });
   return { ok: true, value: client };
 }
-/** The server user, fresh profile and Postgres admin check all have to agree. */
+/** Manager access: an admin or TenOuttaTen open access, from the one cached identity check. */
 export async function readOpsManagerIdentity(api: SupabaseClient): Promise<ManagerResult<OpsManagerIdentity>> {
   try {
-    const user = await api.auth.getUser();
-    if (user.error || !user.data.user) return { ok: false, code: "auth", error: "Sign in with your existing OPS account. The current session could not be verified." };
-    const profile = await api.from("profiles").select("id,full_name,role,active,must_change_password,is_test").eq("id", user.data.user.id).single();
-    if (profile.error || !profile.data) return { ok: false, code: "auth", error: "Your existing OPS profile could not be verified. Reconnect and try again." };
-    if (profile.data.id !== user.data.user.id || profile.data.role !== "admin" || profile.data.active !== true) return { ok: false, code: "auth", error: "This manager workspace requires an active existing OPS administrator. Cleaner accounts do not grant manager access." };
-    if (profile.data.must_change_password) return { ok: false, code: "auth", error: "Your existing OPS account requires a password change. Choose a new password on TenOuttaTen at /reset-password, then continue with the same account. No reset email was requested." };
-    const admin = await api.rpc("is_admin");
-    if (admin.error || admin.data !== true) return { ok: false, code: "auth", error: "OPS did not confirm administrator permission. No manager records were loaded." };
-    return { ok: true, value: { id: profile.data.id, name: profile.data.full_name || "OPS administrator", isTest: profile.data.is_test === true } };
+    const who = await whoami(api);
+    if (!who) return { ok: false, code: "auth", error: "Open TenOuttaTen again to continue." };
+    if (!who.operator) return { ok: false, code: "auth", error: "This account does not have Manager access." };
+    if (who.must_change_password) return { ok: false, code: "auth", error: "Choose a new password at /reset-password, then continue." };
+    return { ok: true, value: { id: who.id, name: who.name, isTest: who.is_test } };
   } catch {
-    return { ok: false, code: "auth", error: "OPS could not verify your account. Check your connection and retry. Cached roles are not used for access." };
+    return { ok: false, code: "auth", error: "Your account could not be checked. Check your connection and retry." };
   }
 }

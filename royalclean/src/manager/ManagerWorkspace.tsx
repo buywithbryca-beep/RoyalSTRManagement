@@ -54,7 +54,6 @@ import { BrandWordmark } from "../components/BrandWordmark";
 import { opsOwnerTestJob, opsSavedPartial, opsWriteCapabilities, opsWriteNotice } from "./opsGateway";
 import { NativeManagementControls } from "./NativeManagementControls";
 import { NativePropertyConfiguration } from "./NativePropertyConfiguration.tsx";
-import { InternalTestReset } from "./InternalTestReset";
 import { workActorCsvFields, workActorLabel } from "./workActors";
 import "./manager.css";
 
@@ -2270,7 +2269,6 @@ export function ManagerWorkspace({
   const calendarGuardSource = useRef<(() => boolean) | null>(null);
   const setManagementDirty = useCallback((dirty: boolean) => { managementDirty.current = dirty; }, []);
   const setConfigurationDirty = useCallback((dirty: boolean) => { configurationDirty.current = dirty; }, []);
-  const setResetDirty = useCallback((dirty: boolean) => { resetDirty.current = dirty; }, []);
   const today = managerDateKey(new Date(now).toISOString(), deviceZone());
   const [calendarFilters, setCalendarFilters] = useState<ManagerFilters>({ ...EMPTY_FILTERS });
   const [qualityFilters, setQualityFilters] = useState<ManagerFilters>({
@@ -2761,7 +2759,6 @@ export function ManagerWorkspace({
           {snapshot && adapter.management && !snapshot.internalTesting && (section === "homes" || section === "cleaners") && !isDetail && <NativeManagementControls key={section} management={adapter.management} snapshot={snapshot} section={section} busy={busy} stale={!!readError || !online} mutate={mutate} onDirtyChange={setManagementDirty} />}
           {snapshot && adapter.management && !snapshot.internalTesting && renderManagementContent?.(snapshot, refreshDetail)}
           {content}
-          {snapshot && adapter.management && adapter.nativeClient && !snapshot.internalTesting && section === "home" && !isDetail && <InternalTestReset client={adapter.nativeClient} onReset={refreshDetail} onDirtyChange={setResetDirty} />}
         </main>
       </div>
     </div>

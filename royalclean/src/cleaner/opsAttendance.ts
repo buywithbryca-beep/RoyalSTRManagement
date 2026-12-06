@@ -1,3 +1,4 @@
+import { whoami } from "../auth/session";
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { validateFreshLocation, type FreshLocation } from '../services/attendanceLocation';
 
@@ -8,17 +9,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const JOB_FIELDS = 'id,cleaner_id,status,offer_status,checked_in_at,checkin_verification,external_source,created_by,special_instructions';
 
 async function verifyActor(client: SupabaseClient, scope: AttendanceScope): Promise<boolean> {
-  if (!UUID.test(scope.cleanerId) || !UUID.test(scope.jobId)) throw new Error('The actual actor or job identity is invalid. No attendance was recorded.');
-  const user = await client.auth.getUser();
-  if (user.error || user.data.user?.id !== scope.cleanerId) throw new Error('Your RoyalSTR account session changed or expired. Sign in again.');
-  const session = await client.auth.getSession();
-  if (session.error || session.data.session?.user.id !== scope.cleanerId || !session.data.session.access_token) throw new Error('Your RoyalSTR session does not match the actual actor. No attendance was recorded.');
-  const profile = await client.from('profiles').select('id,role,active,must_change_password').eq('id', scope.cleanerId).limit(1).maybeSingle();
-  if (profile.error || profile.data?.id !== scope.cleanerId || !['cleaner', 'admin'].includes(profile.data.role) || profile.data.active !== true || profile.data.must_change_password === true) throw new Error('An active authorized cleaner or administrator account is required. No attendance was recorded.');
-  if (profile.data.role !== 'admin') return false;
-  const admin = await client.rpc('is_admin');
-  if (admin.error || admin.data !== true) throw new Error('OPS did not confirm active administrator authority. No attendance was recorded.');
-  return true;
+  if (!UUID.test(scope.cleanerId) || !UUID.test(scope.jobId)) throw new Error('The account or clean is not valid. Nothing was recorded.');
+  const who = await whoami(client);
+  if (!who || who.id !== scope.cleanerId || !who.active) throw new Error('Your session changed. Open TenOuttaTen again.');
+  return who.operator;
 }
 async function readJob(client: SupabaseClient, scope: AttendanceScope) {
   const administrator = await verifyActor(client, scope);

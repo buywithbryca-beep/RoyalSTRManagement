@@ -10,10 +10,7 @@ export const PROFILE_NAVIGATION = [{
 }];
 
 /** Both live workspaces use the existing shared operations backend. */
-export function ProfileNavigation({ navigate }: {
-  navigate: (path: string) => void;
-  openPracticeManagement: () => void;
-}) {
+export function ProfileNavigation({ navigate }: { navigate: (path: string) => void }) {
   return <div className="profile-navigation">{PROFILE_NAVIGATION.map(({ heading, entries }) =>
     <section className="profile-navigation-group" key={heading} aria-label={heading}>
       <h2>{heading}</h2><div className="profile-navigation-grid">{entries.map(entry => {

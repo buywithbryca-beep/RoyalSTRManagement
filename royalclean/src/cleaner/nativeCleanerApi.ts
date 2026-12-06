@@ -1,3 +1,4 @@
+import { whoami } from "../auth/session";
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { convertPhotoToJpeg } from '../analyzer/mediaProcessing';
 import { validateFreshLocation, type FreshLocation } from '../services/attendanceLocation';
@@ -98,31 +99,23 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
     if (session.error || session.data.session?.user.id !== cleanerId || !session.data.session.access_token) throw new NativeCleanerError('The OPS session changed or expired. Device work was not saved under another account.');
   }
   async function identity(): Promise<void> {
-    const user = await client.auth.getUser();
-    if (user.error || user.data.user?.id !== cleanerId) throw new NativeCleanerError('The existing OPS actor identity could not be verified. Sign in to the same account; pending originals are retained.');
-    const session = await client.auth.getSession();
-    if (session.error || session.data.session?.user.id !== cleanerId || !session.data.session.access_token) throw new NativeCleanerError('The OPS session changed or expired. No action was sent under another account.');
+    const who = await whoami(client);
+    if (!who || who.id !== cleanerId) throw new NativeCleanerError('Your session changed. Open TenOuttaTen again; work on this device is kept.');
   }
   async function actorPermission(): Promise<boolean> {
-    await identity();
-    const profile = checked<{ id: string; role: string; active: boolean; must_change_password: boolean } | null>(await client.from('profiles').select('id,role,active,must_change_password').eq('id', cleanerId).limit(1).maybeSingle(), 'Verify actual actor profile');
-    if (!profile || profile.id !== cleanerId || !profile.active || !['cleaner', 'admin'].includes(profile.role) || ((!internalTesting || profile.role === 'admin') && profile.must_change_password)) throw new NativeCleanerError('An active existing OPS cleaner or administrator account is required. Ordinary sign-in also requires any pending password change.');
-    if (profile.role !== 'admin') return false;
-    // cleanerId is always the real current Auth actor, never the job assignee.
-    // Internal capability clients must not acquire ordinary administrator access.
-    if (internalTesting) throw new NativeCleanerError('Internal testing cannot grant administrator job-work access.');
-    const admin = await client.rpc('is_admin');
-    if (admin.error || admin.data !== true) throw new NativeCleanerError('OPS did not confirm active administrator authority. Pending work was retained.');
-    await identity();
-    return true;
+    const who = await whoami(client);
+    if (!who || who.id !== cleanerId || !who.active) throw new NativeCleanerError('Your session changed. Open TenOuttaTen again; work on this device is kept.');
+    openAccess = who.open;
+    return who.operator && !internalTesting;
   }
+  let openAccess = false;
   async function authorize(edit = false): Promise<NativeJob> {
     const administrator = await actorPermission();
     let query = client.from('jobs').select(JOB_FIELDS).eq('id', jobId);
     if (!administrator) query = query.eq('cleaner_id', cleanerId);
     const job = checked<NativeJob | null>(await query.limit(1).maybeSingle(), 'Verify selected job');
     if (!job || job.id !== jobId || (!administrator && job.cleaner_id !== cleanerId) || job.property_id !== propertyId || job.status === 'cancelled') throw new NativeCleanerError('This job is no longer authorized for this actor and property. Pending work was not discarded.');
-    if (edit && !ACTIVE.includes(job.status)) throw new NativeCleanerError('OPS does not allow editing this job now. Refresh its recorded status.');
+    if (edit && !ACTIVE.includes(job.status) && !(openAccess && job.status === 'scheduled')) throw new NativeCleanerError('OPS does not allow editing this job now. Refresh its recorded status.');
     return job;
   }
   async function rows<T>(table: string, fields: string, column: string, value: string, order = 'id'): Promise<T[]> {
