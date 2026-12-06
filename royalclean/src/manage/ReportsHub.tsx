@@ -207,15 +207,20 @@ async function build(client: SupabaseClient, kind: Kind, from: string, to: strin
   const jobIds = done.map((j) => j.id);
   const photos: Pic[] = [];
   if (jobIds.length) {
-    const { data } = await client.from("photos").select("storage_path,job_id,uploaded_at,job_sections(title)").in("job_id", jobIds).is("issue_id", null).order("uploaded_at", { ascending: false }).limit(12);
-    for (const p of (data ?? []) as unknown as { storage_path: string; job_id: string; uploaded_at: string; job_sections: { title: string } | null }[]) {
+    const { data } = await client.from("photos").select("storage_path,job_id,job_section_id,uploaded_at,job_sections(title)").in("job_id", jobIds).is("issue_id", null).order("uploaded_at", { ascending: false }).limit(60);
+    // Owners see the latest photo of each room in each clean (a corrected photo replaces the original there).
+    const seen = new Set<string>();
+    for (const p of (data ?? []) as unknown as { storage_path: string; job_id: string; job_section_id: string | null; uploaded_at: string; job_sections: { title: string } | null }[]) {
+      const key = `${p.job_id}|${p.job_section_id ?? p.storage_path}`;
+      if (seen.has(key) || photos.length >= 12) continue;
+      seen.add(key);
       const j = jobs.find((x) => x.id === p.job_id);
       photos.push({ bucket: "job-photos", path: p.storage_path, caption: `${j?.properties?.name ?? ""}${p.job_sections?.title ? `, ${p.job_sections.title}` : ""}, ${day(p.uploaded_at, j?.properties?.timezone)}` });
     }
   }
   const summary = `${done.length} clean${done.length === 1 ? "" : "s"} completed in this period${approved ? `, ${approved} checked and approved by our team` : ""}. ${reviews.filter((r) => r.kind === "inspection").length ? `${reviews.filter((r) => r.kind === "inspection").length} inspection${reviews.filter((r) => r.kind === "inspection").length === 1 ? "" : "s"} carried out. ` : ""}${issues.filter((x) => !x.supply_item_id).length} maintenance concern${issues.filter((x) => !x.supply_item_id).length === 1 ? "" : "s"} noted. Supplies restocked ${restocks.length} time${restocks.length === 1 ? "" : "s"}${spend ? `; ${money(spend)} of supplies bought for the home` : ""}.`;
   return { ...base, summary, sections: [
-    { id: "cleans", title: "Cleans", head: ["Date", "Home", "Time", "Result"], rows: jobs.map((j) => { const tz = j.properties?.timezone; return [day(j.scheduled_start, tz), j.properties?.name ?? "", `${tm(j.checked_in_at ?? j.scheduled_start, tz)} to ${tm(j.checked_out_at ?? j.scheduled_end, tz)}`, j.status === "approved" ? "Completed and approved" : j.submitted_at ? "Completed" : Date.parse(j.scheduled_start) > Date.now() ? "Scheduled" : nice(j.status)]; }), photos: photos },
+    { id: "cleans", title: "Cleans", head: ["Date", "Home", "Time", "Result"], rows: jobs.map((j) => { const tz = j.properties?.timezone; return [day(j.scheduled_start, tz), j.properties?.name ?? "", `${tm(j.checked_in_at ?? j.scheduled_start, tz)} to ${tm(j.checked_out_at ?? j.scheduled_end, tz)}`, j.status === "approved" ? "Completed and approved" : j.submitted_at ? "Completed" : Date.parse(j.scheduled_start) > Date.now() ? "Scheduled" : j.checked_in_at ? "In progress" : "Not completed"]; }), photos: photos },
     { id: "inspections", title: "Inspections", head: ["Date", "Home", "Result"], rows: reviews.filter((r) => r.kind === "inspection").map((r) => [day(r.created_at, r.properties?.timezone), r.properties?.name ?? "", D[r.decision] ?? ""]) },
     { id: "maintenance", title: "Maintenance and repairs", head: ["Reported", "Home", "Concern", "Note", "Status"], rows: issues.filter((x) => !x.supply_item_id).map((x) => [day(x.created_at), homeName(x.property_id), nice(x.category), x.notes ?? "", x.status === "resolved" ? "Resolved" : "Open"]) },
     { id: "supplies", title: "Supplies", head: ["Date", "Home", "Item", "What"], rows: [...restocks.map((x) => [day(x.created_at), homeName(x.property_id), x.item_name, "Restocked"] as Row), ...issues.filter((x) => x.supply_item_id).map((x) => [day(x.created_at), homeName(x.property_id), x.notes ?? "", x.status === "resolved" ? "Shortage resolved" : "Shortage reported"] as Row), ...lines.map((x) => [day(x.created_at), homeName(x.property_id), `${x.quantity} x ${x.name}`, x.unit_price != null ? `Bought, ${money(x.unit_price * x.quantity)}` : "Bought"] as Row)] },
