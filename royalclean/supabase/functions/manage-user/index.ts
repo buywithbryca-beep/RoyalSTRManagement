@@ -1,8 +1,12 @@
-// manage-user: admin only. Adds people, resets passwords, activates or deactivates accounts, makes personal login links.
-// No email is sent. The admin receives a temporary password or link to share with the person directly.
+// manage-user: admin only. Adds people, edits their details and role, resets passwords, activates or deactivates
+// accounts, makes and revokes personal login links, emails a sign in invite, and removes a person after a preview.
+// Only the invite sends an email (through password-reset); otherwise the admin shares the password or link.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const ALLOWED_ORIGINS = ['https://royalstr-ops.netlify.app', 'http://localhost:5173', 'http://localhost:4173', 'https://www.tenouttaten.ca', 'https://tenouttaten.ca']
+const ALLOWED_ORIGINS = ['https://royalstr-ops.netlify.app', 'http://localhost:5173', 'http://localhost:4173', 'https://www.tenouttaten.ca', 'https://tenouttaten.ca', 'https://royalstr.ca', 'https://www.royalstr.ca', 'https://royalstr.netlify.app']
+// Admins sign in on royalstr.ca. Cleaners' links stay on the cleaner app until TenOuttaTen takes them (see DEVELOPMENT_STATUS.md).
+const ADMIN_APP = 'https://royalstr.ca'
+const CLEANER_APP = 'https://royalstr-ops.netlify.app'
 
 function cors(req: Request) {
   const origin = req.headers.get('Origin') ?? ''
@@ -117,7 +121,7 @@ Deno.serve(async (req) => {
     if (id === actorId && !active) return reply({ error: 'You cannot deactivate your own account.' }, 400)
     if (await protectedAdmin(id)) return reply({ error: 'Test Mode cannot turn off a real admin.' }, 403)
     const { error: pErr } = await admin.from('profiles').update({ active }).eq('id', id)
-    if (pErr) return reply({ error: pErr.message.includes('at least one active admin') ? 'Clocked N Loaded needs at least one active admin.' : 'Could not update this person.' }, 400)
+    if (pErr) return reply({ error: pErr.message.includes('at least one active admin') ? 'RoyalSTR needs at least one active admin.' : 'Could not update this person.' }, 400)
     // Block or restore sign in at the auth level too.
     await admin.auth.admin.updateUserById(id, { ban_duration: active ? 'none' : '876000h' })
     await audit(active ? 'person_reactivated' : 'person_deactivated', id, { active })
@@ -137,7 +141,8 @@ Deno.serve(async (req) => {
     if (error) return reply({ error: 'Could not make a link.' }, 400)
     await admin.from('profiles').update({ must_change_password: false }).eq('id', id)
     await audit('login_link_made', id, {})
-    return reply({ url: `https://royalstr-ops.netlify.app/?code=${code}` })
+    const { data: who } = await admin.from('profiles').select('role').eq('id', id).maybeSingle()
+    return reply({ url: `${who?.role === 'admin' ? ADMIN_APP : CLEANER_APP}/?code=${code}` })
   }
 
   if (action === 'revoke_links') {
@@ -145,6 +150,84 @@ Deno.serve(async (req) => {
     await admin.from('login_links').update({ revoked_at: new Date().toISOString() }).eq('user_id', id).is('revoked_at', null)
     await audit('login_links_revoked', id, {})
     return reply({ ok: true })
+  }
+
+  // Edit a person: name, email, phone, role, test account. Email changes the sign in email too.
+  if (action === 'update') {
+    const id = String(body.id ?? '')
+    const { data: before } = await admin.from('profiles').select('id, role, full_name, email, phone, is_test, active').eq('id', id).maybeSingle()
+    if (!before) return reply({ error: 'Person not found.' }, 404)
+    if (await protectedAdmin(id)) return reply({ error: 'Test Mode cannot change a real admin.' }, 403)
+    const fullName = body.full_name === undefined ? before.full_name : String(body.full_name).trim()
+    const email = body.email === undefined ? before.email : String(body.email).trim().toLowerCase()
+    const phone = body.phone === undefined ? before.phone : (String(body.phone ?? '').trim() || null)
+    const role = body.role === undefined ? before.role : body.role === 'admin' ? 'admin' : 'cleaner'
+    const isTest = body.is_test === undefined ? before.is_test : body.is_test === true
+    if (!fullName) return reply({ error: 'Please enter a name.' }, 400)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email ?? '')) return reply({ error: 'Please enter a valid email.' }, 400)
+    if (id === actorId && role !== 'admin') return reply({ error: 'You cannot remove your own admin role.' }, 400)
+    if (id === actorId && isTest) return reply({ error: 'You cannot mark your own account as a test account.' }, 400)
+    if (before.role === 'admin' && role !== 'admin' && before.active) {
+      const { count } = await admin.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'admin').eq('active', true).eq('is_test', false).neq('id', id)
+      if (!count) return reply({ error: 'RoyalSTR needs at least one active admin.' }, 400)
+    }
+    if (email !== before.email) {
+      const { error } = await admin.auth.admin.updateUserById(id, { email: email!, email_confirm: true })
+      if (error) return reply({ error: /already|registered|exists/i.test(error.message) ? 'Someone else already uses that email.' : 'Could not change the sign in email.' }, 400)
+    }
+    const { error: pErr } = await admin.from('profiles').update({ full_name: fullName, email, phone, role, is_test: isTest }).eq('id', id)
+    if (pErr) {
+      if (email !== before.email) await admin.auth.admin.updateUserById(id, { email: before.email!, email_confirm: true })
+      return reply({ error: pErr.message.includes('at least one active admin') ? 'RoyalSTR needs at least one active admin.' : 'Could not save these details.' }, 400)
+    }
+    if (fullName !== before.full_name) await admin.auth.admin.updateUserById(id, { user_metadata: { full_name: fullName } })
+    const changed: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries({ full_name: fullName, email, phone, role, is_test: isTest })) if ((before as Record<string, unknown>)[k] !== v) changed[k] = v
+    await audit('person_updated', id, changed)
+    return reply({ ok: true })
+  }
+
+  // Invite: emails the person a one time link to choose their own password (the Forgot password email).
+  if (action === 'invite') {
+    const id = String(body.id ?? '')
+    const { data: p } = await admin.from('profiles').select('email, role, active, is_test').eq('id', id).maybeSingle()
+    if (!p?.email) return reply({ error: 'Person not found.' }, 404)
+    if (!p.active) return reply({ error: 'Turn this person on first.' }, 400)
+    if (p.is_test || p.email.endsWith('@royalstr-ops.app')) return reply({ error: 'This account has no real email to send to.' }, 400)
+    const r = await fetch(`${url}/functions/v1/password-reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: anonKey, Origin: p.role === 'admin' ? ADMIN_APP : CLEANER_APP },
+      body: JSON.stringify({ email: p.email }),
+    }).catch(() => null)
+    if (!r?.ok) return reply({ error: 'Could not send the email. Make a temporary password instead.' }, 502)
+    await audit('invite_sent', id, {})
+    return reply({ ok: true, email: p.email, note: 'At most one email every 2 minutes and 5 a day per address.' })
+  }
+
+  // Removing a person: preview first, then delete with the same rules (checked again in the database).
+  if (action === 'preview_delete' || action === 'delete') {
+    const id = String(body.id ?? '')
+    if (await protectedAdmin(id)) return reply({ error: 'Test Mode cannot remove a real admin.' }, 403)
+    if (action === 'preview_delete') {
+      const { data, error } = await admin.rpc('rs_person_preview', { p_actor: actorId, p_user: id })
+      if (error) return reply({ error: error.message }, 400)
+      return reply(data)
+    }
+    const { data, error } = await admin.rpc('rs_person_delete', { p_actor: actorId, p_user: id, p_confirm_unassign: body.confirm_unassign === true })
+    if (error) return reply({ error: error.message }, 400)
+    const files = ((data as { files: { bucket: string; path: string }[] }).files ?? [])
+    const byBucket = new Map<string, string[]>()
+    for (const f of files) byBucket.set(f.bucket, [...(byBucket.get(f.bucket) ?? []), f.path])
+    let filesLeft = 0
+    for (const [bucket, paths] of byBucket) {
+      for (let i = 0; i < paths.length; i += 100) {
+        const { error: sErr } = await admin.storage.from(bucket).remove(paths.slice(i, i + 100))
+        if (sErr) filesLeft += Math.min(100, paths.length - i)
+      }
+    }
+    const { error: uErr } = await admin.auth.admin.deleteUser(id)
+    await audit('person_deleted', id, { ...(data as { preview: Record<string, unknown> }).preview, files: files.length, files_left: filesLeft, sign_in_removed: !uErr })
+    return reply({ ok: true, files: files.length, files_left: filesLeft, sign_in_removed: !uErr })
   }
 
   return reply({ error: 'Unknown action.' }, 400)

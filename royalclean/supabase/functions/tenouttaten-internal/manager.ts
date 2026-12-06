@@ -96,7 +96,7 @@ export function createManagerActions(d: Dependencies) {
     // Reset removes test properties/links, not the ordinary manager's business data.
     // A genuine absence of internal links is an empty internal projection, not a
     // reason to make the authenticated production dashboard unavailable.
-    if (!s && !await one('tenouttaten_internal_links', 'id', { property_id: d.propertyId })) {
+    if (!s && !await one('tenouttaten_internal_links', 'id', { property_id: d.propertyId, launch_kind: 'seton_invite' })) {
       await guard()
       return { sessions: [], jobs: [], cleanerId: '', links: [], guard }
     }
@@ -105,7 +105,7 @@ export function createManagerActions(d: Dependencies) {
     demand(await call('tenouttaten_internal_property_ok', { p_property: d.propertyId, p_cleaner: person.id }) === true, 'The verified isolated Seton property is not configured.', 'NOT_PROVISIONED', 409)
     const b = budget()
     const links = await read('tenouttaten_internal_links', LINK_FIELDS, q => {
-      q = q.eq('property_id', d.propertyId).eq('cleaner_id', person.id)
+      q = q.eq('property_id', d.propertyId).eq('cleaner_id', person.id).eq('launch_kind', 'seton_invite')
       return s ? q.eq('id', s.link_id) : q
     }, b, MAX_SESSIONS)
     if (s) demand(links.length === 1 && links[0].active && Date.parse(links[0].expires_at) > Date.now(), 'The current invitation is inactive or expired.', 'SIGN_IN', 401)

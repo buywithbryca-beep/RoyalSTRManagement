@@ -4,9 +4,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { sendSms, smsReady } from '../_shared/sms.ts'
 import { createManagerActions } from './manager.ts'
 import { createResetActions } from './reset.ts'
+import { createAdminTestLaunch } from './adminLaunch.ts'
+import { createDelegatedManagerActions, mergeManagerPayloads } from './delegatedManager.ts'
 
 type Row = Record<string, any>
-type Scope = { id: string; link_id: string; job_id: string; cleaner_id: string; property_id: string; home_id: string; status: string; checked_in_at: string | null; checked_out_at: string | null; updated_at: string }
+type Scope = { id: string; link_id: string; job_id: string; cleaner_id: string; property_id: string; home_id: string; status: string; checked_in_at: string | null; checked_out_at: string | null; updated_at: string; launch_kind?: string; launched_by?: string | null }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CAP = /^[A-Za-z0-9_-]{43}$/
 const EMAIL = 'tenouttaten-internal@royalstr-ops.app'
@@ -92,9 +94,19 @@ async function cleanerJWT(s: Scope): Promise<string> {
   const hit = jwtCache.get(s.cleaner_id); if (hit && hit.expires > Date.now()+60_000) return hit.token
   const pending = jwtPending.get(s.cleaner_id); if (pending) return pending
   const work = (async () => {
-    const p = await one('profiles','id,email,full_name',{id:s.cleaner_id})
-    demand(p?.email === EMAIL && p.full_name === NAME, 'Invalid internal service identity.', 'SIGN_IN', 401)
-    const generated = await svc.auth.admin.generateLink({type:'magiclink',email:EMAIL})
+    const p = await one('profiles','id,email,full_name,role,active',{id:s.cleaner_id})
+    let email = EMAIL
+    if (s.launch_kind === 'admin_job') {
+      // Only a freshly asserted, administrator-issued job capability reaches here.
+      // Verify an EXISTING identity; never provision, reset a password or replace Auth.
+      const auth = await svc.auth.admin.getUserById(s.cleaner_id)
+      demand(p?.role === 'cleaner' && p.active === true && typeof p.email === 'string'
+        && !auth.error && auth.data.user?.id === s.cleaner_id && auth.data.user.email === p.email
+        && (!auth.data.user.banned_until || Date.parse(auth.data.user.banned_until) <= Date.now()),
+      'The assigned active cleaner identity could not be verified.', 'SIGN_IN', 401)
+      email = p.email
+    } else demand(p?.email === EMAIL && p.full_name === NAME, 'Invalid internal service identity.', 'SIGN_IN', 401)
+    const generated = await svc.auth.admin.generateLink({type:'magiclink',email})
     demand(!generated.error && generated.data.user?.id === s.cleaner_id && generated.data.properties?.hashed_token, 'The internal server identity could not be authenticated.', 'SERVER_AUTH', 502)
     const verifier = createClient(url,anonKey,{auth:{persistSession:false,autoRefreshToken:false}})
     const verified = await verifier.auth.verifyOtp({token_hash:generated.data.properties.hashed_token,type:'magiclink'})
@@ -196,6 +208,31 @@ async function verifiedUpload(bucket: string,path: unknown,s: Scope) {
 // The request capability hash is never stored in the scope or returned as data.
 const scopeHashes = new WeakMap<Scope,string>()
 function currentHash(s: Scope) { const h=scopeHashes.get(s); demand(h,'Session hash missing.','SIGN_IN',401); return h }
+async function invitationManager(s: Scope) {
+  demand(s.launch_kind === 'seton_invite','Use the authenticated Manager Dashboard for management.','NOT_ALLOWED',403)
+  const original = await one('tenouttaten_internal_sessions','token_hash',{id:s.id,link_id:s.link_id,job_id:s.job_id})
+  // An administrator alias on an original invitation session is still job-only.
+  // Only the ORIGINAL invitation token retains invitation-wide manager authority.
+  demand(original?.token_hash === currentHash(s),'This job-scoped testing link cannot perform management.','NOT_ALLOWED',403)
+}
+async function existingNativePhoto(body: Row,s: Scope) {
+  demand(s.launch_kind === 'admin_job' && body.bucket === 'job-photos','Only an existing photo on this administrator-issued job can be read.','NOT_ALLOWED',403)
+  const parts = body.path.split('/'), filename = parts[1]?.split('.')
+  demand(parts.length === 2 && parts[0] === s.job_id && filename?.length === 2 && id(filename[0]),'Stored photo path does not belong to this job.','NOT_ALLOWED',403)
+  const photo = await one('photos','id,job_id,property_id,storage_path',{job_id:s.job_id,property_id:s.property_id,storage_path:body.path})
+  demand(photo,'The existing photo is not attached to this job.','NOT_ALLOWED',403)
+  const info = await svc.storage.from('job-photos').info(body.path)
+  const mime = info.data?.contentType?.toLowerCase() ?? '', size = Number(info.data?.size)
+  demand(!info.error && info.data?.name === body.path && info.data?.bucketId === 'job-photos'
+    && Number.isSafeInteger(size) && size > 0 && size <= 100*1048576
+    && ['image/jpeg','video/mp4','video/quicktime','video/webm'].includes(mime) && MIME_EXT[mime]?.includes(filename![1]),
+  'The existing stored photo is missing or has unexpected metadata. No evidence was substituted.','MEDIA_UNAVAILABLE',409)
+  const unchanged = await one('photos','id',{id:photo.id,job_id:s.job_id,property_id:s.property_id,storage_path:body.path})
+  const scope = await call('tenouttaten_internal_assert',{p_token_hash:currentHash(s)})
+  demand(unchanged && scope.id === s.id && scope.job_id === s.job_id && scope.property_id === s.property_id && scope.cleaner_id === s.cleaner_id,
+    'The job or evidence association changed. Refresh before reading this file.','NOT_ALLOWED',403)
+  // Read-only legacy evidence path: no invented upload reservation or registration.
+}
 async function upload(b: Row,s: Scope) {
   active(s)
   demand(['job-photos','receipts','rs-media'].includes(b.bucket)&&typeof b.path==='string'&&b.path.length<=512&&!/[\\%?#\s\u0000-\u001f]/.test(b.path),'Invalid upload destination.')
@@ -252,7 +289,10 @@ async function download(b: Row,s: Scope,referenceSources?: string[]) {
       }
     }
   } else {
-    await verifiedUpload(b.bucket,b.path,s)
+    const reserved = s.launch_kind === 'admin_job' && b.bucket === 'job-photos'
+      ? await one('tenouttaten_internal_uploads','id,session_id',{bucket:b.bucket,path:b.path}) : true
+    if (reserved) await verifiedUpload(b.bucket,b.path,s)
+    else await existingNativePhoto(b,s)
   }
   const r=await svc.storage.from(b.bucket).createSignedUrl(b.path,120)
   return {data:r.data?{signedUrl:r.data.signedUrl}:null,error:r.error}
@@ -350,7 +390,9 @@ async function report(s: Scope) {
 
 const manager = createManagerActions({svc,call,one,demand,id,dbError,currentHash,download,fields:FIELDS,
   propertyId:PROPERTY_ID,homeId:HOME_ID,templateId:TEMPLATE_ID,cleanerEmail:EMAIL,cleanerName:NAME})
+const delegatedManager = createDelegatedManagerActions({svc,call,one,demand,id,dbError,download,fields:FIELDS})
 const reset = createResetActions({svc,call,demand})
+const openAdminTestJob = createAdminTestLaunch({call,demand,id})
 // Admin extensions still require actual OPS authority, not the anonymous gateway's
 // service client or an internal cleaner capability. Never infer admin from a local role.
 async function managerAdmin(req: Request) {
@@ -393,6 +435,13 @@ export async function handle(req: Request): Promise<Response> {
       const s=await call('tenouttaten_internal_bootstrap',{p_link_hash:linkHash,p_session:crypto.randomUUID(),p_token_hash:tokenHash,p_resume_hash:b.session_token?tokenHash:null}) as Scope
       return send({session:{id:s.id,token,job_id:s.job_id,cleaner_id:s.cleaner_id,property_id:s.property_id},clock:{checked_in_at:s.checked_in_at,checked_out_at:s.checked_out_at}})
     }
+    if (b.action==='admin_open_job') {
+      const guard = await managerAdmin(req)
+      const client = createClient(url,anonKey,{global:{headers:{Authorization:req.headers.get('Authorization')!}},auth:{persistSession:false,autoRefreshToken:false}})
+      const result = await openAdminTestJob(b,client,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'')
+      await guard()
+      return send(result)
+    }
     if (['admin_reset_preview','admin_reset_confirm'].includes(b.action)) {
       const guard = await managerAdmin(req)
       const client = createClient(url,anonKey,{global:{headers:{Authorization:req.headers.get('Authorization')!}},auth:{persistSession:false,autoRefreshToken:false}})
@@ -400,14 +449,28 @@ export async function handle(req: Request): Promise<Response> {
     }
     if(['admin_manager_snapshot','admin_manager_download','admin_manager_review'].includes(b.action)) {
       const guard=await managerAdmin(req)
-      if(b.action==='admin_manager_snapshot') return send(await manager.snapshot(null,guard))
-      if(b.action==='admin_manager_download') return send(await manager.download(b,null,guard))
-      return send(await manager.review(b,null,guard))
+      if(b.action==='admin_manager_snapshot') {
+        const legacy = await manager.snapshot(null,guard)
+        const delegated = await delegatedManager.snapshot(guard)
+        await guard()
+        return send({data:mergeManagerPayloads(legacy.data,delegated.data),error:null})
+      }
+      if(b.action==='admin_manager_download') {
+        const delegated = await delegatedManager.download(b,guard)
+        return send(delegated ?? await manager.download(b,null,guard))
+      }
+      const delegated = await delegatedManager.review(b,guard)
+      return send(delegated ?? await manager.review(b,null,guard))
     }
     const tokenHash=await hash(b.session_token)
     const s=await call('tenouttaten_internal_assert',{p_token_hash:tokenHash}) as Scope
     scopeHashes.set(s,tokenHash)
+    if(['manager_snapshot','manager_download','manager_review','review'].includes(b.action)) await invitationManager(s)
     switch(b.action) {
+      case 'resume_job': {
+        demand(b.job_id == null || b.job_id === s.job_id, 'Only this testing job can be resumed.', 'NOT_YOUR_JOB', 403)
+        return send({session:{id:s.id,token:b.session_token,job_id:s.job_id,cleaner_id:s.cleaner_id,property_id:s.property_id},clock:{checked_in_at:s.checked_in_at,checked_out_at:s.checked_out_at}})
+      }
       case 'manager_snapshot': return send(await manager.snapshot(s))
       case 'manager_download': return send(await manager.download(b,s))
       case 'manager_review': return send(await manager.review(b,s))
@@ -435,7 +498,7 @@ export async function handle(req: Request): Promise<Response> {
         demand(smsReady(),'The existing SMS provider is not configured. No SMS was attempted.','SMS_UNAVAILABLE',503)
         const attempt=await call('tenouttaten_internal_claim',{p_token_hash:tokenHash,p_kind:'sms',p_to:b.to})
         try {
-          const r=await sendSms(b.to,'TenOuttaTen internal test for The Seton Social. This is a test message.')
+          const r=await sendSms(b.to,'TenOuttaTen internal test. This is a test message.')
           await call('tenouttaten_internal_sms_result',{p_token_hash:tokenHash,p_attempt:attempt,p_state:r.ok?'sent':'refused'})
           return send(r.ok?{data:{ok:true,status:'accepted',to:`***${b.to.slice(-4)}`},error:null}:{data:null,error:{code:'SMS_REFUSED',message:r.error??'The provider refused the message. The attempt is retained; no automatic retry.'}},r.ok?200:502)
         } catch {

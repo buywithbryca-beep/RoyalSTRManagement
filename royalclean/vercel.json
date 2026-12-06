@@ -6,11 +6,13 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/clean", "destination": "/index.html" },
-    { "source": "/clean/:path*", "destination": "/index.html" }
+    { "source": "/clean/:path*", "destination": "/index.html" },
+    { "source": "/reset-password", "destination": "/index.html" }
   ],
   "headers": [
     { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
     { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/reset-password", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
     { "source": "/clean", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
     { "source": "/clean/:path*", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
     { "source": "/clean/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
