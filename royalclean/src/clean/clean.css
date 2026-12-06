@@ -32,3 +32,4 @@
 .tot-photo-actions { display: flex; gap: 10px; }
 .tot-photo-actions .text-button { min-height: 36px; font-size: 14px; padding: 0 4px; }
 .tot-danger { color: var(--color-alert, #C8373A) !important; }
+.tot-analyzer-link { width: 100%; margin: 16px 0 4px; }

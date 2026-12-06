@@ -319,6 +319,7 @@ function CleanDetail({ client, id, go, navigate }: { client: SupabaseClient; id:
       </section>
       {d.issues.length > 0 && <section className="section-preview flow-section"><h2>Issues</h2>{d.issues.map((i) => <div className="tot-room-result" key={i.id}><p><strong>{words(i.category)}</strong> · {words(i.urgency)}{i.section_label ? ` · ${i.section_label}` : ""}</p>{i.notes && <p>{i.notes}</p>}<div className="tot-thumbs">{d.photos.filter((p) => p.issue_id === i.id).map((p) => <Photo key={p.id} client={client} bucket="job-photos" path={p.storage_path} />)}</div></div>)}</section>}
       {d.counts.length > 0 && <section className="section-preview flow-section"><h2>Inventory</h2><div className="tot-counts">{d.counts.map((c) => <p key={c.id} className={c.count < c.par ? "low" : ""}><span>{c.name}</span><strong>{c.count} of {c.par}</strong></p>)}</div></section>}
+      <Assessments client={client} jobId={id} navigate={navigate} />
       {d.runs.length > 0 && <section className="section-preview flow-section"><h2>Purchases</h2>{d.runs.map((r) => <div className="tot-room-result" key={r.id}><p><strong>${Number(r.amount).toFixed(2)}</strong> {r.store ?? ""} · {words(r.status)}{r.note ? ` · ${r.note}` : ""}</p><div className="tot-thumbs"><Photo client={client} bucket="receipts" path={r.item_photo_path} /><Photo client={client} bucket="receipts" path={r.receipt_photo_path} /></div></div>)}</section>}
       <section className="tot-delete">
         {deletable ? <Confirm label="Delete this clean" disabled={busy} onConfirm={() => void del()} /> : <p className="section-description">{j.external_source === "hospitable" ? "This clean comes from a Hospitable booking, so it can't be deleted here." : "This clean has been paid, so it is kept."}</p>}
@@ -557,4 +558,20 @@ function Reports({ client, go }: { client: SupabaseClient; go: (p?: string) => v
     <div className="tot-stats"><div><strong>{rows.length}</strong><span>Cleans</span></div><div><strong>{done.length}</strong><span>Submitted</span></div><div><strong>{rows.filter((j) => j.status === "approved").length}</strong><span>Approved</span></div><div><strong>{hm(total)}</strong><span>Hours cleaned</span></div></div>
     <div className="tot-rows">{rows.map((j) => <JobRow key={j.id} job={j} go={go} />)}</div>
   </>);
+}
+
+// KDABRA Analyzer assessments made during this clean (Dec 6, 2026).
+function Assessments({ client, jobId, navigate }: { client: SupabaseClient; jobId: string; navigate: Nav }) {
+  const [list, setList] = useState<{ id: string; created_at: string; data: { condition?: string; urgency?: string; system?: string; tot?: { room?: string | null } } }[]>([]);
+  useEffect(() => { void client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_id", jobId).order("created_at").then(({ data }) => setList((data ?? []) as typeof list)); }, [client, jobId]);
+  if (!list.length) return null;
+  return (
+    <section className="section-preview flow-section"><h2>KDABRA assessments</h2>
+      <div className="tot-rows">{list.map((a) => (
+        <button type="button" className="tot-row" key={a.id} onClick={() => navigate(`/clean/analyzer/${a.id}`)}>
+          <span><strong>{a.data.condition ?? "Assessment"}</strong><small>{[a.data.system, a.data.tot?.room, a.data.urgency ? `${a.data.urgency} urgency` : ""].filter(Boolean).join(" · ")}</small></span><CaretRightIcon size={18} />
+        </button>
+      ))}</div>
+    </section>
+  );
 }

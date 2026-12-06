@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  ArrowLeftIcon, ArrowRightIcon, CameraIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HouseIcon, MapPinIcon, SquaresFourIcon,
+  ArrowLeftIcon, ArrowRightIcon, CameraIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HouseIcon, MapPinIcon, ScanIcon, SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { getExplicitOpsClient } from "../manager/opsAuth";
 import { whoami } from "../auth/session";
@@ -145,6 +145,7 @@ function Today({ client, navigate }: { client: SupabaseClient; navigate: Nav }) 
         </div>
       )}
       {next && <NextClean client={client} job={next} navigate={navigate} now={now} />}
+      <button type="button" className="secondary-button tot-photo-button tot-analyzer-link" onClick={() => navigate("/clean/analyzer")}><ScanIcon size={20} weight="duotone" />KDABRA Analyzer: assess something without a clean</button>
       <JobGroup title="In progress" jobs={active.slice(next === active[0] ? 1 : 0)} client={client} navigate={navigate} />
       <JobGroup title="Coming up" jobs={coming.filter((j) => j !== next)} client={client} navigate={navigate} />
       <JobGroup title="Submitted" jobs={done} client={client} navigate={navigate} />
@@ -262,7 +263,7 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
     const section = rooms.find((s) => s.id === sectionId);
     return <>
       <Back onClick={() => go("rooms")}>Back to rooms</Back>
-      {section ? <Room client={client} api={api} snap={snap} section={section} editable={editable} busy={busy} run={run} onDone={() => go("rooms")} /> : <Problem text="That room is not part of this clean." />}
+      {section ? <Room client={client} api={api} snap={snap} section={section} editable={editable} busy={busy} run={run} onDone={() => go("rooms")} onAnalyzer={() => navigate(`/clean/analyzer?job=${jobId}&room=${section.id}`)} /> : <Problem text="That room is not part of this clean." />}
       {status}{ok}
     </>;
   }
@@ -295,7 +296,7 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
           <div className="progress-block"><div><span>Rooms done</span><strong>{doneRooms} of {rooms.length}</strong></div></div>
         </div>
       )}
-      {editable && <CleaningApplications navigate={() => undefined} production={{ analyzerAvailable: false, onAnalyzer: () => undefined, onSection: (p) => go(p), message: "KDABRA Analyzer is being connected." }} />}
+      {editable && <CleaningApplications navigate={() => undefined} production={{ analyzerAvailable: true, onAnalyzer: () => navigate(`/clean/analyzer?job=${jobId}`), onSection: (p) => go(p), message: "KDABRA Analyzer: photograph or film something that looks wrong. The assessment is saved with this clean." }} />}
       {!open && !editable && <Submitted snap={snap} tz={tz} />}
       {status}{ok}
     </>
@@ -374,7 +375,7 @@ function CleanPhoto({ client, api, photo, can, run }: { client: SupabaseClient; 
   );
 }
 
-function Room({ client, api, snap, section, editable, busy, run, onDone }: PageProps & { client: SupabaseClient; section: NativeSection; onDone: () => void }) {
+function Room({ client, api, snap, section, editable, busy, run, onDone, onAnalyzer }: PageProps & { client: SupabaseClient; section: NativeSection; onDone: () => void; onAnalyzer: () => void }) {
   const items = snap.items.filter((i) => i.job_section_id === section.id);
   const refs = snap.references.filter((r) => r.section_id === section.source_section_id && r.media_kind !== "video");
   const photos = snap.photos.filter((p) => p.job_section_id === section.id);
@@ -415,6 +416,7 @@ function Room({ client, api, snap, section, editable, busy, run, onDone }: PageP
         <div className="tot-thumbs">{photos.filter((p) => !p.job_item_id).map((p) => <CleanPhoto key={p.id} client={client} api={api} photo={p} can={editable && !busy} run={run} />)}</div>
         <PhotoButton label="Add a photo" disabled={!can} onFile={(f) => void run(() => sendPhoto(api, f, { sectionId: section.id, itemId: null, issueId: null, type: "completed", caption: section.title }), "Photo saved.")} />
       </div>
+      <button type="button" className="secondary-button tot-photo-button" onClick={onAnalyzer}><ScanIcon size={20} weight="duotone" />Something looks wrong? KDABRA Analyzer</button>
       {!done && editable && (
         <>
           <button type="button" className="primary-button" disabled={busy} onClick={() => void run(async () => { if (notes !== (section.notes ?? "")) await api.saveNotes(section.id, notes); await api.completeSection(section.id); }).then((ok) => { if (ok) onDone(); })}>

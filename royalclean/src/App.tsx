@@ -8,6 +8,7 @@ import { hasOpsAccountEntryIntent } from "./auth/routeIntent";
 // Dec 6, 2026: TenOuttaTen's real app only. Manus's practice mode, local sandbox, Analyzer demos and internal
 // testing portal were removed; every screen uses the real backend. Each workspace loads only when opened.
 const ManagerApp = lazy(() => import("./manage/ManagerApp"));
+const Analyzer = lazy(() => import("./kdabra/Analyzer"));
 const CleanerApp = lazy(() => import("./clean/CleanerApp"));
 const OpsAccountRoute = lazy(() => import("./auth/OpsAccountRoute"));
 const AccessGate = lazy(() => import("./auth/AccessGate"));
@@ -73,6 +74,9 @@ export default function App() {
   }
   if (path === "/clean/ops" || path.startsWith("/clean/ops/")) {
     return <>{banner}<Suspense fallback={<Loading>Opening Manager…</Loading>}><AccessGate><ManagerApp path={path} navigate={navigate} /></AccessGate></Suspense></>;
+  }
+  if (path === "/clean/analyzer" || path.startsWith("/clean/analyzer/")) {
+    return <>{banner}<Suspense fallback={<Loading>Opening KDABRA Analyzer…</Loading>}><AccessGate><Analyzer path={path} navigate={navigate} /></AccessGate></Suspense></>;
   }
   if (path === "/clean/worker" || path.startsWith("/clean/worker/")) {
     return <>{banner}<Suspense fallback={<Loading>Opening Cleaner…</Loading>}><AccessGate><CleanerApp path={path} navigate={navigate} /></AccessGate></Suspense></>;
