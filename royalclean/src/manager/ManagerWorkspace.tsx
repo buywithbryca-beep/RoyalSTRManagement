@@ -52,6 +52,9 @@ import { ManagerPropertyImage, ManagerRoomReferences } from "./ManagerPropertyMe
 import { isOpsReferenceSource, PrivateOpsMedia } from "./PrivateOpsMedia";
 import { BrandWordmark } from "../components/BrandWordmark";
 import { opsOwnerTestJob, opsSavedPartial, opsWriteCapabilities, opsWriteNotice } from "./opsGateway";
+import { NativeManagementControls } from "./NativeManagementControls";
+import { NativePropertyConfiguration } from "./NativePropertyConfiguration.tsx";
+import { InternalTestReset } from "./InternalTestReset";
 import "./manager.css";
 
 export interface ManagerWorkspaceProps {
@@ -63,6 +66,11 @@ export interface ManagerWorkspaceProps {
   renderDetail: (job: ManagerJob, snapshot: ManagerSnapshot, refresh: () => void) => ReactNode;
   onExit: () => void;
   registerNavigationGuard?: (guard: (() => boolean) | null) => void;
+  internalTesting?: boolean;
+  stateOnlyNavigation?: boolean;
+  active?: boolean;
+  refreshVersion?: number;
+  renderManagementContent?: (snapshot: ManagerSnapshot, refresh: () => void) => ReactNode;
 }
 
 type Navigate = ManagerWorkspaceProps["navigate"];
@@ -73,6 +81,7 @@ type Mutate = (
 const BASE = "/clean/manager";
 const OPS_ADMIN = "https://royalstr-ops.netlify.app/admin";
 const RouteBaseContext = createContext(BASE);
+const StateOnlyNavigationContext = createContext(false);
 const SECTIONS = [
   { id: "home", label: "Home", icon: HouseIcon },
   { id: "calendar", label: "Calendar", icon: CalendarBlankIcon },
@@ -168,8 +177,10 @@ function Link({
   "aria-label"?: string;
 }) {
   const routeBase = useContext(RouteBaseContext);
-  const href = to === BASE || to.startsWith(`${BASE}/`) ? `${routeBase}${to.slice(BASE.length)}` : to;
+  const stateOnly = useContext(StateOnlyNavigationContext);
+  const href = stateOnly ? `${window.location.pathname}${window.location.hash}` : to === BASE || to.startsWith(`${BASE}/`) ? `${routeBase}${to.slice(BASE.length)}` : to;
   function click(event: MouseEvent<HTMLAnchorElement>) {
+    if (stateOnly) { event.preventDefault(); if (event.button === 0) navigate(to); return; }
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     navigate(to);
@@ -297,7 +308,7 @@ function JobCard({
 }) {
   const property = propertyFor(snapshot, job);
   const zone = zoneFor(property);
-  const active = !job.cancelled && !!job.attendance && !job.attendance.endedAt && (!job.native || job.native.status === "in_progress");
+  const active = !job.cancelled && !!job.attendance && !job.attendance.endedAt && (job.internalTesting === true || !job.native || job.native.status === "in_progress");
   const seconds =
     active && job.attendance
       ? Math.max(0, Math.floor((now - Date.parse(job.attendance.startedAt)) / 1000))
@@ -341,7 +352,7 @@ function JobCard({
             <ClockIcon size={18} />
             {formatManagerDuration(seconds)}
           </span>
-          <span>{snapshot.mode === "ops" ? "Elapsed from recorded OPS check in · not final paid duration" : "Device timer · unverified attendance"}</span>
+          <span>{job.internalTesting === true ? "Internal test server clock, not GPS/physical attendance · elapsed from its server timestamp" : snapshot.mode === "ops" ? "Elapsed from recorded OPS check in · not final paid duration" : "Device timer · unverified attendance"}</span>
         </div>
       )}
       {job.progress ? (
@@ -583,7 +594,7 @@ function HomeView({
       managerDateKey(job.scheduledStartAt, zoneFor(propertyFor(snapshot, job))) ===
         managerDateKey(new Date(now).toISOString(), zoneFor(propertyFor(snapshot, job))),
   );
-  const active = jobs.filter((job) => !job.cancelled && job.attendance && !job.attendance.endedAt && (!job.native || job.native.status === "in_progress"));
+  const active = jobs.filter((job) => !job.cancelled && job.attendance && !job.attendance.endedAt && (job.internalTesting === true || !job.native || job.native.status === "in_progress"));
   const arrivedToday = jobs.filter((job) =>
     !job.cancelled && job.attendance &&
     managerDateKey(job.attendance.startedAt, zoneFor(propertyFor(snapshot, job))) ===
@@ -600,7 +611,7 @@ function HomeView({
     <>
       <PageHeading
         title="The day, at a glance"
-        description={snapshot.mode === "ops" ? "A clear view of existing OPS schedules and server records visible to this admin session." : "A clear view of the practice schedule and records saved on this device."}
+        description={snapshot.internalTesting === true ? "Actual shared test jobs, attendance timers, saved reports and QC for this invitation across devices." : snapshot.mode === "ops" ? "A clear view of existing OPS schedules and server records visible to this admin session." : "A clear view of the practice schedule and records saved on this device."}
         action={
           <Link to={`${BASE}/calendar`} navigate={navigate} className="manager-button">
             <CalendarBlankIcon size={18} />
@@ -616,9 +627,9 @@ function HomeView({
           icon={<CalendarBlankIcon size={18} />}
         />
         <Metric
-          label="Arrived today"
+          label={snapshot.internalTesting === true ? "Test clocks started today" : "Arrived today"}
           value={arrivedToday.length}
-          description={snapshot.mode === "ops" ? "Server recorded check in · see verification and test flags" : "Recorded clock in · not verified"}
+          description={snapshot.internalTesting === true ? "Internal test server clock, not GPS/physical attendance" : snapshot.mode === "ops" ? "Server recorded check in · see verification and test flags" : "Recorded clock in · not verified"}
           icon={<CheckCircleIcon size={18} />}
         />
         <Metric
@@ -640,7 +651,7 @@ function HomeView({
         />
       </div>
       <p className="manager-context-note">
-        {snapshot.mode === "ops" ? "Late counts use native scheduled status and the recorded grace setting, excluding test work. Unknown grace is not classified as late. Arrival confirmation is intent, not check in; manual approval is not GPS verification." : "“Not checked in” means the saved start time has passed without a recorded clock in. No grace policy or responsibility is inferred. No real attendance is verified here."}
+        {snapshot.internalTesting === true ? "Optional test clocks are independent of native submission and QC. They never prove arrival or physical work; no test is classified as late. Open Reports for every submitted test on this invitation." : snapshot.mode === "ops" ? "Late counts use native scheduled status and the recorded grace setting, excluding test work. Unknown grace is not classified as late. Arrival confirmation is intent, not check in; manual approval is not GPS verification." : "“Not checked in” means the saved start time has passed without a recorded clock in. No grace policy or responsibility is inferred. No real attendance is verified here."}
       </p>
       <div className="manager-home-layout">
         <div className="manager-stack">
@@ -659,7 +670,7 @@ function HomeView({
           </Panel>
           <Panel
             title="Active cleaning sessions"
-            subtitle={snapshot.mode === "ops" ? "All read dates · elapsed from server check in, not payroll hours" : "All dates · live elapsed device time, not verified working hours"}
+            subtitle={snapshot.internalTesting === true ? "All invitation jobs · elapsed from the optional internal server test clock, not physical attendance or payroll hours" : snapshot.mode === "ops" ? "All read dates · elapsed from server check in, not payroll hours" : "All dates · live elapsed device time, not verified working hours"}
           >
             {active.length ? (
               <div className="manager-job-list">
@@ -876,7 +887,7 @@ function ScheduleEditor({
   return (
     <div className="manager-schedule-editor">
       <div className="manager-panel-heading">
-        <h3>{live ? "Edit OPS test schedule" : "Edit practice schedule"}</h3>
+        <h3>{live ? "Edit cleaning schedule" : "Edit practice schedule"}</h3>
         <button
           type="button"
           className="manager-button manager-button-quiet"
@@ -887,7 +898,7 @@ function ScheduleEditor({
         </button>
       </div>
       <p className="manager-muted">
-        {live ? "Actual RoyalSTR OPS test job. Assignment offers and native cleaner change notices may run. Rescheduling preserves the existing duration; reservations, guest dates and payments are never edited here." : "Schedule records only. These edits do not enable another cleaner journey, send notifications or change live reservations."}
+        {live ? "Actual native cleaning job. Assignment offers and native cleaner change notices may run. Rescheduling preserves the existing duration; reservations, guest dates and payments are never edited here." : "Schedule records only. These edits do not enable another cleaner journey, send notifications or change live reservations."}
       </p>
       {protectedWillow ? (
         <div className="manager-notice">
@@ -924,7 +935,7 @@ function ScheduleEditor({
             className="manager-button"
             disabled={busy || stale || job.cancelled || !job.canEditSchedule || cleanerId === job.cleanerId}
           >
-            {live ? "Save OPS test assignment" : "Save practice assignment"}
+            {live ? "Save cleaner assignment" : "Save practice assignment"}
           </button>
         </form>
       )}
@@ -949,7 +960,7 @@ function ScheduleEditor({
           className="manager-button"
           disabled={busy || stale || job.cancelled || !job.canEditSchedule || sameStart}
         >
-          {live ? "Save OPS test start time" : "Save practice start time"}
+          {live ? "Save cleaning start time" : "Save practice start time"}
         </button>
       </form>
       <p className="manager-muted">
@@ -1305,7 +1316,7 @@ function CalendarView({
     <>
       <PageHeading
         title="Cleaning calendar"
-        description={live ? "Browse existing OPS jobs and reservations. Create and edit explicitly tagged test jobs through the actual backend; existing reservation-linked jobs stay protected." : "Browse the saved practice schedule, then assign or adjust a local appointment."}
+        description={live ? "Browse existing OPS jobs and reservations. Create and edit cleaning jobs through the actual backend; reservation and booking records are not edited." : "Browse the saved practice schedule, then assign or adjust a local appointment."}
         action={allowManual ?
           <button
             type="button"
@@ -1314,17 +1325,17 @@ function CalendarView({
             disabled={busy || stale}
           >
             <PlusIcon size={18} />
-            {live ? "Manual OPS test clean" : "Manual practice clean"}
-          </button> : live ? <a href={`${OPS_ADMIN}/calendar`} target="_blank" rel="noopener noreferrer" className="manager-button">Open existing OPS calendar <ArrowRightIcon size={16} /></a> : undefined
+            {live ? "Manual cleaning job" : "Manual practice clean"}
+          </button> : live && snapshot.internalTesting !== true ? <a href={`${OPS_ADMIN}/calendar`} target="_blank" rel="noopener noreferrer" className="manager-button">Open existing OPS calendar <ArrowRightIcon size={16} /></a> : undefined
         }
       />
-      <div className="manager-notice">
+      {snapshot.internalTesting !== true && <div className="manager-notice">
         <InfoIcon size={20} />
         <div>
-          <strong>{live ? writes ? "Live OPS · owner phone-test controls" : "OPS controls unavailable with this adapter" : "Live Hospitable schedule not connected"}</strong>
-          <p>{live ? "These are actual RoyalSTR OPS records, not Practice or Sandbox. Only explicit analyzer_test / TenOuttaTen test jobs can be assigned, rescheduled or cancelled. New manual jobs carry an owner-test cleanup tag and UUID. Changes use current job status and updated_at where supported. Save plus native offer is not atomic; cleaner notifications may run, offers are never automatically retried, and delivery is not guaranteed. Existing reservations, guest messages, booking sync and payments are untouched." : "Reservation changes and cancellations are not imported here. Live integration is blocked until the existing OPS source, public key and approved test identities are available. No import or sync is simulated."}</p>
+          <strong>{live ? writes ? "Native cleaning management" : "OPS controls unavailable with this adapter" : "Live Hospitable schedule not connected"}</strong>
+          <p>{live ? "These are actual RoyalSTR OPS records, not Practice or Sandbox. Active admins can assign, reschedule or cancel unstarted cleaning jobs. New manual cleans retain their request UUID. Internal invitation schedules remain protected. Changes use current job status and updated_at where supported. Save plus native offer is not atomic; cleaner notifications may run, offers are never automatically retried, and delivery is not guaranteed. Existing reservations, guest messages, booking sync and payments are untouched." : "Reservation changes and cancellations are not imported here. Live integration is blocked until the existing OPS source, public key and approved test identities are available. No import or sync is simulated."}</p>
         </div>
-      </div>
+      </div>}
       <Filters
         filters={filters}
         setFilters={changeFilters}
@@ -1734,7 +1745,7 @@ function SourcePropertyImage({ property, live }: { property: ManagerProperty; li
     : property.image ? <PrivateOpsMedia key={property.image} source={property.image} alt={property.imageAlt} hero />
     : <div className="manager-image-placeholder">No stored OPS property photograph available in this read.</div>;
 }
-function PropertyConfiguration({ property, navigate, sourceMode }: { property: ManagerProperty; navigate: Navigate; sourceMode: "practice" | "ops" }) {
+function PropertyConfiguration({ property, navigate, sourceMode, internalTesting = false }: { property: ManagerProperty; navigate: Navigate; sourceMode: "practice" | "ops"; internalTesting?: boolean }) {
   const live = sourceMode === "ops" || property.opsConfiguration === true;
   const configurationAvailable = property.configurationAvailable || (live && property.opsConfiguration === true);
   return (
@@ -1745,8 +1756,8 @@ function PropertyConfiguration({ property, navigate, sourceMode }: { property: M
       </Link>
       <PageHeading
         title={property.name}
-        description={live ? "Current existing OPS room and supply configuration · read only here, not immutable historical evidence" : "Current fictional property configuration · read only here, not historical submission evidence"}
-        action={live ? <div className="manager-report-actions"><a href={`${OPS_ADMIN}/properties/${encodeURIComponent(property.id)}/setup`} target="_blank" rel="noopener noreferrer" className="manager-button">Existing OPS setup <ArrowRightIcon size={16} /></a><a href={`${OPS_ADMIN}/properties/${encodeURIComponent(property.id)}/checklist`} target="_blank" rel="noopener noreferrer" className="manager-button manager-button-quiet">Existing OPS checklist <ArrowRightIcon size={16} /></a></div> :
+        description={live ? "Current shared property configuration and references · existing job reports stay unchanged" : "Current fictional property configuration · read only here, not historical submission evidence"}
+        action={internalTesting || live ? undefined :
           property.configurationAvailable ? (
             <Link to="/clean/management" navigate={navigate} className="manager-button">
               Open existing photo controls <ArrowRightIcon size={16} />
@@ -1768,7 +1779,7 @@ function PropertyConfiguration({ property, navigate, sourceMode }: { property: M
               ? "Hero photograph saved on this device · not uploaded to OPS"
               : "User supplied sample or stock hero · not a verified property photograph"}
           </p>
-          <p>{live ? "Existing OPS property · no inferred rs_* property intelligence bridge. Edits reuse existing OPS administration; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity." : "Fictional practice property · not verified RoyalSTR property records"}</p>
+          <p>{internalTesting ? "Actual Seton property configuration scoped to this invitation. This test capability does not grant property administration." : live ? "Existing OPS property · no inferred rs_* property intelligence bridge. Edits reuse existing OPS administration; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity." : "Fictional practice property · not verified RoyalSTR property records"}</p>
         </div>
       </div>
       {!configurationAvailable ? (
@@ -1848,8 +1859,7 @@ function HomesView({ snapshot, navigate }: { snapshot: ManagerSnapshot; navigate
     <>
       <PageHeading
         title="The homes"
-        description={snapshot.mode === "ops" ? "Existing OPS properties and current room/supply data. Edits reuse existing OPS administration; no separate admin UI is added." : "Existing fictional practice properties and their current configuration. No separate property administration is added."}
-        action={snapshot.mode === "ops" ? <a href={`${OPS_ADMIN}/properties`} target="_blank" rel="noopener noreferrer" className="manager-button">Add or manage homes in existing OPS <ArrowRightIcon size={16} /></a> : undefined}
+        description={snapshot.mode === "ops" ? "Shared RoyalSTR properties, rooms, references and inventory. Authorized changes save through the existing backend here in TenOuttaTen." : "Existing fictional practice properties and their current configuration. No separate property administration is added."}
       />
       <div className="manager-home-grid">
         {snapshot.properties.map((property) => (
@@ -1879,7 +1889,7 @@ function HomesView({ snapshot, navigate }: { snapshot: ManagerSnapshot; navigate
       </div>
       {!snapshot.properties.length && <Empty>{snapshot.mode === "ops" ? "No OPS properties available in this read." : "No practice properties available."}</Empty>}
       <p className="manager-context-note">
-        {snapshot.mode === "ops" ? "OPS stored files may be compressed. Current references can be replaced; no pristine original or immutable version guarantee exists. Property edits reuse existing OPS administration; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity." : "Saved hero and reference photographs stay on this device. Bundled samples and stock fallbacks are illustrative only. Seton Social photo controls remain in the existing management screen."}
+        {snapshot.internalTesting === true ? "Actual scoped Seton references and configuration. Stored media are not an immutable original archive. This invitation does not grant property or cleaner administration." : snapshot.mode === "ops" ? "OPS stored files may be compressed. Current references can be replaced; no pristine original or immutable version guarantee exists. Property edits reuse existing OPS administration; sign in at a separate site may be needed. Public origin verification is not authenticated deployment/schema parity." : "Saved hero and reference photographs stay on this device. Bundled samples and stock fallbacks are illustrative only. Seton Social photo controls remain in the existing management screen."}
       </p>
     </>
   );
@@ -1894,7 +1904,7 @@ function OpsQcApproval({ job, adapter, mutate, busy, stale }: {
     const response = await mutate(() => adapter.review({ jobId: job.id, status: "approved", note: "", expectedRevision: job.revision }));
     if (!response.ok) setError(response.error);
   }
-  return <div><button type="button" className="manager-button manager-button-quiet" disabled={busy || stale || !job.canReview} onClick={() => void approve()}>Approve OPS test QC</button><FormError error={error} /></div>;
+  return <div><button type="button" className="manager-button manager-button-quiet" disabled={busy || stale || !job.canReview} onClick={() => void approve()}>Approve cleaning QC</button><FormError error={error} /></div>;
 }
 function QualityView({
   snapshot,
@@ -1933,9 +1943,9 @@ function QualityView({
       <div className="manager-notice">
         <ShieldCheckIcon size={20} />
         <div>
-          <strong>{snapshot.mode === "ops" ? "Native QC status · test-job approval" : "Practice review only"}</strong>
+          <strong>{snapshot.mode === "ops" ? "Native cleaning QC status" : "Practice review only"}</strong>
           <p>
-            {snapshot.mode === "ops" ? "Submitted explicit test jobs awaiting QC can be approved using native updates guarded by current status and updated_at. Approval does not change cleaner readiness, evidence or payments. Notes entered in job review are appended to existing job instructions as current mutable notes, not immutable QC history. Correction decision plus room reopening is not supported here. Current submissions and stored files are mutable, not immutable originals." : "Attendance is unverified, submissions and review decisions are local, and readiness remains unknown. Requesting changes does not notify a cleaner or enable a correction journey."}
+            {snapshot.internalTesting === true ? "Review actual submitted tests awaiting QC. Approval or corrections use the current native revision and save actual session review notes. Corrections reopen mandatory rooms while preserving evidence. The optional clock is never required. No business, payment or notification action is requested." : snapshot.mode === "ops" ? "Actual submitted jobs awaiting QC can be approved or returned for corrections using native updates guarded by current status and updated_at. Approval does not change cleaner readiness, evidence or payments. Notes entered in job review are appended to existing job instructions as current mutable notes, not immutable QC history. Correction decisions reopen mandatory rooms while preserving evidence. Current submissions and stored files are mutable, not immutable originals." : "Attendance is unverified, submissions and review decisions are local, and readiness remains unknown. Requesting changes does not notify a cleaner or enable a correction journey."}
           </p>
         </div>
       </div>
@@ -1963,7 +1973,7 @@ function QualityView({
                 <Link to={jobPath(job)} navigate={navigate} className="manager-button manager-button-quiet">
                   Open evidence and review <ArrowRightIcon size={16} />
                 </Link>
-                {snapshot.mode === "ops" && snapshot.capabilities.qc === "native" && job.canReview && <OpsQcApproval job={job} adapter={adapter} mutate={mutate} busy={busy} stale={stale} />}
+                {snapshot.mode === "ops" && job.internalTesting !== true && snapshot.capabilities.qc === "native" && job.canReview && <OpsQcApproval job={job} adapter={adapter} mutate={mutate} busy={busy} stale={stale} />}
               </div>
             </JobCard>
           ))}
@@ -2223,9 +2233,15 @@ export function ManagerWorkspace({
   onExit,
   registerNavigationGuard,
   sourceMode = "practice",
+  internalTesting = false,
+  stateOnlyNavigation = false,
+  active = true,
+  refreshVersion = 0,
+  renderManagementContent,
 }: ManagerWorkspaceProps) {
   const [snapshot, setSnapshot] = useState<ManagerSnapshot | null>(null);
   const live = (snapshot?.mode || sourceMode) === "ops";
+  const internal = snapshot?.internalTesting === true || (!snapshot && internalTesting);
   const modeRef = useRef(snapshot?.mode || sourceMode);
   modeRef.current = snapshot?.mode || sourceMode;
   const [loading, setLoading] = useState(true);
@@ -2240,6 +2256,13 @@ export function ManagerWorkspace({
   const lastListPath = useRef(BASE);
   const dateDefaultsReady = useRef(false);
   const calendarGuard = useRef<(() => boolean) | null>(null);
+  const managementDirty = useRef(false);
+  const configurationDirty = useRef(false);
+  const resetDirty = useRef(false);
+  const calendarGuardSource = useRef<(() => boolean) | null>(null);
+  const setManagementDirty = useCallback((dirty: boolean) => { managementDirty.current = dirty; }, []);
+  const setConfigurationDirty = useCallback((dirty: boolean) => { configurationDirty.current = dirty; }, []);
+  const setResetDirty = useCallback((dirty: boolean) => { resetDirty.current = dirty; }, []);
   const today = managerDateKey(new Date(now).toISOString(), deviceZone());
   const [calendarFilters, setCalendarFilters] = useState<ManagerFilters>({ ...EMPTY_FILTERS });
   const [qualityFilters, setQualityFilters] = useState<ManagerFilters>({
@@ -2278,16 +2301,26 @@ export function ManagerWorkspace({
     const propertyToday = managerDateKey(new Date(now).toISOString(), zone);
     setSelectedDay(propertyToday);
     setMonth(propertyToday.slice(0, 7));
-    setReportFilters(recentFilters(now, zone));
+    setReportFilters(snapshot.internalTesting === true ? { ...EMPTY_FILTERS } : recentFilters(now, zone));
     dateDefaultsReady.current = true;
   }, [snapshot, now]);
   const registerCalendarGuard = useCallback<RegisterGuard>(
     (guard) => {
-      calendarGuard.current = guard;
-      registerNavigationGuard?.(guard);
+      calendarGuardSource.current = guard;
     },
-    [registerNavigationGuard],
+    [],
   );
+  useEffect(() => {
+    const guard = Object.assign(() => {
+      if (mutation.current) return false;
+      if (calendarGuardSource.current && !calendarGuardSource.current()) return false;
+      if (configurationDirty.current || resetDirty.current) { window.alert("Close or finish the current property configuration or reset preview before leaving."); return false; }
+      if (managementDirty.current && !window.confirm("A management form or credential outcome is unsaved. Leave this view? No write will be retried automatically.")) return false;
+      return true;
+    }, { hasUnsavedChanges: () => mutation.current || managementDirty.current || configurationDirty.current || resetDirty.current || !!calendarGuardSource.current && ((calendarGuardSource.current as (() => boolean) & { hasUnsavedChanges?: () => boolean }).hasUnsavedChanges?.() ?? true) });
+    calendarGuard.current = guard; registerNavigationGuard?.(guard);
+    return () => { calendarGuard.current = null; registerNavigationGuard?.(null); };
+  }, [registerNavigationGuard]);
 
   const refresh = useCallback(async () => {
     if (fetching.current !== null || mutation.current) return;
@@ -2316,9 +2349,9 @@ export function ManagerWorkspace({
   }, [adapter, sourceMode]);
   useEffect(() => {
     mounted.current = true;
-    void refresh();
+    if (active) void refresh();
     const update = () => {
-      void refresh();
+      if (active && document.visibilityState !== "hidden") void refresh();
     };
     const connection = () => {
       setOnline(navigator.onLine !== false);
@@ -2327,7 +2360,7 @@ export function ManagerWorkspace({
     const visibility = () => {
       if (document.visibilityState === "visible") update();
     };
-    const timer = window.setInterval(update, live ? 30000 : 3000);
+    const timer = window.setInterval(update, internal ? 3000 : live ? 30000 : 3000);
     window.addEventListener("storage", update);
     window.addEventListener("focus", update);
     window.addEventListener("royalclean:media-change", update);
@@ -2348,7 +2381,8 @@ export function ManagerWorkspace({
       window.removeEventListener("offline", connection);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [refresh, live]);
+  }, [refresh, live, internal, active]);
+  useEffect(() => { if (active) void refresh(); }, [active, refreshVersion, refresh]);
   const mutate: Mutate = async (operation) => {
     if (mutation.current)
       return {
@@ -2438,7 +2472,7 @@ export function ManagerWorkspace({
       <div className="manager-load-state" role="status">
         <SpinnerGapIcon className="manager-spin" size={32} />
         <h1>{live ? "Loading OPS records" : "Loading practice records"}</h1>
-        <p>{live ? "Reading existing OPS records with this authenticated admin session." : "Reading the records saved on this device."}</p>
+        <p>{internal ? "Reading shared native test records authorized by this invitation, directly from the server." : live ? "Reading existing OPS records with this authenticated admin session." : "Reading the records saved on this device."}</p>
       </div>
     );
   else if (isDetail) {
@@ -2520,7 +2554,8 @@ export function ManagerWorkspace({
     const property = snapshot.properties.find((record) => record.id === id);
     content = id ? (
       property ? (
-        <PropertyConfiguration property={property} navigate={go} sourceMode={snapshot.mode} />
+        <><PropertyConfiguration property={property} navigate={go} sourceMode={snapshot.mode} internalTesting={snapshot.internalTesting === true} />
+        {adapter.management && adapter.nativeClient && !snapshot.internalTesting && <NativePropertyConfiguration key={property.id} client={adapter.nativeClient} propertyId={property.id} onSaved={refreshDetail} onDirtyChange={setConfigurationDirty} />}</>
       ) : (
         <>
           <Link to={`${BASE}/homes`} navigate={go} className="manager-back-link">
@@ -2559,7 +2594,8 @@ export function ManagerWorkspace({
     );
   else content = <HomeView snapshot={snapshot} now={now} navigate={go} />;
   return (
-    <RouteBaseContext.Provider value={live ? "/clean/ops" : BASE}>
+    <StateOnlyNavigationContext.Provider value={stateOnlyNavigation}>
+    <RouteBaseContext.Provider value={internal ? BASE : live ? "/clean/ops" : BASE}>
     <div className={`manager-shell ${isDetail ? "manager-shell-detail" : section === "reports" ? "manager-shell-report" : ""}`}>
       <a href="#manager-main" className="manager-skip-link">
         Skip to manager content
@@ -2569,7 +2605,7 @@ export function ManagerWorkspace({
           <img src="/clean/assets/royalclean-app-icon.webp" alt="" width="38" height="38" />
           <BrandWordmark />
         </div>
-        <p className="manager-sidebar-label">{live ? "OPERATIONS · OPS" : "OPERATIONS · PRACTICE"}</p>
+        <p className="manager-sidebar-label">{internal ? "OPERATIONS · INTERNAL TESTING" : live ? "OPERATIONS · OPS" : "OPERATIONS · PRACTICE"}</p>
         <nav aria-label="Manager sections">
           {SECTIONS.map((item) => (
             <Link
@@ -2588,12 +2624,12 @@ export function ManagerWorkspace({
           <div>
             <ShieldCheckIcon size={21} />
             <p>
-              {live ? "Existing OPS manager workspace" : "Local manager preview"}<span>{live ? "Active admin · explicit test-job controls" : "No authenticated OPS manager access"}</span>
+              {internal ? "Shared internal Manager dashboard" : live ? "TenOuttaTen manager workspace" : "Local manager preview"}<span>{internal ? "Invitation capability · not a production admin" : live ? "Active admin · native cleaning controls" : "No authenticated OPS manager access"}</span>
             </p>
           </div>
           <button type="button" onClick={exit} disabled={busy} className="manager-nav-link">
             <SignOutIcon size={20} />
-            Exit to cleaner workspace
+            {internal ? "Back to all six applications" : "Exit to cleaner workspace"}
           </button>
         </div>
       </aside>
@@ -2614,7 +2650,7 @@ export function ManagerWorkspace({
               </time>
               <small>Device clock · {deviceZone()}</small>
             </div>
-            <span className="manager-source-badge">{live ? "Existing OPS" : "Local practice"}</span>
+            <span className="manager-source-badge">{internal ? "Shared internal test records" : live ? "Existing OPS" : "Local practice"}</span>
             <button
               type="button"
               className="manager-icon-button"
@@ -2637,7 +2673,7 @@ export function ManagerWorkspace({
         </header>
         <div className="manager-practice-banner">
           <InfoIcon size={17} />
-          <span>{live ? "Live RoyalSTR OPS · owner phone tests / cleanup tagged · existing reservations protected · no payments or guest messaging" : "Practice records on this device · RoyalSTR OPS not connected"}</span>
+          <span>{internal ? "Actual shared test jobs for this invitation · not physical attendance or production administration · no payments or guest messaging" : live ? "Actual native cleaning management · booking records protected · no payments or guest messaging" : "Practice records on this device · RoyalSTR OPS not connected"}</span>
         </div>
         <nav className="manager-mobile-nav" aria-label="Manager sections">
           {SECTIONS.map((item) => (
@@ -2657,11 +2693,11 @@ export function ManagerWorkspace({
           <div className="manager-freshness">
             <span>
               {snapshot
-                ? `Last successful read ${formatManagerTime(snapshot.fetchedAt, deviceZone(), true)} · ${live ? "authenticated OPS read · not an atomic snapshot of all tables" : "no authenticated OPS manager access"}`
-                : live ? "No successful OPS read yet · active admin authorization required" : "No successful read yet · no authenticated OPS manager access"}
+                ? `Last successful read ${formatManagerTime(snapshot.fetchedAt, deviceZone(), true)} · ${internal ? "shared invitation server read · not an atomic snapshot of all tables" : live ? "authenticated OPS read · not an atomic snapshot of all tables" : "no authenticated OPS manager access"}`
+                : internal ? "No successful shared test read yet" : live ? "No successful OPS read yet · active admin authorization required" : "No successful read yet · no authenticated OPS manager access"}
             </span>
             <span>
-              {busy ? live ? "Verifying OPS test save…" : "Verifying practice save…" : loading ? "Refreshing…" : live ? "Auto refresh every 30 seconds" : "Auto refresh every 3 seconds"}
+              {busy ? live ? "Verifying OPS test save…" : "Verifying practice save…" : loading ? "Refreshing…" : internal ? "Auto refresh every 3 seconds while visible" : live ? "Auto refresh every 30 seconds" : "Auto refresh every 3 seconds"}
             </span>
           </div>
           {!online && (
@@ -2714,10 +2750,14 @@ export function ManagerWorkspace({
               {warning}
             </p>
           ))}
+          {snapshot && adapter.management && !snapshot.internalTesting && (section === "homes" || section === "cleaners") && !isDetail && <NativeManagementControls key={section} management={adapter.management} snapshot={snapshot} section={section} busy={busy} stale={!!readError || !online} mutate={mutate} onDirtyChange={setManagementDirty} />}
+          {snapshot && adapter.management && !snapshot.internalTesting && renderManagementContent?.(snapshot, refreshDetail)}
           {content}
+          {snapshot && adapter.management && adapter.nativeClient && !snapshot.internalTesting && section === "home" && !isDetail && <InternalTestReset client={adapter.nativeClient} onReset={refreshDetail} onDirtyChange={setResetDirty} />}
         </main>
       </div>
     </div>
     </RouteBaseContext.Provider>
+    </StateOnlyNavigationContext.Provider>
   );
 }

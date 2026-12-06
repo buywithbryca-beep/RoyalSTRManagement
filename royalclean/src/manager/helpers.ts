@@ -78,6 +78,7 @@ export function managerVerificationLabel(value: string | null | undefined): stri
 }
 export function managerAttendanceLabel(job: ManagerJob): string {
   if (!job.native) return job.attendance ? job.attendance.endedAt ? "Clocked out · unverified" : "Clocked in · unverified" : "Not recorded";
+  if (job.internalTesting === true) return `${job.attendance ? job.attendance.endedAt ? "Test clock out recorded" : "Test clock running" : "No optional test clock recorded"} · Internal test server clock, not GPS/physical attendance`;
   const test = job.native.isTest ? "Test work · verification bypass is not physical attendance proof · " : "";
   return `${test}Check in: ${managerVerificationLabel(job.native.checkinVerification)} · Check out: ${managerVerificationLabel(job.native.checkoutVerification)}`;
 }

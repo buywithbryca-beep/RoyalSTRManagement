@@ -42,7 +42,7 @@ function group<T>(rows: T[], key: (row: T) => string | null): Map<string, T[]> {
 function ordered<T extends { position: number; id: string }>(rows: T[]): T[] { return [...rows].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id)); }
 const verification = ['not_checked', 'verified', 'failed', 'manual_pending', 'manual_approved', 'manual_rejected'];
 
-export function createOpsGraph(rows: OpsRows) {
+export function createOpsGraph(rows: OpsRows, verifiedInternalJobIds: ReadonlySet<string> = new Set()) {
   const properties = index(rows.properties), profiles = index(rows.profiles), jobs = index(rows.jobs), templates = index(rows.templates);
   const sections = index(rows.job_sections), items = index(rows.job_items), issues = index(rows.issues), supplies = index(rows.supply_items), sourceSections = index(rows.template_sections);
   // Explicit relationship checks also reject known native RPC cross-section gaps.
@@ -61,7 +61,8 @@ export function createOpsGraph(rows: OpsRows) {
     oneOf(j.offer_status, ['offered', 'accepted', 'declined', 'expired'], 'offer status');
     oneOf(j.pay_type, ['flat', 'hourly', 'hourly_minimum'], 'pay type'); oneOf(j.payment_status, ['unpaid', 'paid'], 'payment status');
     if (j.readiness !== null) oneOf(j.readiness, ['guest_ready', 'guest_ready_minor', 'not_guest_ready'], 'readiness');
-    if (Date.parse(j.scheduled_end) <= Date.parse(j.scheduled_start) || (j.checked_out_at && (!j.checked_in_at || Date.parse(j.checked_out_at) < Date.parse(j.checked_in_at)))) readFailure('job timestamp relationship');
+    const internalNoCheckin = verifiedInternalJobIds.has(j.id) && j.external_source === 'seed' && !!j.cleaner_id && profiles.get(j.cleaner_id)?.is_test === false && profiles.get(j.cleaner_id)?.active === true && profiles.get(j.cleaner_id)?.role === 'cleaner';
+    if (Date.parse(j.scheduled_end) <= Date.parse(j.scheduled_start) || (j.checked_out_at && ((!j.checked_in_at && !internalNoCheckin) || (j.checked_in_at && Date.parse(j.checked_out_at) < Date.parse(j.checked_in_at))))) readFailure('job timestamp relationship');
   }
   for (const s of rows.job_sections) {
     if (!jobs.has(s.job_id) || (s.source_section_id && !sourceSections.has(s.source_section_id))) readFailure('job section association');

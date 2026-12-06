@@ -72,7 +72,7 @@ function EventDetails({ kind, event, zone }: { kind: "checkin" | "checkout"; eve
       <div><dt>Reported accuracy</dt><dd>{metric(event?.accuracyMetres)}</dd></div>
       <div><dt>Saved distance from property</dt><dd>{metric(event?.distanceMetres)}</dd></div>
       <div><dt>Native verification status</dt><dd>{verificationLabel(event?.verification)}</dd></div>
-      <div><dt>Device location capture timestamp</dt><dd>{NOT_RECORDED}</dd></div>
+      <div><dt>Device location capture timestamp</dt><dd>{event?.deviceCapturedAt ? serverTime(event.deviceCapturedAt, zone) : NOT_RECORDED}</dd></div>
       <div><dt>Applicable geofence radius at this event</dt><dd>{NOT_RECORDED}</dd></div>
       <div><dt>Location consent record</dt><dd>{NOT_RECORDED}</dd></div>
     </dl>

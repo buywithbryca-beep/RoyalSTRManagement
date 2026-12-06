@@ -4,6 +4,11 @@ import type { MediaRecord } from '../services/practiceMedia';
 import { createOpsGraph, mapOpsSnapshot, opsMediaForJob } from './opsMapping';
 import { OPS_READ_SCHEMA, OPS_UUID, OpsReadError, decodeOpsRows, readFailure } from './opsReadTypes';
 import type { OpsMediaPointer, OpsRows, OpsTable, OpsRow } from './opsReadTypes';
+import { decodeInternalManagerData, decorateInternalManagerSnapshot, fetchInternalManagerMedia, internalManagerMediaForJob, internalManagerResultData, mergeInternalManagerRows, validateInternalManagerSignedUrl } from '../internal/internalManagerAdapter';
+import type { InternalManagerData, InternalManagerMediaPointer } from '../internal/internalManagerAdapter';
+import type { RemoteResult } from '../internal/internalClient';
+import { archiveNativeProperty, createNativeCleaner, createNativeProperty, editNativeProperty, NativeManagementError, readNativeCleaners, readNativeProperties, readNativePropertyDetails, setNativeCleanerActive } from './nativeManagement';
+import type { NativeManagementAdapter, NativeManagementContext } from './nativeManagement';
 
 export const OPS_MANAGER_UNAVAILABLE = 'Live OPS manager operations require the existing configured, authenticated RoyalSTR OPS client. Sign in as an active admin. No separate backend or practice client is used.';
 export const OPS_MANAGER_AUTH_FAILURE = 'OPS authentication changed or could not be authorized. Sign in again as an active admin to retry with a new adapter.';
@@ -49,7 +54,7 @@ function bounded<T>(work: PromiseLike<T>, signal: AbortSignal, context: string, 
 }
 
 /** Uses only the host's existing OPS SDK/session, RLS, tables and native offer RPC. */
-export function createOpsManagerGateway(client?: SupabaseClient, options?: { onAuthFailure?: (message: string) => void }): ManagerAdapter {
+export function createOpsManagerGateway(client?: SupabaseClient, options?: { onAuthFailure?: (message: string) => void }): ManagerAdapter & { management?: NativeManagementAdapter } {
   if (!client) {
     const unavailable = async <T>(): Promise<ManagerResult<T>> => denied(OPS_MANAGER_UNAVAILABLE);
     return { getSnapshot: () => unavailable(), getMedia: () => unavailable(), assign: () => unavailable(), createManual: () => unavailable(), reschedule: () => unavailable(), cancel: () => unavailable(), review: () => unavailable(), retryReview: () => unavailable(), hasPendingReview: () => false, dispose: () => {} };
@@ -221,18 +226,36 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   function approvableJob(row: OpsRow<'jobs'>): boolean {
     return row.status === 'awaiting_qc' && !!row.submitted_at && !!row.checked_in_at && !!row.checked_out_at;
   }
+  async function internalAction<T>(action: string, body: Record<string, unknown>, caller: string, version: number, signal: AbortSignal): Promise<T> {
+    checkOwner(caller, version, signal);
+    // The existing SDK supplies its actual admin bearer; the edge independently
+    // verifies active profile/is_admin. No invitation or forged admin identity.
+    const response = await bounded(ops.functions.invoke('tenouttaten-internal', { body: { ...body, action } }), signal, 'shared internal manager metadata');
+    checkOwner(caller, version, signal);
+    const httpStatus = (response.error as { context?: Response } | null)?.context?.status;
+    if (httpStatus === 401 || httpStatus === 403) throw new OpsReadError(OPS_MANAGER_AUTH_FAILURE, 'auth');
+    checkPermission(response);
+    if (response.error || !response.data) throw new OpsReadError('Shared internal manager records are unavailable. No successful empty dashboard or partial complete report was returned. Refresh to retry.');
+    return internalManagerResultData(response.data as RemoteResult<T>);
+  }
+  async function internalMetadata(caller: string, version: number, signal: AbortSignal): Promise<InternalManagerData> {
+    return decodeInternalManagerData(await internalAction<unknown>('admin_manager_snapshot', {}, caller, version, signal));
+  }
   async function snapshotFor(caller: string, version: number, signal: AbortSignal, notice?: string): Promise<OpsWritableSnapshot> {
-    const graph = createOpsGraph(await readCore(caller, version, signal));
-    const snapshot = await mapOpsSnapshot(graph, caller, new Date().toISOString(), await journal(signal), signer(caller, version, signal));
+    const nativeRows = await readCore(caller, version, signal), internal = await internalMetadata(caller, version, signal);
+    const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds);
+    let snapshot = await mapOpsSnapshot(graph, caller, new Date().toISOString(), await journal(signal), signer(caller, version, signal));
     snapshot.jobs = snapshot.jobs.map((job) => {
       const row = graph.jobs.get(job.id)!;
-      const scoped = testJob(row, caller);
-      return { ...job, source: scoped ? 'manual' : job.source, opsTestJob: scoped,
-        canEditSchedule: scoped && openJob(row), canReview: scoped && approvableJob(row) };
+      const scoped = !internal.internalJobIds.has(job.id);
+      return { ...job, opsTestJob: testJob(row, caller),
+        canEditSchedule: scoped && openJob(row), canReview: scoped && row.status === 'awaiting_qc' && !!row.submitted_at };
     });
+    snapshot = decorateInternalManagerSnapshot(snapshot, internal);
     // Remove the mapping's obsolete blanket read-only claims, retaining provenance limits.
     snapshot.warnings = snapshot.warnings.filter((warning) => !warning.startsWith('Read only:') && !warning.startsWith('Read projection of inspected OPS'));
-    snapshot.warnings.unshift('Existing RoyalSTR OPS backend: manual test creation, assignment, reschedule, cancellation and native QC approval are enabled for explicitly tagged test jobs only. Existing reservations, guest messaging, booking sync and payments are not edited.',
+    snapshot.warnings.push('Server-verified internal invitation jobs use actual internal session clocks, review notes and Analyzer request/capture records. Historical missing GPS stays unknown. Only those exact job IDs receive the internal null-checkin exception; ordinary business validation is unchanged.');
+    snapshot.warnings.unshift('Actual native cleaning management: active admins can create, assign, reschedule or cancel unstarted cleaning jobs and review submitted jobs. Internal invitation schedules and their service cleaner remain protected. Reservation/booking records, guest messaging and payments are not edited.',
       'Job updates use native updated_at/status predicates. The offer RPC has no revision/idempotency parameter: save plus offer is not atomic, native cleaner notices and existing offer lifecycle may run, and offers are never automatically retried. No delivery receipt or immutable submission history is promised.');
     return { ...snapshot, capabilities: { ...snapshot.capabilities, assignments: 'native', manualJobs: 'native', qc: 'native' },
       opsWrites: { manualJobs: true, assignments: true, qcApproval: true, callerId: caller,
@@ -272,14 +295,16 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
   }
   async function scopedJob(id: string, expected: string, caller: string, signal: AbortSignal): Promise<NativeJob> {
     const row = await jobById(id, signal);
-    if (!row || !testJob(row, caller)) throw new OpsMutationError('Only explicit analyzer_test / TenOuttaTen test jobs can be changed here. Existing reservation-linked and other jobs are protected.');
+    if (!row) throw new OpsMutationError('The current cleaning job is unavailable. Refresh before making changes.');
+    const internal = await internalMetadata(caller, generation, signal);
+    if (internal.internalJobIds.has(row.id)) throw new OpsMutationError('Internal invitation jobs retain their assigned protected service cleaner and schedule.');
     if (typeof expected !== 'string' || expected !== `ops-current:${row.updated_at}`) throw new OpsMutationError('This OPS job changed. Refresh and review its current record before saving.', 'conflict');
     await property(row.property_id, signal);
     return row;
   }
   type WriteContext = { caller: string; version: number; signal: AbortSignal; saved: (id: string) => void };
   let writing = false;
-  async function writeOperation(work: (context: WriteContext) => Promise<string>): Promise<ManagerResult<ManagerSnapshot>> {
+  async function writeOperation(work: (context: WriteContext) => Promise<string>, entity = 'job'): Promise<ManagerResult<ManagerSnapshot>> {
     if (writing) return denied('An OPS save is already in progress. Wait before trying another operation.', 'conflict');
     writing = true;
     const controller = new AbortController(); active.add(controller);
@@ -302,7 +327,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
         try { await authorize(controller.signal); } catch (authError) { error = authError; }
       }
       const result = invalid ? denied<ManagerSnapshot>(OPS_MANAGER_AUTH_FAILURE, 'auth') :
-        error instanceof OpsMutationError || error instanceof OpsReadError ? denied<ManagerSnapshot>(error.message, error.code) :
+        error instanceof OpsMutationError || error instanceof OpsReadError || error instanceof NativeManagementError ? denied<ManagerSnapshot>(error.message, error.code) :
           denied<ManagerSnapshot>('OPS save could not be confirmed. Refresh before another action; backend details are withheld. Manual creation may be verified using the same job UUID. No offer is retried automatically.', 'storage');
       if (!savedId) return result;
       const partial: OpsSavedPartial = { saved: true, jobId: savedId };
@@ -315,8 +340,8 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
           checkOwner(caller, version, controller.signal);
         } catch { delete partial.snapshot; }
       }
-      if (invalid) { delete partial.snapshot; return { ...denied<ManagerSnapshot>(`The OPS job was saved, but authentication changed before the remaining operation could be verified. ${OPS_MANAGER_AUTH_FAILURE}`, 'auth'), partial } as ManagerResult<ManagerSnapshot>; }
-      return { ...result, error: `The OPS job was saved. ${result.ok ? '' : result.error} Do not create a replacement job or automatically retry an offer.`, partial } as ManagerResult<ManagerSnapshot>;
+      if (invalid) { delete partial.snapshot; return { ...denied<ManagerSnapshot>(`The OPS ${entity} was saved, but authentication changed before the remaining operation could be verified. ${OPS_MANAGER_AUTH_FAILURE}`, 'auth'), partial } as ManagerResult<ManagerSnapshot>; }
+      return { ...result, error: `The OPS ${entity} was saved. ${result.ok ? '' : result.error} Do not create a replacement ${entity} or automatically retry a write.`, partial } as ManagerResult<ManagerSnapshot>;
     } finally { clearTimeout(timer); controller.abort(); active.delete(controller); writing = false; }
   }
   async function updateJob(row: NativeJob, changes: Record<string, unknown>, context: WriteContext, schedule: boolean) {
@@ -342,7 +367,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     await authorize(context.signal); checkOwner(context.caller, context.version, context.signal);
     await target(cleanerId, context.signal);
     const latest = await jobById(row.id, context.signal);
-    if (!latest || !testJob(latest, context.caller) || !openJob(latest) || latest.cleaner_id !== cleanerId || latest.updated_at !== row.updated_at) throw new OpsMutationError('Saved, but the record changed before its offer. Refresh; no offer was sent.', 'conflict');
+    if (!latest || !openJob(latest) || latest.cleaner_id !== cleanerId || latest.updated_at !== row.updated_at) throw new OpsMutationError('Saved, but the record changed before its offer. Refresh; no offer was sent.', 'conflict');
     // Native RPC is non-idempotent and lacks CAS. One explicit call only. There is
     // necessarily a small read/RPC race; no false atomicity or exact retry claim.
     checkOwner(context.caller, context.version, context.signal);
@@ -350,6 +375,21 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     checkPermission(response);
     if (response.error) throw new OpsMutationError('The job offer could not be confirmed. It may not have been sent; refresh to inspect offer status. No offer was retried.', 'storage');
   }
+  function managementContext(context: WriteContext): NativeManagementContext {
+    return { signal: context.signal, saved: context.saved,
+      beforeWrite: async () => { await authorize(context.signal); checkOwner(context.caller, context.version, context.signal); },
+      run: async <T>(work: PromiseLike<T>, label: string): Promise<T> => { const response = await bounded(work, context.signal, label); checkPermission(response); checkOwner(context.caller, context.version, context.signal); return response; } };
+  }
+  const management: NativeManagementAdapter = {
+    getProperties: () => operation((caller, version, signal) => readNativeProperties(ops, managementContext({ caller, version, signal, saved() {} }))),
+    getPropertyDetails: propertyId => operation((caller, version, signal) => readNativePropertyDetails(ops, propertyId, managementContext({ caller, version, signal, saved() {} }))),
+    createProperty: input => writeOperation(context => createNativeProperty(ops, input, managementContext(context)), 'property'),
+    editProperty: input => writeOperation(context => editNativeProperty(ops, input, managementContext(context)), 'property'),
+    archiveProperty: input => writeOperation(context => archiveNativeProperty(ops, input, managementContext(context)), 'property'),
+    getCleaners: () => operation((caller, version, signal) => readNativeCleaners(ops, managementContext({ caller, version, signal, saved() {} }))),
+    createCleaner: (input, reveal) => writeOperation(context => createNativeCleaner(ops, input, managementContext(context), reveal), 'cleaner'),
+    setCleanerActive: input => writeOperation(context => setNativeCleanerActive(ops, input, managementContext(context)), 'cleaner'),
+  };
   async function download(pointer: OpsMediaPointer, remaining: number, caller: string, version: number, signal: AbortSignal): Promise<MediaRecord> {
     checkOwner(caller, version, signal);
     const limit = Math.min(remaining, pointer.bucket === 'receipts' ? OPS_READ_LIMITS.receiptBytes : OPS_READ_LIMITS.mediaBytes);
@@ -385,16 +425,26 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
     return { id: pointer.id, jobId: pointer.jobId, scope: pointer.scope, key: pointer.key, name: `ops-stored-${pointer.id.replace(/[^\w-]/g, '-')}`, type, size: blob.size, caption: pointer.caption, createdAt: pointer.createdAt, ...(pointer.order === undefined ? {} : { order: pointer.order }), blob };
   }
   return {
+    management,
+    nativeClient: ops,
     getSnapshot: () => operation<ManagerSnapshot>((caller, version, signal) => snapshotFor(caller, version, signal)),
     getMedia: (jobId) => operation<MediaRecord[]>(async (caller, version, signal) => {
       if (typeof jobId !== 'string' || !OPS_UUID.test(jobId)) throw new OpsReadError('A valid current OPS job identity is required for stored media.', 'validation');
       // Re-read associations, never download from an earlier snapshot or caller cache.
-      const graph = createOpsGraph(await readCore(caller, version, signal));
-      const pointers = opsMediaForJob(graph, jobId);
+      const nativeRows = await readCore(caller, version, signal), internal = await internalMetadata(caller, version, signal);
+      const graph = createOpsGraph(mergeInternalManagerRows(nativeRows, internal), internal.internalJobIds);
+      const pointers: InternalManagerMediaPointer[] = [...opsMediaForJob(graph, jobId), ...internalManagerMediaForJob(internal, jobId)];
       if (pointers.length > OPS_READ_LIMITS.mediaPerJob) readFailure('job media count bound');
       const media: MediaRecord[] = []; let bytes = 0;
       for (const pointer of pointers) {
-        const record = await download(pointer, OPS_READ_LIMITS.totalMediaBytes - bytes, caller, version, signal);
+        let record: MediaRecord;
+        if (pointer.bucket === 'rs-media') {
+          if (!internal.internalJobIds.has(jobId)) readFailure('internal admin media scope');
+          const signed = await internalAction<{ signedUrl: string }>('admin_manager_download', { bucket: pointer.bucket, path: pointer.path }, caller, version, signal);
+          const source = validateInternalManagerSignedUrl(signed.signedUrl, pointer, value => { const url = new URL(value, OPS_STORAGE_ORIGIN); if (url.origin !== OPS_STORAGE_ORIGIN) readFailure('internal admin storage origin'); return url.href; });
+          record = await bounded(fetchInternalManagerMedia(pointer, source, signal, OPS_READ_LIMITS.totalMediaBytes - bytes), signal, 'internal admin private media bytes');
+          checkOwner(caller, version, signal);
+        } else record = await download(pointer as OpsMediaPointer, OPS_READ_LIMITS.totalMediaBytes - bytes, caller, version, signal);
         bytes += record.size; media.push(record);
       }
       return media;
@@ -403,14 +453,14 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       uuid(input.requestId, 'manual job request');
       const start = timestamp(input.scheduledStartAt), end = timestamp(input.scheduledEndAt);
       const duration = (Date.parse(end) - Date.parse(start)) / 60000;
-      if (duration < 1 || duration > 24 * 60) throw new OpsMutationError('The manual test job must last between 1 minute and 24 hours; an end time is required.');
+      if (duration < 1 || duration > 24 * 60) throw new OpsMutationError('The manual cleaning job must last between 1 minute and 24 hours; an end time is required.');
       if (typeof input.note !== 'string' || input.note.length > 2000) throw new OpsMutationError('Keep the manual assignment note within 2000 characters.');
       await property(input.propertyId, context.signal); await target(input.cleanerId, context.signal);
-      const notes = `${OPS_OWNER_TEST_NOTE}${input.note.trim() ? `\n${input.note.trim()}` : ''}`;
+      const notes = input.note.trim();
       const verifyExisting = (existing: NativeJob) => {
-        if (existing.external_source !== OPS_OWNER_TEST_SOURCE || existing.external_id !== input.requestId || existing.created_by !== context.caller || existing.property_id !== input.propertyId || existing.cleaner_id !== input.cleanerId || Date.parse(existing.scheduled_start) !== Date.parse(start) || Date.parse(existing.scheduled_end) !== Date.parse(end) || existing.special_instructions !== notes) throw new OpsMutationError('This manual job UUID is already used by a different or changed record. Refresh; no duplicate was created.', 'conflict');
+        if (existing.external_source !== null || existing.external_id !== null || existing.created_by !== context.caller || existing.property_id !== input.propertyId || existing.cleaner_id !== input.cleanerId || Date.parse(existing.scheduled_start) !== Date.parse(start) || Date.parse(existing.scheduled_end) !== Date.parse(end) || existing.special_instructions !== notes) throw new OpsMutationError('This manual job UUID is already used by a different or changed record. Refresh; no duplicate was created.', 'conflict');
         context.saved(existing.id);
-        return 'Existing manual test job verified by its UUID. No duplicate was created and no offer was resent. Inspect its current offer status.';
+        return 'Existing manual cleaning job verified by its UUID. No duplicate was created and no offer was resent. Inspect its current offer status.';
       };
       const existing = await jobById(input.requestId, context.signal);
       if (existing) return verifyExisting(existing);
@@ -419,7 +469,7 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
       // invented request ledger. No fees/payments, guest dates or booking records.
       const response = await bounded(ops.from('jobs').insert({ id: input.requestId, property_id: input.propertyId, cleaner_id: input.cleanerId,
         status: 'scheduled', scheduled_start: start, scheduled_end: end, est_duration_min: Math.round(duration),
-        special_instructions: notes, external_source: OPS_OWNER_TEST_SOURCE, external_id: input.requestId, created_by: context.caller })
+        special_instructions: notes, external_source: null, external_id: null, created_by: context.caller })
         .select('id').abortSignal(context.signal).maybeSingle(), context.signal, 'manual job creation');
       checkPermission(response);
       if (response.error || !response.data || response.data.id !== input.requestId) {
@@ -432,53 +482,61 @@ export function createOpsManagerGateway(client?: SupabaseClient, options?: { onA
         const saved = await jobById(input.requestId, context.signal);
         if (!saved) throw new OpsReadError('Saved job could not be read before offering. No offer was sent.');
         await offer(saved, input.cleanerId, context);
-        return 'Manual owner test job saved in RoyalSTR OPS; native cleaner offer requested. Cleanup tag retained. No reservation, guest message or payment was changed.';
+        return 'Manual cleaning job saved in the native backend; native cleaner offer requested. No reservation, guest message or payment was changed.';
       }
-      return 'Manual owner test job saved in RoyalSTR OPS. Start is not in the future, so native Calendar behavior sends no offer. Cleanup tag retained; no reservation or payment changed.';
+      return 'Manual cleaning job saved in the native backend. Start is not in the future, so no offer was sent. No reservation or payment was changed.';
     }),
     assign: (input) => writeOperation(async (context) => {
       const row = await scopedJob(input.jobId, input.expectedRevision, context.caller, context.signal);
-      if (!openJob(row)) throw new OpsMutationError('Only unstarted, unsubmitted test jobs can be assigned.');
+      if (!openJob(row)) throw new OpsMutationError('Only unstarted, unsubmitted cleaning jobs can be assigned.');
       await target(input.cleanerId, context.signal);
-      if (row.cleaner_id === input.cleanerId) return 'Current test assignment already matches. No save or duplicate offer was sent; inspect current offer status.';
+      if (row.cleaner_id === input.cleanerId) return 'Current cleaner assignment already matches. No save or duplicate offer was sent; inspect current offer status.';
       await updateJob(row, { cleaner_id: input.cleanerId, status: 'scheduled' }, context, true);
       if (Date.parse(row.scheduled_start) > Date.now()) {
         const saved = await jobById(row.id, context.signal);
         if (!saved) throw new OpsReadError('Saved assignment could not be read before offering. No offer was sent.');
         await offer(saved, input.cleanerId, context);
-        return 'Test assignment saved in RoyalSTR OPS; native cleaner offer requested. Existing reservations and payments were not changed.';
+        return 'Cleaner assignment saved in RoyalSTR OPS; native cleaner offer requested. Existing reservations and payments were not changed.';
       }
-      return 'Test assignment saved in RoyalSTR OPS. Start is not in the future, so no new offer was sent. Existing reservations and payments were not changed.';
+      return 'Cleaner assignment saved in RoyalSTR OPS. Start is not in the future, so no new offer was sent. Existing reservations and payments were not changed.';
     }),
     reschedule: (input) => writeOperation(async (context) => {
       const row = await scopedJob(input.jobId, input.expectedRevision, context.caller, context.signal);
-      if (!openJob(row)) throw new OpsMutationError('Only unstarted, unsubmitted test jobs can be rescheduled.');
+      if (!openJob(row)) throw new OpsMutationError('Only unstarted, unsubmitted cleaning jobs can be rescheduled.');
       const start = timestamp(input.scheduledStartAt), duration = Date.parse(row.scheduled_end) - Date.parse(row.scheduled_start);
-      if (duration < 60000 || duration > 24 * 60 * 60000) throw new OpsMutationError('The existing test duration must be between 1 minute and 24 hours to preserve it.');
+      if (duration < 60000 || duration > 24 * 60 * 60000) throw new OpsMutationError('The existing cleaning duration must be between 1 minute and 24 hours to preserve it.');
       if (Date.parse(start) === Date.parse(row.scheduled_start)) return 'The current test start time already matches. Nothing was changed.';
       await updateJob(row, { scheduled_start: start, scheduled_end: new Date(Date.parse(start) + duration).toISOString() }, context, true);
-      return 'Test job rescheduled in RoyalSTR OPS, preserving its duration. Native cleaner change notices may run. No guest dates, reservations or payments were changed.';
+      return 'Cleaning job rescheduled in RoyalSTR OPS, preserving its duration. Native cleaner change notices may run. No guest dates, reservations or payments were changed.';
     }),
     cancel: (input) => writeOperation(async (context) => {
       const row = await scopedJob(input.jobId, input.expectedRevision, context.caller, context.signal);
-      if (!openJob(row)) throw new OpsMutationError('Only unstarted, unsubmitted test jobs can be cancelled. Recorded work is preserved.');
+      if (!openJob(row)) throw new OpsMutationError('Only unstarted, unsubmitted cleaning jobs can be cancelled. Recorded work is preserved.');
       await updateJob(row, { status: 'cancelled' }, context, true);
-      return 'Test job cancelled in RoyalSTR OPS, not deleted. Native cleaner notices may run. No reservation or payment was changed; cleanup provenance remains.';
+      return 'Cleaning job cancelled in RoyalSTR OPS, not deleted. Native cleaner notices may run. No reservation or payment was changed; cleanup provenance remains.';
     }),
     review: (input) => writeOperation(async (context) => {
-      if (input.status !== 'approved') throw new OpsMutationError('Native correction decision plus room reopening is not available in this adapter. Use existing OPS administration; no evidence was changed.', 'unsupported');
-      if (typeof input.note !== 'string' || input.note.length > 2000) throw new OpsMutationError('Keep the QC approval note within 2000 characters.');
-      const row = await scopedJob(input.jobId, input.expectedRevision, context.caller, context.signal);
-      if (!approvableJob(row)) throw new OpsMutationError('Native approval requires a current submitted test job awaiting QC with recorded check in and check out.');
-      const note = input.note.trim();
-      const changes: Record<string, unknown> = { status: 'approved' };
-      if (note) {
-        const instructions = `${row.special_instructions ?? ''}${row.special_instructions ? '\n\n' : ''}${OPS_QC_NOTE}\n${note}`;
-        if (instructions.length > 16000) throw new OpsMutationError('Existing instructions plus this QC note exceed the supported note bound. Nothing was changed.');
-        changes.special_instructions = instructions;
+      const internal = await internalMetadata(context.caller, context.version, context.signal);
+      if (internal.internalJobIds.has(input.jobId)) {
+        const row = internal.rows.jobs.find(job => job.id === input.jobId)!;
+        if (!['approved', 'changes_requested'].includes(input.status) || typeof input.note !== 'string' || input.note.length > 2000 || (input.status === 'changes_requested' && !input.note.trim())) throw new OpsMutationError('Enter a valid QC decision and a reason for corrections.');
+        if (row.status !== 'awaiting_qc' || !row.submitted_at) throw new OpsMutationError('Only an actual submitted internal test job awaiting QC can be reviewed.');
+        if (input.expectedRevision !== `ops-current:${row.updated_at}`) throw new OpsMutationError('The internal test job changed. Refresh and reconcile its current record.', 'conflict');
+        await authorize(context.signal); checkOwner(context.caller, context.version, context.signal);
+        const saved = await internalAction<{ ok: boolean; job_id: string; status: string; updated_at: string }>('admin_manager_review', { job_id: row.id, expected_updated_at: row.updated_at, decision: input.status === 'approved' ? 'approve' : 'corrections', note: input.note.trim() }, context.caller, context.version, context.signal);
+        if (!saved.ok || saved.job_id !== row.id || saved.status !== (input.status === 'approved' ? 'approved' : 'corrections_required') || !Number.isFinite(Date.parse(saved.updated_at))) readFailure('internal admin QC acknowledgement');
+        context.saved(row.id);
+        return 'Actual internal test QC saved, with durable session review notes. Corrections reopen mandatory rooms and preserve evidence. No clock prerequisite, payment or guest communication is implied.';
       }
-      await updateJob(row, changes, context, false);
-      return `Native QC status approved in RoyalSTR OPS. ${note ? 'Approval note appended to existing job special instructions as a current mutable note, not immutable QC history. ' : ''}Cleaner readiness, evidence, fees and payment status are unchanged. No immutable submission or durable review ledger is claimed.`;
+      if (!['approved', 'changes_requested'].includes(input.status) || typeof input.note !== 'string' || input.note.length > 2000 || (input.status === 'changes_requested' && !input.note.trim())) throw new OpsMutationError('Enter a valid QC decision and a reason for corrections.');
+      const row = await scopedJob(input.jobId, input.expectedRevision, context.caller, context.signal);
+      if (row.status !== 'awaiting_qc' || !row.submitted_at) throw new OpsMutationError('QC requires an actual submitted job awaiting review.');
+      await authorize(context.signal); checkOwner(context.caller, context.version, context.signal);
+      const result = await bounded(ops.rpc('tenouttaten_manager_review', { p_job_id: row.id, p_expected: row.updated_at, p_decision: input.status === 'approved' ? 'approve' : 'corrections', p_note: input.note.trim() }).abortSignal(context.signal), context.signal, 'native cleaning QC decision');
+      checkPermission(result);
+      if (result.error) throw new OpsMutationError('The native QC result could not be confirmed. Refresh the actual job and reconcile before another decision; no retry was sent.', 'storage');
+      context.saved(row.id);
+      return 'Native cleaning QC saved. Corrections reopen mandatory rooms and retain existing evidence and cleaner notes. Cleaner readiness, fees, payments and booking records are not edited.';
     }),
     retryReview: async () => denied('No OPS review is queued. Refresh the current test job before an explicit native approval; no decision or offer is automatically retried.'), hasPendingReview: () => false,
     dispose,

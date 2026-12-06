@@ -45,12 +45,25 @@ export interface ManagerRecordedAttendanceEvent {
   latitude: number | null; longitude: number | null;
   accuracyMetres: number | null; distanceMetres: number | null;
   verification: OpsVerification | null;
+  deviceCapturedAt?: string | null;
+}
+/** Actual Analyzer request fields and linked server observations; never synthetic issue-photo links. */
+export interface ManagerAnalyzerReport {
+  id: string; jobId: string; jobSectionId: string | null; roomLabel: string | null; note: string | null; state: string;
+  analysis: unknown; cleanerAnalysis: unknown; final: unknown; model: string | null;
+  analyzedAt: string | null; submittedAt: string | null; createdAt: string; updatedAt: string;
+  analysisAttempts: number; assessmentId: string | null; issueId: string | null;
+  receipt?: unknown;
+  mediaIds: string[]; assessments: Record<string, unknown>[]; captures: Record<string, unknown>[];
 }
 export interface ManagerJob {
   id: string; propertyId: string; cleanerId: string | null; scheduledStartAt: string; scheduledEndAt: string | null;
   guestArrivalAt: string | null; source: "practice_turnover" | "manual" | "hospitable" | "ops"; reservationLabel: string | null;
   cancelled: boolean; revision: string; note: string;
-  attendance: { startedAt: string; endedAt: string | null; durationSeconds: number | null; verified: boolean } | null;
+  attendance: { startedAt: string; endedAt: string | null; durationSeconds: number | null; verified: boolean; provenance?: string } | null;
+  /** Set only from positively verified internal-session metadata returned by the gateway. */
+  internalTesting?: true;
+  actualAnalyzerReports?: ManagerAnalyzerReport[];
   /** Private, session-only OPS detail projection. Never include in practice/report/export caches. */
   recordedAttendance?: {
     checkin: ManagerRecordedAttendanceEvent; checkout: ManagerRecordedAttendanceEvent;
@@ -86,6 +99,8 @@ export interface ManagerSnapshot {
   mode: "practice" | "ops"; connected: boolean; fetchedAt: string; revision: string;
   cleaners: ManagerCleaner[]; properties: ManagerProperty[]; jobs: ManagerJob[];
   notifications: ManagerNotification[]; warnings: string[];
+  /** Entire embedded invitation scope, not an admin identity or a flag for all seed jobs. */
+  internalTesting?: true;
   journal?: ManagerJournalEntry[]; reservations?: ManagerReservation[];
   capabilities: { assignments: "practice_only" | "native" | "unsupported"; manualJobs: "practice_only" | "native" | "unsupported"; qc: "practice_only" | "native" | "unsupported";
     hospitable: boolean; notifications: boolean; sharedHistory: boolean; googleSheets: boolean; fees: boolean };
@@ -100,6 +115,10 @@ export interface ManagerReviewInput {
   jobId: string; status: "approved" | "changes_requested"; note: string; expectedRevision: string;
 }
 export interface ManagerAdapter {
+  /** Present only on the existing freshly authenticated active-admin OPS gateway. */
+  management?: import('./nativeManagement').NativeManagementAdapter;
+  /** Never exposed by invitation capability adapters. Host must retain live admin authorization. */
+  nativeClient?: import('@supabase/supabase-js').SupabaseClient;
   getSnapshot(): Promise<ManagerResult<ManagerSnapshot>>;
   assign(input: ManagerAssignmentInput): Promise<ManagerResult<ManagerSnapshot>>;
   createManual(input: ManagerManualInput): Promise<ManagerResult<ManagerSnapshot>>;
