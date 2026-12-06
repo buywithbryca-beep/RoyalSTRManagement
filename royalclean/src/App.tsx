@@ -65,9 +65,11 @@ import { registerPwa, applyPwaUpdate, PWA_UPDATE_EVENT } from "./pwa";
 import { ManagerWorkspace } from "./manager/ManagerWorkspace";
 import { ManagerCleanDetail } from "./manager/ManagerCleanDetail";
 import { createManagerPracticeAdapter } from "./manager/practiceAdapter";
+import { hasOpsAccountEntryIntent } from "./auth/routeIntent";
 
 const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
 const OpsCleanerPortal = lazy(() => import("./cleaner/OpsCleanerPortal"));
+const OpsAccountRoute = lazy(() => import("./auth/OpsAccountRoute"));
 const InternalTestingPortal = lazy(() => import("./internal/InternalTestingPortal"));
 const AnalyzerPreview = lazy(() => import("./analyzer/AnalyzerPreview"));
 const SandboxAnalyzerPreview = lazy(() => import("./analyzer/SandboxAnalyzerPreview"));
@@ -100,6 +102,7 @@ function useRoute(
   discard: { current: (() => boolean) | null },
   busy: { current: boolean },
   managerGuard: { current: (() => boolean) | null },
+  onAcceptedNavigation: () => void,
 ) {
   const [path, setPath] = useState(
     window.location.pathname.replace(/\/$/, "") || "/clean",
@@ -148,19 +151,25 @@ function useRoute(
         return;
       }
       const next = window.location.pathname.replace(/\/$/, "") || "/clean";
+      onAcceptedNavigation();
       currentPath.current = next;
       setPath(next);
     };
     window.addEventListener("popstate", listener);
-    return () => window.removeEventListener("popstate", listener);
+    window.addEventListener("hashchange", listener);
+    return () => {
+      window.removeEventListener("popstate", listener);
+      window.removeEventListener("hashchange", listener);
+    };
   }, []);
-  const navigate = (next: string) => {
+  const navigate = useCallback((next: string) => {
     if (!canLeave()) return;
     window.history.pushState(null, "", next);
+    onAcceptedNavigation();
     currentPath.current = next.replace(/\/$/, "");
     setPath(currentPath.current);
     window.scrollTo({ top: 0, behavior: "instant" });
-  };
+  }, [blocked, discard, busy, managerGuard, onAcceptedNavigation]);
   return { path, navigate };
 }
 
@@ -310,13 +319,19 @@ export default function App() {
   const registerManagerNavigationGuard = useCallback((guard: (() => boolean) | null) => {
     managerNavigationGuard.current = guard;
   }, []);
+  // Retain entry intent after credential cleanup. Only accepted navigation may
+  // clear it; a vetoed Back event must keep this controller and its drafts mounted.
+  const [accountEntry, setAccountEntry] = useState(() => hasOpsAccountEntryIntent(window.location));
+  const acceptAccountRoute = useCallback(() => setAccountEntry(hasOpsAccountEntryIntent(window.location)), []);
   const { path, navigate } = useRoute(
     unsavedRoom || mediaDirty || busy,
     navigationBlocked,
     discardBeforeNavigate,
     operationBusy,
     managerNavigationGuard,
+    acceptAccountRoute,
   );
+  const requirePasswordChange = useCallback(() => navigate("/reset-password"), [navigate]);
   const [roomResult, setRoomResult] = useState(() =>
     practiceRooms.read(job.id),
   );
@@ -624,6 +639,20 @@ export default function App() {
       ? formatElapsed(elapsedSeconds(session, now.getTime()))
       : "00:00:00";
 
+  if (accountEntry || path === "/reset-password") {
+    const leaveAccountEntry = (next: string) => {
+      // The account controller permits completion/cancellation only after its
+      // operation settles and checks its own unsaved-work guard.
+      registerManagerNavigationGuard(null);
+      setAccountEntry(false);
+      navigate(next);
+    };
+    return <Suspense fallback={<main className="app-shell"><p role="status">Opening secure account access…</p></main>}>
+      <OpsAccountRoute onComplete={leaveAccountEntry} onCancel={() => leaveAccountEntry("/")}
+        registerNavigationGuard={registerManagerNavigationGuard} />
+    </Suspense>;
+  }
+
   if (path === "/clean/analyzer-preview") {
     return <Suspense fallback={<main className="app-shell"><p role="status">Opening local Analyzer demo…</p></main>}>
       <SandboxAnalyzerPreview onReturn={() => navigate("/clean/job")} registerNavigationGuard={registerManagerNavigationGuard} />
@@ -638,7 +667,7 @@ export default function App() {
 
   if (path === "/clean/ops" || path.startsWith("/clean/ops/")) {
     return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing OPS access…</p></main>}>
-      <OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} />
+      <OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} onRequirePasswordChange={requirePasswordChange} />
     </Suspense>;
   }
 
@@ -650,7 +679,7 @@ export default function App() {
 
   if (path === "/" || path === "/clean" || path === "/clean/worker") {
     return <>{(pwaUpdate || pwaMessage) && <div className="flow-status" role="status">{pwaMessage || "An app update is ready. Finish current work before choosing to reload."}{pwaUpdate && <button className="text-button" onClick={() => void applyPwaUpdate()}>Update and reload</button>}</div>}<Suspense fallback={<main className="app-shell"><p role="status">Loading existing cleaner access…</p></main>}>
-      <OpsCleanerPortal onBack={() => navigate("/clean/profile")} registerNavigationGuard={registerManagerNavigationGuard} />
+      <OpsCleanerPortal onBack={() => navigate("/clean/profile")} navigate={navigate} onRequirePasswordChange={requirePasswordChange} registerNavigationGuard={registerManagerNavigationGuard} />
     </Suspense></>;
   }
 

@@ -22,8 +22,8 @@ function fixture(options = {}) {
   const calls = { auth: 0, rpc: [], saved: [], events: [] };
   const controller = new AbortController();
   const client = {
-    from() { assert.fail('No direct table reads/writes belong to entity deletion'); },
-    functions: { invoke() { assert.fail('No Edge account-delete or special-token fallback'); } },
+    from() { assert.fail('Property deletion must use its existing RPCs, not direct tables'); },
+    functions: { invoke() { assert.fail('Property deletion must not use the shared account function'); } },
     storage: { from() { assert.fail('No client-side storage cascade'); } },
     rpc(name, args) {
       assert.ok([previewName, deleteName].includes(name));
@@ -59,14 +59,53 @@ function fixture(options = {}) {
   return { client, context, calls, controller };
 }
 
-test('preview uses exact RPC arguments and the original SDK context, without any mutation', async () => {
-  for (const kind of ['property', 'cleaner']) {
-    const f = fixture(); const value = await preview(f.client, kind, id(1), f.context);
-    assert.deepEqual(value, opened({ kind }));
-    assert.deepEqual(f.calls.rpc, [{ name: previewName, args: { p_kind: kind, p_id: id(1) } }]);
-    assert.deepEqual(f.calls.events, ['fresh-admin', previewName]);
-    assert.deepEqual(f.calls.saved, []);
-  }
+// Cleaner deletion delegates to nativeAccountManagement and the existing manage-user v18 contract.
+// Full account validation/partial-receipt coverage lives in shared-account-management.test.mjs.
+const accountCountKeys = ['test_cleans', 'test_photos', 'test_issues', 'test_checks', 'test_supply_runs', 'test_assessments', 'test_inspections', 'unassign', 'links', 'named_elsewhere'];
+function accountFixture(reported = {}) {
+  const f = fixture();
+  f.calls.reads = []; f.calls.edge = [];
+  const row = { id: id(1), full_name: 'Unused Home', email: 'cleaner@example.test', phone: null, role: 'cleaner', is_test: false, active: true, updated_at: time, pay_type: 'flat', hourly_rate: null, minimum_hours: null };
+  f.client.from = table => {
+    assert.equal(table, 'profiles');
+    return {
+      select(columns) { assert.equal(columns, 'id,full_name,email,phone,role,is_test,active,updated_at,pay_type,hourly_rate,minimum_hours'); return this; },
+      eq(column, value) { assert.equal(column, 'id'); assert.equal(value, row.id); return this; },
+      limit(value) { assert.equal(value, 1); return this; },
+      abortSignal(signal) { assert.equal(signal, f.context.signal); return this; },
+      async maybeSingle() { assert.equal(f.calls.events.at(-1), 'fresh-admin'); f.calls.reads.push(row.id); f.calls.events.push('profile'); return { data: { ...row }, error: null }; },
+    };
+  };
+  f.client.rpc = () => assert.fail('Cleaner deletion must delegate to shared account management, not the property RPCs');
+  f.client.functions.invoke = async (name, invocation) => {
+    assert.equal(name, 'manage-user'); assert.equal(invocation.signal, f.context.signal); assert.equal(invocation.headers, undefined);
+    assert.equal(f.calls.events.at(-1), 'fresh-admin');
+    const body = structuredClone(invocation.body); f.calls.edge.push(body); f.calls.events.push(body.action);
+    assert.equal(body.id, row.id); assert.ok(['preview_delete', 'delete'].includes(body.action));
+    return { error: null, data: body.action === 'preview_delete'
+      ? { name: row.full_name, email: row.email, role: row.role, is_test: row.is_test, active: row.active, ...Object.fromEntries(accountCountKeys.map(key => [key, 0])), blockers: [], ...reported }
+      : { ok: true, files: 3, files_left: 0, sign_in_removed: true } };
+  };
+  return f;
+}
+
+test('property preview uses exact RPC arguments and the original SDK context, without any mutation', async () => {
+  const f = fixture(); const value = await preview(f.client, 'property', id(1), f.context);
+  assert.deepEqual(value, opened());
+  assert.deepEqual(f.calls.rpc, [{ name: previewName, args: { p_kind: 'property', p_id: id(1) } }]);
+  assert.deepEqual(f.calls.events, ['fresh-admin', previewName]);
+  assert.deepEqual(f.calls.saved, []);
+});
+test('cleaner preview delegates to shared account management using bounded same-UUID reads and the original SDK context', async () => {
+  const f = accountFixture(); const value = await preview(f.client, 'cleaner', id(1), f.context);
+  assert.equal(value.kind, 'cleaner'); assert.equal(value.id, id(1)); assert.equal(value.name, 'Unused Home'); assert.equal(value.updated_at, time);
+  assert.equal(value.can_delete, true); assert.deepEqual(value.dependencies, []);
+  assert.equal(value.account.email, 'cleaner@example.test'); assert.match(value.account.revision, /^[a-f0-9]{64}$/);
+  assert.deepEqual(value.account.counts, Object.fromEntries(accountCountKeys.map(key => [key, 0])));
+  assert.deepEqual(f.calls.reads, [id(1), id(1)]);
+  assert.deepEqual(f.calls.edge, [{ action: 'preview_delete', id: id(1) }]);
+  assert.deepEqual(f.calls.events, ['fresh-admin', 'profile', 'fresh-admin', 'preview_delete', 'fresh-admin', 'profile']);
+  assert.deepEqual(f.calls.rpc, []); assert.deepEqual(f.calls.saved, []);
 });
 test('preview accepts actual dependency counts and warnings but never a contradictory delete permission', async () => {
   const value = opened({ can_delete: false, dependencies: [{ table: 'reservations', column: 'property_id', count: 13 }, { table: 'storage.objects', column: 'name', count: 2 }, { table: 'public.mapping', column: 'property_id,cleaner_id', count: 3 }] });
@@ -94,14 +133,20 @@ test('invalid kind/ID and protected service cleaner fail before RPC; Seton delet
   const f = fixture(); await preview(f.client, 'property', PINNED_SETON_PROPERTY, f.context);
   assert.equal(f.calls.rpc[0].args.p_id, PINNED_SETON_PROPERTY);
 });
-test('real deletion re-previews, revalidates admin again, sends exact CAS/name args and records only confirmed identity', async () => {
-  for (const kind of ['property', 'cleaner']) {
-    const f = fixture(); const notice = await remove(f.client, input({ kind }), f.context);
-    assert.deepEqual(f.calls.events, ['fresh-admin', previewName, 'fresh-admin', deleteName]);
-    assert.deepEqual(f.calls.rpc, [{ name: previewName, args: { p_kind: kind, p_id: id(1) } }, { name: deleteName, args: { p_kind: kind, p_id: id(1), p_expected: time, p_confirmation: 'Unused Home' } }]);
-    assert.deepEqual(f.calls.saved, [id(1)]); assert.match(notice, /permanently deleted/);
-    if (kind === 'cleaner') assert.match(notice, /sign-in identity/);
-  }
+test('property deletion re-previews, revalidates admin again, sends exact CAS/name args and records only confirmed identity', async () => {
+  const f = fixture(); const notice = await remove(f.client, input(), f.context);
+  assert.deepEqual(f.calls.events, ['fresh-admin', previewName, 'fresh-admin', deleteName]);
+  assert.deepEqual(f.calls.rpc, [{ name: previewName, args: { p_kind: 'property', p_id: id(1) } }, { name: deleteName, args: { p_kind: 'property', p_id: id(1), p_expected: time, p_confirmation: 'Unused Home' } }]);
+  assert.deepEqual(f.calls.saved, [id(1)]); assert.match(notice, /permanently deleted/);
+});
+test('cleaner deletion refreshes the shared account scope and sends only v18 delete fields, never legacy RPC CAS arguments', async () => {
+  const f = accountFixture(); const value = await preview(f.client, 'cleaner', id(1), f.context);
+  const notice = await remove(f.client, input({ kind: 'cleaner', expectedRevision: value.account.revision }), f.context);
+  assert.deepEqual(f.calls.edge, [{ action: 'preview_delete', id: id(1) }, { action: 'preview_delete', id: id(1) }, { action: 'delete', id: id(1) }]);
+  assert.deepEqual(f.calls.reads, [id(1), id(1), id(1), id(1)]);
+  assert.deepEqual(f.calls.events.slice(6), ['fresh-admin', 'profile', 'fresh-admin', 'preview_delete', 'fresh-admin', 'profile', 'fresh-admin', 'delete']);
+  assert.deepEqual(f.calls.rpc, []); assert.deepEqual(f.calls.saved, [id(1)]);
+  assert.match(notice, /permanently deleted through shared account management/); assert.match(notice, /files=3; files_left=0; sign_in_removed=true/);
 });
 test('blocked usage, stale revision and non-exact name never reach delete RPC or reinterpret as archive', async () => {
   const cases = [
@@ -197,11 +242,17 @@ function uiFixture(options = {}) {
   return { calls, props, render, settle, nodes, text, typeName, submit };
 }
 
-test('UI selection only previews, displays dependency counts/warnings and offers explicit archive/deactivate alternatives', async () => {
+test('UI selection only previews, displays property dependencies or shared account blockers and offers explicit archive/deactivate alternatives', async () => {
   for (const kind of ['property', 'cleaner']) {
-    const f = uiFixture({ kind, preview: { can_delete: false, dependencies: [{ table: 'jobs', column: 'property_id', count: 4 }] } });
+    const account = kind === 'cleaner' ? accountFixture({ blockers: ['Real work blocks deletion.'], named_elsewhere: 4 }) : null;
+    const value = kind === 'cleaner'
+      ? await preview(account.client, kind, id(1), account.context)
+      : opened({ can_delete: false, dependencies: [{ table: 'jobs', column: 'property_id', count: 4 }] });
+    const f = uiFixture({ kind, preview: value });
     await f.settle(); assert.equal(f.calls.preview.length, 1); assert.equal(f.calls.remove.length, 0);
-    assert.match(f.text(), /Permanent deletion blocked: Unused Home/); assert.match(f.text(), /jobs.property_id: 4/); assert.match(f.text(), /Audit records are retained/);
+    assert.match(f.text(), /Permanent deletion blocked: Unused Home/);
+    if (kind === 'cleaner') { assert.match(f.text(), /Actual shared account counts/); assert.match(f.text(), /named_elsewhere: 4/); assert.match(f.text(), /Real work blocks deletion/); }
+    else { assert.match(f.text(), /jobs.property_id: 4/); assert.match(f.text(), /Audit records are retained/); }
     assert.equal(f.nodes('input').length, 0); assert.equal(f.nodes('button')[0].props.disabled, true);
     f.submit(); await f.settle(); assert.equal(f.calls.confirm.length, 0); assert.equal(f.calls.remove.length, 0);
     f.nodes('button')[2].props.onClick(); assert.equal(f.calls.alternative, 1); assert.equal(f.calls.remove.length, 0);

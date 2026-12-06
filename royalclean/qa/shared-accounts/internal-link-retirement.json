@@ -1,0 +1,18 @@
+{
+  "owner_requested_at": "2026-12-06T10:59:24Z",
+  "retired_at": "2026-12-06T11:00:46Z",
+  "verified_at": "2026-12-06T11:01:01Z",
+  "action": "Set only the exact legacy link active=false and cleaner_id=null. Retain link/session/upload metadata for shared Directory test-clean cleanup.",
+  "account_deletion_left_to_owner": true,
+  "account_jobs_files_deleted_by_manus": false,
+  "readback": {
+    "retired_link_id": "51bb9539-aa15-46a1-8e9e-74ff7059afe2",
+    "active": false,
+    "cleaner_id": null,
+    "remaining_account_link_references": 0,
+    "retained_test_cleans": 4,
+    "retained_sessions": 3,
+    "retained_upload_records": 4,
+    "retained_account_profile": 1
+  }
+}

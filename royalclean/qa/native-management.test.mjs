@@ -356,19 +356,19 @@ test('native UI does not redirect management to legacy, export secrets or invent
   assert.match(helper, /tenouttaten_management_delete_preview/);
   assert.match(helper, /tenouttaten_management_delete/);
 });
-test('portable manage-user source adds only approved origins and preserves native auth, bans, audit and actions', async () => {
+test('portable manage-user source matches the verified shared v18 account service and preserves native auth, bans and audit', async () => {
   const portable = await readFile(join(project, 'supabase/functions/manage-user/index.ts'), 'utf8');
-  // SHA-256 of the observed deployed-v16 baseline retained in the review handoff.
-  // Tests remain portable: no external sandbox source path is required.
-  const baseline = portable.replace(", 'https://www.tenouttaten.ca', 'https://tenouttaten.ca'", '');
-  assert.equal(createHash('sha256').update(baseline).digest('hex'), '2a519b7431b3673e3e4de39658536578a8a7e72a984d5dfd67d65f4f5070c331');
+  const deployed = JSON.parse(await readFile(join(project, 'qa/shared-accounts/deployed-contract.json'), 'utf8'));
+  assert.equal(deployed.manage_user.version, 18);
+  assert.equal(deployed.manage_user.verify_jwt, true);
+  assert.equal(createHash('sha256').update(portable).digest('hex'), deployed.source_sha256);
   assert.match(portable, /'https:\/\/royalstr-ops.netlify.app', 'http:\/\/localhost:5173', 'http:\/\/localhost:4173'/);
   assert.match(portable, /caller\.auth\.getUser\(\)/);
   assert.match(portable, /caller\.rpc\('is_admin'\)/);
   assert.match(portable, /ban_duration: active \? 'none' : '876000h'/);
-  for (const action of ['create', 'reset_password', 'set_active', 'make_link', 'revoke_links']) assert.ok(portable.includes(`action === '${action}'`));
+  for (const action of ['create', 'reset_password', 'set_active', 'make_link', 'revoke_links', 'update', 'invite', 'preview_delete', 'delete']) assert.ok(portable.includes(`action === '${action}'`));
   assert.match(portable, /await audit\(active \? 'person_reactivated' : 'person_deactivated'/);
-  assert.ok(!portable.includes("action === 'delete'"));
+  assert.match(portable, /files_left: filesLeft, sign_in_removed: !uErr/);
 });
 
 test('RoyalSTR master directory reads bounded RLS-visible ID/name/address pages only', async () => {

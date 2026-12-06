@@ -26,11 +26,17 @@ services:
       - type: rewrite
         source: /clean/*
         destination: /index.html
+      - type: rewrite
+        source: /reset-password
+        destination: /index.html
     headers:
       - path: /
         name: Cache-Control
         value: no-store
       - path: /index.html
+        name: Cache-Control
+        value: no-store
+      - path: /reset-password
         name: Cache-Control
         value: no-store
       - path: /clean

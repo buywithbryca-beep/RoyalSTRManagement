@@ -26,7 +26,10 @@ test("same client/server identity reused; explicit bounded active cleaner profil
   assert.match(source, /getExplicitOpsClient\(\)/);
   assert.match(source, /await api\.auth\.getUser\(\)/);
   assert.match(source, /from\("profiles"\)\.select\("id,full_name,role,active,must_change_password,is_test"\)\.eq\("id", uid\)\.limit\(1\)/);
-  assert.match(source, /profile\.data\.role !== "cleaner" \|\| profile\.data\.active !== true/);
+  assert.match(source, /profile\.data\.active !== true/);
+  assert.match(source, /profile\.data\.role === "admin"/);
+  assert.match(source, /await verifyAdministrator\(api, uid\)/);
+  assert.match(source, /administrator \|\| profile\.data\.role !== "cleaner"/);
   assert.doesNotMatch(source, /createClient\(|signUp\(|resetPasswordForEmail\(/);
 });
 test("synchronous auth callback invalidates account changes, retains same-user refresh", () => {
@@ -71,5 +74,5 @@ test("manager sign-out consults the child guard before dropping identity or sign
   const signOut = manager.slice(manager.indexOf("const signOut = async"), manager.indexOf("if (identity && adapter)"));
   const guarded = signOut.indexOf("if (childGuard.current && !childGuard.current()) return;");
   assert.ok(guarded > 0 && guarded < signOut.indexOf("setIdentity(null)") && guarded < signOut.indexOf("api.auth.signOut"));
-  assert.equal((manager.match(/registerNavigationGuard=\{registerChildGuard\}/g) || []).length, 2);
+  assert.equal((manager.match(/registerNavigationGuard=\{registerChildGuard\}/g) || []).length, 3);
 });

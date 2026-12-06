@@ -1,0 +1,28 @@
+{
+  "checked_at_utc": "2026-12-06T10:03:42Z",
+  "scope": "Source, offline fixtures, actual TypeScript/build/Deno, installed definition/ACL readback, and negative public authorization only. Not a performed clean or positive owner/phone acceptance.",
+  "tests": [
+    { "suite": "final affected cleaner/admin-share/manager/property/report/navigation regressions", "passed": 463, "failed": 0, "skipped": 0, "completed_at_utc": "2026-12-06T10:03:14Z", "log": "/home/ubuntu/tenouttaten-any-cleaner-final-checks.log" },
+    { "suite": "isolated in-memory PostgreSQL manual-property/legacy deletion fixtures", "passed": 10, "failed": 0, "skipped": 0, "completed_at_utc": "2026-12-06T10:02:30Z", "log": "/home/ubuntu/tenouttaten-any-cleaner-manual-sql-checks.log" }
+  ],
+  "frontend_typecheck": "passed",
+  "production_build": { "passed": true, "completed_at_utc": "2026-12-06T10:02:28Z", "pwa_cache": "aba285c4058b4395", "warning": "Existing nonfatal large-chunk warning", "log": "/home/ubuntu/tenouttaten-any-cleaner-build.log" },
+  "configured_deno_check": { "passed": true, "checked_at_utc": "2026-12-06T10:02:45Z", "config": "supabase/functions/tenouttaten-internal/deno.json", "entrypoint": "supabase/functions/tenouttaten-internal/index.ts" },
+  "applied_migrations": [
+    { "file": "20261206094000_tenouttaten_admin_test_launch.sql", "applied_at_utc": "2026-12-06T09:43:58Z", "success": true, "scope": "Earlier narrow launch definitions" },
+    { "file": "20261206095000_tenouttaten_any_cleaner_testing.sql", "applied_at_utc": "2026-12-06T09:55:57Z", "success": true, "receipt": "/home/ubuntu/.mcp/tool-results/2026-12-06_09-55-57.910003851_supabase_apply_migration_fdd18d43.json" },
+    { "file": "20261206095500_tenouttaten_manual_property_deletion.sql", "applied_at_utc": "2026-12-06T09:58:38Z", "success": true, "receipt": "/home/ubuntu/.mcp/tool-results/2026-12-06_09-58-38.316572380_supabase_apply_migration_eca5abe2.json" }
+  ],
+  "edge_deployment": { "project": "gshyqoxhlzlcscvpecah", "name": "tenouttaten-internal", "version": 6, "status": "ACTIVE", "deployed_at_utc": "2026-12-06T10:03:28Z", "verify_jwt": false, "authentication": "Every action independently validates current admin bearer authority or the exact scoped capability", "files": 8, "ezbr_sha256": "d973895f6486078c859ae579f9aff60c86a6427856a4849e9a1a3fbe624198e2", "receipt": "/home/ubuntu/.mcp/tool-results/2026-12-06_10-03-28.949863497_supabase_deploy_edge_function_5b432796.json" },
+  "actual_readback": {
+    "checked_at_utc": "2026-12-06T10:01:28Z",
+    "launch_kind": { "nullable": false, "default": "seton_invite" },
+    "launched_by": { "nullable": true },
+    "permissions": { "authenticated_open": true, "anonymous_open": false, "service_role_open": false, "authenticated_manual_delete": true, "anonymous_manual_delete": false, "authenticated_manual_helper": false },
+    "selected_job": { "id": "db00ffa9-9112-40f0-9260-fd3ac1c3222e", "status": "scheduled", "offer_status": "accepted", "payment_status": "unpaid", "external_source": null, "external_id": null, "checked_in_at": null, "checked_out_at": null, "submitted_at": null, "mapped_sessions": 0 }
+  },
+  "authorization_receipt": "qa/internal-testing/any-cleaner-authorization-check.json",
+  "review_corrections": ["Keep the launch control for positively verified seed-provenance jobs after first opening", "Deny administrator-token aliases on original Seton invitations broad manager/QC authority while preserving the original invitation token", "Read exact native photos already attached before adoption without inventing upload reservations", "Preserve inactive/revoked cleaner report history with current and originally issued cleaner identities kept distinct"],
+  "portability": { "full_sql_and_edge_source_in_project": true, "new_provider": false, "new_database": false, "new_host_or_dns": false, "new_environment_input": false, "instructions": "DEPLOYMENT.md", "environment_reference": ".env.example", "independent_hosts": ["Railway", "Render", "Vercel"] },
+  "limitations": ["Frontend GitHub/checkpoint/publication receipts are separate subsequent delivery records", "No selected job was opened/adopted, no new cleaner was created, and no actual property deletion/reset/upload/AI/SMS operation was performed for verification", "Offline source/SDK/PostgreSQL fixtures are not live positive RLS/concurrency or provider execution verification", "Physical-phone GPS/camera and authenticated owner operations remain hands-on acceptance", "Cross-property reassociation of delegated history fails closed rather than guessing its ownership"]
+}

@@ -44,6 +44,7 @@ function harness(options = {}) {
       if (options.rpc) { const injected = await options.rpc(name, args, tables); if (injected !== undefined) return injected; }
       let data = null;
       switch (name) {
+        case 'is_admin': data = false; break;
         case 'toggle_job_item': tables.job_items.find(i => i.id === args.p_item_id).checked = args.p_checked; break;
         case 'save_section_notes': tables.job_sections.find(s => s.id === args.p_section_id).notes = args.p_notes.trim() || null; break;
         case 'section_missing': data = tables.job_items.filter(i => i.job_section_id === args.p_section_id && i.required && (i.kind === 'check' ? !i.checked : !tables.photos.some(p => p.job_item_id === i.id))).map(i => i.label); break;
@@ -64,7 +65,7 @@ function harness(options = {}) {
       async download(p) { events.push('download'); downloads.push({ bucket, path: p }); const blob = objects.get(`${bucket}/${p}`); return blob ? { data: blob, error: null } : { data: null, error: { message: 'Object not found' } }; },
     }; } },
   };
-  const api = createNativeCleanerApi({ client: sdk, cleanerId: CLEANER, jobId: JOB, propertyId: PROPERTY, store, photoConverter: options.converter ?? (async () => new Blob([JPEG], { type: 'image/jpeg' })) });
+  const api = createNativeCleanerApi({ client: sdk, cleanerId: CLEANER, jobId: JOB, propertyId: PROPERTY, store, internalTesting: options.internalTesting === true, photoConverter: options.converter ?? (async () => new Blob([JPEG], { type: 'image/jpeg' })) });
   return { api, sdk, tables, store, calls, events, uploads, downloads, objects, setIdentity(user, session = user) { uid = user; sessionUid = session; }, setStatus(next) { status = next; tables.jobs[0].status = next; } };
 }
 const link = (extra = {}) => ({ sectionId: SECTION, itemId: PHOTO, issueId: null, type: 'completed', caption: 'Native photograph', ...extra });
@@ -78,11 +79,24 @@ test('requires injected existing client and native UUIDs; namespaces never touch
   assert.deepEqual(harness().calls, []);
 });
 
-test('fresh same-account user/session, active cleaner role and current assignment gate every remote write', async () => {
+test('fresh same-account identity and active cleaner assignment or verified administrator authority gate every remote write', async () => {
   for (const [user, session] of [[id(40), id(40)], [CLEANER, id(40)], [null, null]]) { const h = harness(); h.setIdentity(user, session); await assert.rejects(h.api.toggleItem(CHECK, true), /identity|session/); assert.equal(h.calls.length, 0); }
-  for (const change of [h => { h.tables.profiles[0].role = 'admin'; }, h => { h.tables.profiles[0].active = false; }, h => { h.tables.profiles[0].must_change_password = true; }, h => { h.tables.jobs[0].property_id = id(80); }, h => h.setStatus('awaiting_qc')]) { const h = harness(); change(h); await assert.rejects(h.api.toggleItem(CHECK, true)); assert.equal(h.calls.length, 0); }
+  for (const change of [h => { h.tables.profiles[0].role = 'admin'; }, h => { h.tables.profiles[0].active = false; }, h => { h.tables.profiles[0].must_change_password = true; }, h => { h.tables.jobs[0].property_id = id(80); }, h => h.setStatus('awaiting_qc')]) { const h = harness(); change(h); await assert.rejects(h.api.toggleItem(CHECK, true)); assert.equal(h.calls.filter(call => call.name !== 'is_admin').length, 0); assert.equal(h.calls.length, h.tables.profiles[0].role === 'admin' ? 1 : 0); }
   const h = harness(); await h.api.toggleItem(CHECK, true); const at = h.events.indexOf('rpc:toggle_job_item'); assert.deepEqual(h.events.slice(at - 2, at), ['getUser', 'getSession']);
   h.setStatus('corrections_required'); h.tables.jobs[0].checked_out_at = '2026-12-05T07:00:00Z'; await h.api.toggleItem(CHECK, false); assert.equal(h.calls.length, 2);
+});
+
+test('server-scoped testing does not require a new cleaner password change, but keeps identity, active role and assignment checks', async () => {
+  const h = harness({ internalTesting: true });
+  h.tables.profiles[0].must_change_password = true;
+  await h.api.toggleItem(CHECK, true);
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.tables.profiles[0].must_change_password, true);
+  for (const change of [x => { x.tables.profiles[0].active = false; }, x => { x.tables.profiles[0].role = 'admin'; }, x => { x.tables.jobs[0].cleaner_id = id(90); }]) {
+    const denied = harness({ internalTesting: true }); change(denied);
+    await assert.rejects(denied.api.toggleItem(CHECK, true));
+    assert.equal(denied.calls.length, 0);
+  }
 });
 
 test('read returns actual rooms/items/evidence/references and fails closed on unavailable or cross-job rows', async () => {

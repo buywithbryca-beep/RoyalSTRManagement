@@ -1,0 +1,35 @@
+{
+  "checked_at_utc": "2026-12-06T10:03:41.829513+00:00",
+  "scope": "Negative public HTTP authorization only. No valid user token, job launch, new account, property deletion, upload, AI or SMS action.",
+  "checks": [
+    {
+      "name": "anonymous administrator job launch",
+      "http": 401,
+      "code": "SIGN_IN",
+      "refused": true
+    },
+    {
+      "name": "invalid-JWT administrator job launch",
+      "http": 401,
+      "code": "SIGN_IN",
+      "refused": true
+    },
+    {
+      "name": "missing capability job resume",
+      "http": 401,
+      "code": "SIGN_IN",
+      "refused": true
+    },
+    {
+      "name": "anonymous manual property preview",
+      "http": 401,
+      "code": "42501",
+      "refused": true
+    }
+  ],
+  "all_refused": true,
+  "limitations": [
+    "Not positive owner administrator acceptance or physical-phone testing.",
+    "No selected job or property was changed by these requests."
+  ]
+}
