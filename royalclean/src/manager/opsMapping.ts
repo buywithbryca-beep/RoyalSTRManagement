@@ -43,6 +43,11 @@ function ordered<T extends { position: number; id: string }>(rows: T[]): T[] { r
 const verification = ['not_checked', 'verified', 'failed', 'manual_pending', 'manual_approved', 'manual_rejected'];
 
 export function createOpsGraph(rows: OpsRows, verifiedInternalJobIds: ReadonlySet<string> = new Set(), verifiedDelegatedJobIds: ReadonlySet<string> = new Set()) {
+  // TenOuttaTen open access cannot read admins' profiles (private contact details). People it cannot see are shown
+  // as "Team member" instead of failing the whole read (Dec 6, 2026).
+  const visible = new Set(rows.profiles.map((p) => p.id));
+  const hidden = [...new Set([...rows.jobs.map((j) => j.cleaner_id), ...rows.supply_runs.map((r) => r.cleaner_id)].filter((id): id is string => !!id && !visible.has(id)))];
+  if (hidden.length) rows = { ...rows, profiles: [...rows.profiles, ...hidden.map((id) => ({ id, role: 'admin', full_name: 'Team member', email: null, active: true, is_test: false }) as OpsRows['profiles'][number])] };
   const properties = index(rows.properties), profiles = index(rows.profiles), jobs = index(rows.jobs), templates = index(rows.templates);
   const sections = index(rows.job_sections), items = index(rows.job_items), issues = index(rows.issues), supplies = index(rows.supply_items), sourceSections = index(rows.template_sections);
   // Explicit relationship checks also reject known native RPC cross-section gaps.
