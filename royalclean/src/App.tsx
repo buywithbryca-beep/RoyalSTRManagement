@@ -82,9 +82,14 @@ const practiceTurnover = createPracticeTurnover(practicePersistence);
 const managerAdapter = createManagerPracticeAdapter();
 
 const tabs = [
-  { label: "Today", path: "/clean/", icon: HouseIcon },
+  { label: "Today", path: "/clean/practice", icon: HouseIcon },
   { label: "Jobs", path: "/clean/jobs", icon: CalendarBlankIcon },
   { label: "Earnings", path: "/clean/earnings", icon: WalletIcon },
+  { label: "Profile", path: "/clean/profile", icon: UserCircleIcon },
+];
+const productionTabs = [
+  { label: "Cleaner", path: "/clean/worker", icon: HouseIcon },
+  { label: "Manager", path: "/clean/ops", icon: ClipboardTextIcon },
   { label: "Profile", path: "/clean/profile", icon: UserCircleIcon },
 ];
 const sections = CLEANING_SECTIONS;
@@ -339,7 +344,7 @@ export default function App() {
   const isJob =
     path.startsWith("/clean/job") && !path.startsWith("/clean/jobs");
   const activeTab =
-    isJob || path === "/" || path === "/clean"
+    isJob || path === "/clean/practice"
       ? "Today"
       : tabs.find((t) => t.path === path)?.label || "Today";
   const section =
@@ -365,7 +370,10 @@ export default function App() {
         (room) => roomResult.value.rooms[room.id].status === "done",
       ).length
     : null;
-  const isToday = path === "/" || path === "/clean";
+  const isToday = path === "/clean/practice";
+  const isProfile = path === "/clean/profile";
+  const isPracticeWorkspace = isToday || isJob || ["/clean/jobs", "/clean/earnings", "/clean/management"].includes(path) || path === "/clean/manager" || path.startsWith("/clean/manager/");
+  const navigationTabs = isProfile ? productionTabs : tabs;
   const evidence: PracticePhotoMetadata[] = mediaRecords
     .filter((item) =>
       ["room", "inventory", "issue", "purchase"].includes(item.scope),
@@ -443,6 +451,8 @@ export default function App() {
       isPracticeManager: () => managerRef.current,
     });
     const reloadMedia = () => {
+      // Live entry never reconciles or writes the separate legacy local clean.
+      if (!isPracticeWorkspace) return;
       setMediaDirty(hasPendingMedia());
       if (getPracticeMediaStatus(job.id).pending) return;
       void listPracticeMedia(job.id)
@@ -499,7 +509,7 @@ export default function App() {
       window.removeEventListener("offline", connection);
       window.removeEventListener(PWA_UPDATE_EVENT, update);
     };
-  }, [job.id]);
+  }, [job.id, isPracticeWorkspace]);
   useEffect(() => {
     if (path === "/clean/management" || path.startsWith("/clean/manager")) setManager(true);
     if (!navigationBlocked.current)
@@ -593,7 +603,7 @@ export default function App() {
     setClockResult(result);
     setNow(new Date());
     setModal(null);
-    navigate("/clean/");
+    navigate("/clean/practice");
     return null;
   };
   const resetPractice = () => {
@@ -638,7 +648,7 @@ export default function App() {
     </Suspense></>;
   }
 
-  if (path === "/clean/worker") {
+  if (path === "/" || path === "/clean" || path === "/clean/worker") {
     return <>{(pwaUpdate || pwaMessage) && <div className="flow-status" role="status">{pwaMessage || "An app update is ready. Finish current work before choosing to reload."}{pwaUpdate && <button className="text-button" onClick={() => void applyPwaUpdate()}>Update and reload</button>}</div>}<Suspense fallback={<main className="app-shell"><p role="status">Loading existing cleaner access…</p></main>}>
       <OpsCleanerPortal onBack={() => navigate("/clean/profile")} registerNavigationGuard={registerManagerNavigationGuard} />
     </Suspense></>;
@@ -674,7 +684,7 @@ export default function App() {
         <Mark />
         <div className="sidebar-caption">YOUR CLEANER COMPANION</div>
         <nav aria-label="Primary navigation">
-          {tabs.map((t) => nav(t, true))}
+          {navigationTabs.map((t) => nav(t, true))}
         </nav>
         <div className="sidebar-bottom">
           <div className="side-message">
@@ -689,10 +699,10 @@ export default function App() {
             className="side-profile"
             onClick={() => navigate("/clean/profile")}
           >
-            <span className="avatar">MB</span>
+            <span className="avatar">{isProfile ? <UserCircleIcon size={24} /> : "MB"}</span>
             <span>
-              <strong>Maya Bennett</strong>
-              <small>Practice cleaner</small>
+              <strong>{isProfile ? "TenOuttaTen Clean" : "Maya Bennett"}</strong>
+              <small>{isProfile ? "Production workspaces" : "Practice cleaner"}</small>
             </span>
             <CaretRightIcon size={18} />
           </button>
@@ -707,17 +717,17 @@ export default function App() {
             Your workspace<span>/</span>
             <strong>{activeTab}</strong>
           </div>
-          <button className="practice-badge" onClick={() => setModal("about")}>
+          {!isProfile && <button className="practice-badge" onClick={() => setModal("about")}>
             <span />
             Practice Mode
             <InfoIcon size={14} />
-          </button>
+          </button>}
         </header>
         <main
           id="main-content"
           className={`main-content ${isJob ? "job-content" : ""}`}
         >
-          {!online && (
+          {!online && !isProfile && (
             <p className="offline-status" role="status">
               You are offline. Practice work saves on this device. Nothing is
               sent to RoyalSTR.
@@ -737,7 +747,7 @@ export default function App() {
               )}
             </div>
           )}
-          {!turnoverResult.ok && (
+          {!isProfile && !turnoverResult.ok && (
             <div className="practice-error" role="alert">
               <p>
                 {turnoverResult.error} Existing practice work was not cleared.
@@ -750,7 +760,7 @@ export default function App() {
               </button>
             </div>
           )}
-          {workflowError && (
+          {!isProfile && workflowError && (
             <div className="practice-error" role="alert">
               <p>{workflowError} No RoyalSTR action is confirmed.</p>
               {recovering ? (
@@ -990,7 +1000,7 @@ export default function App() {
                   </PreviewNote>
                   <button
                     className="secondary-button"
-                    onClick={() => navigate("/clean/")}
+                    onClick={() => navigate("/clean/practice")}
                   >
                     Return to Today
                     <ArrowRightIcon size={18} />
@@ -1105,7 +1115,7 @@ export default function App() {
                   rooms={roomResult.ok ? roomResult.value : null}
                   clock={session}
                   onResult={onWorkflowResult}
-                  navigate={navigate}
+                  navigate={(next) => navigate(next === "/clean/" || next === "/clean" ? "/clean/practice" : next)}
                   manager={manager}
                   recovering={recovering}
                   onBusyChange={updateBusy}
@@ -1300,22 +1310,22 @@ export default function App() {
 
           {path === "/clean/profile" && (
             <>
-              <PageHeading eyebrow="YOUR LITTLE CORNER" title="Your profile" />
+              <PageHeading eyebrow="TENOUTTATEN CLEAN" title="Your workspaces" />
               <div className="profile-card">
-                <span className="avatar large-avatar">MB</span>
-                <h2>Maya Bennett</h2>
-                <p>Fictional practice cleaner</p>
+                <span className="avatar large-avatar"><UserCircleIcon size={42} weight="duotone" /></span>
+                <h2>Cleaning operations</h2>
+                <p>Sign in to your live cleaner or manager workspace</p>
                 <span className="sample-pill">
                   <ShieldCheckIcon size={16} weight="duotone" />
-                  Isolated Practice Mode
+                  Existing RoyalSTR OPS accounts
                 </span>
               </div>
               <div className="profile-settings">
                 <button onClick={() => setModal("about")}>
                   <InfoIcon size={23} weight="duotone" />
                   <span>
-                    About this preview
-                    <small>What’s real, and what’s a design</small>
+                    About legacy Practice
+                    <small>Optional fictional work on this device only</small>
                   </span>
                   <CaretRightIcon size={18} />
                 </button>
@@ -1324,7 +1334,7 @@ export default function App() {
                   <span>
                     Your privacy
                     <small>
-                      Recorded practice location stays on this device only
+                      Live records require a verified, authorized OPS account
                     </small>
                   </span>
                 </div>
@@ -1333,7 +1343,7 @@ export default function App() {
                   <span>
                     Production access
                     <small>
-                      Existing OPS sign in is separate from Practice Mode
+                      Cleaners open assigned jobs; active administrators manage operations
                     </small>
                   </span>
                 </div>
@@ -1350,10 +1360,10 @@ export default function App() {
                   className="text-button"
                   onClick={() => {
                     setManager(false);
-                    navigate("/clean/");
+                    navigate("/clean/practice");
                   }}
                 >
-                  Return to cleaner view
+                  Return to practice cleaner view
                 </button>
               )}
               <InstallHelp />
@@ -1366,9 +1376,9 @@ export default function App() {
                 </button>
               )}
               <p className="profile-footer">
-                TenOuttaTen Clean · Local Practice Mode
+                TenOuttaTen Clean · Live cleaning operations
                 <br />
-                Made for a simpler cleaning day.
+                Practice is optional and separate from live records.
               </p>
             </>
           )}
@@ -1394,7 +1404,7 @@ export default function App() {
             )}
         </main>
         <nav className="bottom-nav" aria-label="Mobile primary navigation">
-          {tabs.map((t) => nav(t))}
+          {navigationTabs.map((t) => nav(t))}
         </nav>
       </div>
       <dialog

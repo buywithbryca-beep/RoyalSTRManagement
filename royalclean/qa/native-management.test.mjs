@@ -11,14 +11,14 @@ const temp = await mkdtemp(join(tmpdir(), 'royalclean-native-management-'));
 after(() => rm(temp, { recursive: true, force: true }));
 const { build } = createRequire(join(project, 'package.json'))('esbuild');
 await build({ entryPoints: [join(project, 'src/manager/nativeManagement.ts'), join(project, 'src/manager/NativeManagementControls.tsx')], outdir: temp, bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', external: ['react', 'react-dom', '@phosphor-icons/react'], loader: { '.css': 'empty' }, outExtension: { '.js': '.mjs' }, logLevel: 'silent' });
-const { readNativeProperties, readNativePropertyDetails, createNativeProperty, editNativeProperty, archiveNativeProperty, readNativeCleaners, createNativeCleaner, setNativeCleanerActive, PINNED_SETON_PROPERTY, PROTECTED_SERVICE_CLEANER } = await import(pathToFileURL(join(temp, 'nativeManagement.mjs')));
+const { readNativeProperties, readNativeMasterHomes, readNativePropertyDetails, createNativeProperty, editNativeProperty, archiveNativeProperty, readNativeCleaners, createNativeCleaner, setNativeCleanerActive, PINNED_SETON_PROPERTY, PROTECTED_SERVICE_CLEANER } = await import(pathToFileURL(join(temp, 'nativeManagement.mjs')));
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const time = '2026-12-05T18:00:00.000Z';
 const config = { lat: null, lng: null, checkin_radius_m: 100, bedrooms: null, bathrooms: null, parking_instructions: null, garbage_instructions: null, laundry_instructions: null, supply_closet_location: null, standard_duration_min: null, standard_fee: null, notes: null };
-const property = (n = 1, extra = {}) => ({ ...config, id: id(n), name: `Property ${n}`, address: null, timezone: 'America/Edmonton', archived_at: null, updated_at: time, ...extra });
+const property = (n = 1, extra = {}) => ({ ...config, id: id(n), name: `Property ${n}`, address: null, timezone: 'America/Edmonton', archived_at: null, updated_at: time, rs_property_id: null, ...extra });
 const cleaner = (n = 1, extra = {}) => ({ id: id(n), full_name: `Cleaner ${n}`, email: `cleaner${n}@example.test`, phone: null, role: 'cleaner', active: true, updated_at: time, is_test: false, ...extra });
 function fixture(rows = [], options = {}) {
-  const calls = { reads: [], writes: [], edge: [], beforeWrite: 0, saved: [], from: [] };
+  const calls = { reads: [], writes: [], rpc: [], edge: [], beforeWrite: 0, saved: [], from: [] };
   const people = options.people || [];
   class Query {
     constructor(table) { this.table = table; this.filters = []; this.bounds = null; this.single = false; this.action = null; }
@@ -32,9 +32,9 @@ function fixture(rows = [], options = {}) {
     abortSignal(signal) { this.signal = signal; return this; }
     insert(value) { this.action = 'insert'; this.value = value; return this; }
     update(value) { this.action = 'update'; this.value = value; return this; }
-    delete() { throw Error('Permanent deletion is not a native management operation'); }
+    delete() { throw Error('Entity deletion must use the guarded management RPC, not a direct table delete'); }
     async result() {
-      const source = this.table === 'properties' ? rows : people;
+      const source = this.table === 'properties' ? rows : this.table === 'rs_properties' ? options.homes || [] : people;
       const matched = source.filter((row) => this.filters.every(([k, v]) => row[k] === v));
       if (this.action) {
         assert.equal(this.table, 'properties', 'Never write profiles directly');
@@ -56,7 +56,19 @@ function fixture(rows = [], options = {}) {
     then(resolve, reject) { return this.result().then(resolve, reject); }
   }
   const client = {
-    from(table) { calls.from.push(table); assert.ok(['properties', 'profiles'].includes(table)); return new Query(table); },
+    from(table) { calls.from.push(table); assert.ok(['properties', 'profiles', 'rs_properties'].includes(table)); return new Query(table); },
+    rpc(name, args) {
+      assert.equal(name, 'tenouttaten_activate_cleaning_home');
+      assert.ok(calls.beforeWrite > 0);
+      return { abortSignal(signal) {
+        assert.equal(signal, context.signal);
+        return { async then(resolve, reject) {
+          calls.rpc.push({ name, args });
+          if (options.throwRpc) return reject(Error('SECRET_BACKEND'));
+          return resolve({ data: Object.hasOwn(options, 'rpcData') ? options.rpcData : { ok: true, property_id: args.p_existing_property || args.p_request_id, home_id: args.p_home, reused: !!args.p_existing_property }, error: options.writeError || null });
+        } };
+      } };
+    },
     functions: { async invoke(name, invocation) {
       assert.equal(name, 'manage-user');
       assert.equal(calls.beforeWrite > 0, true, 'Fresh authorization before Edge invocation');
@@ -79,7 +91,7 @@ function fixture(rows = [], options = {}) {
   const context = { signal: new AbortController().signal, async beforeWrite() { calls.beforeWrite++; options.beforeWrite?.(calls.beforeWrite); if (options.denyAuth) throw Error('Auth denied'); }, saved(value) { calls.saved.push(value); }, async run(work) { return await work; } };
   return { client, context, calls, rows, people };
 }
-const input = (n = 10) => ({ requestId: id(n), name: `Property ${n}`, address: '', timezone: 'America/Edmonton' });
+const input = (n = 10) => ({ requestId: id(n), name: `Property ${n}`, address: '', timezone: 'America/Edmonton', masterHomeId: id(500) });
 const cleanerInput = (extra = {}) => ({ full_name: ' Test Cleaner ', email: ' TEST@Example.Test ', phone: ' +1 (403) 555-0100 ', pay_type: 'flat', hourly_rate: null, minimum_hours: null, ...extra });
 const activeInput = (extra = {}) => ({ cleanerId: id(1), expectedUpdatedAt: time, expectedActive: true, confirmedName: 'Cleaner 1', active: false, ...extra });
 
@@ -97,30 +109,31 @@ test('fails closed on capped or missing-count reads', async () => {
     assert.equal(f.calls.writes.length, 0);
   }
 });
-test('native creation writes only inspected native fields after authorization', async () => {
+test('activation uses exact atomic master-first RPC and never inserts an independent property', async () => {
   const f = fixture();
-  assert.match(await createNativeProperty(f.client, input(), f.context), /added in RoyalSTR OPS/);
+  assert.match(await createNativeProperty(f.client, input(), f.context), /Cleaning service activated/);
   assert.equal(f.calls.beforeWrite, 1);
-  assert.deepEqual(f.calls.writes, [{ action: 'insert', value: { id: id(10), name: 'Property 10', address: null, timezone: 'America/Edmonton', checkin_radius_m: 100 }, filters: [] }]);
+  assert.deepEqual(f.calls.rpc, [{ name: 'tenouttaten_activate_cleaning_home', args: { p_home: id(500), p_request_id: id(10), p_timezone: 'America/Edmonton', p_existing_property: null } }]);
+  assert.deepEqual(f.calls.writes, []); assert.deepEqual(f.calls.from, []);
   assert.deepEqual(f.calls.saved, [id(10)]);
 });
-test('same property creation request verifies current record without duplicating', async () => {
-  const f = fixture([property(10)]);
-  assert.match(await createNativeProperty(f.client, input(), f.context), /No duplicate/);
-  assert.equal(f.calls.writes.length, 0);
-  const other = fixture([property(10, { name: 'Changed property' })]);
-  await assert.rejects(createNativeProperty(other.client, input(), other.context), /different or changed/);
-  assert.equal(other.calls.writes.length, 0);
+test('activation passes only an explicit existing configuration and trusts verified server reuse identity', async () => {
+  const f = fixture();
+  assert.match(await createNativeProperty(f.client, { ...input(), existingPropertyId: id(3) }, f.context), /existing configuration was reused/);
+  assert.equal(f.calls.rpc[0].args.p_existing_property, id(3));
+  assert.deepEqual(f.calls.saved, [id(3)]);
+  const reused = fixture([], { rpcData: { ok: true, property_id: id(4), home_id: id(500), reused: true } });
+  await createNativeProperty(reused.client, input(), reused.context); assert.deepEqual(reused.calls.saved, [id(4)]);
 });
-test('validates native timezones/name and refuses unauthenticated property write', async () => {
-  for (const bad of [{ ...input(), name: '   ' }, { ...input(), timezone: 'Invented/Zone' }, { ...input(), requestId: 'bad' }]) {
+test('activation requires a valid master home, explicit valid configuration, time zone and fresh authority', async () => {
+  for (const bad of [{ ...input(), masterHomeId: '' }, { ...input(), masterHomeId: undefined }, { ...input(), existingPropertyId: 'bad' }, { ...input(), timezone: 'Invented/Zone' }, { ...input(), requestId: 'bad' }]) {
     const f = fixture();
     await assert.rejects(createNativeProperty(f.client, bad, f.context));
-    assert.equal(f.calls.writes.length, 0);
+    assert.equal(f.calls.writes.length, 0); assert.equal(f.calls.rpc.length, 0);
   }
   const denied = fixture([], { denyAuth: true });
   await assert.rejects(createNativeProperty(denied.client, input(), denied.context), /Auth denied/);
-  assert.equal(denied.calls.writes.length, 0);
+  assert.equal(denied.calls.writes.length, 0); assert.equal(denied.calls.rpc.length, 0);
 });
 test('protects pinned Seton from editing/archival before any read or write', async () => {
   const f = fixture();
@@ -157,7 +170,7 @@ test('archived record is not erased; conditional conflicts never claim success',
 test('backend errors are sanitized and no property creation retry is automatic', async () => {
   const f = fixture([], { writeError: { message: 'SECRET_SERVICE_DATA' } });
   await assert.rejects(createNativeProperty(f.client, input(), f.context), (error) => !error.message.includes('SECRET_SERVICE_DATA'));
-  assert.equal(f.calls.writes.length, 1);
+  assert.equal(f.calls.rpc.length, 1); assert.equal(f.calls.writes.length, 0);
   assert.equal(f.calls.saved.length, 0);
 });
 test('property details read only inspected configuration fields, not access secrets', async () => {
@@ -336,7 +349,12 @@ test('native UI does not redirect management to legacy, export secrets or invent
   assert.match(component, /visibilitychange/);
   assert.match(component, /PROTECTED_SERVICE_CLEANER/);
   assert.match(component, /Edit property details/);
-  assert.match(component, /Cleaner creation is not a prerequisite/);
+  assert.match(component, /Activate cleaning service/);
+  assert.match(component, /Delete cleaning configuration/);
+  assert.match(component, /Delete cleaner/);
+  assert.doesNotMatch(component, /Cleaner creation is not a prerequisite|public Seton/);
+  assert.match(helper, /tenouttaten_management_delete_preview/);
+  assert.match(helper, /tenouttaten_management_delete/);
 });
 test('portable manage-user source adds only approved origins and preserves native auth, bans, audit and actions', async () => {
   const portable = await readFile(join(project, 'supabase/functions/manage-user/index.ts'), 'utf8');
@@ -351,4 +369,69 @@ test('portable manage-user source adds only approved origins and preserves nativ
   for (const action of ['create', 'reset_password', 'set_active', 'make_link', 'revoke_links']) assert.ok(portable.includes(`action === '${action}'`));
   assert.match(portable, /await audit\(active \? 'person_reactivated' : 'person_deactivated'/);
   assert.ok(!portable.includes("action === 'delete'"));
+});
+
+test('RoyalSTR master directory reads bounded RLS-visible ID/name/address pages only', async () => {
+  const homes = Array.from({ length: 205 }, (_, index) => ({ id: id(index + 1), name: `RoyalSTR Home ${index + 1}`, address: index ? null : '123 Main Street', private_notes: 'SECRET' }));
+  const f = fixture([], { homes });
+  const result = await readNativeMasterHomes(f.client, f.context);
+  assert.equal(result.length, 205); assert.equal(f.calls.beforeWrite, 1);
+  assert.deepEqual(f.calls.reads.map(read => read.bounds), [[0, 199], [200, 399]]);
+  assert.ok(f.calls.reads.every(read => read.table === 'rs_properties' && read.columns.join(',') === 'id,name,address' && read.count === 'exact'));
+  assert.ok(result.every(home => Object.keys(home).sort().join(',') === 'address,id,name'));
+  assert.equal(f.calls.rpc.length, 0); assert.equal(f.calls.writes.length, 0);
+});
+test('master-directory missing counts, caps, invalid rows and denied authority fail closed', async () => {
+  for (const options of [{ missingCount: true }, { cap: 1 }, { denyAuth: true }, { homes: [{ id: 'bad', name: 'Bad', address: null }] }]) {
+    const f = fixture([], { homes: [{ id: id(1), name: 'Manual master', address: null }, { id: id(2), name: 'Walkthrough master', address: null }], ...options });
+    await assert.rejects(readNativeMasterHomes(f.client, f.context));
+    assert.equal(f.calls.writes.length, 0); assert.equal(f.calls.rpc.length, 0);
+  }
+});
+test('activation does not send client names, addresses, booking IDs or create standalone fallbacks', async () => {
+  const f = fixture();
+  await createNativeProperty(f.client, { ...input(), name: 'IGNORED CLIENT NAME', address: 'IGNORED CLIENT ADDRESS' }, f.context);
+  assert.deepEqual(Object.keys(f.calls.rpc[0].args).sort(), ['p_existing_property', 'p_home', 'p_request_id', 'p_timezone']);
+  assert.equal(f.calls.writes.length, 0);
+  const failed = fixture([], { throwRpc: true }); await assert.rejects(createNativeProperty(failed.client, input(), failed.context), error => !/SECRET/.test(error.message));
+  assert.equal(failed.calls.rpc.length, 1); assert.equal(failed.calls.writes.length, 0);
+});
+test('activation requires a verified same-master receipt before recording the saved cleaning identity', async () => {
+  for (const rpcData of [null, [], {}, { ok: true, property_id: 'bad', home_id: id(500), reused: false }, { ok: true, property_id: id(10), home_id: id(999), reused: false }, { ok: true, property_id: id(10), home_id: id(500), reused: 'true' }]) {
+    const f = fixture([], { rpcData }); await assert.rejects(createNativeProperty(f.client, input(), f.context));
+    assert.deepEqual(f.calls.saved, []); assert.equal(f.calls.rpc.length, 1); assert.equal(f.calls.writes.length, 0);
+  }
+});
+test('linked cleaning details cannot overwrite RoyalSTR master identity or drop its link', async () => {
+  const f = fixture([property(1, { rs_property_id: id(500) })]);
+  assert.equal((await readNativeProperties(f.client, f.context))[0].masterHomeId, id(500));
+  await assert.rejects(editNativeProperty(f.client, { propertyId: id(1), expectedUpdatedAt: time, name: 'Competing identity', address: '', timezone: 'America/Edmonton' }, f.context), /RoyalSTR master/);
+  assert.equal(f.calls.writes.length, 0);
+  await editNativeProperty(f.client, { propertyId: id(1), expectedUpdatedAt: time, name: 'Property 1', address: '', timezone: 'America/Toronto', configuration: { ...config, standard_fee: 85 } }, f.context);
+  assert.equal(f.calls.writes.length, 1); assert.ok(!Object.hasOwn(f.calls.writes[0].value, 'rs_property_id'));
+});
+test('primary activation UI only selects master homes and explicit unlinked existing configurations', async () => {
+  const component = await readFile(join(project, 'src/manager/NativeManagementControls.tsx'), 'utf8');
+  assert.match(component, /management\.getMasterHomes\(\)/);
+  assert.match(component, /RoyalSTR master home/);
+  assert.match(component, /existingPropertyId/);
+  assert.match(component, /state\.masterHomeId === null/);
+  assert.match(component, /No automatic name\/address matching/);
+  assert.match(component, /manual and non Airbnb homes are supported/);
+  assert.match(component, /Hospitable is optional/);
+  assert.match(component, /Create or complete the master property profile in RoyalSTR first/);
+  assert.match(component, /The RoyalSTR master profile is retained/);
+});
+
+test('archived unlinked configurations remain explicitly recoverable and require visible reactivation confirmation', async () => {
+  const component = await readFile(join(project, 'src/manager/NativeManagementControls.tsx'), 'utf8');
+  const selector = component.slice(component.indexOf('Existing unlinked cleaning configuration'), component.indexOf('Name and address come from'));
+  assert.match(selector, /state\.masterHomeId === null && state\.id\.toLowerCase\(\) !== PINNED_SETON_PROPERTY/);
+  assert.doesNotMatch(selector, /state\.archivedAt === null/);
+  assert.match(selector, /archived, will reactivate/);
+  const activation = component.slice(component.indexOf('const home = homes.find'), component.indexOf("setError(''); setNotice(''); setSaving(true);", component.indexOf('const home = homes.find')));
+  assert.match(activation, /existing\.masterHomeId !== null \|\| existing\.id\.toLowerCase\(\) === PINNED_SETON_PROPERTY/);
+  assert.doesNotMatch(activation, /existing\.archivedAt !== null/);
+  assert.match(activation, /This archived configuration will also be reactivated/);
+  assert.ok(activation.indexOf('window.confirm') < activation.indexOf('This archived configuration will also be reactivated'));
 });

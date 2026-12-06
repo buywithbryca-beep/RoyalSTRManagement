@@ -15,6 +15,12 @@ export const PROFILE_NAVIGATION = [
     entries: [
       { label: "Cleaner sign in", accessibleLabel: "Cleaner sign in", detail: "Existing cleaner account", path: "/clean/worker", icon: UserCircleIcon, featured: true },
       { label: "Manager dashboard", accessibleLabel: "Open manager dashboard", detail: "Shared live cleaning records", path: "/clean/ops", icon: SquaresFourIcon },
+    ],
+  },
+  {
+    heading: "Legacy Practice · optional",
+    entries: [
+      { label: "Practice cleaner", accessibleLabel: "Open legacy practice cleaner", detail: "Fictional work on this device", path: "/clean/practice", icon: TestTubeIcon },
       { label: "Practice dashboard", accessibleLabel: "Open existing practice dashboard", detail: "Existing device practice only", path: "/clean/manager", icon: ShieldCheckIcon },
       { label: "Practice management", accessibleLabel: "Open practice management", detail: "Local review tools", path: "/clean/management", icon: ClipboardTextIcon },
     ],

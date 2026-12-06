@@ -119,7 +119,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
       </div>
       <p className="ops-eyebrow">EXISTING ROYALSTR OPS</p><h1>Manager access</h1>
       <p>Use your existing OPS administrator account. This is separate from device Practice Mode and does not create a new account.</p>
-      <div className="ops-access-note"><ShieldCheckIcon size={22} /><span>Actual RoyalSTR records. Existing create, assignment and review controls are enabled for identifiable owner test jobs. Reservation records, payments and guest automations are not changed by these controls.</span></div>
+      <div className="ops-access-note"><ShieldCheckIcon size={22} /><span>Live cleaning operations. Active administrators can create cleaning jobs, assign cleaners, reschedule or cancel unstarted jobs, and review submitted cleans. Property and cleaner management uses the same RoyalSTR records. Protected internal invitation schedules stay separate. Reservation records, payments and guest automations are not changed by these controls.</span></div>
       {!configured.ok && <p role="alert" className="ops-access-error">{configured.error}</p>}
       {error && <p role="alert" className="ops-access-error">{error}</p>}
       {checking || (identity && !adapter) ? <p role="status">Verifying your existing session…</p> : <form onSubmit={(event) => void signIn(event)}>
@@ -128,7 +128,7 @@ export default function OpsManagerPortal({ path, navigate, now, registerNavigati
         <button className="ops-signin" type="submit" disabled={!api || busy}>{busy ? "Verifying sign in…" : "Sign in to existing OPS"}</button>
       </form>}
       {api && !checking && <div className="ops-access-tools"><button type="button" disabled={busy} onClick={() => setCheckAttempt((attempt) => attempt + 1)}>Retry saved session</button><button type="button" disabled={busy} onClick={() => void signOut()}>Sign out this device</button></div>}
-      <p className="ops-access-footnote">No credential reset, booking sync or payment is invoked. Private records are not saved in the offline shell. Confirmed test operations write the existing RoyalSTR records. Sign out on shared devices.</p>
+      <p className="ops-access-footnote">No credential reset, booking sync or payment is invoked. Private records are not saved in the offline shell. Confirmed operations write live RoyalSTR records and native cleaner notifications may run. Sign out on shared devices.</p>
     </section>
   </main>;
 }

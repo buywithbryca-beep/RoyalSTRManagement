@@ -14,18 +14,18 @@ export interface NativePropertyConfigurationProps {
 }
 type ConfigurationRow = PropertyConfigSection | PropertyConfigItem | PropertyConfigSupply | PropertyConfigReference;
 type Editor = {
-  mode: 'initialize' | 'section' | 'item' | 'supply' | 'reference' | 'upload' | 'map' | 'delete';
+  mode: 'home' | 'initialize' | 'section' | 'item' | 'supply' | 'reference' | 'upload' | 'map' | 'delete';
   id: string; sectionId: string; name: string; instructions: string; required: boolean; allow: boolean;
   itemKind: 'check' | 'photo'; par: string; floor: string; roomId: string; confirmed: boolean;
   expected?: ConfigurationRow; table?: 'template_sections' | 'template_items' | 'supply_items' | 'reference_photos';
-  confirmation: string; file: File | null;
+  confirmation: string; file: File | null; homeId: string;
 };
 function rowName(row: ConfigurationRow) {
   return 'title' in row ? row.title : 'label' in row ? row.label : 'name' in row ? row.name : row.caption ?? 'Reference';
 }
 function newEditor(mode: Editor['mode'], sectionId = ''): Editor {
   return { mode, id: crypto.randomUUID(), sectionId, name: '', instructions: '', required: true, allow: false,
-    itemKind: 'check', par: '1', floor: 'Main', roomId: '', confirmed: false, confirmation: '', file: null };
+    itemKind: 'check', par: '1', floor: 'Main', roomId: '', confirmed: false, confirmation: '', file: null, homeId: '' };
 }
 /** Native property-only configuration. Never writes jobs, reports, global templates or public invitation data. */
 export function NativePropertyConfiguration({ client, propertyId, onSaved, onDirtyChange }: NativePropertyConfigurationProps) {
@@ -52,7 +52,10 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
   useEffect(() => {
     const request = ++sequence.current;
     setLoading(true); setState(null); setEditor(null); setError(''); setUncertain(false); setNotice('');
-    void readNativePropertyConfiguration(client, propertyId).then(value => { if (sequence.current === request) setState(value); })
+    void readNativePropertyConfiguration(client, propertyId).then(value => {
+      if (sequence.current !== request) return;
+      setState(value);
+    })
       .catch(cause => { if (sequence.current === request) setError(cause instanceof Error ? cause.message : 'Native property configuration could not be read.'); })
       .finally(() => { if (sequence.current === request) setLoading(false); });
     return () => { ++sequence.current; };
@@ -60,8 +63,14 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
   useEffect(() => { if (editor) heading.current?.focus(); }, [editor?.id, editor?.mode]);
   const patch = (value: Partial<Editor>) => setEditor(form => form ? { ...form, ...value } : null);
   function open(form: Editor | null) {
+    if (uncertain) { setError('Refresh current configuration before another action. Home recovery always retains this cleaning configuration ID as its request ID.'); return; }
     if (busy || inFlight.current || (editor && !window.confirm('Close this configuration form and discard its inputs? If a save was uncertain, refresh before retrying.'))) return;
     setEditor(form); setError(''); setUncertain(false);
+  }
+  function openHome() {
+    if (!state || state.property.rs_property_id) return;
+    // Recovery cannot create a master Home or a replacement cleaning identity.
+    open({ ...newEditor('home'), id: state.property.id });
   }
   function editSection(section: PropertyConfigSection) {
     open({ ...newEditor('section'), id: section.id, expected: section, name: section.title, instructions: section.instructions ?? '', required: section.mandatory, allow: section.allow_na });
@@ -79,7 +88,12 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
     if (!editor || !state || loading || busy || inFlight.current || uncertain) return;
     const form = editor; const request = sequence.current;
     let change: PropertyConfigurationChange;
-    if (form.mode === 'initialize') change = { kind: 'initialize', id: form.id };
+    if (form.mode === 'home') {
+      if (!form.homeId || !form.confirmed) { setError('Select the correct existing master Home and explicitly confirm your review before saving.'); return; }
+      const selected = state.homes.find(home => home.id === form.homeId);
+      if (!selected) { setError('Refresh and choose a visible RoyalSTR master Home.'); return; }
+      change = { kind: 'linkHome', home: { ...selected }, confirmed: form.confirmed };
+    } else if (form.mode === 'initialize') change = { kind: 'initialize', id: form.id };
     else if (form.mode === 'section') change = { kind: 'section', id: form.id, expected: form.expected as PropertyConfigSection | undefined, title: form.name, instructions: form.instructions, mandatory: form.required, allow_na: form.allow };
     else if (form.mode === 'item') change = { kind: 'item', id: form.id, sectionId: form.sectionId, expected: form.expected as PropertyConfigItem | undefined, label: form.name, itemKind: form.itemKind, required: form.required, allow_gallery: form.allow };
     else if (form.mode === 'supply') {
@@ -114,7 +128,7 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
     } finally { inFlight.current = false; if (sequence.current === request) setBusy(false); }
   }
   function refresh() {
-    if (busy || inFlight.current || (editor && !window.confirm('Refresh current configuration and discard this form? Retain any uncertain request ID first.'))) return;
+    if (busy || inFlight.current || (editor && !window.confirm('Refresh current configuration and discard this form? Home recovery keeps this cleaning configuration ID as its request ID. Retain other uncertain request IDs first.'))) return;
     setAttempt(value => value + 1);
   }
   const locked = loading || busy || uncertain;
@@ -127,12 +141,19 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
     {error && <p className="manager-form-error" role="alert"><WarningCircleIcon size={18} />{error}</p>}
     {!loading && !state && <button type="button" className="manager-button" onClick={refresh}>Retry configuration read</button>}
     {editor && <form className="manager-config-editor" onSubmit={event => { event.preventDefault(); void save(); }}>
-      <div className="manager-panel-heading"><h3 tabIndex={-1} ref={heading}>{editor.mode === 'delete' ? 'Remove configuration only' : editor.mode === 'map' ? 'Confirm canonical room mapping' : editor.mode === 'initialize' ? 'Create property-only checklist' : `${editor.expected ? 'Edit' : 'Add'} ${editor.mode === 'section' ? 'room / checklist section' : editor.mode === 'item' ? 'checklist item' : editor.mode === 'upload' ? 'private reference' : editor.mode === 'reference' ? 'reference caption' : 'supply'}`}</h3><button type="button" className="manager-button manager-button-quiet" disabled={busy} onClick={() => open(null)}>Close form</button></div>
+      <div className="manager-panel-heading"><h3 tabIndex={-1} ref={heading}>{editor.mode === 'home' ? 'Recover the existing master Home link' : editor.mode === 'delete' ? 'Remove configuration only' : editor.mode === 'map' ? 'Confirm canonical room mapping' : editor.mode === 'initialize' ? 'Create property-only checklist' : `${editor.expected ? 'Edit' : 'Add'} ${editor.mode === 'section' ? 'room / checklist section' : editor.mode === 'item' ? 'checklist item' : editor.mode === 'upload' ? 'private reference' : editor.mode === 'reference' ? 'reference caption' : 'supply'}`}</h3><button type="button" className="manager-button manager-button-quiet" disabled={busy || uncertain} onClick={() => open(null)}>Close form</button></div>
       <fieldset disabled={locked}>
-        {editor.mode === 'initialize' ? <p>This creates one cleaning template owned only by this property and sets its native default checklist. No global template is copied or changed. Rooms can then be added below.</p> : editor.mode === 'delete' ? <><p>Only “{editor.name}” configuration will be removed. Historical linked rooms/supplies are protected from detaching their source links. Current reference files are retained. A room section also removes its child template items and mappings, not canonical rooms.</p><label>Type “{editor.name}” to confirm<input autoComplete="off" value={editor.confirmation} onChange={event => patch({ confirmation: event.target.value })} required /></label></> : <>
+        {editor.mode === 'home' ? <>
+          <p>Cleaning property: <strong>{state?.property.name}</strong> · {state?.property.address || 'No address recorded'} · {propertyId}. No canonical Home is currently linked.</p>
+          <label>Existing RoyalSTR master Home — verify name, address and ID<select required value={editor.homeId} onChange={event => patch({ homeId: event.target.value, confirmed: false })}><option value="">Choose the same physical Home</option>{state?.homes.map(home => <option key={home.id} value={home.id}>{home.name} · {home.address || 'No address recorded'} · {home.id}</option>)}</select></label>
+          <p>{state?.homes.length ?? 0} existing Homes in the current count-checked, bounded RLS read. Only Home IDs, names and addresses are requested. No automatic name/address matching or relinking occurs.</p>
+          <p>Recovery only for a historical unlinked cleaning configuration. This uses atomic cleaning activation with the existing cleaning ID and time zone; it cannot create a master Home or replace an existing link. If the Home is missing, create it in RoyalSTR or promote a completed walkthrough there, then refresh. Hospitable is not required.</p>
+          <label className="manager-config-check"><input type="checkbox" required checked={editor.confirmed} onChange={event => patch({ confirmed: event.target.checked })} />I confirm the selected existing master Home is this same physical property and authorize linking this historical cleaning configuration.</label>
+          <p>A Home link alone is not an Analyzer room mapping. After linking, use Map physical room below to select or explicitly create the correct room.</p>
+        </> : editor.mode === 'initialize' ? <p>This creates one cleaning template owned only by this property and sets its native default checklist. No global template is copied or changed. Rooms can then be added below.</p> : editor.mode === 'delete' ? <><p>Only “{editor.name}” configuration will be removed. Historical linked rooms/supplies are protected from detaching their source links. Current reference files are retained. A room section also removes its child template items and mappings, not canonical rooms.</p><label>Type “{editor.name}” to confirm<input autoComplete="off" value={editor.confirmation} onChange={event => patch({ confirmation: event.target.value })} required /></label></> : <>
           {editor.mode === 'map' && <><label>Canonical room of the linked RoyalSTR Home<select value={editor.roomId} required onChange={event => patch({ roomId: event.target.value, confirmed: false })}><option value="">Choose an existing room or create one</option>{state?.rooms.map(room => <option key={room.id} value={room.id}>{room.floor} · {room.name}</option>)}<option value="new">Create a new canonical physical room</option></select></label><p>No title-based auto-matching occurs. This does not verify attendance, a clean or an Analyzer result. A section may cover more than one physical room.</p></>}
           {(editor.mode !== 'map' || editor.roomId === 'new') && <label>{editor.mode === 'reference' || editor.mode === 'upload' ? 'Caption (optional)' : editor.mode === 'item' ? 'Task / photo label' : editor.mode === 'map' ? 'Physical room name' : 'Name'}<input required={!['reference', 'upload'].includes(editor.mode)} maxLength={editor.mode === 'map' ? 60 : editor.mode === 'item' || editor.mode === 'reference' || editor.mode === 'upload' ? 1000 : 200} value={editor.name} onChange={event => patch({ name: event.target.value })} /></label>}
-          {editor.mode === 'section' && <><label>Room instructions<textarea rows={3} maxLength={10000} value={editor.instructions} onChange={event => patch({ instructions: event.target.value })} /></label><label className="manager-config-check"><input type="checkbox" checked={editor.required} onChange={event => patch({ required: event.target.checked })} />Must be completed</label><label className="manager-config-check"><input type="checkbox" checked={editor.allow} onChange={event => patch({ allow: event.target.checked })} />Cleaner may mark Not applicable</label>{!editor.expected && <p>The section becomes part of future job snapshots. It stays Analyzer “Other” until you explicitly map it to a canonical physical room using the mapping action below. No competing room system is created.</p>}</>}
+          {editor.mode === 'section' && <><label>Room instructions<textarea rows={3} maxLength={10000} value={editor.instructions} onChange={event => patch({ instructions: event.target.value })} /></label><label className="manager-config-check"><input type="checkbox" checked={editor.required} onChange={event => patch({ required: event.target.checked })} />Must be completed</label><label className="manager-config-check"><input type="checkbox" checked={editor.allow} onChange={event => patch({ allow: event.target.checked })} />Cleaner may mark Not applicable</label>{!editor.expected && <p>The section becomes part of future job snapshots. {state?.property.rs_property_id ? 'Without a verified physical room mapping, this section is Analyzer “Other”.' : 'Analyzer needs a linked master Home first (HOME_LINK_MISSING); a missing Home is not an Other room.'} Use the mapping action below after the Home is linked. No competing room system is created.</p>}</>}
           {editor.mode === 'item' && <><label>Item type<select value={editor.itemKind} onChange={event => patch({ itemKind: event.target.value as 'check' | 'photo', allow: false })}><option value="check">Checklist task</option><option value="photo">Photo</option></select></label><label className="manager-config-check"><input type="checkbox" checked={editor.required} onChange={event => patch({ required: event.target.checked })} />Required</label>{editor.itemKind === 'photo' && <label className="manager-config-check"><input type="checkbox" checked={editor.allow} onChange={event => patch({ allow: event.target.checked })} />Allow gallery photos</label>}</>}
           {editor.mode === 'supply' && <label>Minimum / par<input required type="number" min="0" max="2147483647" step="1" value={editor.par} onChange={event => patch({ par: event.target.value })} /></label>}
           {editor.mode === 'upload' && <><label>Private reference photo or video<input type="file" required accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" onChange={event => patch({ file: event.target.files?.[0] ?? null })} /></label><p>Photos up to 10 MB; videos up to 50 MB. Uploaded only to the existing private reference-photos bucket at this property’s UUID path. No public URL or arbitrary web source is accepted. Do not upload cleaning evidence here.</p></>}
@@ -140,9 +161,10 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
         </>}
       </fieldset>
       <p className="manager-context-note">Request ID: {editor.id}. Keep this ID after an uncertain save. No automatic retry runs.</p>
-      <div className="manager-config-actions"><button className={`manager-button${editor.mode === 'delete' ? ' manager-button-danger' : ''}`} disabled={locked || editor.mode === 'delete' && editor.confirmation !== editor.name || editor.mode === 'map' && !editor.confirmed}>{busy ? 'Verifying native save…' : editor.mode === 'delete' ? 'Remove configuration only' : 'Save configuration'}</button>{uncertain && <button type="button" className="manager-button manager-button-quiet" disabled={busy} onClick={refresh}>Refresh before another action</button>}</div>
+      <div className="manager-config-actions"><button className={`manager-button${editor.mode === 'delete' ? ' manager-button-danger' : ''}`} disabled={locked || editor.mode === 'delete' && editor.confirmation !== editor.name || (editor.mode === 'map' || editor.mode === 'home') && !editor.confirmed || editor.mode === 'home' && !editor.homeId}>{busy ? 'Verifying native save…' : editor.mode === 'home' ? 'Link selected existing Home' : editor.mode === 'delete' ? 'Remove configuration only' : 'Save configuration'}</button>{uncertain && <button type="button" className="manager-button manager-button-quiet" disabled={busy} onClick={refresh}>Refresh before another action</button>}</div>
     </form>}
     {state && <>
+      <div className="manager-panel-heading"><div><h3>Master Home link recovery</h3>{state.property.rs_property_id ? <p>Linked Home: {state.homes.find(home => home.id === state.property.rs_property_id)?.name || 'Name unavailable'} · {state.property.rs_property_id}. Existing link is preserved; room mappings are managed below.</p> : <p>This historical cleaning configuration has no RoyalSTR master Home link. Select the same existing physical Home to recover it. Analyzer needs Home (HOME_LINK_MISSING), not an Other room. New cleaning services start with Activate cleaning service; master Home creation belongs in RoyalSTR or completed-walkthrough promotion.</p>}</div>{!state.property.rs_property_id && <button type="button" className="manager-button" disabled={locked} onClick={openHome}>Select existing master Home</button>}</div>
       {state.templateNotice && <p className="manager-context-note">{state.templateNotice}</p>}
       <div className="manager-config-actions">{!state.property.default_template_id ? <button type="button" className="manager-button" disabled={locked} onClick={() => open(newEditor('initialize'))}>Create property checklist</button> : <button type="button" className="manager-button" disabled={templateLocked} onClick={() => open(newEditor('section'))}><PlusIcon size={17} />Add room / section</button>}</div>
       <div className="manager-config-sections">{state.sections.map(section => {
@@ -151,9 +173,9 @@ export function NativePropertyConfiguration({ client, propertyId, onSaved, onDir
         const mappings = state.mappings.filter(mapping => mapping.template_section_id === section.id && mapping.verified_by && state.rooms.some(room => room.id === mapping.rs_room_id));
         return <details className="manager-config-section" key={section.id}><summary><strong>{section.title}</strong><span>{items.length} checklist items · {references.length} references</span></summary><div className="manager-config-section-body">
           <p>{section.instructions || 'No room instructions yet.'}</p><p className="manager-muted">{section.mandatory ? 'Mandatory' : 'Optional'} · {section.allow_na ? 'Not applicable allowed' : 'Not applicable not allowed'}</p>
-          <p className="manager-context-note">Analyzer room: {mappings.length ? mappings.map(mapping => { const room = state.rooms.find(value => value.id === mapping.rs_room_id)!; return `${room.floor} · ${room.name}`; }).join(', ') : 'Other · no verified canonical room mapping'}. Cleaning screens continue to use native job_sections snapshots.</p>
+          <p className="manager-context-note">Analyzer room: {!state.property.rs_property_id ? 'Needs Home · HOME_LINK_MISSING' : mappings.length ? mappings.map(mapping => { const room = state.rooms.find(value => value.id === mapping.rs_room_id)!; return `${room.floor} · ${room.name}`; }).join(', ') : 'Other · no verified canonical room mapping'}. Cleaning screens continue to use native job_sections snapshots.</p>
           <div className="manager-config-actions"><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked} onClick={() => editSection(section)}>Edit room & instructions</button><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked || !state.property.rs_property_id} onClick={() => open(newEditor('map', section.id))}>Map physical room</button><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked} onClick={() => remove('template_sections', section)}>Remove section</button></div>
-          {!state.property.rs_property_id && <p className="manager-context-note">No native RoyalSTR Home is linked. Analyzer remains Other. This editor does not invent or auto-link a second property.</p>}
+          {!state.property.rs_property_id && <p className="manager-context-note">Use master Home link recovery above to select the correct existing physical Home. Then map this section to a physical room here. Analyzer needs Home (HOME_LINK_MISSING) until the Home link is verified; Other only describes an unmapped section after a valid Home link.</p>}
           <h4>Checklist & photos</h4><ul className="manager-config-list">{items.map(item => <li key={item.id}><div><strong>{item.label}</strong><small>{item.kind === 'photo' ? 'Photo' : 'Task'} · {item.required ? 'Required' : 'Optional'}{item.kind === 'photo' ? item.allow_gallery ? ' · Gallery allowed' : ' · Camera only' : ''}</small></div><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked} onClick={() => editItem(item)}>Edit</button><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked} onClick={() => remove('template_items', item)}>Remove</button></li>)}</ul>{!items.length && <p className="manager-muted">No checklist items yet.</p>}
           <div className="manager-config-actions"><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked} onClick={() => open(newEditor('item', section.id))}>Add task</button><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked} onClick={() => open({ ...newEditor('item', section.id), itemKind: 'photo' })}>Add photo requirement</button></div>
           <h4>Current private references</h4><ul className="manager-config-list">{references.map(reference => <li key={reference.id}><div><strong>{reference.caption || 'Reference'}</strong><small>{reference.media_kind === 'video' ? 'Video' : 'Photo'} · Current configuration, not original evidence</small></div><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked || reference.property_id !== propertyId} onClick={() => open({ ...newEditor('reference', section.id), id: reference.id, expected: reference, name: reference.caption ?? '' })}>Edit caption</button><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked || reference.property_id !== propertyId} onClick={() => remove('reference_photos', reference)}>Remove reference</button></li>)}</ul><button type="button" className="manager-button manager-button-quiet" disabled={templateLocked} onClick={() => open(newEditor('upload', section.id))}>Upload private reference</button><p className="manager-context-note">Removing a reference removes only its current configuration row; the stored file is retained to avoid deleting a shared historical asset. View references in the existing property media cards.</p>

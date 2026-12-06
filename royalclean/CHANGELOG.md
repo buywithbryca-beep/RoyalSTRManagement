@@ -1,5 +1,15 @@
 # RoyalClean — Changelog
 
+## 2026-12-06, 08:39 UTC — Production entry and RoyalSTR master-first cleaning
+
+Made the actual cleaner portal primary at `/`, `/clean/` and `/clean/worker`, with existing Manager Dashboard at `/clean/ops`. Preserved explicit isolated Practice at `/clean/practice`, its existing routes/data, private Seton access, originals, navigation/update protection and the approved interface. Removed misleading test-only production copy without weakening ordinary authentication, assignments or real attendance/GPS checks.
+
+Replaced independent property creation with **Activate cleaning service** from existing RoyalSTR master homes. Added the authenticated bounded master selector and native atomic activation/reuse RPC, explicit older-unlinked-configuration recovery and verified canonical pointer. Preserved mappings/settings and prevented independent identity/master creation fallback. Master name/address cannot be replaced by linked cleaning-detail edits. Hospitable is optional; manual RoyalSTR and completed-walkthrough permanent profiles use the same cleaning/attendance/QC/Analyzer/reporting paths.
+
+Applied `20261206083500_tenouttaten_master_activation.sql` **08:36:42 UTC**, including a valid partial unique canonical-home mapping index across all writers. Applied `20261206082500_tenouttaten_entity_deletion.sql` **08:34:40 UTC**. Added actual server-dependency previews, exact-name/revision checks and explicit permanent deletion for unused cleaning configurations/cleaner identities; master homes and linked business history remain intact. Composite FK column lists are decoded correctly. Archive/deactivation are not labeled deletion; uncertain operations are not automatically retried. Anonymous activation and deletion calls actually returned **401 / 42501**. No business record was created, activated, relinked or deleted, and no internal reset ran during these checks.
+
+Prepared the shared property/room/activation contract for Claude in `docs/ROYALSTR_MASTER_PROPERTY_CONTRACT.md`, not an invented sent/acknowledged message. Critical backend SQL remains in portable source; no new environment input, provider, database, host or DNS change. Check/build/source-sync/publication receipts are separate from owner-admin/phone acceptance; Version history and final live metadata identify the actual delivered runtime. Historical receipts below retain their original scope.
+
 ## Verified live delivery — December 6, 2026, 08:19 UTC
 
 The existing public **https://www.tenouttaten.ca** deployment successfully published runtime checkpoint **`3a6574d8af5c81a0e2a679183c67c08c33decd1a`**. A fresh public metadata request matched that exact SHA; **23/23 static artifacts were byte-identical** to the checked production build, all **seven HTTPS entry/deep routes** passed including `/clean/try` and `/clean/ops`, and `/clean/manifest.json` served `application/json` with the preserved PWA identity. See `qa/internal-testing/published-release-check.json`. The private fragment invitation is delivered separately, never committed.

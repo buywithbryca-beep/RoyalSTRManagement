@@ -52,22 +52,35 @@ function fake(tables = fixture(), options = {}) {
     constructor(table) { this.table = table; this.filters = []; this.columns = []; this.orders = []; this.bounds = null; this.single = false; }
     select(columns, opts) { this.columns = columns.split(','); this.count = opts?.count; return this; }
     eq(column, value) { this.filters.push([column, value]); return this; }
+    is(column, value) { this.filters.push([column, value]); return this; }
+    limit(max) { this.max = max; return this; }
     order(column, opts) { this.orders.push([column, opts]); return this; }
     range(from, to) { this.bounds = [from, to]; return this; }
     maybeSingle() { this.single = true; return this; }
     abortSignal(signal) { this.signal = signal; return this; }
-    insert() { calls.writes.push('insert'); throw Error('Forbidden write'); }
-    update() { calls.writes.push('update'); throw Error('Forbidden write'); }
+    insert(payload) { if (!state.allowJobWrites) { calls.writes.push('insert'); throw Error('Forbidden write'); } assert.equal(this.table, 'jobs'); this.action = 'insert'; this.payload = payload; return this; }
+    update(payload) { if (!state.allowJobWrites) { calls.writes.push('update'); throw Error('Forbidden write'); } assert.equal(this.table, 'jobs'); this.action = 'update'; this.payload = payload; return this; }
     delete() { calls.writes.push('delete'); throw Error('Forbidden write'); }
     upsert() { calls.writes.push('upsert'); throw Error('Forbidden write'); }
     async result() {
       calls.reads.push({ table: this.table, columns: this.columns, bounds: this.bounds, filters: this.filters, orders: this.orders, count: this.count });
       if (state.failTable === this.table || (this.single && state.profileError)) { await state.afterQuery?.(this.table, this, state, tables); return { data: [], count: 0, status: state.tableStatus, error: state.tableError ?? { message: secret } }; }
       if (state.throwTable === this.table) { await state.afterQuery?.(this.table, this, state, tables); throw state.tableThrow ?? new Error(secret); }
+      await state.beforeQuery?.(this, tables, state);
       let rows = [...(tables[this.table] ?? [])].filter((r) => this.filters.every(([k, v]) => r[k] === v));
+      if (this.action) {
+        assert.equal(state.allowJobWrites, true);
+        calls.writes.push({ action: this.action, payload: structuredClone(this.payload), filters: structuredClone(this.filters) });
+        const updated_at = new Date(Date.parse(END) + calls.writes.length).toISOString();
+        if (this.action === 'insert') {
+          if (tables.jobs.some(row => row.id === this.payload.id)) return { data: null, error: { code: '23505' } };
+          rows = [job({ created_by: ADMIN, ...this.payload, updated_at })]; tables.jobs.push(rows[0]);
+        } else for (const row of rows) Object.assign(row, this.payload, { updated_at });
+      }
       rows.sort((a, b) => String(a.id).localeCompare(String(b.id)));
       const count = rows.length;
       if (this.bounds) rows = rows.slice(this.bounds[0], this.bounds[1] + 1);
+      if (this.max !== undefined) rows = rows.slice(0, this.max);
       if (state.cap && this.bounds) rows = rows.slice(0, state.cap);
       if (state.duplicatePage === this.table && this.bounds?.[0] > 0) rows = [...(tables[this.table] ?? [])].slice(0, rows.length);
       const projected = rows.map((r) => Object.fromEntries(this.columns.map((c) => [c, r[c]])));
@@ -80,14 +93,22 @@ function fake(tables = fixture(), options = {}) {
     auth: { async getUser() { calls.user++; await state.afterUser?.(calls.user, state); return { data: { user: state.userId ? { id: state.userId } : null }, error: state.authError ? { message: secret } : null }; }, onAuthStateChange(cb) { listener = cb; return { data: { subscription: { unsubscribe() { calls.unsubscribed++; listener = undefined; } } } }; } },
     functions: { async invoke(name, options) {
       assert.equal(name, 'tenouttaten-internal'); assert.equal(options.body.action, 'admin_manager_snapshot');
-      return { data: { data: { rows: Object.fromEntries(Object.keys(fixture()).map(table => [table, []])), internal_sessions: [], analyzer_reports: [], analyzer_media: [], assessments: [], captures: [], journal: [] }, error: null }, error: null };
+      return { data: { data: state.internalData ?? { rows: Object.fromEntries(Object.keys(fixture()).map(table => [table, []])), internal_sessions: [], analyzer_reports: [], analyzer_media: [], assessments: [], captures: [], journal: [] }, error: null }, error: null };
     } },
     from(table) { assert.ok(Object.hasOwn(tables, table), `Only verified table: ${table}`); calls.from.push(table); return new Query(table); },
     rpc(name, args) {
-      assert.ok(['is_admin', 'my_journal'].includes(name), `No assignment or sync RPC: ${name}`); calls.rpc.push([name, args]);
+      assert.ok(['is_admin', 'my_journal', ...(state.allowJobWrites ? ['admin_offer_job', 'tenouttaten_manager_review'] : [])].includes(name), `No unapproved RPC: ${name}`); calls.rpc.push([name, args]);
       return { abortSignal() { return this; }, then(resolve, reject) { return Promise.resolve().then(async () => {
         await state.afterRpc?.(name, state);
         if (name === 'is_admin') return { data: state.admin, error: state.adminError ? { message: secret } : null };
+        if (name === 'tenouttaten_manager_review') {
+          const row = tables.jobs.find(row => row.id === args.p_job_id);
+          if (!row || row.updated_at !== args.p_expected || row.status !== 'awaiting_qc') return { data: null, error: { code: 'conflict' } };
+          row.status = args.p_decision === 'approve' ? 'approved' : 'corrections_required';
+          row.updated_at = new Date(Date.parse(row.updated_at) + 1).toISOString();
+          return { data: null, error: null };
+        }
+        if (name === 'admin_offer_job') { const row = tables.jobs.find(row => row.id === args.p_job_id); row.offer_status = 'offered'; return { data: null, error: null }; }
         return { data: state.journalData ?? [{ at: END, kind: 'notice', title: 'Caller journal', body: null, link: '/admin/calendar' }], error: state.journalError ? state.journalFailure ?? { message: secret } : null };
       }).then(resolve, reject); } };
     },
@@ -547,4 +568,105 @@ test('recorded map source is opt-in, dynamic/local, private-print excluded and n
   assert.match(auth, /cache: "no-store"/);
   const csv = workspace.slice(workspace.indexOf('function exportCsv('), workspace.indexOf('function exportCsv(') + 5200);
   assert.doesNotMatch(csv, /recordedAttendance|currentLocationConfiguration|checkin_lat|checkout_lat/);
+});
+
+// Production operation fixtures only. These never contact Supabase or mutate live records.
+function businessFake(patch = {}, options = {}) {
+  const tables = fixture();
+  tables.jobs[0] = job({ created_by: OTHER, status: 'scheduled', checked_in_at: null, checked_out_at: null, submitted_at: null, readiness: null, ...patch });
+  tables.properties.forEach(property => { property.archived_at = null; });
+  tables.profiles.find(profile => profile.id === OTHER).active = true;
+  return fake(tables, { allowJobWrites: true, ...options });
+}
+const currentRevision = f => `ops-current:${f.tables.jobs[0].updated_at}`;
+
+test('ordinary manual/imported jobs are editable without owner labels, ownership or test flags', async () => {
+  for (const source of [null, 'hospitable', 'unknown-import', 'seed']) {
+    const f = businessFake({ external_source: source, external_id: source ? 'business-reference' : null });
+    const projected = (await snapshot(f)).jobs[0];
+    assert.equal(projected.canEditSchedule, true, String(source));
+    assert.equal(projected.opsTestJob, false);
+    const before = structuredClone(f.tables.jobs[0]);
+    const result = ok(await f.api.reschedule({ jobId: JOB, expectedRevision: currentRevision(f), scheduledStartAt: '2026-12-05T18:30:00.000Z' }));
+    assert.equal(result.jobs[0].scheduledStartAt, '2026-12-05T18:30:00.000Z');
+    assert.deepEqual(Object.keys(f.calls.writes[0].payload).sort(), ['scheduled_end', 'scheduled_start']);
+    for (const field of ['external_source', 'external_id', 'created_by', 'special_instructions', 'fee', 'payment_status', 'next_guest_checkin_at']) assert.equal(f.tables.jobs[0][field], before[field]);
+    f.api.dispose();
+  }
+});
+
+test('ordinary cleaning assignment and cancellation write real native fields without owner-test provenance', async () => {
+  const f = businessFake();
+  ok(await f.api.assign({ jobId: JOB, cleanerId: OTHER, expectedRevision: currentRevision(f) }));
+  assert.deepEqual(f.calls.writes[0].payload, { cleaner_id: OTHER, status: 'scheduled' });
+  assert.equal(f.tables.jobs[0].cleaner_id, OTHER);
+  assert.equal(ok(await f.api.cancel({ jobId: JOB, expectedRevision: currentRevision(f) })).jobs[0].cancelled, true);
+  assert.deepEqual(f.calls.writes[1].payload, { status: 'cancelled' });
+  assert.equal(f.tables.jobs.length, 1, 'cancel preserves the recorded job rather than deleting it');
+  f.api.dispose();
+});
+
+test('manual job creation saves a production manual record without fictional owner-test source or instruction prefix', async () => {
+  const f = businessFake();
+  const input = { requestId: id(500), propertyId: PROPERTY, cleanerId: CLEANER, scheduledStartAt: START, scheduledEndAt: END, note: 'Ordinary cleaning instructions' };
+  const result = ok(await f.api.createManual(input));
+  const created = f.tables.jobs.find(job => job.id === input.requestId);
+  assert.equal(created.external_source, null); assert.equal(created.external_id, null);
+  assert.equal(created.created_by, ADMIN); assert.equal(created.special_instructions, input.note);
+  assert.equal(result.jobs.find(job => job.id === input.requestId).opsTestJob, false);
+  assert.equal(f.calls.writes.length, 1);
+  ok(await f.api.createManual(input));
+  assert.equal(f.calls.writes.length, 1, 'same identity is verified without a duplicate write');
+  f.api.dispose();
+});
+
+test('submitted ordinary jobs can be approved or returned for corrections through the existing native QC RPC', async () => {
+  for (const status of ['approved', 'changes_requested']) {
+    const f = businessFake({ status: 'awaiting_qc', submitted_at: END, checked_in_at: START, checked_out_at: END, readiness: 'not_guest_ready' });
+    assert.equal((await snapshot(f)).jobs[0].canReview, true);
+    const expected = f.tables.jobs[0].updated_at, before = structuredClone(f.tables.jobs[0]);
+    const result = ok(await f.api.review({ jobId: JOB, expectedRevision: currentRevision(f), status, note: status === 'changes_requested' ? 'Please finish the recorded task.' : '' }));
+    assert.equal(result.jobs[0].native.status, status === 'approved' ? 'approved' : 'corrections_required');
+    assert.deepEqual(f.calls.rpc.find(([name]) => name === 'tenouttaten_manager_review'), ['tenouttaten_manager_review', { p_job_id: JOB, p_expected: expected, p_decision: status === 'approved' ? 'approve' : 'corrections', p_note: status === 'changes_requested' ? 'Please finish the recorded task.' : '' }]);
+    assert.deepEqual(f.calls.writes, [], 'review delegates to its existing authenticated native RPC');
+    for (const field of ['readiness', 'readiness_note', 'fee', 'payment_status', 'submitted_at']) assert.equal(f.tables.jobs[0][field], before[field]);
+    f.api.dispose();
+  }
+});
+
+test('production scope does not remove real started/submitted/cancelled status protections or stale-revision checks', async () => {
+  for (const patch of [{ status: 'in_progress', checked_in_at: START }, { submitted_at: END }, { checked_out_at: END }, { status: 'cancelled' }]) {
+    for (const method of ['assign', 'reschedule', 'cancel']) {
+      const f = businessFake(patch);
+      error(await f.api[method]({ jobId: JOB, expectedRevision: currentRevision(f), cleanerId: OTHER, scheduledStartAt: START }), 'validation', /Only unstarted/);
+      assert.deepEqual(f.calls.writes, []); f.api.dispose();
+    }
+  }
+  const f = businessFake();
+  error(await f.api.cancel({ jobId: JOB, expectedRevision: 'ops-current:stale' }), 'conflict');
+  assert.deepEqual(f.calls.writes, []);
+  f.state.beforeQuery = query => { if (query.action === 'update') f.tables.jobs[0].updated_at = '2026-12-05T20:00:00.000Z'; };
+  error(await f.api.reschedule({ jobId: JOB, expectedRevision: currentRevision(f), scheduledStartAt: '2026-12-05T18:30:00.000Z' }), 'conflict', /Nothing was updated/);
+  assert.equal(f.tables.jobs[0].scheduled_start, START); f.api.dispose();
+});
+
+test('exact server-associated internal invitation jobs still reject ordinary assignment, schedule and cancellation', async () => {
+  const f = businessFake({ external_source: 'seed' });
+  const internalRows = structuredClone(f.tables); internalRows.notifications = []; internalRows.reservations = [];
+  f.state.internalData = { rows: internalRows, internal_sessions: [{ job_id: JOB, checked_in_at: null, checked_out_at: null, review_notes: [] }], analyzer_reports: [], analyzer_media: [], assessments: [], captures: [], journal: [] };
+  const projected = (await snapshot(f)).jobs[0];
+  assert.equal(projected.internalTesting, true); assert.equal(projected.canEditSchedule, false);
+  for (const method of ['assign', 'reschedule', 'cancel']) error(await f.api[method]({ jobId: JOB, expectedRevision: currentRevision(f), cleanerId: OTHER, scheduledStartAt: START }), 'validation', /Internal invitation jobs retain/);
+  assert.deepEqual(f.calls.writes, []); f.api.dispose();
+});
+
+test('native deletion preview and execution use the same fresh-admin authorization boundary, not public admin', async () => {
+  for (const options of [{ userId: null }, { admin: false }, { profileError: true }]) {
+    for (const method of ['previewDeletion', 'deleteEntity']) {
+      const f = businessFake({}, options);
+      const result = method === 'previewDeletion' ? await f.api.management.previewDeletion('property', PROPERTY) : await f.api.management.deleteEntity({ kind: 'property', id: PROPERTY });
+      error(result, 'auth'); assert.deepEqual(f.calls.writes, []);
+      assert.ok(f.calls.rpc.every(([name]) => name === 'is_admin')); f.api.dispose();
+    }
+  }
 });

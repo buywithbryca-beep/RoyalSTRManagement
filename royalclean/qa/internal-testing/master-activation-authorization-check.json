@@ -1,0 +1,10 @@
+{
+  "checked_at_utc": "2026-12-06T08:39:28.663903+00:00",
+  "scope": "Anonymous permission refusal only, nonexistent UUIDs. No administrator impersonation or actual activation.",
+  "rpc": "tenouttaten_activate_cleaning_home",
+  "http": 401,
+  "code": "42501",
+  "refused": true,
+  "actual_properties_activated": 0,
+  "actual_properties_deleted": 0
+}

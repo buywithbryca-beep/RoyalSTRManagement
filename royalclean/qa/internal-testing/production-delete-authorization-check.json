@@ -1,0 +1,19 @@
+{
+  "checked_at_utc": "2026-12-06T08:34:54.946782+00:00",
+  "scope": "Anonymous permission refusal only; no real target, administrator impersonation or deletion.",
+  "checks": [
+    {
+      "rpc": "tenouttaten_management_delete_preview",
+      "http": 401,
+      "code": "42501",
+      "refused": true
+    },
+    {
+      "rpc": "tenouttaten_management_delete",
+      "http": 401,
+      "code": "42501",
+      "refused": true
+    }
+  ],
+  "actual_entities_deleted": 0
+}

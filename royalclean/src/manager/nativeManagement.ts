@@ -5,9 +5,7 @@ import { OPS_UUID, OpsReadError } from './opsReadTypes';
 export const PINNED_SETON_PROPERTY = '21a2b118-e252-4e7d-9ab0-a016c06b8d94';
 export const PROTECTED_SERVICE_CLEANER = 'c043746f-bde8-459b-b8b4-060c7d452a9d';
 export const NATIVE_OPS_ADMIN = 'https://royalstr-ops.netlify.app/admin';
-// Verified against native PropertiesPage/CleanersPage and deployed manage-user v16.
-// Parent must deploy the prepared origin-only CORS change; never bypass Edge Auth ban/audit.
-export const NATIVE_CLEANER_LIMIT = 'Cleaner accounts use the existing RoyalSTR OPS manage-user function. No invitation email is sent. Deactivation removes access, not historical reports or payments. If the function cannot be reached, no direct profile-write fallback or automatic retry runs.';
+export const NATIVE_CLEANER_LIMIT = 'Add cleaner accounts here; no invitation email is sent. Deactivate access to retain linked history, or permanently delete an unused account after checking its dependencies. Unconfirmed changes are never automatically retried.';
 export const NATIVE_TIMEZONES = [
   { value: 'America/Edmonton', label: 'Mountain (Calgary, Radium)' },
   { value: 'America/Vancouver', label: 'Pacific (Vancouver)' },
@@ -17,10 +15,12 @@ export const NATIVE_TIMEZONES = [
 ] as const;
 export interface NativePropertyState {
   id: string; name: string; address: string | null; timezone: string;
-  archivedAt: string | null; updatedAt: string;
+  archivedAt: string | null; updatedAt: string; masterHomeId: string | null;
 }
+export interface NativeMasterHome { id: string; name: string; address: string | null }
 export interface NativePropertyCreate {
   requestId: string; name: string; address: string; timezone: string;
+  masterHomeId: string; existingPropertyId?: string;
 }
 export interface NativePropertyArchive {
   propertyId: string; expectedUpdatedAt: string; confirmedName: string;
@@ -49,7 +49,17 @@ export interface NativeCleanerCredentials { id: string; name: string; email: str
 export interface NativeCleanerActive {
   cleanerId: string; expectedUpdatedAt: string; expectedActive: boolean; confirmedName: string; active: boolean;
 }
+export type NativeEntityKind = 'property' | 'cleaner';
+export interface NativeEntityDeletePreview {
+  kind: NativeEntityKind; id: string; name: string; updated_at: string; can_delete: boolean;
+  dependencies: Array<{ table: string; column: string; count: number }>;
+  warnings: string[];
+}
+export interface NativeEntityDeleteInput {
+  kind: NativeEntityKind; id: string; expectedUpdatedAt: string; confirmedName: string;
+}
 export interface NativeManagementAdapter {
+  getMasterHomes(): Promise<ManagerResult<NativeMasterHome[]>>;
   getProperties(): Promise<ManagerResult<NativePropertyState[]>>;
   getPropertyDetails(propertyId: string): Promise<ManagerResult<NativePropertyDetails>>;
   createProperty(input: NativePropertyCreate): Promise<ManagerResult<ManagerSnapshot>>;
@@ -58,6 +68,8 @@ export interface NativeManagementAdapter {
   getCleaners(): Promise<ManagerResult<NativeCleanerState[]>>;
   createCleaner(input: NativeCleanerCreate, reveal: (credentials: NativeCleanerCredentials) => void): Promise<ManagerResult<ManagerSnapshot>>;
   setCleanerActive(input: NativeCleanerActive): Promise<ManagerResult<ManagerSnapshot>>;
+  previewDeletion(kind: NativeEntityKind, id: string): Promise<ManagerResult<NativeEntityDeletePreview>>;
+  deleteEntity(input: NativeEntityDeleteInput): Promise<ManagerResult<ManagerSnapshot>>;
 }
 export class NativeManagementError extends Error {
   constructor(message: string, public readonly code: 'validation' | 'conflict' | 'storage' = 'validation') { super(message); }
@@ -68,7 +80,7 @@ export interface NativeManagementContext {
   saved(id: string): void;
   run<T>(work: PromiseLike<T>, context: string): Promise<T>;
 }
-const COLUMNS = 'id,name,address,timezone,archived_at,updated_at';
+const COLUMNS = 'id,name,address,timezone,archived_at,updated_at,rs_property_id';
 function uuid(value: unknown): asserts value is string {
   if (typeof value !== 'string' || !OPS_UUID.test(value)) throw new NativeManagementError('A valid native OPS property ID is required.');
 }
@@ -79,12 +91,13 @@ function decode(data: unknown): NativePropertyState[] {
     const row = value as Record<string, unknown>;
     if (typeof row.id !== 'string' || !OPS_UUID.test(row.id) || typeof row.name !== 'string' ||
       (row.address !== null && typeof row.address !== 'string') || typeof row.timezone !== 'string' ||
+      (row.rs_property_id !== null && (typeof row.rs_property_id !== 'string' || !OPS_UUID.test(row.rs_property_id))) ||
       typeof row.updated_at !== 'string' || !Number.isFinite(Date.parse(row.updated_at)) ||
       (row.archived_at !== null && (typeof row.archived_at !== 'string' || !Number.isFinite(Date.parse(row.archived_at))))) {
       throw new OpsReadError('Native property archive status is unavailable. No removal action is enabled.');
     }
     return { id: row.id, name: row.name, address: row.address as string | null, timezone: row.timezone,
-      archivedAt: row.archived_at as string | null, updatedAt: row.updated_at };
+      archivedAt: row.archived_at as string | null, updatedAt: row.updated_at, masterHomeId: row.rs_property_id as string | null };
   });
 }
 function verifyResponse(response: { error: unknown; status?: number }) {
@@ -93,6 +106,75 @@ function verifyResponse(response: { error: unknown; status?: number }) {
     throw new OpsReadError('Native management requires an active OPS admin session.', 'auth');
   }
   if (response.error) throw new OpsReadError('Native management operation could not be confirmed. Refresh before retrying; backend details are withheld.');
+}
+function deletionTarget(kind: unknown, id: unknown): asserts kind is NativeEntityKind {
+  if ((kind !== 'property' && kind !== 'cleaner') || typeof id !== 'string' || !OPS_UUID.test(id)) {
+    throw new NativeManagementError('Choose a valid property or cleaner before checking deletion.');
+  }
+  if (kind === 'cleaner' && id.toLowerCase() === PROTECTED_SERVICE_CLEANER) {
+    throw new NativeManagementError('The hidden internal service cleaner is protected from account management.');
+  }
+}
+const deletionTimestamp = (value: unknown): value is string => typeof value === 'string' && value.length <= 64 && /^\d{4}-\d\d-\d\dT/.test(value) && Number.isFinite(Date.parse(value));
+type DeletionContext = Pick<NativeManagementContext, 'signal' | 'run' | 'beforeWrite'>;
+async function deletionRpc(client: SupabaseClient, name: 'tenouttaten_management_delete_preview' | 'tenouttaten_management_delete', args: Record<string, string>, context: DeletionContext): Promise<unknown> {
+  // Both preview and mutation require fresh active-admin authority, using the original SDK session.
+  try { await context.beforeWrite(); }
+  catch { throw new OpsReadError('Deletion checks require a current active OPS admin session.', 'auth'); }
+  if (context.signal.aborted) throw new OpsReadError('OPS authentication changed. Reopen management before deleting.', 'auth');
+  let response;
+  try {
+    response = await context.run(client.rpc(name, args).abortSignal(context.signal), name === 'tenouttaten_management_delete_preview' ? 'native deletion preview' : 'native entity deletion');
+  } catch (cause) {
+    if (context.signal.aborted || (cause instanceof OpsReadError && cause.code === 'auth')) throw new OpsReadError('OPS authentication changed. Check the current record before another action.', 'auth');
+    throw new OpsReadError('Deletion could not be confirmed. Refresh the current records before another action. No automatic retry runs.');
+  }
+  verifyResponse(response);
+  if (context.signal.aborted) throw new OpsReadError('OPS authentication changed. Check the current record before another action.', 'auth');
+  return response.data;
+}
+export async function readNativeDeletionPreview(client: SupabaseClient, kind: NativeEntityKind, id: string, context: DeletionContext): Promise<NativeEntityDeletePreview> {
+  deletionTarget(kind, id);
+  const data = await deletionRpc(client, 'tenouttaten_management_delete_preview', { p_kind: kind, p_id: id }, context);
+  const fail = (): never => { throw new OpsReadError('Deletion dependencies could not be verified. No deletion is enabled. Refresh before another action.'); };
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return fail();
+  const row = data as Record<string, unknown>;
+  if (row.kind !== kind || row.id !== id || typeof row.name !== 'string' || !row.name.trim() || row.name.length > 2000 ||
+    !deletionTimestamp(row.updated_at) || typeof row.can_delete !== 'boolean' || !Array.isArray(row.dependencies) || row.dependencies.length > 1024 ||
+    !Array.isArray(row.warnings) || row.warnings.length > 100 || !Array.from(row.warnings).every((warning) => typeof warning === 'string' && warning.length > 0 && warning.length <= 2000)) return fail();
+  const seen = new Set<string>();
+  const dependencies = Array.from(row.dependencies, (entry: unknown) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return fail();
+    const value = entry as Record<string, unknown>;
+    const identifier = (field: unknown): field is string => typeof field === 'string' && field.length <= 128 && /^[a-z_][a-z0-9_.]*$/i.test(field);
+    const columns = (field: unknown): field is string => typeof field === 'string' && field.length <= 1024 && /^[a-z_][a-z0-9_]*(,[a-z_][a-z0-9_]*)*$/i.test(field);
+    if (!identifier(value.table) || !columns(value.column) || typeof value.count !== 'number' || !Number.isSafeInteger(value.count) || value.count < 0) return fail();
+    const key = `${value.table}:${value.column}`;
+    if (seen.has(key)) return fail();
+    seen.add(key);
+    return { table: value.table, column: value.column, count: value.count };
+  });
+  if (row.can_delete && dependencies.some((dependency) => dependency.count !== 0)) return fail();
+  return { kind, id, name: row.name, updated_at: row.updated_at, can_delete: row.can_delete, dependencies, warnings: [...row.warnings] as string[] };
+}
+export async function deleteNativeEntity(client: SupabaseClient, input: NativeEntityDeleteInput, context: NativeManagementContext): Promise<string> {
+  deletionTarget(input.kind, input.id);
+  if (!deletionTimestamp(input.expectedUpdatedAt) || typeof input.confirmedName !== 'string' || !input.confirmedName.trim() || input.confirmedName.length > 2000) {
+    throw new NativeManagementError('Refresh deletion checks and type the exact current name to confirm permanent deletion.');
+  }
+  // Re-read rather than trusting a browser preview; the final RPC also locks and rechecks dependencies/CAS.
+  const preview = await readNativeDeletionPreview(client, input.kind, input.id, context);
+  if (preview.updated_at !== input.expectedUpdatedAt) throw new NativeManagementError('This record changed after the deletion preview. Refresh the checks before confirming again.', 'conflict');
+  if (input.confirmedName !== preview.name) throw new NativeManagementError('Type the exact current name, including spaces and capitalization, to confirm permanent deletion.');
+  if (!preview.can_delete) throw new NativeManagementError(`This ${input.kind} cannot be permanently deleted. Review its dependencies and ${input.kind === 'property' ? 'archive the property' : 'deactivate the cleaner'} to retain linked history.`, 'conflict');
+  const data = await deletionRpc(client, 'tenouttaten_management_delete', {
+    p_kind: input.kind, p_id: input.id, p_expected: input.expectedUpdatedAt, p_confirmation: input.confirmedName,
+  }, context);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new OpsReadError('Permanent deletion was not confirmed. Refresh current records before another action. No automatic retry runs.');
+  const result = data as Record<string, unknown>;
+  if (result.ok !== true || result.deleted !== true || result.kind !== input.kind || result.id !== input.id) throw new OpsReadError('Permanent deletion was not confirmed for the selected record. Refresh current records before another action. No automatic retry runs.');
+  context.saved(input.id);
+  return `${input.kind === 'property' ? 'Cleaning configuration for' : 'Cleaner'} “${preview.name}” permanently deleted. ${input.kind === 'cleaner' ? 'The unused cleaner account and its sign-in identity were removed. ' : 'The RoyalSTR master home was retained. '}Other records and retained audit history were not deleted.`;
 }
 export async function readNativeProperties(client: SupabaseClient, context: Pick<NativeManagementContext, 'signal' | 'run'>): Promise<NativePropertyState[]> {
   const rows: NativePropertyState[] = [];
@@ -118,26 +200,54 @@ async function currentProperty(client: SupabaseClient, id: string, context: Nati
   verifyResponse(response);
   return response.data ? decode([response.data])[0] : null;
 }
+export async function readNativeMasterHomes(client: SupabaseClient, context: Pick<NativeManagementContext, 'signal' | 'run' | 'beforeWrite'>): Promise<NativeMasterHome[]> {
+  await context.beforeWrite();
+  if (context.signal.aborted) throw new OpsReadError('A current active OPS administrator is required to select a RoyalSTR home.', 'auth');
+  const homes: NativeMasterHome[] = [];
+  let count: number | null = null;
+  for (let offset = 0; ; offset += 200) {
+    // RoyalSTR is the master directory. Never read contacts, access details or other private Home fields.
+    const response = await context.run(client.from('rs_properties').select('id,name,address', { count: 'exact' }).order('id').range(offset, offset + 199).abortSignal(context.signal), 'RoyalSTR master homes');
+    verifyResponse(response);
+    if (!Number.isSafeInteger(response.count) || response.count === null || response.count < 0 || response.count > 10000 || (count !== null && count !== response.count) || !Array.isArray(response.data)) throw new OpsReadError('The RoyalSTR home directory could not be read completely. Refresh before activating cleaning.');
+    count = response.count;
+    if (response.data.length !== Math.min(200, Math.max(0, count - offset))) throw new OpsReadError('The RoyalSTR home directory was incomplete. No activation is enabled.');
+    for (const row of response.data) {
+      if (!row || typeof row.id !== 'string' || !OPS_UUID.test(row.id) || typeof row.name !== 'string' || !row.name.trim() || row.name.length > 2000 || (row.address !== null && (typeof row.address !== 'string' || row.address.length > 10000))) throw new OpsReadError('The RoyalSTR home directory could not be verified.');
+      homes.push({ id: row.id, name: row.name, address: row.address });
+    }
+    if (homes.length >= count) break;
+  }
+  if (new Set(homes.map((home) => home.id)).size !== homes.length) throw new OpsReadError('The RoyalSTR home directory changed during reading. Refresh.');
+  return homes;
+}
 export async function createNativeProperty(client: SupabaseClient, input: NativePropertyCreate, context: NativeManagementContext): Promise<string> {
   uuid(input.requestId);
-  if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 200 || typeof input.address !== 'string' || input.address.length > 1000 || !NATIVE_TIMEZONES.some((zone) => zone.value === input.timezone)) {
-    throw new NativeManagementError('Enter a property name (up to 200 characters), an address up to 1000 characters and an existing OPS time zone.');
-  }
-  const row = { id: input.requestId, name: input.name.trim(), address: input.address.trim() || null, timezone: input.timezone, checkin_radius_m: 100 };
-  const existing = await currentProperty(client, row.id, context);
-  if (existing) {
-    if (existing.name !== row.name || existing.address !== row.address || existing.timezone !== row.timezone || existing.archivedAt !== null) throw new NativeManagementError('This property request ID belongs to a different or changed record. No duplicate was created.', 'conflict');
-    context.saved(existing.id);
-    return 'Existing OPS property verified by its ID. No duplicate was created. Review property details here; existing entry, room checklist and booking configurations were preserved.';
+  uuid(input.masterHomeId);
+  if (input.existingPropertyId !== undefined) uuid(input.existingPropertyId);
+  if (!NATIVE_TIMEZONES.some((zone) => zone.value === input.timezone)) {
+    throw new NativeManagementError('Choose an existing RoyalSTR home and a supported cleaning time zone.');
   }
   await context.beforeWrite();
-  // Same native properties INSERT as PropertiesPage; no rs_* bridge, reservation,
-  // account, access code, default cleaner, template or payment is invented here.
-  const response = await context.run(client.from('properties').insert(row).select('id').abortSignal(context.signal).maybeSingle(), 'native property creation');
+  if (context.signal.aborted) throw new OpsReadError('OPS authentication changed before cleaning activation.', 'auth');
+  let response;
+  try {
+    // The server derives name/address from RoyalSTR, reuses mappings, checks duplicates and links atomically.
+    // Never fall back to a freestanding properties INSERT or name/address matching in the browser.
+    response = await context.run(client.rpc('tenouttaten_activate_cleaning_home', {
+      p_home: input.masterHomeId, p_request_id: input.requestId, p_timezone: input.timezone,
+      p_existing_property: input.existingPropertyId ?? null,
+    }).abortSignal(context.signal), 'cleaning service activation');
+  } catch {
+    if (context.signal.aborted) throw new OpsReadError('OPS authentication changed. Check current cleaning configurations before another activation.', 'auth');
+    throw new OpsReadError('Cleaning activation could not be confirmed. Refresh and retain the same request ID before another attempt. No automatic retry runs.');
+  }
   verifyResponse(response);
-  if (!response.data || response.data.id !== row.id) throw new OpsReadError('Property creation could not be confirmed. Refresh and retain this request ID before retrying.');
-  context.saved(row.id);
-  return `Property “${row.name}” added in RoyalSTR OPS. Edit its native location and instructions here. Entry details, room checklist, supplies and booking integration still need their existing configurations before a clean. No reservation or payment was changed.`;
+  if (context.signal.aborted) throw new OpsReadError('OPS authentication changed. Check current cleaning configurations before another activation.', 'auth');
+  const data = response.data as Record<string, unknown> | null;
+  if (!data || Array.isArray(data) || data.ok !== true || typeof data.property_id !== 'string' || !OPS_UUID.test(data.property_id) || data.home_id !== input.masterHomeId || typeof data.reused !== 'boolean') throw new OpsReadError('Cleaning activation was not confirmed for the selected RoyalSTR home. Refresh before another action; no automatic retry runs.');
+  context.saved(data.property_id);
+  return `Cleaning service ${data.reused ? 'already configured; the existing configuration was reused' : 'activated'} for the selected RoyalSTR home. RoyalSTR remains the master property directory. Existing mappings and history were preserved; no duplicate home, booking or payment was created. Review cleaning setup before scheduling work.`;
 }
 export async function archiveNativeProperty(client: SupabaseClient, input: NativePropertyArchive, context: NativeManagementContext): Promise<string> {
   uuid(input.propertyId);
@@ -148,7 +258,7 @@ export async function archiveNativeProperty(client: SupabaseClient, input: Nativ
   if (typeof input.confirmedName !== 'string' || input.confirmedName.trim() !== current.name) throw new NativeManagementError('Type the exact current property name to confirm archival.');
   if (input.expectedUpdatedAt !== current.updatedAt) throw new NativeManagementError('This property changed after you opened the controls. Refresh and confirm its current name before archiving.', 'conflict');
   await context.beforeWrite();
-  // Native removal is archived_at only. Never DELETE properties or linked jobs.
+  // Archival is a separate history-preserving alternative, never a substitute for deletion.
   const response = await context.run(client.from('properties').update({ archived_at: new Date().toISOString() }).eq('id', current.id).eq('updated_at', current.updatedAt).eq('name', current.name).is('archived_at', null).select('id').abortSignal(context.signal).maybeSingle(), 'native property archival');
   verifyResponse(response);
   if (!response.data || response.data.id !== current.id) throw new NativeManagementError('The property changed before archival. Refresh; no archival was confirmed.', 'conflict');
@@ -200,6 +310,7 @@ export async function editNativeProperty(client: SupabaseClient, input: NativePr
   const patch = { ...propertyInput(input), ...(input.configuration ? configuration(input.configuration) : {}) };
   const current = await currentProperty(client, input.propertyId, context);
   if (!current || current.archivedAt !== null) throw new NativeManagementError('Choose a current, unarchived property.', 'conflict');
+  if (current.masterHomeId !== null && (patch.name !== current.name || patch.address !== current.address)) throw new NativeManagementError('Name and address belong to the RoyalSTR master profile. Edit them in RoyalSTR; cleaning configuration cannot replace that identity.');
   if (input.expectedUpdatedAt !== current.updatedAt) throw new NativeManagementError('The property changed after you opened its details. Refresh before saving.', 'conflict');
   await context.beforeWrite();
   const response = await context.run(client.from('properties').update(patch).eq('id', current.id).eq('updated_at', current.updatedAt).is('archived_at', null).select('id').abortSignal(context.signal).maybeSingle(), 'native property detail save');
@@ -253,7 +364,7 @@ async function invokeManageUser(client: SupabaseClient, body: Record<string, unk
   const error = response.error as { context?: { status?: number }; status?: number } | null;
   if (error?.context?.status === 401 || error?.context?.status === 403 || error?.status === 401 || error?.status === 403) throw new OpsReadError('Cleaner account management requires a current active OPS admin session.', 'auth');
   if (response.error || !response.data || typeof response.data !== 'object' || Array.isArray(response.data) || response.data.error) {
-    throw new NativeManagementError('Cleaner account operation could not be confirmed. Check the current account before retrying; the existing function must allow this site origin. No automatic retry or profile-write fallback runs.', 'storage');
+    throw new NativeManagementError('Cleaner account operation could not be confirmed. Check current accounts before trying again. No automatic retry runs.', 'storage');
   }
   return response.data as Record<string, unknown>;
 }
@@ -272,7 +383,7 @@ export async function createNativeCleaner(client: SupabaseClient, input: NativeC
   await context.beforeWrite();
   if (context.signal.aborted) throw new OpsReadError('OPS authentication changed before temporary credentials could be released.', 'auth');
   reveal({ id: response.id, name: fullName, email, temp_password: response.temp_password });
-  return `Cleaner “${fullName}” added through the existing RoyalSTR OPS account function. No invitation email or personal link was sent. Temporary credentials are available only in this form for optional manual sharing. Cleaner creation is not required for the public Seton test.`;
+  return `Cleaner “${fullName}” added. No invitation email or personal link was sent. Temporary credentials are available only in this form for optional manual sharing.`;
 }
 export async function setNativeCleanerActive(client: SupabaseClient, input: NativeCleanerActive, context: NativeManagementContext): Promise<string> {
   uuid(input.cleanerId);

@@ -2,11 +2,11 @@
   "routes": [
     {
       "path": "/",
-      "title": "TenOuttaTen Clean Today"
+      "title": "TenOuttaTen live cleaner"
     },
     {
       "path": "/clean/",
-      "title": "Today"
+      "title": "TenOuttaTen live cleaner"
     },
     {
       "path": "/clean/jobs",
@@ -143,6 +143,10 @@
     {
       "path": "/clean/analyzer-practice",
       "title": "Independent local Analyzer practice"
+    },
+    {
+      "path": "/clean/practice",
+      "title": "Optional device Practice"
     }
   ]
 }
