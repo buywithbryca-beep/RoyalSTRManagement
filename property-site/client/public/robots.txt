@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /currie-guest-guide
+
+Sitemap: https://premiumstays.vip/sitemap.xml
