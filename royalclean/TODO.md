@@ -2,7 +2,9 @@
 
 ## December 6 compact profile navigation
 
-* [ ] Redesign the long Cleaner sign in, manager dashboard, live OPS, practice management and Analyzer entry buttons as compact responsive navigation cards using the existing White and Electric Cobalt identity. Replace the sparkle/star symbol with recognizable Phosphor icons. Preserve all destinations, existing navigation guards, cleaning progress, original media, independent Practice and production-disabled Analyzer; do not change backend, authentication, storage or unrelated pages. Keep this visual update in Preview and sync its portable source to the authorized isolated GitHub branch/folder.
+* [x] Redesign the long Cleaner sign in, manager dashboard, live OPS, practice management and Analyzer entry buttons as compact responsive navigation cards using the existing White and Electric Cobalt identity. Replace the sparkle/star symbol with recognizable Phosphor icons. Preserve all destinations, existing navigation guards, cleaning progress, original media, independent Practice and production-disabled Analyzer; do not change backend, authentication, storage or unrelated pages. Keep this visual update in Preview and sync its portable source to the authorized isolated GitHub branch/folder.
+
+Observed: 585 offline tests and TypeScript/build passed. Implementation checkpoint `f8e47de597ffe1dd6295359ac429441b9e3d8ad3`; initial isolated source `1cb9ce26abfa9fbd94e237a74a2cd74a440d9a5a`, all 559 source files exact, unrelated branch-tree entries unchanged. Protected GitHub main was independently advanced by other work before this sync; its fresh `750c961dfb80443e60ec1b250a50b41a84704cbc` baseline remained unchanged through the bounded upload. No production publication or backend mutation. Final documentation-only source receipt is verified separately at closeout.
 
 ## December 5 practice finish clarification
 
