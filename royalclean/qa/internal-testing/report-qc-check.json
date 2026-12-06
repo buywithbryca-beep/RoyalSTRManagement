@@ -1,0 +1,14 @@
+{
+  "phase": "confirmed",
+  "job_id": "b81bb4f9-02bd-4f85-a621-fc4fd22ec495",
+  "analysis_model": "claude-sonnet-5-5",
+  "submitted_at": "2026-12-06T07:41:24.265944+00:00",
+  "incomplete": true,
+  "native_checked_in_at": null,
+  "qc_status": "corrections_required",
+  "photos_preserved": 2,
+  "assessments_preserved": 1,
+  "canonical_home_id": "f9a60cb1-c419-4955-886b-1579fa21e136",
+  "no_physical_clean_claimed": true,
+  "no_business_sms_or_payment": true
+}

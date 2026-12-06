@@ -32,6 +32,14 @@ test('all six actions are compact native buttons in two clearly labeled groups',
   assert.ok(!html.includes('primary-button') && !html.includes('secondary-button'));
 });
 
+test('the primary Manager Dashboard opens shared production records rather than device practice', () => {
+  const live = entries.find(entry => entry.accessibleLabel === 'Open manager dashboard');
+  assert.equal(live.path, '/clean/ops');
+  assert.equal(live.detail, 'Shared live cleaning records');
+  const practice = entries.find(entry => entry.path === '/clean/manager');
+  assert.match(practice.label, /Practice/);
+});
+
 for (const entry of entries) {
   test(entry.accessibleLabel + ' retains its exact existing action', () => {
     const visited = [];
@@ -59,7 +67,9 @@ test('new component has no persistence, auth, provider or production activation 
   const component = await readFile(join(root, 'src/components/ProfileNavigation.tsx'), 'utf8');
   assert.doesNotMatch(component, /localStorage|sessionStorage|indexedDB|supabase|fetch\(|createClient|useEffect/);
   const tile = await readFile(join(root, 'src/components/CleaningApplications.tsx'), 'utf8');
-  assert.match(tile, /className="section-tile"\s+disabled\s+aria-describedby="analyzer-availability"/);
+  assert.match(tile, /disabled=\{!production\?\.analyzerAvailable\}/);
+  assert.match(tile, /onClick=\{production\?\.analyzerAvailable \? production\.onAnalyzer : undefined\}/);
+  assert.match(tile, /KDABRA Analyzer is not available in Practice Mode/);
 });
 
 test('card layout wraps mobile labels and retains keyboard focus and reduced motion', async () => {

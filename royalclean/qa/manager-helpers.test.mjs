@@ -120,7 +120,7 @@ test('native report date uses current submitted timestamp, never scheduled date'
   assert.equal(h.filterManagerJobs(snapshot([job]),filter({from:'2026-12-05',to:'2026-12-05'})).length,0);
 });
 
-test('existing manager live sections render truthful read-only markup and verified external administration links', async () => {
+test('existing manager live sections render shared native records without legacy property-management detours', async () => {
   const [{ build }, React, { renderToStaticMarkup }, { createRequire }] = await Promise.all([
     import('esbuild'), import('react'), import('react-dom/server'), import('node:module'),
   ]);
@@ -154,12 +154,16 @@ test('existing manager live sections render truthful read-only markup and verifi
     const home = render(views.HomeView,common);
     assert.match(home,/Caller journal/); assert.match(home,/recorded only/); assert.doesNotMatch(home,/\/jobs\/null|\/jobs\/undefined/);
     const calendar = render(views.CalendarView,common);
-    assert.match(calendar,/admin_offer_job/); assert.match(calendar,/not atomic/); assert.match(calendar,/Paired turnover job/); assert.match(calendar,/https:\/\/royalstr-ops.netlify.app\/admin\/calendar/);
+    assert.match(calendar,/OPS controls unavailable with this adapter/); assert.match(calendar,/Save plus native offer is not atomic/); assert.match(calendar,/Paired turnover job/); assert.match(calendar,/https:\/\/royalstr-ops.netlify.app\/admin\/calendar/);
     assert.doesNotMatch(calendar,/Manual practice clean|Edit practice schedule|practice jobs/);
+    const nativeCalendar = render(views.CalendarView,{...common,snapshot:{...data,capabilities:{...data.capabilities,assignments:'native',manualJobs:'native',qc:'native'},opsWrites:{manualJobs:true,assignments:true,qcApproval:true,callerId:'admin',assignableIds:['person']}}});
+    assert.match(nativeCalendar,/Native cleaning management/); assert.match(nativeCalendar,/Manual cleaning job/); assert.match(nativeCalendar,/Internal invitation schedules remain protected/);
+    assert.match(nativeCalendar,/offers are never automatically retried, and delivery is not guaranteed/); assert.match(nativeCalendar,/Existing reservations, guest messages, booking sync and payments are untouched/);
+    assert.doesNotMatch(nativeCalendar,/OPS controls unavailable with this adapter|Open existing OPS calendar|Manual practice clean|Edit practice schedule|practice jobs/);
     const homes = render(views.HomesView,common);
-    assert.match(homes,/OPS stored property media/); assert.match(homes,/Add or manage homes in existing OPS/); assert.doesNotMatch(homes,/FICTIONAL PRACTICE PROPERTY|src="https:\/\/invalid.example/);
+    assert.match(homes,/OPS stored property media/); assert.match(homes,/here in TenOuttaTen/); assert.doesNotMatch(homes,/FICTIONAL PRACTICE PROPERTY|src="https:\/\/invalid.example|Add or manage homes in existing OPS/);
     const config = render(views.PropertyConfiguration,{property,navigate:noop,sourceMode:'ops'});
-    assert.match(config,/<video[^>]*controls/); assert.match(config,/\/admin\/properties\/home\/setup/); assert.match(config,/\/admin\/properties\/home\/checklist/); assert.match(config,/rel="noopener noreferrer"/); assert.doesNotMatch(config,/href="\/clean\/management"/);
+    assert.match(config,/<video[^>]*controls/); assert.match(config,/existing job reports stay unchanged/); assert.doesNotMatch(config,/\/admin\/properties\/home\/(?:setup|checklist)|href="\/clean\/management"/);
     assert.match(config,/actual checklist sections above/); assert.doesNotMatch(config,/No final instructions configured|(?:src|href)="https:\/\/invalid.example/);
     assert.doesNotMatch(render(views.CleanerView,common),/Fictional practice profiles/);
     const quality = render(views.QualityView,{...common,snapshot:{...data,jobs:[{...job,submission:null}]}});

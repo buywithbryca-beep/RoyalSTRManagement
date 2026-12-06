@@ -68,6 +68,7 @@ import { createManagerPracticeAdapter } from "./manager/practiceAdapter";
 
 const OpsManagerPortal = lazy(() => import("./manager/OpsManagerPortal"));
 const OpsCleanerPortal = lazy(() => import("./cleaner/OpsCleanerPortal"));
+const InternalTestingPortal = lazy(() => import("./internal/InternalTestingPortal"));
 const AnalyzerPreview = lazy(() => import("./analyzer/AnalyzerPreview"));
 const SandboxAnalyzerPreview = lazy(() => import("./analyzer/SandboxAnalyzerPreview"));
 
@@ -629,6 +630,12 @@ export default function App() {
     return <Suspense fallback={<main className="app-shell"><p role="status">Loading existing OPS access…</p></main>}>
       <OpsManagerPortal path={path} navigate={navigate} now={now.getTime()} registerNavigationGuard={registerManagerNavigationGuard} />
     </Suspense>;
+  }
+
+  if (path === "/clean/try") {
+    return <>{(pwaUpdate || pwaMessage) && <div className="flow-status" role="status">{pwaMessage || "An app update is ready. Save current test work before reloading."}{pwaUpdate && <button className="text-button" onClick={() => void applyPwaUpdate()}>Update and reload</button>}</div>}<Suspense fallback={<main className="app-shell"><p role="status">Opening Seton Social internal testing…</p></main>}>
+      <InternalTestingPortal registerNavigationGuard={registerManagerNavigationGuard} navigate={navigate} />
+    </Suspense></>;
   }
 
   if (path === "/clean/worker") {

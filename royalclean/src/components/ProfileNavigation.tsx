@@ -14,8 +14,8 @@ export const PROFILE_NAVIGATION = [
     heading: "Workspaces",
     entries: [
       { label: "Cleaner sign in", accessibleLabel: "Cleaner sign in", detail: "Existing cleaner account", path: "/clean/worker", icon: UserCircleIcon, featured: true },
-      { label: "Manager dashboard", accessibleLabel: "Open manager dashboard", detail: "Device practice dashboard", path: "/clean/manager", icon: SquaresFourIcon },
-      { label: "Live OPS manager", accessibleLabel: "Open live OPS manager", detail: "Existing OPS account", path: "/clean/ops", icon: ShieldCheckIcon },
+      { label: "Manager dashboard", accessibleLabel: "Open manager dashboard", detail: "Shared live cleaning records", path: "/clean/ops", icon: SquaresFourIcon },
+      { label: "Practice dashboard", accessibleLabel: "Open existing practice dashboard", detail: "Existing device practice only", path: "/clean/manager", icon: ShieldCheckIcon },
       { label: "Practice management", accessibleLabel: "Open practice management", detail: "Local review tools", path: "/clean/management", icon: ClipboardTextIcon },
     ],
   },

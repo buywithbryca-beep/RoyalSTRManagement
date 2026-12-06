@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 const project = fileURLToPath(new URL('../', import.meta.url));
 const temporary = await mkdtemp(join(tmpdir(), 'royalclean-ops-read-'));
 after(() => rm(temporary, { recursive: true, force: true }));
-execFileSync(process.execPath, [join(project, 'node_modules/typescript/bin/tsc'), '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'Bundler', '--lib', 'ES2022,DOM', '--strict', '--verbatimModuleSyntax', '--noEmit', join(project, 'src/manager/opsGateway.ts')], { cwd: project, stdio: 'pipe' });
+execFileSync(process.execPath, [join(project, 'node_modules/typescript/bin/tsc'), '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'Bundler', '--lib', 'ES2022,DOM,DOM.Iterable', '--types', 'vite/client,node', '--strict', '--verbatimModuleSyntax', '--allowImportingTsExtensions', '--noEmit', join(project, 'src/manager/opsGateway.ts')], { cwd: project, stdio: 'pipe' });
 const require = createRequire(join(project, 'package.json'));
 const { build } = require('esbuild');
 await build({ entryPoints: [join(project, 'src/manager/opsGateway.ts'), join(project, 'src/manager/opsMapping.ts'), join(project, 'src/manager/RecordedAttendanceMap.tsx')], outdir: temporary, bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', external: ['leaflet'], loader: { '.css': 'empty' }, outExtension: { '.js': '.mjs' }, logLevel: 'silent' });
@@ -78,6 +78,10 @@ function fake(tables = fixture(), options = {}) {
   }
   const client = {
     auth: { async getUser() { calls.user++; await state.afterUser?.(calls.user, state); return { data: { user: state.userId ? { id: state.userId } : null }, error: state.authError ? { message: secret } : null }; }, onAuthStateChange(cb) { listener = cb; return { data: { subscription: { unsubscribe() { calls.unsubscribed++; listener = undefined; } } } }; } },
+    functions: { async invoke(name, options) {
+      assert.equal(name, 'tenouttaten-internal'); assert.equal(options.body.action, 'admin_manager_snapshot');
+      return { data: { data: { rows: Object.fromEntries(Object.keys(fixture()).map(table => [table, []])), internal_sessions: [], analyzer_reports: [], analyzer_media: [], assessments: [], captures: [], journal: [] }, error: null }, error: null };
+    } },
     from(table) { assert.ok(Object.hasOwn(tables, table), `Only verified table: ${table}`); calls.from.push(table); return new Query(table); },
     rpc(name, args) {
       assert.ok(['is_admin', 'my_journal'].includes(name), `No assignment or sync RPC: ${name}`); calls.rpc.push([name, args]);
@@ -109,10 +113,10 @@ function ok(result) { assert.equal(result.ok, true, result.error); return result
 function error(result, code, pattern) { assert.equal(result.ok, false); if (code) assert.equal(result.code, code); if (pattern) assert.match(result.error, pattern); assert.doesNotMatch(result.error, /DO-NOT-EXPOSE|SECRET|jwt=|private\.invalid/); return result; }
 const snapshot = async (f) => ok(await f.api.getSnapshot());
 
-test('no configured client fails closed, keeps truthful exported unsupported constant and legacy regex', async () => {
+test('no configured client fails closed and requires the existing authenticated active-admin OPS client', async () => {
   const api = createOpsManagerGateway(); assert.equal(api.hasPendingReview(), false);
-  assert.match(OPS_MANAGER_UNAVAILABLE, /unsupported.*authenticated/);
-  assert.match(OPS_MANAGER_UNAVAILABLE, /OPS source.*PROJECT_STANDARDS.*schema.*policies.*key.*test sessions/);
+  assert.match(OPS_MANAGER_UNAVAILABLE, /existing configured, authenticated RoyalSTR OPS client/);
+  assert.match(OPS_MANAGER_UNAVAILABLE, /active admin.*No separate backend or practice client/);
   for (const method of ['getSnapshot', 'getMedia', 'assign', 'createManual', 'reschedule', 'cancel', 'review', 'retryReview']) error(await api[method]({}), 'unsupported');
 });
 test('real native projection keeps job snapshots separate from current templates, exact fields and no invented quantities/history', async () => {
@@ -130,13 +134,16 @@ test('real native projection keeps job snapshots separate from current templates
   assert.equal(j.issues[0].nativeStatus, 'in_progress'); assert.equal(j.issues[0].safetyAcknowledged, null); assert.equal(j.issues[0].location, 'Recorded section label'); assert.equal(j.issues[0].urgency, 'urgent'); assert.equal(j.issues[0].category, 'pests');
   assert.equal(j.submission.revision, null); assert.equal(j.submission.localOnly, false); assert.equal(j.submission.firstSubmittedAt, END); assert.equal(j.submission.id, JOB);
   assert.deepEqual(j.review, { status: 'pending', note: '', at: null, localOnly: false }); assert.deepEqual(j.reviewHistory, []); assert.equal(j.readiness, 'guest_ready_minor');
-  assert.equal(j.feeMinor, 6510); assert.equal(j.currency, 'CAD'); assert.equal(j.paymentStatus, 'unpaid'); assert.equal(j.canReview, false); assert.equal(j.canEditSchedule, false);
+  assert.equal(j.feeMinor, 6510); assert.equal(j.currency, 'CAD'); assert.equal(j.paymentStatus, 'unpaid'); assert.equal(j.canReview, true); assert.equal(j.canEditSchedule, false);
   assert.deepEqual(j.native, { status: 'awaiting_qc', offerStatus: 'accepted', arrivalConfirmedAt: '2026-12-05T17:00:00Z', checkinVerification: 'verified', checkoutVerification: 'failed', isTest: false, lateGraceMinutes: 17, paidAt: null, submissionHistoryAvailable: false, evidenceIsImmutableOriginal: false, incompleteCheckout: false, incompleteReason: null, incompleteOpenRooms: null, readinessNote: 'Cleaner declaration, not QC note' });
   assert.deepEqual(j.finalChecks, []); assert.deepEqual(s.properties[0].finalChecks, []);
   assert.equal(s.cleaners.find((c) => c.id === TEST).isTest, true); assert.match(s.cleaners.find((c) => c.id === ADMIN).note, /admin.*not cleaner/); assert.equal(s.cleaners.find((c) => c.id === OTHER).active, false);
   assert.equal(s.notifications.length, 1); assert.equal(s.notifications[0].jobId, null); assert.equal(s.notifications[0].delivery, 'recorded'); assert.equal(s.notifications[0].readAt, END);
   assert.deepEqual(s.journal, [{ at: END, kind: 'notice', title: 'Caller journal', body: '', link: '/admin/calendar' }]);
-  assert.deepEqual(s.capabilities, { assignments: 'unsupported', manualJobs: 'unsupported', qc: 'unsupported', hospitable: true, notifications: true, sharedHistory: true, googleSheets: false, fees: true });
+  assert.deepEqual(s.capabilities, { assignments: 'native', manualJobs: 'native', qc: 'native', hospitable: true, notifications: true, sharedHistory: true, googleSheets: false, fees: true });
+  assert.deepEqual(s.opsWrites, { manualJobs:true,assignments:true,qcApproval:true,callerId:ADMIN,assignableIds:[CLEANER] });
+  assert.ok(s.warnings.some((w) => /save plus offer is not atomic.*offers are never automatically retried/.test(w)));
+  assert.ok(s.warnings.some((w) => /Reservation\/booking records, guest messaging and payments are not edited/.test(w)));
   for (const pattern of [/CURRENT submission/, /CAD.*no currency/, /not immutable camera/, /not an exhaustive/]) assert.ok(s.warnings.some((w) => pattern.test(w)));
   assert.ok(f.calls.user >= 4); assert.equal(f.calls.rpc.filter(([n]) => n === 'is_admin').length, 2);
   assert.deepEqual(f.calls.writes, []); assert.equal(f.calls.downloads.length, 0);
@@ -218,10 +225,26 @@ test('auth event clears memory signed paths and refuses later old-adapter snapsh
 test('auth change during signing never returns an old caller URL snapshot', async () => {
   const f = fake(); f.state.afterSign = () => f.changeUser(null, 'SIGNED_OUT'); error(await f.api.getSnapshot(), 'auth');
 });
-test('all mutations return precise unsupported gaps with zero auth, HTTP writes, assignment RPCs or queues', async () => {
+test('native mutations reject invalid input after fresh authorization without writes, assignment RPCs or queues', async () => {
   const f = fake();
-  for (const [method, pattern] of [['assign', /expectedRevision.*idempotency/], ['createManual', /requestId.*deduplicate/], ['reschedule', /expectedRevision.*Hospitable/], ['cancel', /expectedRevision.*immutable work/], ['review', /expectedRevision.*immutable submission/], ['retryReview', /idempotent.*immutable submission/]]) error(await f.api[method]({}), 'unsupported', pattern);
-  assert.equal(f.api.hasPendingReview(), false); assert.deepEqual(f.calls.writes, []); assert.deepEqual(f.calls.rpc, []); assert.deepEqual(f.calls.from, []); assert.equal(f.calls.user, 0);
+  for (const [method, pattern] of [['assign', /valid OPS job UUID/], ['createManual', /valid OPS manual job request UUID/], ['reschedule', /valid OPS job UUID/], ['cancel', /valid OPS job UUID/], ['review', /valid QC decision/]]) {
+    const auth = f.calls.user;
+    error(await f.api[method]({}), 'validation', pattern);
+    assert.ok(f.calls.user > auth, `${method} must check current server authority`);
+  }
+  error(await f.api.retryReview(), 'unsupported', /No OPS review is queued.*no decision or offer is automatically retried/);
+  assert.equal(f.api.hasPendingReview(), false); assert.deepEqual(f.calls.writes, []);
+  assert.ok(f.calls.rpc.every(([name]) => name === 'is_admin')); assert.ok(f.calls.from.every((table) => table === 'profiles'));
+});
+test('native mutations cannot bypass fresh auth, active admin profile and is_admin checks', async () => {
+  for (const options of [{userId:null}, {authError:true}, {admin:false}, {adminError:true}, {profileError:true}]) {
+    for (const method of ['assign','createManual','reschedule','cancel','review']) {
+      const messages = [], f = fake(fixture(), {...options,onAuthFailure:(message)=>messages.push(message)});
+      error(await f.api[method]({}), 'auth'); assert.deepEqual(messages,[AUTH_FAILURE]);
+      assert.deepEqual(f.calls.writes,[]); assert.ok(f.calls.rpc.every(([name])=>name==='is_admin')); assert.ok(f.calls.from.every((table)=>table==='profiles'));
+      f.api.dispose();
+    }
+  }
 });
 test('getMedia downloads actual stored bytes only from private buckets with precise native scope keys', async () => {
   const f = fake(), records = ok(await f.api.getMedia(JOB)); assert.equal(records.length, 6);
@@ -303,7 +326,7 @@ test('signed paths expire in adapter memory and are always requested as temporar
   const f = fake(); await snapshot(f); const count = f.calls.signed.length, now = Date.now;
   try { Date.now = () => now() + LIMITS.signedCacheMs + 1; await snapshot(f); } finally { Date.now = now; }
   assert.equal(f.calls.signed.length, count * 2); assert.ok(f.calls.signed.every(([bucket, , seconds]) => bucket === 'reference-photos' && seconds === 3600));
-  assert.match(OPS_MANAGER_UNAVAILABLE, /origin\/key configuration is resolved/); assert.match(OPS_MANAGER_UNAVAILABLE, /Public auth settings.*not authenticated/);
+  assert.match(OPS_MANAGER_UNAVAILABLE, /authenticated RoyalSTR OPS client/); assert.match(OPS_MANAGER_UNAVAILABLE, /Sign in as an active admin/);
   f.api.dispose();
 });
 
@@ -519,7 +542,7 @@ test('recorded map source is opt-in, dynamic/local, private-print excluded and n
   assert.doesNotMatch(source, /navigator\.geolocation|getCurrentPosition|watchPosition|localStorage|sessionStorage|indexedDB|innerHTML|dangerouslySetInnerHTML/);
   assert.match(source, /map\.remove\(\)/); assert.match(source, /current = false/); assert.match(source, /beforeprint/);
   assert.match(source, /Seed\/test attendance warning/); assert.match(source, /not captured event radius/); assert.match(source, /Not recorded/);
-  assert.match(detail, /\{live && <RecordedAttendanceMap/); assert.match(detail, /key=\{`\$\{job\.id\}:\$\{snapshot\.revision\}`\}/);
+  assert.match(detail, /\{live && <RecordedAttendanceMap/); assert.match(detail, /key=\{`\$\{job\.id\}:\$\{job\.revision\}`\}/);
   assert.match(css, /@media print\s*\{\s*\.rc-recorded-attendance\s*\{ display: none !important;/);
   assert.match(auth, /cache: "no-store"/);
   const csv = workspace.slice(workspace.indexOf('function exportCsv('), workspace.indexOf('function exportCsv(') + 5200);

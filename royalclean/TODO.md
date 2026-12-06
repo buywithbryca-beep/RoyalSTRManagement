@@ -1,5 +1,46 @@
 # RoyalClean implementation roadmap
 
+## Release handoff — December 6, 2026, 08:17 UTC
+
+Final bounded release checks passed: **219/219** (95 internal/native checks plus 124 manager-helper/OPS gateway regressions), TypeScript, production build and actual Deno checking. `qa/internal-testing/release-build-check.json` records this source/build evidence. Subsequent checkpoint, full isolated GitHub source comparison and frontend publication are separate receipts in Version history/the release handoff; they are not inferred from tests. The following dated prepublication snapshots retain their then-current delivery state, not a claim that a later successful publication is still pending. Positive owner phone GPS and authenticated native administrator acceptance remain open; no internal reset is approved or executed.
+
+## Current evidence — December 6, 2026; delivery and owner acceptance still pending
+
+The GPS migration applied **07:58:38 UTC**; origin-only `manage-user` **v17 became ACTIVE 07:59:52 UTC with `verify_jwt=true`**. Native manager review/reset migration `20261206080000_tenouttaten_manager_actions.sql` applied **08:09:39 UTC**, `success=true`; shared gateway **v4 is ACTIVE 08:09:57 UTC**, including `index.ts`, `manager.ts`, `reset.ts`, `deno.json`, `deno.lock` and `_shared/sms.ts`. Its version receipt is `/home/ubuntu/.mcp/tool-results/2026-12-06_08-09-57.678937420_supabase_deploy_edge_function_ec23afa0.json`.
+
+Actual gateway v3 evidence predates v4: two independent no-login Seton sessions read the same two jobs, saved note/QC and byte-identical private photo. One real Claude Sonnet 5.5 assessment (`claude-sonnet-5-5`) was saved earlier. Explicit missing GPS was actually refused; no positive device GPS was fabricated or verified. Mounted native manager controls and the reset contract are described below; they do not complete the broader live/owner acceptance checkboxes.
+
+At **08:13 UTC**, `npm run check` and **95/95 focused checks** passed across `src/internal/*.check.mjs`, `src/manager/InternalTestReset.check.mjs`, native-management, native-property-configuration, native-report-actions and profile-navigation. `npm run build` passed; actual configured `index.ts` Deno check passed **08:13:54 UTC**. Logs: `/home/ubuntu/tenouttaten-final-focused-checks.log` and `/home/ubuntu/tenouttaten-final-build.log`. These are source/build checks, not phone/admin acceptance. Separate historical manager-helper/OPS isolated-fixture updates remain in progress and are not claimed complete here.
+
+The current frontend is **unpublished and uncommitted**. Final managed checkpoint, complete isolated source sync/verification, publication and owner phone/authenticated-admin acceptance remain pending. **No reset has been approved or executed**, and no positive authenticated-admin reset preview is available. Earlier dated stages are historical requirements/evidence; obsolete missing-source, disabled/read-only, QC-handoff and not-applied statements do not override this current record. Existing environment documentation, exact independent Railway/Render/Vercel instructions and suspension disclosure remain in scope unchanged; this adds no new plan or provider.
+
+## December 6 live TenOuttaTen cleaning management
+
+The latest authority is production-first: TenOuttaTen owns cleaning operations and management; no expansion of RoyalSTR's legacy cleaning UI, new practice environment/database/simulation or redesign. Build, tests and publication alone do not complete a feature. Only the user decides official cleaner/client introduction.
+
+* [ ] Complete and verify accessible live cleaner/property management, calendar, attendance/working hours, QC, inventory/purchases, issues, KDABRA and attendance/QC reports using the existing shared production Supabase backend. Remove unnecessary operational barriers while retaining actual administrator/cleaner authorization, RLS, safe record scope and preservation of real bookings/business history. The owner must personally perform sessions and inspect the resulting management records.
+* [ ] Complete positive owner-device GPS acceptance for the mounted explicit clock/server-save/report path. The applied GPS schema and actual missing-GPS refusal are verified, not a successful physical-phone capture. Never fabricate location, backfill old missing GPS or claim geofence verification from an unverified capture. Location failure remains visible; clock is not required to explore the six applications.
+* [ ] Accept the mounted **Reset internal tests** action on **normal authenticated administrator Home only**. Click preview first to inspect actual exact records/objects, counts, blockers and warnings; type `RESET INTERNAL TESTS` only after approving that exact scope. The actual scope/CAS is independently revalidated and frozen, exact returned paths are removed through the Storage SDK, then the database finalizes transactionally. Storage/database are non-atomic; uncertainty leaves a frozen partial receipt with no automatic retry/unfreeze. Scope includes internal cleans/media/receipts/issues/KDABRA/test-text records and the designated Seton test setup/link, with no automatic reseed; business/Hospitable history and the marked service identity are protected. Delivered texts cannot be unsent. Actual v4 no-auth preview and confirm both returned401 (`qa/internal-testing/reset-authorization-check.json`); positive authenticated-admin preview is unavailable. No reset is approved or executed; deployment/source checks authorize none.
+
+## December 6 existing shared Manager Dashboard reporting
+
+* [ ] Make all existing Manager Dashboard reports operational using actual shared Supabase records accessible across devices. The owner must perform several mock cleans and immediately see resulting attendance, cleaning reports and QC in the existing dashboard. Connect and verify the existing functionality without a new reporting system, database, integration or redesign. Reuse native job/evidence/checklist/issue/receipt/assessment data; show actual optional internal clock timestamps and saved QC notes/status without claiming physical GPS attendance. Different devices must read the same saved server reports, not device-only reporting stores.
+
+Observed08:02UTC: gatewayv3 ACTIVE; two independent actual capabilities read identical saved native jobs/notes/QC, a second clearly incomplete technical report saved and approved across sessions, private evidence byte-identical, foreign/private/admin scope refusals verified. Actual missing-GPS clock refused with no fabricated attendance. GPS schema applied07:58:38UTC; positive phone GPS, active-admin UI operations and owner-performed several mock cleans remain hands-on acceptance. `qa/internal-testing/shared-manager-check.json` preserves the actual receipt. This evidence does not mark every report or phone workflow accepted.
+
+## December 6 home/property and cleaner management
+
+* [ ] Complete owner-admin acceptance of the mounted native property create/edit/archive and cleaner create/deactivate/reactivate controls, plus property-owned rooms/checklists/items/supplies/reference media/room mapping, issue status, purchase approve/reject and native QC approve/request corrections. They use actual existing Supabase authorization/CAS, not legacy UI handoffs, competing tables or broad business privileges for public test sessions. Native archive/deactivation are not permanent deletion. Ordinary controls preserve designated Seton configuration/service identity; only a separately approved exact reset may remove scoped test setup. This remains implementation, not accepted phone/admin operation.
+* [x] Explain Quality Control as manager review of a submitted clean's photos, checklist and issues, with approval or requested corrections distinct from cleaner submission. QC is not an entry or exploration prerequisite for the immediate internal test applications. Normal native QC approve/correct is mounted after the applied migration; its owner-admin acceptance and the earlier verified scoped internal QC are separate outcomes.
+
+## December 6 immediate shared internal testing
+
+The latest instruction supersedes individual cleaner credentials, account setup and scheduled assignment prerequisites for internal testing. The user declares official launch readiness later; preserve the production authentication architecture and existing Practice without further development.
+
+* [ ] Deliver a shareable internal link to The Seton Social with all six applications immediately accessible, real existing KDABRA intelligence and actual saved photos/videos/notes/assessments attached to that property. Clock-in/out are optional test actions, not entry/exploration prerequisites. SMS, reporting and management are testable using only scoped test records, separate from business operations. No simulated AI, new Sandbox development or lengthy planning. No individual tester profile or remembered credential is required.
+
+Actual backend outcome observed at07:41UTC: migration applied, scoped Edge version2 ACTIVE, valid no-clock bootstrap, actual private JPEG/MP4 and note save/readback, reference hydration, six scope refusals, real stored KDABRA model `claude-sonnet-5-5`, correct Seton issue/assessment attachment, optional server clock, incomplete technical test submission and QC corrections preserving two photos/one assessment. No physical clean, SMS or business payment/notification claimed. Frontend build/37 affected checks and actual Deno check passed. Final publication, exact fresh source sync and link delivery are still separate steps; no individual tester login or schedule gate is restored.
+
 ## December 6 owner phone testing priority
 
 The user confirms no cleaners or properties currently depend on TenOuttaTen. Stop further Sandbox/Practice development and additional simulated workflows; preserve working Practice unchanged. Deploy actual existing infrastructure and connect existing applications for personal phone testing. Feature freeze remains: connectivity and genuine operational bugs only, no redesign/new infrastructure/lengthy planning.
@@ -20,7 +61,7 @@ Latest authority: freeze feature development, not deployment. Older no-deploy/no
 * [ ] Replace fixture transport with the real authenticated RoyalSTR Analyzer as backend stages complete. Use an identity/job/mode-isolated production draft namespace, retain original-first processing and same-request recovery, require backend context/eligibility and never fall back to the simulator. Practice stays fully local and independent.
 * [ ] After Claude confirms the production endpoint is ready, complete the frontend connection and deploy to the existing verified host. Next acceptance is on the user's actual iPhone with real authentication, media storage and KDABRA analysis, using an approved real nonpractice cleaner/job/window. Preserve Electric Cobalt, functionality and mobile PWA; only fix deployment requirements or genuine functional bugs. Native attendance/full cleaning are assembled; distinguish that connection/build from actual phone attendance/upload/finish acceptance.
 
-Release checkpoint status: Claude's endpoint-ready confirmation has been received and direct read-only checks confirm the actual switch/eligibility/www CORS and same-job Report Issue fix. Native cleaner and manager adapters are now mounted; older unwired/read-only statements are historical. No external Claude message/acknowledgement is claimed. Current www hosting is Manus, not Netlify; do not create a site. Publication/exact isolated source receipts are recorded only after those operations finish, and actual owner phone acceptance remains open. Native QC approval is connected; correction decisions/room reopening still use existing OPS administration. Assign to an active nonpractice cleaner such as Buwithbry, not an admin-only profile.
+Release checkpoint status: Claude's endpoint-ready confirmation has been received and direct read-only checks confirm the actual switch/eligibility/www CORS and same-job Report Issue fix. Native cleaner and manager adapters are now mounted; older unwired/read-only statements are historical. No external Claude message/acknowledgement is claimed. Current www hosting is Manus, not Netlify; do not create a site. The current frontend is unpublished/uncommitted; final checkpoint and exact isolated source receipts remain pending, as do publication and owner phone/admin acceptance. Native QC approve/request corrections and mandatory-section reopening are mounted using the applied native migration, not a legacy administration handoff. Assign to an active nonpractice cleaner such as Buwithbry, not an admin-only profile.
 
 ## December 6 compact profile navigation
 
@@ -60,11 +101,11 @@ The seven full operational outcomes above remain open because their existing OPS
 * [x] Review the deployment instructions for Railway, Render and Vercel and prepare configuration for the existing live OPS integration. Do not publish, migrate data, invoke hospitable-sync or invent unavailable backend contracts. Corrected host/Docker build/cache inputs and added tested offline fail-closed preflight; actual OPS adapter remains unconnected pending source/key/identity inputs.
 * [x] Examine the QA test results and device limitation details in the README to verify the 168 service tests and journey checks. Distinguish fresh runs from inspected historical records and physical phone/production requirements. Fresh 168/129/40 passes and 18 screenshots; historical 41/7 records only inspected. See qa/QA_REVIEW_2026-12-05.md and dated machine-readable evidence.
 
-## Current authorization
+## Historical December 4 authorization
 
 December 4, 2026 latest: Finish C2, C3 and C4 in sequence and continue independently within scope. Read LATEST_REQUIREMENTS.md for the exact request. Keep future infrastructure items deferred; do not turn backend inspection into another project. RoyalClean replaces Clocked N Loaded and must ultimately reuse RoyalSTR OPS for RoyalSTR/RoyalClean/KDABRA. Existing landing pages and GitHub main stay unchanged. Continue local build and read only integration preparation; actual production endpoint/schema access must be verified, not invented. Latest baby blue accents supersede historical colors without layout redesign. Automatic publication stays off.
 
-## Current completion outcomes
+## Historical broader completion criteria (not evidence of current acceptance)
 
 * [ ] Complete the cleaner experience: assigned cleaning jobs only, large obvious check in, verified clock in and immediate management notification, persistent working timer, room checklists, reference photographs, actual cleaning photographs, property specific inventory counts, damage/maintenance reports, purchases/receipts, property specific Before You Leave, clock out, summary and management QC/approval. Always show the next action. Local practice confirmation is not production verification.
 * [ ] Inspect and reuse RoyalSTR's existing Hospitable integration: reservation to turnover job, manager assignment, assignment delivery, check in/notification, cleaning, check out/review and readiness records shared with RoyalSTR and KDABRA. Correctly handle reservation changes/cancellations, duplicate jobs and rescheduling through the authoritative existing workflow, not a second sync engine.
@@ -73,7 +114,7 @@ December 4, 2026 latest: Finish C2, C3 and C4 in sequence and continue independe
 * [ ] Complete C3 cleaner/management draft media controls, durable local recovery, actual photo thumbnails/full screen/captions/replace/confirmed deletion/retry, branded scoped installable PWA and dismissible installation help. Restricted production management controls depend on existing role enforcement.
 * [ ] Complete C4 entire journey on 375/390/430px, app close/reopen, refresh mid clean, accidental navigation, camera permission failures, interrupted uploads, temporary internet loss, duplicate check in/submission, missing mandatory photos, incorrect counts, unfinished rooms, urgent maintenance, incomplete clock out and recovery. Never silently lose photos, notes, timestamps or checklist progress. Report actual tests vs real phone/production limitations.
 
-### Current local evidence and remaining scope
+### Historical local evidence and remaining scope at that stage
 
 C2 isolated journey is complete: 168 strict service tests and 129 assembled browser checks at 375/390/430px; 18 current screenshots in `qa/journey-screenshots/`. C3 original device media, local management photo demonstration and scoped branded PWA are implemented and the isolated module suite was rechecked at 41 passes. Focused recovery also passes four cases / 40 assertions, and final hero guard passes seven checks. C4 supported headless local acceptance passes; real camera/phone permissions, installation/OS interruption and production upload/submission/authorization remain open. See `qa/README.md` for exact commands and honest test boundaries. These local outcomes do not mark the broader notification/shared-backend requirements complete.
 
@@ -111,7 +152,7 @@ Evidence: TypeScript/build, 62 checks in `qa/c1-results.json`, nine in `qa/serve
 
 Evidence: 69 room service tests and 30 clock service tests passed together; 58 focused room browser checks, seven room screenshots and the 41 clock browser checks passed. TypeScript/build passed. Read only review identified one failed verification/discard edge, fixed with explicit verified affected room restoration shared by discard and navigation, with extra service/browser regressions. Native beforeunload is present; forced termination and real phone persistence remain unverified C4 work.
 
-## Remaining outcome details
+## Historical local-stage outcome details
 
 * [ ] C2 inventory: use coffee pods, toilet paper, paper towels, dishwasher tablets, laundry detergent, toiletries and garbage bags as editable initial examples, not a fixed catalog. Expected/actual quantities, units, photos, notes and low stock flags must be property relevant.
 * [ ] Restricted configuration: add and edit inventory catalog items, rooms and properties/houses without source edits. Prototype with isolated local records first; later map to existing RoyalSTR capabilities, enforce management permissions and avoid a competing production administration system. Include property hero and room reference photo controls in C3.
@@ -119,7 +160,7 @@ Evidence: 69 room service tests and 30 clock service tests passed together; 58 f
 * [ ] C3 media management, durable offline draft/upload queue and recovery, scoped PWA/icons and installation instructions.
 * [ ] C4 full workflow acceptance and real phone camera/library/permission/interruption tests at 375px, 390px and 430px.
 
-## Outstanding backup and production gates
+## Historical gate register (current applied migrations recorded above)
 
 * [ ] Configure and verify RoyalSTR Supabase database backups, restoration procedure, storage/media backup coverage and required configuration/secrets recovery. Decide schedules, ownership, retention and recovery objectives later with the user. GitHub source backup is not a live database/media backup.
 * [ ] Inventory existing landing page dependencies through read only schema/code inspection before any live connection. Shared property/name/photo changes can affect the landing page even if its code is unchanged; document ownership and isolate writes.
@@ -213,7 +254,7 @@ Actual 25 smoke, 26 HTTP, 539 offline and 48 passing remote browser checks are p
 - **Superseded by the actual V2.3 acceptance below:** Complete actual browser/mobile/media/conversion/recovery/duplicate/home-room checks with V2.2, retain independent Practice flow and clearly report real limitations.
 - **Superseded by the actual V2.3 acceptance below:** Deliver downloadable ANALYZER_V2_RECONCILIATION.md with section19 coverage and only genuine uncovered items; update portable source/env/hosting docs and byte-verified isolated GitHub delivery.
 
-## Latest Analyzer V2.3 implemented contract
+## Historical Analyzer V2.3 implemented contract milestone
 
 - [x] Verify the genuinely updated 12-file archive and unchanged 34 smoke on a fresh isolated runtime; preserve V2.1 receipts and distinguish actual gateway/SQL from fixed auth/storage/AI.
 - [x] Align shared simulator and actual transport with final section10.3: frame object map, issues response, guest_ready enum, section-first room selection, visual-only analysis, exact eligibility and authoritative status draft/media recovery. Preserve design and pending originals.

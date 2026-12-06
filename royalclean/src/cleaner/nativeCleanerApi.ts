@@ -87,7 +87,7 @@ function ambiguous(error: unknown): boolean {
   return !(error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && /^[0-9A-Z]{5}$/.test(error.code) && error.code !== 'XXXXX');
 }
 function message(error: unknown): string { return error && typeof error === 'object' && 'message' in error ? String(error.message) : 'OPS response could not be confirmed.'; }
-export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, store, photoConverter = convertPhotoToJpeg }: { client: SupabaseClient; jobId: string; cleanerId: string; propertyId: string; store?: NativeLocalStore; photoConverter?: (blob: Blob) => Promise<Blob> }) {
+export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, store, photoConverter = convertPhotoToJpeg, internalTesting = false }: { client: SupabaseClient; jobId: string; cleanerId: string; propertyId: string; store?: NativeLocalStore; photoConverter?: (blob: Blob) => Promise<Blob>; internalTesting?: boolean }) {
   if (!client?.auth || !client?.storage || !client?.rpc || !UUID.test(jobId) || !UUID.test(cleanerId) || !UUID.test(propertyId)) throw new NativeCleanerError('Pass the existing authenticated OPS SDK and actual assigned UUIDs.');
   const local = store ?? createIndexedDbNativeStore(cleanerId, jobId);
   let operation = false;
@@ -299,17 +299,21 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
       if (typeof result !== 'string' || !UUID.test(result)) throw new NativeCleanerError('Purchase returned no valid ID. Verify recorded purchases; do not submit a duplicate payable run.', true);
       return result;
     }),
-    finish: (draft: FinishDraft, location: FreshLocation) => exclusive(async () => {
-      await authorize(true); const valid = validateFreshLocation(location); if (!valid.ok) throw valid.error;
+    finish: (draft: FinishDraft, location: FreshLocation | null) => exclusive(async () => {
+      await authorize(true);
+      // Only the internal capability server can accept a null-location test submission.
+      // Ordinary OPS RPCs still receive GPS and enforce their existing server rules.
+      const valid = internalTesting ? null : validateFreshLocation(location!);
+      if (valid && !valid.ok) throw valid.error;
       const media = await local.listMedia(); const localDraft = await local.readDraft();
       const attachedReceipts = new Set([localDraft.purchase.itemMediaId, localDraft.purchase.receiptMediaId]);
       if (media.some(m => m.bucket === 'job-photos' ? !['registered', 'retained'].includes(m.status) : attachedReceipts.has(m.id) && localDraft.purchase.phase !== 'saved')) throw new NativeCleanerError('Pending, failed or uncertain media must be resolved before submission. Originals remain on this device.');
       if (Object.keys(localDraft.notes).length || Object.keys(localDraft.counts).length || localDraft.issue.phase === 'sending' || localDraft.issue.phase === 'uncertain' || (localDraft.issue.phase === 'editing' && (!!localDraft.issue.notes || !!localDraft.issue.sectionId || localDraft.issue.category !== 'other' || localDraft.issue.urgency !== 'needs_attention')) || localDraft.purchase.phase === 'sending' || localDraft.purchase.phase === 'uncertain' || (localDraft.purchase.phase === 'editing' && (!!localDraft.purchase.amount || !!localDraft.purchase.store || !!localDraft.purchase.note || !!localDraft.purchase.itemMediaId || !!localDraft.purchase.receiptMediaId))) throw new NativeCleanerError('Save room notes, inventory, and open issue/purchase drafts before final submission.');
       const snapshot = await read();
-      const gps = { p_job_id: jobId, p_lat: valid.value.latitude, p_lng: valid.value.longitude, p_accuracy: valid.value.accuracy };
+      const gps = { p_job_id: jobId, p_lat: valid?.ok ? valid.value.latitude : null, p_lng: valid?.ok ? valid.value.longitude : null, p_accuracy: valid?.ok ? valid.value.accuracy : null };
       if (draft.kind === 'incomplete') {
         if (!draft.consent || draft.reason.trim().length < 10) throw new NativeCleanerError('A reason of at least ten characters and explicit consent are required.');
-        await authorize(true); const again = validateFreshLocation(location); if (!again.ok) throw again.error;
+        await authorize(true); if (!internalTesting) { const again = validateFreshLocation(location!); if (!again.ok) throw again.error; }
         const result = await rpc('clock_out_incomplete', { ...gps, p_reason: draft.reason.trim(), p_consent: true });
         if (!result || typeof result !== 'object' || !('ok' in result) || result.ok !== true) throw new NativeCleanerError('Incomplete checkout response is uncertain. Verify the recorded job before retrying.', true);
         return result;
@@ -324,7 +328,7 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
       for (const s of snapshot.sections.filter(s => s.mandatory && !s.not_applicable)) { await section(s.id, false); const missing = checked<unknown>(await client.rpc('section_missing', { p_section_id: s.id }), 'Validate configured checklist'); if (!Array.isArray(missing) || missing.length) throw new NativeCleanerError(`Required checks/photos are still missing in ${s.title}.`); }
       // This is actual JSON snapshot content in the existing unconstrained final_checklist column, not invented tables.
       const checklist = { sections: snapshot.sections, items: snapshot.items };
-      await authorize(true); const again = validateFreshLocation(location); if (!again.ok) throw again.error;
+      await authorize(true); if (!internalTesting) { const again = validateFreshLocation(location!); if (!again.ok) throw again.error; }
       const result = await rpc('finish_clean', { ...gps, p_readiness: draft.readiness, p_note: draft.note, p_checklist: checklist });
       if (!result || typeof result !== 'object' || !('ok' in result) || result.ok !== true) throw new NativeCleanerError('Final submission response is uncertain. Verify the recorded job before retrying.', true);
       return result;

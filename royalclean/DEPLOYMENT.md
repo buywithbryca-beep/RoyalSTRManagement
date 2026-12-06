@@ -1,6 +1,48 @@
 # RoyalClean independent deployment
 
-## Current production release and owner phone testing
+## Release handoff — December 6, 2026, 08:17 UTC
+
+Final bounded release checks passed: **219/219** (95 internal/native checks plus 124 manager-helper/OPS gateway regressions), TypeScript, production build and actual Deno checking. `qa/internal-testing/release-build-check.json` records this source/build evidence. Subsequent checkpoint, full isolated GitHub source comparison and frontend publication are separate receipts in Version history/the release handoff; they are not inferred from tests. The following dated prepublication snapshots retain their then-current delivery state, not a claim that a later successful publication is still pending. Positive owner phone GPS and authenticated native administrator acceptance remain open; no internal reset is approved or executed.
+
+## Current receipt: December 6, 2026, 08:09:57 UTC — backend active; frontend delivery pending
+
+The native manager review/reset migration `supabase/migrations/20261206080000_tenouttaten_manager_actions.sql` was applied at **2026-12-06 08:09:39 UTC**, with `success=true`. `tenouttaten-internal` **version 4 is ACTIVE** as of **08:09:57 UTC**, including `index.ts`, `manager.ts`, `reset.ts`, `deno.json`, `deno.lock` and `_shared/sms.ts`. Version receipt: `/home/ubuntu/.mcp/tool-results/2026-12-06_08-09-57.678937420_supabase_deploy_edge_function_ec23afa0.json`. These are backend receipts, not evidence that the current frontend is published, checkpointed, committed or source-synchronized. The current frontend is **unpublished and uncommitted**; final checkpoint/source sync/publication and owner phone/authenticated-admin acceptance remain pending.
+
+Final source checks passed: `npm run check`, **95/95 focused checks at 08:13 UTC**, `npm run build` and actual configured `index.ts` Deno check at **08:13:54 UTC**. Focused coverage is internal modules, reset, native management/property configuration/report actions and profile navigation. Logs: `/home/ubuntu/tenouttaten-final-focused-checks.log` and `/home/ubuntu/tenouttaten-final-build.log`. Separate historical manager-helper/OPS isolated-fixture updates are still in progress, not claimed complete. These checks are not deployment or owner acceptance.
+
+The existing native Manager Dashboard now mounts property create/edit/archive, cleaner create/deactivate/reactivate, property-owned rooms/checklists/items/supplies/reference media/room mapping, issue-status changes, purchase approve/reject and native QC approve/request corrections. They use actual existing Supabase authorization and compare-and-swap (CAS) checks, not RoyalSTR's legacy UI or a public invitation with broad administrator rights. Archive/deactivation are not permanent deletion. Mounted controls and an applied migration do not establish positive owner-admin acceptance.
+
+**Reset internal tests is mounted only on normal authenticated administrator Home.** Click preview first to read the actual exact records, storage objects, category counts, blockers and warnings; approval then requires typing `RESET INTERNAL TESTS`. The backend revalidates and freezes the actual scope/CAS, removes only exact returned paths through the Storage SDK, then transactionally finalizes the database deletion. Storage/database deletion is non-atomic. Any uncertain/partial storage or finalization outcome retains a frozen partial receipt with no automatic retry or unfreeze. The scope includes the designated Seton test setup and invitation link; there is no automatic reseed or link restoration. Delivered texts cannot be unsent. Business/Hospitable history and the marked service identity are protected. **No reset has been approved or executed.** Actual v4 no-auth preview and confirm requests both returned **401**, saved in `qa/internal-testing/reset-authorization-check.json`; no positive authenticated-admin preview is available.
+
+Dated earlier milestones below are retained as historical evidence, not current frontend delivery or acceptance receipts. The current receipt and shared-internal-stage sections take precedence over older practice-only, read-only, migration-not-applied and QC-handoff statements. Existing environment documentation, exact independent hosting recipes and suspension disclosures remain applicable; no new provider is required.
+
+## Current stage: shared Seton Social internal testing, not official release
+
+The latest user instruction replaces cleaner credentials and scheduled assignments as internal test prerequisites. `/clean/try` uses a revocable invitation fragment and server-verified test session, automatically opening The Seton Social and the approved six applications. No individual tester profile, password or official onboarding is requested. Clock in/out are optional test actions; real KDABRA and saved media/notes/assessments use the existing RoyalSTR backend. The normal `/clean/worker` and `/clean/ops` authentication architecture remains available unchanged for eventual official release, which only the user declares.
+
+The user's latest reporting priority is the **existing Manager Dashboard**, with the same Home/Calendar/Cleaners/Homes/Quality Control/Reports views and actual shared records across devices. Before v4, actual gateway v3 verification used two independent no-login Seton sessions: both read the same two native jobs, saved note/QC and byte-identical private photo. One real KDABRA Claude Sonnet 5.5 assessment (`claude-sonnet-5-5`) had already been saved earlier; no additional AI result is inferred from the v3/v4 checks. Explicit clock actions now require real fresh device GPS and save actual server time/coordinates/accuracy/capture time after the successfully applied GPS migration; old missing GPS stays missing. Missing GPS was actually refused; no positive device GPS was fabricated or verified. Clock is optional for exploration, and attendance is not inferred from submission checkout. The internal invitation exposes only its positively mapped test jobs; normal Manager OPS requires the existing active administrator account for business records and home/cleaner administration.
+
+The narrowly scoped `tenouttaten-internal` Supabase function holds the backend session for one hidden internal service identity; no admin/service JWT or password reaches the browser. Invite/session hashes and object permissions are test-only metadata with no public table policy. Existing native jobs/sections/photos/issues/reports/storage are reused, limited to the designated test property and session. Existing `seed` provenance excludes these records from business automations; a strictly mapped active internal-session exception permits the real Analyzer while all ordinary seed/Practice behavior stays unchanged. No competing intelligence engine or new provider is created.
+
+Invitation keys are revocable scoped capabilities, not production credentials. Keep their raw values out of Git/environment examples; only their hashes are stored in Supabase. Private uploads/API data are not service-worker cached. Optional SMS requires an explicit recipient, permission and send action and uses the existing server-side Twilio configuration with bounded test sends; no automatic guest/business text is initiated by opening the link or testing the clock. Real provider refusal/uncertainty must remain visible, never reported as a delivered SMS.
+
+The source includes the test gateway and migration so this is independently deployable, not critical logic hidden in Manus. Apply only the versioned internal metadata migration to the existing approved Supabase project and deploy that function with its own capability validation. Keep existing production auth/policies and shared Analyzer unchanged apart from the specific test-session Practice predicate exception. The frontend build still uses only the documented existing public Supabase inputs; the backend's automatic Supabase runtime/service values and existing Twilio secrets remain server-side. The exact invitation and observed deployment receipt are delivered separately after live verification, not embedded as a public source key.
+
+### Exact internal backend hosting instructions
+
+Use the existing approved Supabase project, not a new database. From this application's root, authenticate the Supabase CLI using your own project-authorized account, run `supabase link --project-ref gshyqoxhlzlcscvpecah`, and deploy the included gateway with `supabase functions deploy tenouttaten-internal --project-ref gshyqoxhlzlcscvpecah --no-verify-jwt`. This is intentional: the function verifies its own invite/session capabilities, or actual administrator JWT/role for administrator actions, on every request. Include `index.ts`, adjacent `manager.ts`, `reset.ts`, `deno.json`, `deno.lock` and `_shared/sms.ts`; no private key goes into frontend hosting. Existing `manage-user` version 17 became ACTIVE at **2026-12-06 07:59:52 UTC**, with `verify_jwt=true` and only the reviewed origin correction for www/apex TenOuttaTen. Restore it with `supabase functions deploy manage-user --project-ref gshyqoxhlzlcscvpecah`, retaining JWT verification; its account/ban/audit behavior is native, not a new account service.
+
+The December 6 internal migration is already applied to this project; do not replay it. For an approved restoration, apply the exact SQL in `supabase/migrations/20261206073000_tenouttaten_internal_testing.sql` once through Supabase migrations/SQL Editor before gateway use. `supabase/seed-seton-social.sql` is guarded native test-home provisioning and includes the existing `cleaning_section_rooms` map. This live gateway deliberately pins the observed Seton property/home/template UUIDs; a restoration to different generated IDs requires updating those three scope constants in both gateway and migration, not silently selecting another property. Do not apply these files to unrelated business properties.
+
+The GPS migration `supabase/migrations/20261206075500_tenouttaten_clock_gps.sql` was also applied successfully at **2026-12-06 07:58:38 UTC**; do not replay it. For restoration apply it after the internal metadata migration, before deploying the updated clock caller. It replaces the obsolete two-argument service-only clock signature, adds nullable GPS fields without backfilling history, and preserves explicitly saved checkout time/location through report submission. Location failure does not block the applications. Source checks do not prove a real phone location capture.
+
+The native manager review/reset migration `supabase/migrations/20261206080000_tenouttaten_manager_actions.sql` is already applied with `success=true` at **08:09:39 UTC**; do not replay it. An authorized restoration uses that exact migration after the internal metadata/GPS migrations, before the v4 manager-review/reset caller. Applying these function definitions is not reset approval or execution; do not invoke confirm/freeze/storage deletion/finalization merely to verify deployment.
+
+The exact protocol and hash-only invitation insertion are in `supabase/functions/tenouttaten-internal/README.md`. An active link is enough to enable testing; no extra environment setup is required. Optional `TENOUTTATEN_INTERNAL_ENABLED=false` disables the endpoint; optional `TENOUTTATEN_INTERNAL_ORIGINS` changes allowed origins. Existing automatic Supabase runtime values and optional existing Twilio variables are documented in `.env.example`. The current invitation expires June 4, 2027 and sessions can last 30 days; server limits still apply. Revocation is `UPDATE public.tenouttaten_internal_links SET active=false WHERE id='<the intended link UUID>';` after confirming the intended link, not deletion of saved originals or reports.
+
+The owner-login/scheduled-job instructions in the earlier release section below are historical official-workflow testing instructions, not prerequisites for this current internal link.
+
+## Historical December 6 production-release assembly and owner phone instructions
 
 The user confirms no cleaner/property currently depends on TenOuttaTen and authorizes hands-on testing on the actual infrastructure. Preserve working Practice, but do not develop it further. Claude's existing `cleaner-analyzer` endpoint is live; read-only checks confirm www CORS, unauthenticated SIGN_IN refusal, the enabled backend switch and the fixed same-job Report Issue predicate. Use the existing Supabase SDK/session, native property/job/checklist/storage records and KDABRA gateway. No new backend/provider or private key is needed.
 
@@ -45,7 +87,7 @@ Historical read-only published checks at ba7afca confirmed five files byte-ident
 
 Reviewed December 5, 2026 against current official host/Vite/Supabase guidance. **Railway, Render and Vercel are supported independent hosting options**, not deployments made here. HOSTING_REVIEW.md records sources and provider caveats.
 
-## Scope and approval boundary
+## Historical practice-stage scope and approval boundary
 
 RoyalClean's current build is an **isolated fictional practice app**, not connected production operations. It implements a device-only end-to-end cleaner journey: actual unverified clock/time/location, room checklists and original photos, relevant supplies, issue reports, purchases/receipts, final checks, Clock Out/immutable summary and a local QC/photo-management role demonstration. No attendance, notification, upload, approval or readiness is sent to RoyalSTR.
 
@@ -168,7 +210,7 @@ The build context must be `royalclean`, not the repository root. The two-stage `
 
 To stage the user-selected public inputs from an already protected local environment, use `docker build --build-arg VITE_OPS_MODE=practice --build-arg VITE_SUPABASE_URL --build-arg VITE_SUPABASE_PUBLISHABLE_KEY -t royalclean-c1 .`. The bare build-arg names read local environment values without putting values in the shell command. Build arguments are **not secret storage**. Runtime `docker run -e VITE_...` cannot change a compiled Vite bundle. No Docker image build or provider deployment was performed during this review; local typecheck/build and offline preflight tests are the available evidence.
 
-## Prepare the existing live OPS integration
+## Historical preparation of the existing live OPS integration
 
 Use only `https://gshyqoxhlzlcscvpecah.supabase.co`. A URL alone can be staged; when adding a key, use the existing `sb_publishable_` key through protected environment input. The offline preflight rejects another project (including the unrelated landing/lead project), endpoint paths/credentials, server-secret formats/names and unsupported live mode. It checks format/target, **not whether a key is authentic or belongs to that project**. Its deliberate publishable-key slot does not accept legacy JWTs; do not rotate/disable keys used by other apps.
 
@@ -213,9 +255,9 @@ An **independently deployed** build continues to serve bundled code, photos, ico
 
 The **Manus Preview and any Manus-hosted copy** depend on the Manus account/service. **GitHub source** is independent, subject to GitHub access/availability/billing. Local practice storage lives in the browser, not this cloud workspace. Workspace suspension does not erase an independently hosted browser's confirmed local data, but browser eviction or site-data clearing can.
 
-Production auth/assignments, verified attendance/notifications, remote photo uploads/submission, Hospitable synchronization/review/readiness and earnings/payments are **not connected now**. They do not become unavailable because of suspension; they are already unavailable in this practice build. Real integration must reuse gshyqoxhlzlcscvpecah's existing OPS actions/roles/storage and server-held credentials. An authorized test identity and actual source/policy mapping are required beyond URL/publishable key. No second backend or operations engine was introduced.
+Historical practice-stage limitation: production auth/assignments, verified attendance/notifications, remote photo uploads/submission, Hospitable synchronization/review/readiness and earnings/payments were **not connected at that stage**. They were already unavailable in that practice build rather than becoming unavailable because of suspension. The current native connections and their still-pending acceptance are documented at the top; they depend directly on gshyqoxhlzlcscvpecah's existing OPS actions/roles/storage and server-held credentials. No second backend or operations engine was introduced.
 
-## December 5 manager workspace addition
+## Historical December 5 manager workspace addition
 
 The same portable static build now serves `/clean/manager`, `/clean/manager/calendar`, `/clean/manager/cleaners`, `/clean/manager/homes`, `/clean/manager/quality`, `/clean/manager/reports`, and manager cleaner/home/job detail paths. Existing scoped `/clean/*` SPA rules cover these routes; no new runtime server, provider or environment variable is required. The cleaner design/workflow remains unchanged. Access the manager through Profile → Open manager dashboard. This entry is explicitly unauthenticated device practice, not production manager access.
 
@@ -230,7 +272,7 @@ Manager mutations require the browser's Web Locks API in a secure context (HTTPS
 
 The December 5 sample name/address/photos and RoyalClean logo update adds no environment variables or backend services and uses the same Railway, Render and Vercel instructions above. Runtime photos, header logos, favicon and install icons are bundled in `public/clean/assets/`; byte-exact supplied originals and provenance are retained in repository `assets/source/`, outside the published `dist` output. The existing CDN `app.config.ts` icon is builder metadata only. Independent hosting does not depend on that CDN or the builder account for app branding/photos. Stable historical `practice-willow` storage identifiers intentionally remain to preserve device progress; they are not user-visible property names or an OPS migration. Existing saved custom hero photos and immutable submissions are not deleted/replaced by changing the default sample.
 
-## December 5 explicit existing OPS manager read integration
+## Historical December 5 explicit existing OPS manager read integration
 
 This section supersedes the historical statements above that no SDK/auth/read adapter exists. The existing six manager sections are reused; the cleaner interface, supplied icon, Practice Mode and current Manus domain remain unchanged. `@supabase/supabase-js` is pinned to the existing OPS source version `2.120.0`. All authentication, mapping, reads and error handling are in portable source; no Manus server/database/runtime logic is used.
 
@@ -244,7 +286,7 @@ Live schedule and QC mutation controls are unavailable here because existing off
 
 If the workspace/builder account is suspended, the Manus-hosted copy/Preview may become unavailable. An independently deployed copy continues to use GitHub source, the selected host and the **existing Supabase** project directly. Its manager authentication/private reads therefore depend on that Supabase project, its users/RLS/storage and the independent host/DNS, not Manus runtime services. Existing server-held Hospitable/notification functions continue independently of this frontend; RoyalClean does not own or replace them. Local confirmed practice data remain bound to the browser origin/storage. Builder logo metadata is not a runtime asset dependency.
 
-## December 5 clock-first entry and private recorded maps
+## Historical December 5 clock-first entry and private recorded maps
 
 The same Railway, Render and Vercel instructions and scoped `/clean/*` handling cover `/clean/worker`. No new environment variable, API key, database or platform backend is introduced; `.env.example` remains complete. Use the existing OPS public build inputs and existing active cleaner/manager accounts. Keep `VITE_OPS_MODE=practice`; native attendance/cleaning writes remain disabled pending the documented server enforcement/retry/history fixes.
 
@@ -252,7 +294,7 @@ Foreground GPS requires HTTPS (or localhost), device Location Services and brows
 
 Private native maps use bundled Leaflet 1.9.4 and the existing OPS OpenStreetMap tile endpoint only after explicit view. No Manus map proxy/key is used. Independently hosted maps depend on that existing HTTPS tile host, which can infer the viewed area; failed tiles leave saved attendance facts available. Tile URLs carry no raw GPS payload or cleaner/job IDs. GPS details are not printed/exported/offline cached. Map opening never captures device GPS. Native maps/auth/reads depend on existing Supabase RLS/storage and the chosen host, not the builder. Workspace/account suspension affects Manus hosting/Preview, not an independently deployed build or GitHub source.
 
-## Analyzer V2 local simulation (December 5, 2026)
+## Historical Analyzer V2 local simulation (December 5, 2026)
 
 The new internal `/clean/analyzer-preview` route is portable static frontend code, available from **Try local Analyzer demo** in Profile or the job screen. The production KDABRA Analyzer tile remains disabled. Use the existing SPA fallback/build/start recipes above on Railway, Render or Vercel; no extra server, provider, environment variable, key or backend service is required. `.env.example` remains unchanged because this module reads no environment inputs. No deployment or DNS/CORS change was performed.
 
@@ -260,7 +302,7 @@ Original selected blobs, draft revisions, exact pending requests and simulated r
 
 If this workspace or builder account is suspended, its Preview/hosted copy may stop. An independently deployed copy and the GitHub source do not depend on this workspace; the local Analyzer continues subject to that host, HTTPS/browser support and its existing local data. There is no hidden builder analysis/storage backend to stop working. Existing authenticated OPS reads elsewhere in the app still depend directly on the user's existing Supabase project and independent host, as described in the latest OPS notes above. Any future live Analyzer will also depend on Claude's separately approved shared backend; it is not connected by this milestone.
 
-## Current Analyzer V2.3 attached integration sandbox (December 5, 2026)
+## Historical Analyzer V2.3 attached integration sandbox (December 5, 2026)
 
 This section supersedes the older Analyzer-preview entry above. `/clean/analyzer-preview` now uses the supplied local HTTP gateway and migration 0087 SQL through a **development-only** Vite proxy. `/clean/analyzer-practice` retains the independent device-only simulation. The production six-tile Analyzer remains disabled. In a production build, the sandbox route displays unavailable without initializing its transport; no environment flag or external URL enables it.
 
@@ -300,7 +342,7 @@ If this cloud workspace or builder account is suspended, the current Preview and
 
 The separately supplied V2.2 Markdown is retained under `docs/`, but the claimed replacement ZIP has the same 11 file hashes as V2.1 and the unchanged 25-check smoke. It is not the section-mapping/native Report Issue/34-check implementation. The checked-in developer runtime remains truthfully labeled V2.1; its SQL files stay under `tools/`, not the app's production migration directory. Do not run this package against RoyalSTR OPS or claim 34 checks passed. The original runtime was not restarted and its temporary receipts are preserved in QA evidence. Downloadable reconciliation and the exact attachment mismatch are in `docs/ANALYZER_V2_RECONCILIATION.md` and `docs/ANALYZER_V2_2_ATTACHMENT_BLOCKER.md`. A correct V2.2 archive is the specific missing input, not a new hosting/database/provider requirement.
 
-## Current V2.3 runtime and release preparation
+## Historical V2.3 runtime and release preparation
 
 The new 12-file package is byte-preserved under tools/analyzer-integration, including prepared0090. Its unchanged official34 smoke passed on a separate fresh loopback54330/PostgreSQL16 fixture. The earlier V2.1 runtime and receipts were retained at54329, not overwritten. The current DEV proxy points only to54330; SANDBOX_PORT must be54330 for the recipe above (the supplied script otherwise defaults54329). Standard localhost3000 Preview remains the frontend; the private listener is not independently forwarded or published. Production builds have no functioning sandbox proxy and never initialize this transport.
 

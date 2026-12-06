@@ -1,0 +1,42 @@
+{
+  "checked_at_utc": "2026-12-06T08:14:20.202599+00:00",
+  "source_stage": "pre-checkpoint assembled release",
+  "typescript_check": "passed",
+  "production_build": "passed",
+  "focused_checks": {
+    "tests": 95,
+    "passed": 95,
+    "failed": 0
+  },
+  "edge_deno_check": "passed",
+  "deployed_backend": {
+    "tenouttaten-internal": {
+      "version": 4,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "authorization": "scoped capability or freshly validated real administrator JWT; no public broad-admin bypass"
+    },
+    "manage-user": {
+      "version": 17,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "change": "origin-only allowlist for existing TenOuttaTen origins"
+    }
+  },
+  "build_log_sha256": "8bee598f736fa98e09ffc1505f95dd469ed231ce1753b0b5e2f0ff7a5bb6fc15",
+  "actual_reset_executed": false,
+  "physical_phone_gps_acceptance": "not performed",
+  "authenticated_native_admin_controls_positive_acceptance": "owner hands-on remains",
+  "publication": "not established by build; see later publication receipt",
+  "manager_regression_checks": {
+    "tests": 124,
+    "passed": 124,
+    "failed": 0,
+    "scope": "manager helpers and native OPS gateway, bounded historical fixture contract updates"
+  },
+  "release_checks_total": {
+    "tests": 219,
+    "passed": 219,
+    "failed": 0
+  }
+}

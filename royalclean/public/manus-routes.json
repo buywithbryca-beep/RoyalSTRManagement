@@ -137,6 +137,10 @@
       "title": "Cleaner Check In"
     },
     {
+      "path": "/clean/try",
+      "title": "Seton Social Internal Testing"
+    },
+    {
       "path": "/clean/analyzer-practice",
       "title": "Independent local Analyzer practice"
     }
