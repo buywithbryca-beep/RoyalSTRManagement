@@ -2,7 +2,7 @@
  * Version this file with releases. Only an explicit client request activates updates.
  * Original images are in IndexedDB, never CacheStorage or a remote upload.
  */
-const CACHE = 'royalclean-shell-v1';
+const CACHE = 'royalclean-shell-v2';
 const SHELL = '/clean/';
 const SHELL_ICONS = [
   '/clean/assets/icons/icon-192.png', '/clean/assets/icons/icon-512.png',
@@ -18,18 +18,6 @@ const SHELL_FONTS = [
 const STATIC_PUBLIC_ASSETS = [
   ...SHELL_ICONS, ...SHELL_FONTS, '/clean/assets/royalclean-mark.svg',
   '/clean/assets/royalclean-app-icon.webp', '/clean/assets/royalclean-wordmark.webp',
-  '/clean/assets/cedar-house.webp', '/clean/assets/parkview-suite.webp',
-  '/clean/assets/seton-social/kitchen.webp',
-  '/clean/assets/seton-social/exterior.webp',
-  '/clean/assets/seton-social/living-room.webp',
-  '/clean/assets/seton-social/primary-bedroom.webp',
-  '/clean/assets/seton-social/bedroom-2.webp',
-  '/clean/assets/seton-social/bathroom.webp',
-  '/clean/assets/seton-social/refrigerator.webp',
-  '/clean/assets/seton-social/welcome-tray.webp',
-  '/clean/assets/seton-social/linencloset.jpeg',
-  '/clean/assets/seton-social/laundry.jpeg',
-
 ];
 const BLOCKED_SEGMENTS = /\/(?:api|auth|guest|guests|access|confidential|backend)(?:\/|[.-]|$)/i;
 function immutableAsset(url) {
@@ -42,35 +30,6 @@ function safeResponse(response) {
   return response.ok && !response.redirected && response.type !== 'opaque' &&
     !/no-store|private/i.test(response.headers.get('cache-control') || '') &&
     !response.headers.get('vary')?.split(',').some((part) => /^(cookie|authorization|\*)$/i.test(part.trim()));
-}
-function dependencies(text, base) {
-  const urls = new Set();
-  // Covers Vite script/link references, static and dynamic imports, CSS url(),
-  // dependency maps and hashed font files. Only immutable asset URLs survive.
-  for (const match of text.matchAll(/["'(]([^"'()\s<>]+)["')]/g)) {
-    try {
-      const value = match[1];
-      const url = new URL(value.startsWith('assets/') || value.startsWith('clean/assets/') ? '/' + value : value, base);
-      if (immutableAsset(url)) urls.add(url.href);
-    } catch { /* not a URL */ }
-  }
-  return urls;
-}
-async function cacheAssetTree(cache, seeds) {
-  const queue = [...seeds];
-  const visited = new Set();
-  while (queue.length) {
-    const batch = queue.splice(0, 8).filter((url) => !visited.has(url));
-    batch.forEach((url) => visited.add(url));
-    await Promise.all(batch.map(async (href) => {
-      const response = await fetch(href, { credentials: 'omit', cache: 'reload' });
-      if (!safeResponse(response) || /text\/html/i.test(response.headers.get('content-type') || '')) throw new Error('App shell asset cannot be cached safely.');
-      if (/\.(js|css)$/i.test(new URL(href).pathname)) {
-        for (const dependency of dependencies(await response.clone().text(), href)) if (!visited.has(dependency)) queue.push(dependency);
-      }
-      await cache.put(href, response);
-    }));
-  }
 }
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -94,7 +53,12 @@ self.addEventListener('install', (event) => {
     }
     if (!scripts.length) throw new Error('A production Vite build is required for offline installation.');
     const cache = await caches.open(CACHE);
-    await cacheAssetTree(cache, [...scripts, ...styles].map((path) => new URL(path, self.location.origin).href));
+    // Only the entry files at install (Dec 6, 2026). Workspace code, maps and the photo converter are cached the
+    // first time they are used (fetch handler below), so installing is light and one missing file cannot block it.
+    for (const path of [...scripts, ...styles]) {
+      const asset = await fetch(path, { credentials: 'omit', cache: 'reload' });
+      if (safeResponse(asset) && !/text\/html/i.test(asset.headers.get('content-type') || '')) await cache.put(path, asset);
+    }
     for (const path of STATIC_PUBLIC_ASSETS) {
       const icon = await fetch(path, { credentials: 'omit', cache: 'reload' });
       const type = icon.headers.get('content-type') || '';
