@@ -255,9 +255,9 @@ export function HomeReport({ client, home }: { client: SupabaseClient; home: Hom
           <div className="ops-tile t-blue"><strong>{s.cleans}</strong><span>Cleans</span></div>
           <div className="ops-tile t-green"><strong>{s.approved}</strong><span>Approved</span></div>
           <div className={`ops-tile t-${s.corrections ? "amber" : "grey"}`}><strong>{s.corrections}</strong><span>Corrections</span></div>
-          <div className="ops-tile t-grey"><strong>{s.passRate == null ? "None yet" : `${s.passRate}%`}</strong><span>Passed review</span></div>
-          <div className="ops-tile t-grey"><strong>{s.avg == null ? "None yet" : `${s.avg} min`}</strong><span>Average clean</span></div>
-          <div className="ops-tile t-grey"><strong>{s.onTime == null ? "None yet" : `${s.onTime}%`}</strong><span>Started on time</span></div>
+          <div className="ops-tile t-grey"><strong className={s.passRate == null ? "small" : ""}>{s.passRate == null ? "None yet" : `${s.passRate}%`}</strong><span>Passed review</span></div>
+          <div className="ops-tile t-grey"><strong className={s.avg == null ? "small" : ""}>{s.avg == null ? "None yet" : `${s.avg} min`}</strong><span>Average clean</span></div>
+          <div className="ops-tile t-grey"><strong className={s.onTime == null ? "small" : ""}>{s.onTime == null ? "None yet" : `${s.onTime}%`}</strong><span>Started on time</span></div>
           <div className={`ops-tile t-${s.open ? "red" : "grey"}`}><strong>{s.issues}</strong><span>Issues ({s.open} open)</span></div>
           <div className="ops-tile t-blue"><strong>{money(s.spend)}</strong><span>Supplies bought</span></div>
         </div>
