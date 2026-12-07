@@ -194,8 +194,8 @@
 :root .os-landing-cards { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 :root .os-land-card { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 250px; padding: 24px; border: 0; border-radius: 30px; background: var(--tile); color: var(--ink); text-align: left; font: inherit; cursor: pointer; box-shadow: var(--os-shadow-hi); transition: transform .15s ease; }
 :root .os-land-card:hover { transform: translateY(-3px); }
-:root .os-land-card img { position: absolute; right: -6%; top: -4%; width: 62%; max-width: 330px; border-radius: 26px; opacity: 0.98; -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%); }
-:root .os-land-text { position: relative; z-index: 1; display: grid; gap: 4px; max-width: 68%; }
+:root .os-land-art { position: absolute; right: -8%; top: 50%; transform: translateY(-50%); width: 58%; max-width: 340px; aspect-ratio: 1; background: var(--ink); opacity: 0.9; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; pointer-events: none; }
+:root .os-land-text { position: relative; z-index: 1; display: grid; gap: 4px; max-width: 56%; }
 :root .os-land-text small { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; font-weight: 700; }
 :root .os-land-text strong { font-family: var(--font-editorial); font-weight: 650; font-size: 40px; line-height: 1; }
 :root .os-land-text span { font-size: 15px; opacity: 0.88; line-height: 1.4; }
@@ -203,3 +203,17 @@
 :root .os-landing-signin .signin-panel { background: rgba(255, 255, 255, 0.7); border-radius: 22px; padding: 16px 20px; box-shadow: none; border: 1px solid var(--os-line); }
 :root .os-landing-signin .signin-panel h2 { font-size: 15px; margin: 0 0 4px; }
 :root .os-landing-foot { max-width: 1100px; margin: 26px auto 0; font-family: var(--font-mono); font-size: 13px; color: var(--os-ink-3); }
+
+/* Pass 1 fixes */
+:root .tot-cleaner .property-title-row h2, :root .tot-cleaner .os-hero-text h1 { font-family: var(--font-editorial); font-weight: 650; letter-spacing: -0.02em; }
+:root .os-manager .tot-pagehead .primary-button, :root .os-manager .tot-new, :root .tot-cleaner .primary-button { justify-content: center; }
+:root .os-manager .tot-pagehead .primary-button > svg:first-child:not(:last-child) { margin-right: 0; }
+@media (max-width: 720px) {
+  :root .ops-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  :root .ops-tile { min-height: 82px; padding: 12px 12px 10px; border-radius: 16px; }
+  :root .ops-tile strong { font-size: 26px; }
+  :root .ops-tile span { font-size: 12.5px; line-height: 1.25; }
+}
+:root .tot-cleaner .tot-brand { display: flex; align-items: center; gap: 8px; }
+:root .tot-cleaner .tot-brand::before { content: ""; width: 34px; height: 34px; border-radius: 9px; background: url(/clean/assets/icons/icon-192.png) center / cover; flex: none; }
+:root .os-manager .tot-brand::before { display: none; }

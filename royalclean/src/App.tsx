@@ -94,11 +94,11 @@ export default function App() {
     <section className="os-landing-cards" aria-label="Workspaces">
       <button type="button" className="os-land-card tone-cobalt" onClick={() => navigate("/clean/worker")}>
         <span className="os-land-text"><small>For cleaners</small><strong>Cleaner</strong><span>Today's cleans, rooms, photos and Finish clean</span></span>
-        <img src="/clean/assets/onboarding/photos-notes.webp" alt="" />
+        <span className="os-land-art" aria-hidden="true" style={{ WebkitMaskImage: "url(/clean/assets/line/rooms.webp)", maskImage: "url(/clean/assets/line/rooms.webp)" }} />
       </button>
       <button type="button" className="os-land-card tone-navy" onClick={() => navigate("/clean/ops")}>
         <span className="os-land-text"><small>For managers</small><strong>Manager</strong><span>Operations, calendar, homes, team, quality and reports</span></span>
-        <img src="/clean/assets/onboarding/tracked.webp" alt="" />
+        <span className="os-land-art" aria-hidden="true" style={{ WebkitMaskImage: "url(/clean/assets/line/finish.webp)", maskImage: "url(/clean/assets/line/finish.webp)" }} />
       </button>
     </section>
     <section className="os-landing-signin"><Suspense fallback={null}><SignIn /></Suspense></section>
