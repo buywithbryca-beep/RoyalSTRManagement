@@ -17,6 +17,7 @@ import "../clean/clean.css";
 import "./manage.css";
 import { OpsCalendar, OpsHome } from "./Operations";
 import { OnboardingGate, openOnboarding } from "../components/Onboarding";
+import { FluentIcon, type FluentName } from "../components/icons/FluentIcon";
 
 type Nav = (path: string) => void;
 type Home = { id: string; name: string; address: string | null; timezone: string; photo_path: string | null; default_template_id: string | null };
@@ -37,6 +38,9 @@ const STATUS: Record<string, string> = {
   awaiting_qc: "Waiting for review", approved: "Approved", not_guest_ready: "Not guest ready", cancelled: "Cancelled",
 };
 const TABS = [["", "Home"], ["calendar", "Calendar"], ["review", "Quality"], ["homes", "Homes"], ["inventory", "Inventory"], ["team", "Team"], ["reports", "Reports"]] as const;
+const TAB_ICON: Record<string, FluentName> = { "": "home", calendar: "calendar", review: "image", homes: "homes", inventory: "inventory", team: "team", reports: "reports" };
+/** Phone bottom bar: four tabs plus More (Inventory, Team, Reports). */
+const PHONE_TABS = ["", "calendar", "review", "homes"];
 const words = (s: string) => s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 const plain = (e: unknown) => (e instanceof Error ? e.message : (e as { message?: string })?.message ?? "Something went wrong.");
 const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).replace(":00", "");
@@ -103,14 +107,42 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   else if (parts[0] === "inventory") body = <InventoryPage client={client} />;
   else if (parts[0] === "reports") body = <ReportsHub client={client} />;
   else body = <OpsHome client={client} go={go} />;
+  return <ManagerShell tab={tab} go={go} navigate={navigate} client={client}>{body}</ManagerShell>;
+}
+
+/** Design overhaul (Dec 6, 2026): sidebar on wide screens, a bottom bar with More on phones. Same destinations. */
+function ManagerShell({ tab, go, navigate, client, children }: { tab: string; go: (p?: string) => void; navigate: Nav; client: SupabaseClient; children: ReactNode }) {
+  const [more, setMore] = useState(false);
+  useEffect(() => setMore(false), [tab]);
+  const inMore = !PHONE_TABS.includes(tab);
   return (
-    <div className="app-shell tot-cleaner tot-manager">
-      <header className="topbar">
-        <a href="/clean" className="tot-brand" onClick={(e) => { e.preventDefault(); navigate("/clean"); }}><BrandWordmark /></a>
-        <nav className="tot-tabs" aria-label="Manager">{TABS.map(([p, label]) => <button key={p} type="button" className={tab === p ? "active" : ""} onClick={() => go(p)}>{label}</button>)}</nav>
-        <span className="tot-top-actions"><button type="button" className="tot-help" onClick={openOnboarding}>Help</button><button type="button" className="tot-switch" onClick={() => navigate("/clean/worker")}>Cleaner</button></span>
-      </header>
-      <main className="main-content tot-manager-main">{body}</main>
+    <div className="app-shell tot-cleaner tot-manager os-manager">
+      <aside className="os-side" aria-label="Manager">
+        <a href="/clean" className="tot-brand os-side-brand" onClick={(e) => { e.preventDefault(); navigate("/clean"); }}><img src="/clean/assets/icons/icon-192.png" alt="" width={40} height={40} /><BrandWordmark /></a>
+        <nav className="os-side-nav">{TABS.map(([p, label]) => <button key={p} type="button" className={tab === p ? "active" : ""} aria-current={tab === p ? "page" : undefined} onClick={() => go(p)}><FluentIcon name={TAB_ICON[p]} size={22} />{label}</button>)}</nav>
+        <div className="os-side-foot">
+          <button type="button" onClick={() => navigate("/clean/worker")}><FluentIcon name="home-building" size={22} />Open Cleaner</button>
+          <button type="button" onClick={openOnboarding}><FluentIcon name="analyzer" size={22} />Help</button>
+        </div>
+      </aside>
+      <div className="os-main-col">
+        <header className="topbar os-topbar">
+          <a href="/clean" className="tot-brand" onClick={(e) => { e.preventDefault(); navigate("/clean"); }}><img className="os-top-icon" src="/clean/assets/icons/icon-192.png" alt="" width={34} height={34} /><BrandWordmark /></a>
+          <span className="tot-top-actions"><button type="button" className="tot-help" onClick={openOnboarding}>Help</button><button type="button" className="tot-switch" onClick={() => navigate("/clean/worker")}>Cleaner</button></span>
+        </header>
+        <main className="main-content tot-manager-main">{children}</main>
+      </div>
+      <nav className="os-bottom" aria-label="Manager">
+        {PHONE_TABS.map((p) => { const label = TABS.find(([k]) => k === p)![1]; return <button key={p} type="button" className={tab === p ? "active" : ""} aria-current={tab === p ? "page" : undefined} onClick={() => go(p)}><span><FluentIcon name={TAB_ICON[p]} size={24} /></span>{label}</button>; })}
+        <button type="button" className={inMore ? "active" : ""} aria-expanded={more} onClick={() => setMore(!more)}><span><FluentIcon name="manager" size={24} /></span>More</button>
+      </nav>
+      {more && <div className="os-more" role="dialog" aria-label="More">
+        <button type="button" className="os-more-scrim" aria-label="Close" onClick={() => setMore(false)} />
+        <div className="os-more-sheet">
+          {TABS.filter(([p]) => !PHONE_TABS.includes(p)).map(([p, label]) => <button key={p} type="button" className={tab === p ? "active" : ""} onClick={() => go(p)}><FluentIcon name={TAB_ICON[p]} size={26} />{label}</button>)}
+          <button type="button" onClick={() => navigate("/clean/worker")}><FluentIcon name="home-building" size={26} />Open Cleaner</button>
+        </div>
+      </div>}
       <OnboardingGate client={client} auto={false} />
     </div>
   );
@@ -293,16 +325,16 @@ function Homes({ client, go }: { client: SupabaseClient; go: (p?: string) => voi
   useEffect(() => { void client.from("properties").select(HOME_FIELDS).order("name").then(({ data }) => setHomes((data ?? []) as HomeRow[])); }, [client]);
   const active = (homes ?? []).filter((h) => !h.archived_at), archived = (homes ?? []).filter((h) => h.archived_at);
   const card = (h: HomeRow) => (
-    <button type="button" className="upcoming-card" key={h.id} onClick={() => go(`homes/${h.id}`)}><HomePhoto client={client} home={h} /><span className="upcoming-details"><strong>{h.name}</strong><span className="upcoming-date">{h.address}</span></span><CaretRightIcon size={18} className="card-caret" /></button>
+    <button type="button" className="os-home-card" key={h.id} onClick={() => go(`homes/${h.id}`)}><HomePhoto client={client} home={h} /><span className="os-home-body"><strong>{h.name}</strong><span>{h.address}</span></span></button>
   );
   return (<>
     <div className="tot-pagehead"><div><p className="eyebrow">HOMES</p><h1>Homes</h1><p className="section-description">Each home holds its rooms, checklists, reference photos, supplies, cleans, issues and reports.</p></div>
       {!adding && <button type="button" className="primary-button" onClick={() => setAdding(true)}><PlusIcon size={18} />Add home</button>}</div>
     {adding && <AddHome client={client} onDone={(id) => go(`homes/${id}?tab=details`)} onCancel={() => setAdding(false)} />}
-    {!homes ? <p className="section-description">Loading…</p> : <div className="upcoming-list">{active.map(card)}</div>}
+    {!homes ? <p className="section-description">Loading…</p> : <div className="os-home-grid">{active.map(card)}</div>}
     {archived.length > 0 && <section className="tot-section">
       <button type="button" className="text-button" onClick={() => setShowArchived(!showArchived)}>{showArchived ? "Hide" : "Show"} archived homes ({archived.length})</button>
-      {showArchived && <div className="upcoming-list hub-archived">{archived.map(card)}</div>}
+      {showArchived && <div className="os-home-grid hub-archived">{archived.map(card)}</div>}
     </section>}
   </>);
 }
@@ -365,7 +397,7 @@ function HomeView({ client, id, go, navigate }: { client: SupabaseClient; id: st
   return (
     <>
       <Back onClick={() => go("homes")}>All homes</Back>
-      <article className="compact-property"><HomePhoto client={client} home={home} /><div><p className="eyebrow">{home.archived_at ? "ARCHIVED HOME" : "HOME"}</p><h1>{home.name}</h1>{home.address && <p>{home.address}</p>}</div></article>
+      <article className="os-hero"><HomePhoto client={client} home={home} /><div className="os-hero-text"><p className="eyebrow">{home.archived_at ? "ARCHIVED HOME" : "HOME"}</p><h1>{home.name}</h1>{home.address && <p>{home.address}</p>}</div></article>
       <div className="tot-seg hub-tabs" role="tablist">{HUB_TABS.map(([k, label]) => <button key={k} type="button" role="tab" className={view === k ? "active" : ""} onClick={() => setView(k)}>{label}</button>)}</div>
       <Problem text={error} />{notice && <p className="room-save-state">{notice}</p>}
       {view === "rooms" && (

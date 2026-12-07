@@ -296,8 +296,15 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
   return (
     <>
       <Back onClick={() => navigate(BASE)}>Back to today</Back>
-      <div className="job-preview-label"><span className="eyebrow">YOUR CLEAN</span><span className="sample-pill">{STATUS[job.status] ?? words(job.status)}</span></div>
-      {header}
+      <article className="os-hero os-clean-hero">
+        {photo ? <img src={photo} alt={property?.name ?? ""} /> : <span className="tot-photo-blank"><HouseIcon size={48} weight="duotone" /></span>}
+        <span className={`tot-photo-chip${editable ? " live" : ""}`}>{STATUS[job.status] ?? words(job.status)}</span>
+        <div className="os-hero-text">
+          <p className="eyebrow">{day(slot.scheduled_start, tz)} · {time(slot.scheduled_start, tz)} to {time(slot.scheduled_end, tz)}</p>
+          <h1>{property?.name ?? "Home"}</h1>
+          {property?.address && <p>{property.address}</p>}
+        </div>
+      </article>
       {job.special_instructions && <p className="room-guidance">{job.special_instructions}</p>}
       {open && (
         <div className="tot-start">
@@ -700,7 +707,7 @@ function Finish({ client, api, snap, slot, tz, now, editable, busy, run, openRoo
   ];
   return (
     <>
-      <section className="section-preview flow-section tot-finish-hero"><img src="/clean/assets/art/finish-clean.webp" alt="" /><div><h2>Finish clean</h2><p className="section-description">Check the summary, choose how the home is, then submit once. Everything below goes to Manager as one cleaning record.</p></div></section>
+      <section className="section-preview flow-section tot-finish-hero"><span className="os-finish-art" aria-hidden="true" /><div><h2>Finish clean</h2><p className="section-description">Check the summary, choose how the home is, then submit once. Everything below goes to Manager as one cleaning record.</p></div></section>
       <CleanSummary client={client} snap={snap} slot={slot} tz={tz} now={now} openRoom={openRoom} navigate={navigate} onDrafts={setDrafts} />
       <section className="section-preview flow-section">
         <h2>Submit</h2>

@@ -113,6 +113,10 @@ function OpsCard({ client, job, now, go }: { client: SupabaseClient; job: OpsJob
 }
 
 // ---------- Calendar ----------
+function CalPhoto({ client, path }: { client: SupabaseClient; path: string | null }) {
+  const url = usePhoto(client, path);
+  return url ? <img src={url} alt="" /> : <span className="os-cal-ph"><HouseIcon size={20} weight="duotone" /></span>;
+}
 const DAYS = 30;
 export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
   const [offset, setOffset] = useState(0);
@@ -150,42 +154,29 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
           <button type="button" className="secondary-button" aria-label="Later" onClick={() => setOffset((o) => o + 7)}><CaretRightIcon size={18} /></button>
           <button type="button" className="primary-button tot-new" onClick={() => go("cleans/new")}><PlusIcon size={20} weight="bold" />Add clean</button>
         </div></div>
-      <section className="cal-block">
-        <h2>Guest stays</h2>
+      <p className="cal-legend os-legend"><span className="lg-stay">Guest stay</span><span className="p-green">Accepted or approved</span><span className="p-amber">Waiting</span><span className="p-red">Needs action</span><span className="p-blue">Cleaning now</span></p>
+      <section className="cal-block os-cal">
         <div className="cal-scroll"><div className="cal-grid" style={{ ["--days" as string]: DAYS }}>
           {head}
           {homes.map((h) => (
-            <div className="cal-row" key={h.id}>
-              <div className="cal-name">{h.name}</div>
-              {days.map((d, i) => <div key={d.toISOString()} style={{ gridColumn: i + 2 }} className={`cal-cell ${dayKey(d) === today ? "today" : ""}`} />)}
+            <div className="cal-row os-cal-row" key={h.id}>
+              <div className="cal-name os-cal-name"><CalPhoto client={client} path={h.photo_path} /><span>{h.name}</span></div>
+              {days.map((d, i) => <div key={d.toISOString()} style={{ gridColumn: i + 2 }} className={`cal-cell ${dayKey(d) === today ? "today" : ""} ${[0, 6].includes(d.getDay()) ? "wk" : ""}`} />)}
               {stays.filter((s) => s.property_id === h.id).map((s) => {
-                const a = Math.max(0, col(s.check_in)) , b = Math.min(DAYS, col(s.check_out));
+                const a = Math.max(0, col(s.check_in)), b = Math.min(DAYS, col(s.check_out));
                 if (b <= 0 || a >= DAYS) return null;
-                return <div key={s.id} className="cal-stay" style={{ gridColumn: `${a + 2} / ${b + 2}`, gridRow: 1 }} title={`${s.check_in} to ${s.check_out}`}>{s.guest ?? "Booked"}{s.guests ? ` · ${s.guests}` : ""}</div>;
+                return <div key={s.id} className={`cal-stay os-stay${col(s.check_in) < 0 ? " cut-l" : ""}${col(s.check_out) > DAYS ? " cut-r" : ""}`} style={{ gridColumn: `${a + 2} / ${b + 2}` }} title={`${s.check_in} to ${s.check_out}`}>{s.guest ?? "Booked"}{s.guests ? ` · ${s.guests}` : ""}</div>;
+              })}
+              {jobs.filter((j) => j.property_id === h.id).map((j) => {
+                const c = col(dayKey(j.scheduled_start)); if (c < 0 || c >= DAYS) return null;
+                const st = stateOf(j);
+                return <button type="button" key={j.id} className={`cal-clean os-clean p-${st.tone}`} style={{ gridColumn: c + 2 }} title={`${time(j.scheduled_start, j.properties?.timezone)} · ${who(j)} · ${st.label}`} onClick={() => go(`cleans/${j.id}`)}>
+                  <b>{time(j.scheduled_start, j.properties?.timezone).replace(/ ?[AP]M/, "")}</b><small>{(j.cleaner?.full_name ?? (j.cleaner_id ? "Team" : j.company?.full_name ?? "None")).split(" ")[0]}</small>
+                </button>;
               })}
             </div>
           ))}
         </div></div>
-      </section>
-      <section className="cal-block">
-        <h2>Cleans</h2>
-        <div className="cal-scroll"><div className="cal-grid" style={{ ["--days" as string]: DAYS }}>
-          {head}
-          {homes.map((h) => (
-            <div className="cal-row" key={h.id}>
-              <div className="cal-name">{h.name}</div>
-              {days.map((d, i) => {
-                const list = jobs.filter((j) => j.property_id === h.id && dayKey(j.scheduled_start) === dayKey(d));
-                return (
-                  <div key={d.toISOString()} style={{ gridColumn: i + 2 }} className={`cal-cell ${dayKey(d) === today ? "today" : ""}`}>
-                    {list.map((j) => { const s = stateOf(j); return <button type="button" key={j.id} className={`cal-clean p-${s.tone}`} title={`${time(j.scheduled_start, j.properties?.timezone)} · ${who(j)} · ${s.label}`} onClick={() => go(`cleans/${j.id}`)}>{time(j.scheduled_start, j.properties?.timezone).replace(/ ?[AP]M/, "")}<small>{(j.cleaner?.full_name ?? (j.cleaner_id ? "Team" : j.company?.full_name ?? "None")).split(" ")[0]}</small></button>; })}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-        </div></div>
-        <p className="cal-legend"><span className="p-green">Accepted or approved</span><span className="p-amber">Waiting</span><span className="p-red">Needs action</span><span className="p-blue">Cleaning now</span></p>
       </section>
     </>
   );

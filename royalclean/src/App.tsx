@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { BrandWordmark } from "./components/BrandWordmark";
-import { ProfileNavigation } from "./components/ProfileNavigation";
 import { registerPwa, applyPwaUpdate, PWA_UPDATE_EVENT } from "./pwa";
 import { hasOpsAccountEntryIntent } from "./auth/routeIntent";
 
@@ -45,7 +44,7 @@ function useRoute(guard: { current: (() => boolean) | null }, onAccepted: () => 
 }
 
 function Mark() {
-  return <div className="brand"><img src="/clean/assets/royalclean-app-icon.webp" width="40" height="40" alt="" /><BrandWordmark /></div>;
+  return <div className="brand"><img src="/clean/assets/icons/icon-192.png" width="48" height="48" alt="" /><BrandWordmark /></div>;
 }
 
 function Loading({ children }: { children: ReactNode }) {
@@ -84,10 +83,25 @@ export default function App() {
   if (path === "/clean/worker" || path.startsWith("/clean/worker/")) {
     return <>{banner}<Suspense fallback={<Loading>Opening Cleaner…</Loading>}><AccessGate><CleanerApp path={path} navigate={navigate} /></AccessGate></Suspense></>;
   }
-  // Landing ("/", "/clean", "/clean/profile" and any retired practice address).
-  return <main className="app-shell">{banner}<header className="topbar"><Mark /></header><section className="profile-section">
-    <div className="page-heading"><p className="eyebrow">TENOUTTATEN CLEAN</p><h1>Choose your workspace</h1><p className="page-description">Live cleaning operations.</p></div>
-    <ProfileNavigation navigate={navigate} />
-    <Suspense fallback={null}><SignIn /></Suspense>
-  </section></main>;
+  // Landing ("/", "/clean", "/clean/profile" and any retired practice address). Design overhaul Dec 6, 2026.
+  return <main className="os-landing">{banner}
+    <header className="os-landing-top"><Mark /></header>
+    <section className="os-landing-hero">
+      <p className="eyebrow">THE PROPERTY SERVICES OPERATING SYSTEM</p>
+      <h1>Every property,<br />ten out of ten.</h1>
+      <p className="os-landing-lead">Cleaning, inspections, supplies and reports for your homes, in one place.</p>
+    </section>
+    <section className="os-landing-cards" aria-label="Workspaces">
+      <button type="button" className="os-land-card tone-cobalt" onClick={() => navigate("/clean/worker")}>
+        <span className="os-land-text"><small>For cleaners</small><strong>Cleaner</strong><span>Today's cleans, rooms, photos and Finish clean</span></span>
+        <img src="/clean/assets/onboarding/photos-notes.webp" alt="" />
+      </button>
+      <button type="button" className="os-land-card tone-navy" onClick={() => navigate("/clean/ops")}>
+        <span className="os-land-text"><small>For managers</small><strong>Manager</strong><span>Operations, calendar, homes, team, quality and reports</span></span>
+        <img src="/clean/assets/onboarding/tracked.webp" alt="" />
+      </button>
+    </section>
+    <section className="os-landing-signin"><Suspense fallback={null}><SignIn /></Suspense></section>
+    <footer className="os-landing-foot">tenouttaten.ca</footer>
+  </main>;
 }

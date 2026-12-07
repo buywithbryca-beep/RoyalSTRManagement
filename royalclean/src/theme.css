@@ -54,7 +54,7 @@
   --color-muted: #596474;
   --color-control-border: var(--color-muted);
   --font-ui: "Google Sans Flex Variable", "Google Sans Flex", sans-serif;
-  --font-editorial: "Geist Serif", serif;
+  --font-editorial: "Fraunces Variable", Georgia, serif;
   --font-mono: "Geist Mono", monospace;
   --shadow-card: 0 5px 25px #1f242c08;
   --shadow-dialog: 0 24px 70px #1f242c25;
