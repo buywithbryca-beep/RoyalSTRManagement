@@ -2,7 +2,7 @@
   "id": "/clean/",
   "name": "TenOuttaTen Clean",
   "short_name": "TenOuttaTen",
-  "description": "Existing RoyalSTR cleaner access and KDABRA Analyzer, with independent device-only Practice Mode.",
+  "description": "Cleaning operations for short term rentals, room by room.",
   "start_url": "/clean/",
   "scope": "/clean/",
   "display": "standalone",
@@ -23,10 +23,20 @@
       "purpose": "any"
     },
     {
+      "src": "/clean/assets/icons/icon-rounded-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/clean/assets/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "categories": [
+    "business",
+    "productivity"
   ]
 }

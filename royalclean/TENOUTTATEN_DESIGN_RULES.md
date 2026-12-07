@@ -63,7 +63,17 @@ No decorative emojis, mixed icon families, excessive gradients or inconsistent i
 
 ## 6. Home screen and installable PWA
 
-Use a custom Cleaning icon concept: white spray bottle with a small sparkle on Electric Cobalt, simple flat artwork readable at small sizes. Final artwork subject to approval. Export vector master and appropriate PNG assets: Apple Touch Icon 180 × 180, standard 192 × 192 and 512 × 512, and maskable Android variant with safe-zone padding. Configure the manifest, app name, favicon, standalone display and matching launch colours. Existing CasaConnect routes must remain unaffected until approved domain migration. Do not alter DNS, start URL, scope or production routing without an approved migration plan. Verify installation on real iOS and Android devices where possible.
+**Approved Cleaning application icon (December 6, 2026):** the owner supplied artwork LogoIcon (master copy in `assets/source/tenouttaten-clean-icon/LogoIcon-original.png`): a blue spray bottle holding a white house with blue windows, a yellow two point sparkle and blue spray marks, on a light blue rounded tile with soft waves. Its artwork, colours and details are fixed; do not redraw, recolour or restyle it. Exports only remove the black surround and resize:
+
+- `master-rounded.png`: the tile with transparent corners, for favicons, the PWA "any" icons, the high resolution icon and the social preview.
+- `master-fullbleed.png`: the same art trimmed 2.5% inside the tile edge with the corners filled from the tile's own edge colour, so iOS and Android apply their own rounding once (no double rounded corners, no black). Used for the Apple Touch Icon (180) and `icon-1024.png`.
+- Maskable Android icon: the full bleed art at 80% inside an edge extended background (safe zone).
+- Files: `public/clean/assets/icons/` (apple-touch-icon, icon-192, icon-512, icon-rounded-1024, icon-1024, icon-maskable-512, favicon-16, favicon-32), `public/favicon.ico` (16, 32, 48), `public/clean/assets/social/og-image.jpg` (1200 × 630, icon beside the tenouttaten. wordmark on White and Alpine Frost).
+- App name TenOuttaTen Clean, short name TenOuttaTen, website tenouttaten.ca.
+
+The earlier concept below (white spray bottle on Electric Cobalt) is superseded by this artwork.
+
+Earlier concept: a custom Cleaning icon, white spray bottle with a small sparkle on Electric Cobalt, simple flat artwork readable at small sizes. Export vector master and appropriate PNG assets: Apple Touch Icon 180 × 180, standard 192 × 192 and 512 × 512, and maskable Android variant with safe-zone padding. Configure the manifest, app name, favicon, standalone display and matching launch colours. Existing CasaConnect routes must remain unaffected until approved domain migration. Do not alter DNS, start URL, scope or production routing without an approved migration plan. Verify installation on real iOS and Android devices where possible.
 
 ## 7. Brand and application boundaries
 
@@ -80,5 +90,8 @@ The current cleaning app can be called TenOuttaTen Clean; TenOuttaTen is the par
 7. Do not independently redesign approved screens, change the palette, add modules or deploy without the applicable approval.
 
 ## 9. Decision record
+
+December 6, 2026: the owner supplied LogoIcon as the official TenOuttaTen Clean application icon (section 6). It replaces the earlier spray bottle concept on every icon, the manifest, favicons and the social preview.
+
 
 December 5, 2026: Pure White and Electric Cobalt selected in place of Sage/Slate green. Version 1.0 uses the latest proposed Cobalt #2F6BFF token set from the conversation (the initial concept preview used #3455FF). Font choices follow the proposed RoyalSTR/Analyzer design standard, pending source-code verification. Detailed spacing, accessibility rules and proposed artwork treatment are implementation guidance. Future changes must be recorded as a new revision.
