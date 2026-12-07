@@ -7,7 +7,7 @@ const LINE = "/clean/assets/line";
 type Tile = { title: string; subtitle: string; path: string; art: string | null; tone: string };
 export const CLEANING_SECTIONS: Tile[] = [
   { title: "Rooms", subtitle: "Care for every room", path: "rooms", art: `${LINE}/rooms.webp`, tone: "cobalt" },
-  { title: "Inventory", subtitle: "Check the essentials", path: "inventory", art: null, tone: "aqua-soft" },
+  { title: "Inventory", subtitle: "Check the essentials", path: "inventory", art: `${LINE}/inventory.webp`, tone: "aqua-soft" },
   { title: "Report Issue", subtitle: "Something not right?", path: "issues", art: `${LINE}/issue.webp`, tone: "slate" },
   { title: "Purchases", subtitle: "Supplies and receipts", path: "purchases", art: `${LINE}/purchases.webp`, tone: "slate-soft" },
   { title: "Before You Leave", subtitle: "The finishing touches", path: "before-you-leave", art: `${LINE}/leave.webp`, tone: "aqua" },

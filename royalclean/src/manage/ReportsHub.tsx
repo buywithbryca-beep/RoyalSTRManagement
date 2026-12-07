@@ -4,7 +4,7 @@
 // Owner reports never include pay, margins, cleaner names, management notes or internal review notes.
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DownloadSimpleIcon, FilePdfIcon, ShareNetworkIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowRightIcon, ClockCounterClockwiseIcon, DownloadSimpleIcon, FilePdfIcon, ShareNetworkIcon, XIcon } from "@phosphor-icons/react";
 import { SAVED_ASSESSMENTS } from "../kdabra/saved";
 
 type Kind = "cleaning" | "quality" | "inventory" | "purchases" | "maintenance" | "owner";
@@ -21,6 +21,31 @@ type Pic = { bucket: string; path: string; caption: string };
 type Section = { id: string; title: string; head: string[]; rows: Row[]; widths?: number[]; photos?: Pic[]; internal?: boolean };
 type Report = { title: string; subtitle: string; summary: string; sections: Section[] };
 type Opt = { id: string; name: string };
+const LINE = "/clean/assets/line";
+const TILES: Record<Kind, { tone: string; art: string }> = {
+  cleaning: { tone: "cobalt", art: `${LINE}/attendance.webp` },
+  quality: { tone: "aqua", art: `${LINE}/quality.webp` },
+  inventory: { tone: "aqua-soft", art: `${LINE}/inventory.webp` },
+  purchases: { tone: "slate-soft", art: `${LINE}/purchases-report.webp` },
+  maintenance: { tone: "slate", art: `${LINE}/maintenance.webp` },
+  owner: { tone: "navy", art: `${LINE}/owner.webp` },
+};
+type Recent = { kind: Kind; range: string; from: string; to: string; f: { home: string; cleaner: string; company: string }; title: string; subtitle: string; at: string };
+const RECENT_KEY = "tot.reports.recent.v1";
+function readRecent(): Recent[] { try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"); return Array.isArray(v) ? v.filter((r) => r && TILES[r.kind as Kind]).slice(0, 8) : []; } catch { return []; } }
+const period = (from: string, to: string) => (from === to ? day(startOf(from)) : `${day(startOf(from))} to ${day(startOf(to))}`).toUpperCase();
+// Headline numbers for the preview, counted from the report's own rows (no new calculations).
+function highlights(kind: Kind, r: Report): [string | number, string][] {
+  const n = (id: string) => r.sections.find((s) => s.id === id)?.rows.length ?? 0;
+  const rows = (id: string) => r.sections.find((s) => s.id === id)?.rows ?? [];
+  if (kind === "cleaning") { const c = rows("cleans"); return [[c.length, "Cleans"], [c.filter((x) => x[5]).length, "Finished"], [c.filter((x) => typeof x[7] === "number" && (x[7] as number) <= 15).length, "On time"], [n("people"), "Cleaners"]]; }
+  if (kind === "quality") return [[n("reviews"), "Reviews"], [rows("reviews").filter((x) => x[4] === "Approved" || x[4] === "Passed").length, "Approved"], [n("fixes"), "Rooms to fix"], [r.sections.find((s) => s.id === "fixes")?.photos?.length ?? 0, "Photos"]];
+  if (kind === "inventory") return [[n("stock"), "Items"], [rows("stock").filter((x) => x[5] === "Unknown").length, "Never counted"], [n("shortages"), "Shortages"], [rows("activity").filter((x) => x[3] === "Restocked").length, "Restocks"]];
+  if (kind === "purchases") return [[r.summary.match(/^\$[\d,.]+/)?.[0] ?? "$0.00", "Spent"], [n("lines"), "Items"], [n("runs"), "Receipts"], [r.sections.find((s) => s.id === "runs")?.photos?.length ?? 0, "Photos"]];
+  if (kind === "maintenance") return [[n("issues"), "Concerns"], [rows("issues").filter((x) => !String(x[6]).startsWith("Resolved")).length, "Open"], [n("assess"), "Assessments"]];
+  return [[rows("cleans").filter((x) => String(x[3]).startsWith("Completed")).length, "Cleans done"], [n("inspections"), "Inspections"], [n("maintenance"), "Concerns"], [n("supplies"), "Supply events"]];
+}
+
 
 const day = (iso: string, tz = "America/Edmonton") => new Date(iso).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: tz });
 const tm = (iso: string | null, tz = "America/Edmonton") => (iso ? new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }) : "");
@@ -305,6 +330,8 @@ export function ReportsHub({ client }: { client: SupabaseClient }) {
   const [photosOn, setPhotosOn] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(qs.get("type") ? 1 : 0);
+  const [recent, setRecent] = useState<Recent[]>(readRecent);
   useEffect(() => {
     void Promise.all([
       client.from("properties").select("id,name").order("name"),
@@ -315,7 +342,7 @@ export function ReportsHub({ client }: { client: SupabaseClient }) {
   useEffect(() => { if (range !== "custom") setDates(preset(range)); }, [range]);
   const owner = kind === "owner";
   useEffect(() => {
-    if (!names.homes.length) return;
+    if (!names.homes.length || step === 0) return;
     let live = true; setBusy("Building the report…"); setError("");
     void build(client, kind, from, to, owner ? { ...f, cleaner: "", company: "" } : f, names).then((r) => {
       if (!live) return;
@@ -323,11 +350,22 @@ export function ReportsHub({ client }: { client: SupabaseClient }) {
       setReport(r); setSummary(r.summary); setOff(Object.fromEntries(r.sections.filter((s) => s.internal).map((s) => [s.id, true]))); setDropped({}); setNotes({}); setBusy("");
     }).catch((e: Error) => { if (live) { setError(e.message); setBusy(""); } });
     return () => { live = false; };
-  }, [client, kind, from, to, f, names, owner]);
+  }, [client, kind, from, to, f, names, owner, step === 0]);
   const sections = useMemo(() => (report?.sections ?? []).filter((s) => !off[s.id] && !(owner && s.internal)).map((s) => ({ ...s, rows: s.rows.filter((_, i) => !(dropped[s.id] ?? []).includes(i)), photos: photosOn ? s.photos : undefined })), [report, off, dropped, photosOn, owner]);
+  const remember = () => {
+    if (!report) return;
+    const entry: Recent = { kind, range, from, to, f, title: report.title, subtitle: report.subtitle, at: new Date().toISOString() };
+    const next = [entry, ...recent.filter((r) => !(r.kind === kind && r.from === from && r.to === to && JSON.stringify(r.f) === JSON.stringify(f)))].slice(0, 8);
+    setRecent(next); try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch { /* private mode */ }
+  };
+  const open = (k: Kind) => { setKind(k); setStep(1); window.scrollTo({ top: 0 }); };
+  const reopen = (r: Recent) => { setKind(r.kind); setRange(r.range); setDates([r.from, r.to]); setF(r.f); setStep(2); window.scrollTo({ top: 0 }); };
+  const go = (n: 0 | 1 | 2 | 3) => { setStep(n); window.scrollTo({ top: 0 }); };
+  const tile = TILES[kind];
   const file = (ext: string) => `${report?.title ?? "Report"} ${from}${from === to ? "" : ` to ${to}`}.${ext}`.replace(/[^\p{L}\p{N} ._-]/gu, "");
   const save = async (share: boolean) => {
     if (!report) return;
+    remember();
     setBusy("Making the PDF…"); setError("");
     try {
       const blob = await makePdf(client, { ...report, summary }, sections, notes);
@@ -338,6 +376,7 @@ export function ReportsHub({ client }: { client: SupabaseClient }) {
   };
   const excel = async () => {
     if (!report) return;
+    remember();
     const { default: write } = await import("write-excel-file/browser");
     const H = (x: string[]) => x.map((value) => ({ value, fontWeight: "bold" as const }));
     const sheets = [{ sheet: "Summary", data: [H([report.title]), [{ value: report.subtitle }], [], [{ value: summary }]] },
@@ -345,46 +384,110 @@ export function ReportsHub({ client }: { client: SupabaseClient }) {
     await write(sheets as never).toFile(file("xlsx"));
   };
   return (
-    <>
-      <div className="tot-pagehead"><div><p className="eyebrow">REPORTS</p><h1>Reports</h1><p className="section-description">Built only from what was recorded. Review and edit before saving or sharing.</p></div></div>
-      <div className="rep-kinds">{KINDS.map(([k, label, hint]) => <button key={k} type="button" className={kind === k ? "on" : ""} onClick={() => setKind(k)}><strong>{label}</strong><small>{hint}</small></button>)}</div>
-      <section className="section-preview flow-section">
-        <div className="tot-seg">{[["today", "Today"], ["week", "This week"], ["lastweek", "Last week"], ["month", "This month"], ["lastmonth", "Last month"], ["custom", "Custom"]].map(([k, l]) => <button key={k} type="button" className={range === k ? "active" : ""} onClick={() => setRange(k)}>{l}</button>)}</div>
-        {range === "custom" && <fieldset className="flow-form tot-two"><label>From<input type="date" value={from} onChange={(e) => setDates([e.target.value, to])} /></label><label>To<input type="date" value={to} onChange={(e) => setDates([from, e.target.value])} /></label></fieldset>}
-        <div className="team-join">
-          <select value={f.home} onChange={(e) => setF({ ...f, home: e.target.value })}><option value="">{owner ? "Choose a home (or whole portfolio)" : "All homes (portfolio)"}</option>{names.homes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
-          {!owner && <select value={f.cleaner} onChange={(e) => setF({ ...f, cleaner: e.target.value })}><option value="">All cleaners</option>{names.people.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>}
-          {!owner && names.companies.length > 0 && <select value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })}><option value="">All companies</option>{names.companies.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>}
+    <div className="rc">
+      {step === 0 ? <>
+        <div className="tot-pagehead"><div><p className="eyebrow">REPORT CENTRE</p><h1>Reports</h1><p className="section-description">Built only from what was recorded. Choose a report, set the period, review it, then save or share.</p></div></div>
+        <div className="rc-tiles">{KINDS.map(([k, label, hint]) => (
+          <button key={k} type="button" className={`rc-tile tone-${TILES[k].tone}`} onClick={() => open(k)}>
+            <span className="rc-tile-art" style={{ ["--art" as string]: `url(${TILES[k].art})` }} aria-hidden="true" />
+            <span className="rc-tile-text"><strong>{label}</strong><small>{hint}</small></span>
+          </button>
+        ))}</div>
+        <section className="rc-recent">
+          <h2><ClockCounterClockwiseIcon size={20} weight="duotone" />Recent reports</h2>
+          {recent.length ? <ul>{recent.map((r, i) => (
+            <li key={i}><button type="button" onClick={() => reopen(r)}>
+              <span className={`rc-dot tone-${TILES[r.kind].tone}`} aria-hidden="true" />
+              <span className="rc-recent-text"><strong>{r.title}</strong><small>{r.subtitle}</small></span>
+              <small className="rc-when">{day(r.at)}</small>
+            </button></li>
+          ))}</ul> : <p className="section-description">Reports you save or share appear here on this device, ready to open again with the same filters.</p>}
+        </section>
+      </> : <>
+        <div className="rc-top">
+          <button type="button" className="text-button rc-back" onClick={() => go(step === 1 ? 0 : (step - 1) as 0 | 1 | 2)}><ArrowLeftIcon size={18} />{step === 1 ? "Report Centre" : "Back"}</button>
+          <div className={`rc-head tone-${tile.tone}`}>
+            <span className="rc-head-art" style={{ ["--art" as string]: `url(${tile.art})` }} aria-hidden="true" />
+            <div><p className="eyebrow">{owner ? "FOR THE OWNER" : "INTERNAL REPORT"}</p><h1>{KINDS.find((k) => k[0] === kind)![1]}</h1></div>
+          </div>
+          <ol className="rc-steps">{["Report", "Filters", "Review and edit", "Save or share"].map((label, i) => (
+            <li key={label} className={i === step ? "now" : i < step ? "done" : ""}><button type="button" disabled={i > step && !report} onClick={() => go(i as 0 | 1 | 2 | 3)}><span>{i + 1}</span>{label}</button></li>
+          ))}</ol>
         </div>
-      </section>
-      {error && <p className="practice-error" role="alert">{error}</p>}
-      {busy && <p className="room-save-state">{busy}</p>}
-      {report && (
-        <section className="section-preview flow-section rep-preview">
-          <p className="eyebrow">PREVIEW · {owner ? "FOR THE OWNER" : "INTERNAL"}</p>
-          <h2>{report.title}</h2><p className="section-description">{report.subtitle}</p>
-          <label className="tot-field">Summary (edit freely)<textarea rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
-          {report.sections.some((s) => s.photos?.length) && <label className="team-check"><input type="checkbox" checked={photosOn} onChange={(e) => setPhotosOn(e.target.checked)} />Include photos in the PDF</label>}
-          {report.sections.filter((s) => !(owner && s.internal)).map((s) => (
-            <div key={s.id} className={`rep-sec${off[s.id] ? " off" : ""}`}>
-              <div className="inv-head"><label className="team-check"><input type="checkbox" checked={!off[s.id]} onChange={(e) => setOff({ ...off, [s.id]: !e.target.checked })} /><strong>{s.title}</strong></label><small>{s.rows.length - (dropped[s.id]?.length ?? 0)} rows{s.photos?.length ? ` · ${s.photos.length} photos` : ""}{s.internal ? " · internal only" : ""}</small></div>
-              {!off[s.id] && <>
-                <input className="rep-note" placeholder="Add a note for this section (optional)" value={notes[s.id] ?? ""} onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })} />
-                {s.rows.length ? <div className="rep-table"><table><thead><tr>{s.head.map((h) => <th key={h}>{h}</th>)}<th /></tr></thead><tbody>{s.rows.map((row, i) => (dropped[s.id] ?? []).includes(i) ? null : (
-                  <tr key={i}>{row.map((c, k) => <td key={k}>{c ?? ""}</td>)}<td><button type="button" className="rep-x" aria-label="Leave this row out" onClick={() => setDropped({ ...dropped, [s.id]: [...(dropped[s.id] ?? []), i] })}><XIcon size={14} /></button></td></tr>
-                ))}</tbody></table></div> : <p className="section-description">Nothing recorded in this period.</p>}
-                {(dropped[s.id]?.length ?? 0) > 0 && <button type="button" className="text-button" onClick={() => setDropped({ ...dropped, [s.id]: [] })}>Put back {dropped[s.id].length} row{dropped[s.id].length === 1 ? "" : "s"}</button>}
-              </>}
-            </div>
-          ))}
-          <div className="tot-actions rep-actions">
-            <button type="button" className="primary-button hub-auto" disabled={!!busy} onClick={() => void save(false)}><FilePdfIcon size={18} />Save PDF</button>
-            <button type="button" className="secondary-button hub-auto" disabled={!!busy} onClick={() => void save(true)}><ShareNetworkIcon size={18} />Share</button>
-            <button type="button" className="secondary-button hub-auto" disabled={!!busy} onClick={() => void excel()}><DownloadSimpleIcon size={18} />Excel</button>
+        {error && <p className="practice-error" role="alert">{error}</p>}
+
+        {step === 1 && <section className="section-preview flow-section rc-card">
+          <h2>Period</h2>
+          <div className="rc-chips">{[["today", "Today"], ["week", "This week"], ["lastweek", "Last week"], ["month", "This month"], ["lastmonth", "Last month"], ["custom", "Custom"]].map(([k, l]) => <button key={k} type="button" className={range === k ? "on" : ""} onClick={() => setRange(k)}>{l}</button>)}</div>
+          {range === "custom" && <div className="rc-dates"><label>From<input type="date" value={from} onChange={(e) => setDates([e.target.value, to])} /></label><label>To<input type="date" value={to} onChange={(e) => setDates([from, e.target.value])} /></label></div>}
+          <h2>{owner ? "Home" : "Who and where"}</h2>
+          <div className="rc-filters">
+            <label>Home<select value={f.home} onChange={(e) => setF({ ...f, home: e.target.value })}><option value="">{owner ? "Whole portfolio" : "All homes"}</option>{names.homes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
+            {!owner && <label>Cleaner<select value={f.cleaner} onChange={(e) => setF({ ...f, cleaner: e.target.value })}><option value="">All cleaners</option>{names.people.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>}
+            {!owner && names.companies.length > 0 && <label>Company<select value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })}><option value="">All companies</option>{names.companies.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>}
           </div>
           {owner && <p className="section-description">Owner reports leave out cleaner pay, margins, cleaner names, management notes and internal review notes.</p>}
-        </section>
-      )}
-    </>
+          <button type="button" className="primary-button rc-next" onClick={() => go(2)}>Review the report<ArrowRightIcon size={18} /></button>
+        </section>}
+
+        {step >= 2 && busy && <p className="room-save-state">{busy}</p>}
+
+        {step === 2 && report && <>
+          <section className="section-preview flow-section rc-card">
+            <p className="eyebrow">{period(from, to)}</p>
+            <h2 className="rc-title">{report.title}</h2>
+            <p className="section-description">{report.subtitle}</p>
+            <div className="rc-stats">{highlights(kind, report).map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}</div>
+            <label className="tot-field rc-summary">Summary (edit freely)<textarea rows={5} value={summary} onChange={(e) => setSummary(e.target.value)} /></label>
+            {report.sections.some((s) => s.photos?.length) && <label className="team-check"><input type="checkbox" checked={photosOn} onChange={(e) => setPhotosOn(e.target.checked)} />Include photos</label>}
+          </section>
+          {report.sections.filter((s) => !(owner && s.internal)).map((s) => (
+            <section key={s.id} className={`section-preview flow-section rc-card rc-sec${off[s.id] ? " off" : ""}`}>
+              <div className="rc-sec-head"><label className="team-check"><input type="checkbox" checked={!off[s.id]} onChange={(e) => setOff({ ...off, [s.id]: !e.target.checked })} /><strong>{s.title}</strong></label><small>{s.rows.length - (dropped[s.id]?.length ?? 0)} {s.rows.length - (dropped[s.id]?.length ?? 0) === 1 ? "row" : "rows"}{s.photos?.length ? ` · ${s.photos.length} photos` : ""}{s.internal ? " · internal only" : ""}</small></div>
+              {!off[s.id] && <>
+                <textarea className="rep-note" rows={2} placeholder="Add a note for this section (optional)" value={notes[s.id] ?? ""} onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })} />
+                {s.photos?.length && photosOn ? <Photos client={client} pics={s.photos} /> : null}
+                {s.rows.length ? <>
+                  <div className="rc-table" role="region" aria-label={`${s.title} table`} tabIndex={0}><table><thead><tr>{s.head.map((h) => <th key={h}>{h}</th>)}<th aria-label="Leave out" /></tr></thead><tbody>{s.rows.map((row, i) => (dropped[s.id] ?? []).includes(i) ? null : (
+                    <tr key={i}>{row.map((c, k) => <td key={k}>{c ?? ""}</td>)}<td><button type="button" className="rep-x" aria-label="Leave this row out" onClick={() => setDropped({ ...dropped, [s.id]: [...(dropped[s.id] ?? []), i] })}><XIcon size={14} /></button></td></tr>
+                  ))}</tbody></table></div>
+                  <ul className="rc-cards">{s.rows.map((row, i) => (dropped[s.id] ?? []).includes(i) ? null : (
+                    <li key={i}>
+                      <div className="rc-card-top"><strong>{String(row[1] ?? row[0] ?? "")}</strong><button type="button" className="rep-x" aria-label="Leave this row out" onClick={() => setDropped({ ...dropped, [s.id]: [...(dropped[s.id] ?? []), i] })}><XIcon size={14} /></button></div>
+                      <dl>{row.map((c, k) => k === 1 || c == null || c === "" ? null : <div key={k}><dt>{s.head[k]}</dt><dd>{c}</dd></div>)}</dl>
+                    </li>
+                  ))}</ul>
+                </> : <p className="section-description">Nothing recorded in this period.</p>}
+                {(dropped[s.id]?.length ?? 0) > 0 && <button type="button" className="text-button" onClick={() => setDropped({ ...dropped, [s.id]: [] })}>Put back {dropped[s.id].length} row{dropped[s.id].length === 1 ? "" : "s"}</button>}
+              </>}
+            </section>
+          ))}
+          <div className="rc-bar"><button type="button" className="primary-button rc-next" onClick={() => go(3)}>Continue to save or share<ArrowRightIcon size={18} /></button></div>
+        </>}
+
+        {step === 3 && report && <section className="section-preview flow-section rc-card rc-export">
+          <h2 className="rc-title">{report.title}</h2>
+          <p className="section-description">{report.subtitle}</p>
+          <p className="rc-export-meta">{sections.length} section{sections.length === 1 ? "" : "s"} · {sections.reduce((n, s) => n + s.rows.length, 0)} rows{photosOn && sections.some((s) => s.photos?.length) ? ` · ${sections.reduce((n, s) => n + (s.photos?.length ?? 0), 0)} photos` : ""}</p>
+          <div className="rc-exports">
+            <button type="button" className="rc-export-btn primary" disabled={!!busy} onClick={() => void save(false)}><FilePdfIcon size={22} weight="duotone" /><span>Save PDF</span></button>
+            <button type="button" className="rc-export-btn" disabled={!!busy} onClick={() => void save(true)}><ShareNetworkIcon size={22} weight="duotone" /><span>Share</span></button>
+            <button type="button" className="rc-export-btn" disabled={!!busy} onClick={() => void excel()}><DownloadSimpleIcon size={22} weight="duotone" /><span>Excel</span></button>
+          </div>
+          {owner && <p className="section-description">This owner report leaves out cleaner pay, margins, cleaner names, management notes and internal review notes.</p>}
+        </section>}
+      </>}
+    </div>
   );
+}
+
+function Photos({ client, pics }: { client: SupabaseClient; pics: Pic[] }) {
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let live = true;
+    void Promise.all(pics.slice(0, 12).map(async (p) => [p.path, (await client.storage.from(p.bucket).createSignedUrl(p.path, 600)).data?.signedUrl ?? ""] as const))
+      .then((list) => { if (live) setUrls(Object.fromEntries(list)); });
+    return () => { live = false; };
+  }, [client, pics]);
+  return <div className="rc-photos">{pics.slice(0, 12).map((p) => <figure key={p.path}>{urls[p.path] ? <img src={urls[p.path]} alt={p.caption} loading="lazy" /> : <span className="rc-photo-wait" />}<figcaption>{p.caption}</figcaption></figure>)}{pics.length > 12 && <p className="section-description">{pics.length - 12} more in the PDF.</p>}</div>;
 }
