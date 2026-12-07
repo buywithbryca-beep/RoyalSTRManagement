@@ -242,7 +242,7 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
         <span className="cx-line"><BroomIcon size={16} weight="duotone" />{tm(next.scheduled_start, tz)} to {tm(next.scheduled_end, tz)}</span>
         <span className="cx-line"><UserCircleIcon size={16} weight="duotone" />{person(next) || "No cleaner yet"}</span>
         {stayLine(next.property_id, key)}
-        <Chip tone={st.tone} label={st.label} />
+        {st.tone !== "blue" && <Chip tone={st.tone} label={st.label} />}
       </span>
       <CaretRightIcon className="cx-go" size={18} />
     </button>;
