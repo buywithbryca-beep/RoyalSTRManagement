@@ -27,7 +27,17 @@
   --color-white: #ffffff;
   --color-frost: #f6f8fb;
   --color-silver: #e8edf5;
-  --color-graphite: #1f242c;
+  /* Palette C (owner's choice, Dec 6, 2026): Electric Cobalt, Glacial Aqua, Blue Slate, Deep Navy. Deep Navy is the text
+     colour, so the long standing graphite token now holds it. */
+  --color-graphite: #14213d;
+  --color-navy: #14213d;
+  --color-navy-2: #22314f;
+  --color-aqua: #7fd3da;
+  --color-aqua-tint: #e2f6f7;
+  --color-aqua-ink: #1e7178;
+  --color-slate: #5b7288;
+  --color-slate-tint: #e6ebf0;
+  --color-slate-ink: #43566a;
   --color-deep-graphite: #11151b;
   --color-cobalt: #2f6bff;
   --color-bright-cobalt: #4a7dff;

@@ -12,6 +12,7 @@ import { getExplicitOpsClient } from "../manager/opsAuth";
 import { whoami } from "../auth/session";
 import { BrandWordmark } from "../components/BrandWordmark";
 import { CleaningApplications } from "../components/CleaningApplications";
+import { FluentIcon } from "../components/icons/FluentIcon";
 import {
   createNativeCleanerApi, ISSUE_CATEGORIES, ISSUE_URGENCIES,
   type IssueCategory, type IssueUrgency, type NativeCleanerApi, type NativeSnapshot, type NativeSection, type Readiness,
@@ -69,7 +70,7 @@ function usePropertyPhoto(client: SupabaseClient | null, property: Property | nu
   return useSigned(client, "reference-photos", path);
 }
 
-function Shell({ navigate, children }: { navigate: Nav; children: ReactNode }) {
+function Shell({ navigate, children, home = true }: { navigate: Nav; children: ReactNode; home?: boolean }) {
   return (
     <div className="app-shell tot-cleaner">
       <header className="topbar">
@@ -77,6 +78,12 @@ function Shell({ navigate, children }: { navigate: Nav; children: ReactNode }) {
         <button type="button" className="tot-switch" onClick={() => navigate("/clean/ops")}>Manager</button>
       </header>
       <main id="main-content" className="main-content job-content">{children}</main>
+      {/* Phone navigation (Dec 6, 2026): only screens that work. Hidden on wider screens, where the top bar has Manager. */}
+      <nav className="tot-bottom-nav" aria-label="Cleaner">
+        <button type="button" className={home ? "active" : ""} aria-current={home ? "page" : undefined} onClick={() => navigate(BASE)}><span><FluentIcon name="home" size={24} /></span>Today</button>
+        <button type="button" onClick={() => navigate("/clean/analyzer")}><span><FluentIcon name="analyzer" size={24} /></span>Analyzer</button>
+        <button type="button" onClick={() => navigate("/clean/ops")}><span><FluentIcon name="manager" size={24} /></span>Manager</button>
+      </nav>
     </div>
   );
 }
@@ -94,7 +101,7 @@ export default function CleanerApp({ path, navigate }: { path: string; navigate:
   const [jobId, page = "", sectionId = ""] = parts;
   if (!client) return <Shell navigate={navigate}><Problem text="TenOuttaTen could not connect. Refresh to try again." /></Shell>;
   return (
-    <Shell navigate={navigate}>
+    <Shell navigate={navigate} home={!jobId}>
       {jobId ? <CleanView key={jobId} client={client} jobId={jobId} page={page} sectionId={sectionId} navigate={navigate} /> : <Today client={client} navigate={navigate} />}
     </Shell>
   );
@@ -162,7 +169,7 @@ function NextClean({ client, job, navigate, now }: { client: SupabaseClient; job
     <section className="today-job">
       <div className="section-heading"><h2>{started ? "Your clean in progress" : "Your next clean"}</h2><span className="subtle-label">{day(job.scheduled_start, p?.timezone)}</span></div>
       <article className="property-card">
-        <div className="property-photo">{photo ? <img src={photo} alt={p?.name ?? "Home"} /> : <div className="tot-photo-blank"><HouseIcon size={48} weight="duotone" /></div>}</div>
+        <div className="property-photo">{photo ? <img src={photo} alt={p?.name ?? "Home"} /> : <div className="tot-photo-blank"><HouseIcon size={48} weight="duotone" /></div>}<span className={`tot-photo-chip${started ? " live" : ""}`}>{started ? "Cleaning now" : "Next clean"}</span></div>
         <div className="property-body">
           <div className="property-title-row"><div><h2>{p?.name ?? "Home"}</h2>{p?.address && <p className="address"><MapPinIcon size={16} weight="duotone" />{p.address}</p>}</div></div>
           <div className="scheduled-row"><span><ClockIcon size={19} weight="duotone" />{started ? `Started, ${elapsed(job.checked_in_at, now)} so far` : "Scheduled"}</span><strong>{time(job.scheduled_start, p?.timezone)} to {time(job.scheduled_end, p?.timezone)}</strong></div>
@@ -300,13 +307,13 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
       )}
       {editable && (
         <div className="tot-clean-actions">
-          <button type="button" className="secondary-button tot-photo-button" onClick={() => navigate(`${BASE}/${jobId}/rooms?add=1`)}><PlusIcon size={20} weight="bold" />Add room</button>
+          <button type="button" className="secondary-button tot-photo-button" onClick={() => navigate(`${BASE}/${jobId}/rooms?add=1`)}><FluentIcon name="add" size={22} />Add room</button>
         </div>
       )}
       {editable && <CleaningApplications navigate={() => undefined} production={{ analyzerAvailable: true, onAnalyzer: () => navigate(`/clean/analyzer?job=${jobId}`), onSection: (p) => go(p), message: "KDABRA Analyzer: photograph or film something that looks wrong. You choose whether to save the assessment to a room." }} />}
       {editable && (
         <div className="tot-finish-cta">
-          <button type="button" className="primary-button" onClick={() => go("finish")}><CheckCircleIcon size={22} weight="duotone" />Finish clean<ArrowRightIcon size={20} /></button>
+          <button type="button" className="primary-button" onClick={() => go("finish")}><FluentIcon name="check" size={24} />Finish clean<ArrowRightIcon size={20} /></button>
           <p className="section-description">See everything recorded for this clean in one summary, then submit it once for review.</p>
         </div>
       )}
@@ -687,7 +694,7 @@ function Finish({ client, api, snap, slot, tz, now, editable, busy, run, openRoo
   ];
   return (
     <>
-      <section className="section-preview flow-section"><h2>Finish clean</h2><p className="section-description">Check the summary, choose how the home is, then submit once. Everything below goes to Manager as one cleaning record.</p></section>
+      <section className="section-preview flow-section tot-finish-hero"><img src="/clean/assets/art/finish-clean.webp" alt="" /><div><h2>Finish clean</h2><p className="section-description">Check the summary, choose how the home is, then submit once. Everything below goes to Manager as one cleaning record.</p></div></section>
       <CleanSummary client={client} snap={snap} slot={slot} tz={tz} now={now} openRoom={openRoom} navigate={navigate} onDrafts={setDrafts} />
       <section className="section-preview flow-section">
         <h2>Submit</h2>
