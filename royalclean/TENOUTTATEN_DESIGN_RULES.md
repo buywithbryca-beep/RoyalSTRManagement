@@ -14,40 +14,49 @@ RoyalSTR retains its White Platinum and Champagne Gold identity. KDABRA retains 
 
 Proposed wordmark: `tenouttaten.` in lowercase Google Sans Flex Bold, Graphite lettering with a Cobalt period. Proposed tagline: “Every property. Every detail.” The parent logo and tagline are not final artwork approvals. The spray bottle is reserved for the Cleaning module icon, not the entire parent brand.
 
-## 2. Colour tokens
+## 2. Colour tokens (Palette C, approved Dec 6, 2026)
 
 | Token | Hex | Role |
 |---|---|---|
-| Pure White | #FFFFFF | Primary application background, cards |
-| Alpine Frost | #F6F8FB | Secondary surfaces, alternating sections |
-| Soft Silver | #E8EDF5 | Borders, dividers and neutral panels |
-| Graphite | #1F242C | Primary text, wordmark, dark surfaces |
-| Deep Graphite | #11151B | Optional dark surfaces |
-| Electric Cobalt | #2F6BFF | Primary actions, branding, active navigation |
-| Bright Cobalt | #4A7DFF | Decorative accents and non-text highlights |
-| Ice Blue | #DCE7FF | Selected surfaces and subtle highlights |
-| Dark Cobalt | #1F4FD6 | Accessible links, text and pressed states |
-| Success Green | #1FA971 | Successful or completed operational states only |
-| Warning Amber | #E7A93B | Caution states only |
-| Alert Red | #E55353 | Errors and urgent states only |
+| Pure White | #FFFFFF | Cards, document pages |
+| Alpine Frost | #F6F8FB | Secondary surfaces, table headers, stat chips |
+| App canvas | #F4F6FA | Page background behind cards |
+| Soft Silver | #E3E8F0 | Hairlines and dividers (used sparingly; shadows separate cards) |
+| Electric Cobalt | #2F6BFF | Main action, active state, links, Cleaning and attendance tile |
+| Dark Cobalt | #1F4FD6 | Pressed states and accessible link text |
+| Glacial Aqua | #7FD3DA | Tile tone (Before You Leave, Quality control); tint #E2F6F7, ink #1E7178 |
+| Aqua soft | #DDF3F5 | Tile tone (Inventory), ink #1E5F66 |
+| Blue Slate | #5B7288 | Secondary text, tile tone (Report Issue, Maintenance); tint #E6EBF0, ink #43566A |
+| Slate soft | #E4E9F0 | Tile tone (Purchases), ink #14213D |
+| Deep Navy | #14213D | Primary text, dark surfaces, KDABRA and Owner report tiles, Manager sidebar active |
+| Success Green | #22A06B | Completed and approved states only |
+| Warning Amber | #E3A008 | Caution; warnings are white with an amber outline |
+| Alert Red | #D64545 | Errors and urgent states only |
 
-White is the primary background, not green-tinted Frost. The former Sage #B4BFB3, Slate #778280 and green-tinted Frost #EBF1EE are retired from the brand palette. Green remains acceptable only as a functional status colour. Do not use beige, cream, ivory, champagne gold, rainbow dashboards or large blue background areas by default.
+Status colours always come with words. No beige, cream, champagne gold or rainbow dashboards. Large colour areas are allowed only for the illustrated tiles, report covers and page heroes.
 
-Use Dark Cobalt for normal-size white button text if the primary Cobalt background fails contrast testing; use a darker accessible variant for status text as needed. Never rely on colour alone for status. Verify WCAG AA contrast (4.5:1 normal text, 3:1 large text and applicable UI boundaries).
+## 3. Typography (approved Dec 6, 2026)
 
-## 3. Typography
+- **Fraunces 600 to 700:** greetings, page titles, property names, tile titles, report titles (editorial voice). Never in dense controls.
+- **Google Sans Flex 400 to 700:** interface text, labels, buttons, navigation, table text.
+- **Geist Mono 500:** clocks, dates, times, durations, counts, money in stat tiles and page numbers.
+- Body and inputs 15 to 16 px; secondary labels 12 to 14 px; section titles 17 to 20 px; editorial titles 24 to 44 px.
 
-- **Google Sans Flex:** interface, labels, navigation, buttons, forms and primary brand wordmark. Use regular/medium for body and semibold/bold for hierarchy.
-- **Geist Serif:** selective editorial titles, greetings and property headings. Avoid serif on dense controls and task lists.
-- **Geist Mono:** timestamps, clocks, durations, measurements and operational metadata. Use tabular numerals for changing numeric values.
-- Verify actual Analyzer font imports, availability and licensing before claiming an exact match. If unavailable, document the fallback and seek approval rather than silently substituting a different design system.
-- Suggested implementation defaults: 16px body and form inputs, 12–14px secondary labels, 20–24px section titles, 28–36px editorial titles; adapt for readability and mobile widths. These sizes are implementation guidance, not fixed approved measurements.
+## 4. Icons and artwork (approved Dec 6 and 7, 2026)
 
-## 4. Icons and artwork
+- **Illustrated tiles:** the owner's black line drawings (circle vignettes with sparkles), stored as transparent masks in public/clean/assets/line and recoloured with CSS mask-image so one drawing works on every tone. Originals in assets/source/tile-line-art and assets/source/report-line-art.
+- **Cleaner six tiles:** Rooms (cobalt), Inventory (aqua soft, supply shelf drawing), Report Issue (slate), Purchases (slate soft), Before You Leave (aqua), KDABRA Analyzer (navy).
+- **Report Centre six tiles:** Cleaning and attendance (cobalt, time clock), Quality control (aqua, report and magnifier), Inventory (aqua soft, supply shelf), Purchases (slate soft, receipt), Maintenance (slate, wrench and gears), Owner report (navy, stars and handshake).
+- Tile text sits top left; the drawing sits bottom right and never runs under text. On phones the tile subtitle is hidden.
+- **Navigation icons:** Fluent UI System Color icons (MIT). **Utility icons:** Phosphor (arrows, close, small actions).
+- No emojis, no mixed illustration styles, no AI star for KDABRA. The spray bottle app icon is unchanged.
 
-Use Phosphor icons consistently; rounded outlines, coherent stroke weights and restrained duotone fills. Default module tile: Electric Cobalt background with white icon, rounded corners. Secondary tile: Ice Blue background with Dark Cobalt icon. Inline utility icons: Graphite; active icons: accessible Cobalt. Keep icons simple, recognizable and accompanied by labels when meaning is ambiguous.
+## 4a. Reports (Dec 7, 2026)
 
-No decorative emojis, mixed icon families, excessive gradients or inconsistent icon weights. The spray bottle is the Cleaning module symbol. The final parent brand logo is a separate future decision.
+- The in app Report Centre and the printed PDF are separate layouts. The app shows editable cards (phones) and tables (700 px and up); the PDF is a designed document.
+- Four stages: Report, Filters, Review and edit, Save or share. Never one long screen.
+- Export buttons share one size (56 px high), one icon size (22 px) and one type style; side by side on wide screens, stacked on phones.
+- Proposed PDF templates (pending approval) are on the design canvas: navy TENouttaTEN band, coloured cover strip with the report's drawing, meta band, summary with a cobalt rule, purpose built body per report, page numbers. Maintenance keeps the KDABRA Analyzer finding layout. Owner reports never show pay, margins, cleaner names or internal notes.
 
 ## 5. Mobile interface
 

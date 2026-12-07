@@ -2,6 +2,14 @@
 
 Owner explicitly rejects the Open testing banner/restart control and Cleaner-to-Manager redirect. Normal root/clean/Profile now show only Cleaner and Manager, both live and credential-free. Manager directly switches to Cleaner. Cleaner offers the existing shared cleaning jobs by property, assigned worker and saved status, selects an actual job and reuses the same native six-app/attendance/media/Analyzer workflow. No new identity/database/provider, assigned-worker impersonation, automatic clock-in, fabricated completion, booking/payment change or reset. The dedicated shared account display name is now TenOuttaTen; technical shared Auth identity/permission flags remain internal, not a separate testing workspace. Normal entry no longer advertises Practice or sandbox. Historical job test provenance is not erased. Existing independently hostable deployment instructions/environment dependencies remain unchanged.
 
+## 2026-12-07 Room photo fix, Report Centre, Inventory drawing
+
+- Fix: room photos on iPhone never reached the server (logs showed no upload attempts). Safari can refuse to store a camera photo File in device storage. Photos are now copied into plain bytes first, and if device storage still refuses, the photo is kept in memory and sent anyway (src/cleaner/nativeCleanerApi.ts resilientMediaStore). Unit tested with a store that refuses every save; desktop upload confirmed live (photo row saved for Currie Condo).
+- Inventory tile now uses the owner's supply shelf drawing.
+- Reports redesigned as the Report Centre: six illustrated tiles, recent reports (this device), four stages, stat tiles, photo strips, phone cards and desktop tables, aligned export buttons. Report calculations, filters, PDF and Excel unchanged.
+- Checked with Playwright and mocked data at 375, 390, 430 and 1440 px: no sideways scroll, export buttons equal height.
+- Proposed PDF templates for all six reports added to the design canvas for approval; the PDF output is unchanged until approved.
+
 ## 2026-12-06 Design overhaul (TENouttaTEN OS)
 
 - Checkpoint first: branch checkpoint-pre-design-overhaul at 59c9d79 (restore by deploying it).
