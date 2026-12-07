@@ -6,7 +6,7 @@ import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  ArrowLeftIcon, ArrowRightIcon, CameraIcon, PlusIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HouseIcon, MapPinIcon, ScanIcon, SquaresFourIcon,
+  ArrowLeftIcon, ArrowRightIcon, CameraIcon, PlusIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HouseIcon, MapPinIcon, DoorOpenIcon, CookingPotIcon, ForkKnifeIcon, CouchIcon, BedIcon, BathtubIcon, WashingMachineIcon, PlantIcon, MagnifyingGlassIcon, SparkleIcon, DeskIcon, TelevisionIcon, CarIcon, StairsIcon, BarbellIcon, GameControllerIcon, PackageIcon, ScanIcon, SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { getExplicitOpsClient } from "../manager/opsAuth";
 import { whoami } from "../auth/session";
@@ -362,7 +362,7 @@ function Rooms({ rooms, open, editable, onAdd, startAdding = false }: { rooms: N
       <div className="room-tiles">
         {rooms.map((r) => (
           <button type="button" key={r.id} className={`room-tile practice-room-tile ${r.status === "completed" ? "sample-done" : ""}`} onClick={() => open(r.id)}>
-            <HouseIcon size={27} weight="duotone" /><strong>{r.title}</strong>
+            <RoomIcon title={r.title} /><strong>{r.title}</strong>
             <span>{r.status === "completed" ? (r.not_applicable ? "Not needed" : "Done") : r.status === "in_progress" ? "In progress" : "Not started"}</span>
             {r.status === "completed" && <CheckCircleIcon size={19} weight="fill" />}
           </button>
@@ -383,6 +383,19 @@ function Rooms({ rooms, open, editable, onAdd, startAdding = false }: { rooms: N
   );
 }
 
+// Each room gets an icon that matches its name (Dec 7, 2026); anything unrecognised keeps the house.
+const ROOM_ICONS: [RegExp, typeof HouseIcon][] = [
+  [/arriv|entry|entrance|foyer|front door|initial/i, DoorOpenIcon], [/kitchen/i, CookingPotIcon], [/dining/i, ForkKnifeIcon],
+  [/living|family|lounge|great room/i, CouchIcon], [/bed|guest room|nursery|kids/i, BedIcon], [/bath|ensuite|powder|washroom|toilet/i, BathtubIcon],
+  [/laundry|washer|utility/i, WashingMachineIcon], [/balcony|patio|deck|yard|garden|outdoor|porch/i, PlantIcon],
+  [/inspection|final|check/i, MagnifyingGlassIcon], [/before you leave|leave|finish/i, SparkleIcon], [/office|study|desk/i, DeskIcon],
+  [/tv|media|theat|den/i, TelevisionIcon], [/garage|parking/i, CarIcon], [/stair|hall/i, StairsIcon], [/gym|fitness/i, BarbellIcon],
+  [/game|play/i, GameControllerIcon], [/storage|closet|pantry/i, PackageIcon],
+];
+function RoomIcon({ title }: { title: string }) {
+  const Icon = ROOM_ICONS.find(([re]) => re.test(title))?.[1] ?? HouseIcon;
+  return <Icon size={27} weight="duotone" />;
+}
 type Run = (action: () => Promise<unknown>, done?: string, quick?: (s: NativeSnapshot) => NativeSnapshot) => Promise<boolean>;
 type PageProps = { api: NativeCleanerApi; snap: NativeSnapshot; editable: boolean; busy: boolean; run: Run };
 
