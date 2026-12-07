@@ -357,3 +357,5 @@
 }
 :root .rc-head-art { width: 128px; right: 2%; }
 :root .rc-sec .rc-sec-head + .rep-note { margin-top: 2px; }
+:root .inv-editor { margin: 6px 0 12px; padding: 16px; border-radius: 18px; background: #F4F7FF; box-shadow: inset 0 0 0 2px #2F6BFF; scroll-margin: 90px; }
+:root .inv-editor .eyebrow { margin: 0 0 8px; color: #1F4FD6; }

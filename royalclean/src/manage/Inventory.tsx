@@ -1,7 +1,7 @@
 // TENouttaTEN master inventory (Dec 6, 2026). One place for stock by home, shortages, purchases and counts, built on
 // the existing supply records (supply_items, supply_counts, supply_runs, issues) plus supply_events, supply_run_lines
 // and inventory_audits (migration 0113). Unknown quantities stay unknown.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CameraIcon, DownloadSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
@@ -128,23 +128,13 @@ function StockHome({ client, home, d, busy, run }: Act & { client: SupabaseClien
     if (r.error) throw new Error(r.error.message);
   }, "Removed. Its history stays in reports.");
   const num = (v: string) => (v === "" ? null : Math.max(0, Math.round(Number(v))));
-  return (
-    <section className="section-preview flow-section">
-      <div className="inv-head"><h2>{home.name}</h2><button type="button" className="secondary-button" onClick={() => setEdit({ category: "consumable", par: 0 })}><PlusIcon size={16} /> Item</button></div>
-      <div className="inv-table">
-        <div className="inv-row inv-th"><span>Item</span><span>Expected</span><span>Last count</span><span>Status</span><span /></div>
-        {items.map((it) => { const lv = lastLevel(it, d), st = statusOf(it, d); return (
-          <div className="inv-row" key={it.id}>
-            <span><strong>{it.name}</strong><small>{it.category === "asset" ? "Asset" : "Consumable"}{it.unit ? ` · ${it.unit}` : ""}{it.reorder_at != null ? ` · reorder at ${it.reorder_at}` : ""}</small></span>
-            <span>{it.par ?? "Not set"}</span>
-            <span>{Q(lv.qty)}{lv.at ? <small>{day(lv.at)}</small> : null}</span>
-            <span><b className={`ops-pill p-${st.tone}`}>{st.label}</b></span>
-            <span className="inv-acts"><button type="button" className="text-button" onClick={() => setEdit(it)}>Edit</button><button type="button" className="text-button tot-danger" disabled={busy} onClick={() => void remove(it)}>Remove</button></span>
-          </div>); })}
-        {!items.length && <p className="section-description">No items yet.</p>}
-      </div>
-      {edit && (
-        <div className="tot-add-room-form">
+  const editorRef = useRef<HTMLDivElement>(null);
+  const editing = edit ? (edit.id ?? "new") : null;
+  // Scroll to the editor once when it opens (not on every keystroke).
+  useEffect(() => { if (editing) editorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [editing]);
+  const form = edit && (
+        <div className="tot-add-room-form inv-editor" ref={editorRef}>
+          <p className="eyebrow">{edit.id ? `EDIT ${String(edit.name ?? "ITEM").toUpperCase()}` : "NEW ITEM"}</p>
           <fieldset className="flow-form" disabled={busy}>
             <label>Name<input value={edit.name ?? ""} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></label>
             <div className="tot-two">
@@ -159,7 +149,23 @@ function StockHome({ client, home, d, busy, run }: Act & { client: SupabaseClien
           </fieldset>
           <div className="tot-actions"><button type="button" className="primary-button" disabled={busy} onClick={() => void save()}>Save item</button><button type="button" className="text-button" onClick={() => setEdit(null)}>Cancel</button></div>
         </div>
-      )}
+      );
+  return (
+    <section className="section-preview flow-section">
+      <div className="inv-head"><h2>{home.name}</h2><button type="button" className="secondary-button" onClick={() => setEdit({ category: "consumable", par: 0 })}><PlusIcon size={16} /> Item</button></div>
+      {edit && !edit.id && form}
+      <div className="inv-table">
+        <div className="inv-row inv-th"><span>Item</span><span>Expected</span><span>Last count</span><span>Status</span><span /></div>
+        {items.map((it) => { const lv = lastLevel(it, d), st = statusOf(it, d); return (
+          <Fragment key={it.id}><div className="inv-row">
+            <span><strong>{it.name}</strong><small>{it.category === "asset" ? "Asset" : "Consumable"}{it.unit ? ` · ${it.unit}` : ""}{it.reorder_at != null ? ` · reorder at ${it.reorder_at}` : ""}</small></span>
+            <span>{it.par ?? "Not set"}</span>
+            <span>{Q(lv.qty)}{lv.at ? <small>{day(lv.at)}</small> : null}</span>
+            <span><b className={`ops-pill p-${st.tone}`}>{st.label}</b></span>
+            <span className="inv-acts"><button type="button" className="text-button" onClick={() => setEdit(edit?.id === it.id ? null : it)}>{edit?.id === it.id ? "Close" : "Edit"}</button><button type="button" className="text-button tot-danger" disabled={busy} onClick={() => void remove(it)}>Remove</button></span>
+          </div>{edit?.id === it.id && form}</Fragment>); })}
+        {!items.length && <p className="section-description">No items yet.</p>}
+      </div>
     </section>
   );
 }
