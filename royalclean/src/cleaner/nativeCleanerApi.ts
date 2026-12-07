@@ -95,7 +95,7 @@ async function plainBlob(blob: Blob | null): Promise<Blob | null> {
   if (!blob) return blob;
   try { return new Blob([await blob.arrayBuffer()], { type: blob.type }); } catch { return blob; }
 }
-function resilientMediaStore(inner: NativeLocalStore): NativeLocalStore {
+export function resilientMediaStore(inner: NativeLocalStore): NativeLocalStore {
   const memory = new Map<string, NativeMedia>();
   return {
     readDraft: () => inner.readDraft(),

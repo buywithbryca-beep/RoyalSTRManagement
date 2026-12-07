@@ -31,6 +31,8 @@ const TILES: Record<Kind, { tone: string; art: string }> = {
   owner: { tone: "navy", art: `${LINE}/owner.webp` },
 };
 type Recent = { kind: Kind; range: string; from: string; to: string; f: { home: string; cleaner: string; company: string }; title: string; subtitle: string; at: string };
+// On phone cards the first column that is not a date becomes the card title.
+const lead = (head: string[]) => (/^(date|reported)$/i.test(head[0] ?? "") && head.length > 1 ? 1 : 0);
 const RECENT_KEY = "tot.reports.recent.v1";
 function readRecent(): Recent[] { try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]"); return Array.isArray(v) ? v.filter((r) => r && TILES[r.kind as Kind]).slice(0, 8) : []; } catch { return []; } }
 const period = (from: string, to: string) => (from === to ? day(startOf(from)) : `${day(startOf(from))} to ${day(startOf(to))}`).toUpperCase();
@@ -453,8 +455,8 @@ export function ReportsHub({ client }: { client: SupabaseClient }) {
                   ))}</tbody></table></div>
                   <ul className="rc-cards">{s.rows.map((row, i) => (dropped[s.id] ?? []).includes(i) ? null : (
                     <li key={i}>
-                      <div className="rc-card-top"><strong>{String(row[1] ?? row[0] ?? "")}</strong><button type="button" className="rep-x" aria-label="Leave this row out" onClick={() => setDropped({ ...dropped, [s.id]: [...(dropped[s.id] ?? []), i] })}><XIcon size={14} /></button></div>
-                      <dl>{row.map((c, k) => k === 1 || c == null || c === "" ? null : <div key={k}><dt>{s.head[k]}</dt><dd>{c}</dd></div>)}</dl>
+                      <div className="rc-card-top"><strong>{String(row[lead(s.head)] ?? "")}</strong><button type="button" className="rep-x" aria-label="Leave this row out" onClick={() => setDropped({ ...dropped, [s.id]: [...(dropped[s.id] ?? []), i] })}><XIcon size={14} /></button></div>
+                      <dl>{row.map((c, k) => k === lead(s.head) || c == null || c === "" ? null : <div key={k}><dt>{s.head[k]}</dt><dd>{c}</dd></div>)}</dl>
                     </li>
                   ))}</ul>
                 </> : <p className="section-description">Nothing recorded in this period.</p>}
