@@ -497,7 +497,11 @@ function Room({ client, api, snap, section, editable, busy, run, onDone, onAnaly
   );
 }
 
-type InvItem = { id: string; name: string; par: number | null; category: string; unit: string | null };
+function ItemPic({ client, path }: { client: SupabaseClient; path: string }) {
+  const url = useSigned(client, "inventory", path);
+  return <span className="inv-cl-pic">{url ? <img src={url} alt="Product to use" loading="lazy" /> : null}</span>;
+}
+type InvItem = { id: string; name: string; par: number | null; category: string; unit: string | null ; photo_path?: string | null };
 type InvMark = { supply_item_id: string | null; kind: string; quantity: number | null; note: string | null };
 function Inventory({ client, snap, editable, busy, run }: PageProps & { client: SupabaseClient }) {
   const home = snap.job.property_id, job = snap.job.id;
@@ -509,7 +513,7 @@ function Inventory({ client, snap, editable, busy, run }: PageProps & { client: 
   const [photo, setPhoto] = useState<File | null>(null);
   const load = useCallback(async () => {
     const [i, e] = await Promise.all([
-      client.from("supply_items").select("id,name,par,category,unit").eq("property_id", home).is("archived_at", null).order("position"),
+      client.from("supply_items").select("id,name,par,category,unit,photo_path").eq("property_id", home).is("archived_at", null).order("position"),
       client.from("supply_events").select("supply_item_id,kind,quantity,note").eq("job_id", job).order("created_at"),
     ]);
     setItems((i.data ?? []) as InvItem[]); setMarks((e.data ?? []) as InvMark[]);
@@ -548,7 +552,7 @@ function Inventory({ client, snap, editable, busy, run }: PageProps & { client: 
         {items.map((it) => { const st = stateOf(it); return (
           <div className={`tot-inv-item${st ? " done" : ""}`} key={it.id}>
             <button type="button" className="tot-inv-head" disabled={!editable || busy} onClick={() => { setOpen(open === it.id ? null : it.id); setCount(""); setNote(""); setPhoto(null); }}>
-              <span><strong>{it.name}</strong><small>{it.par ? `Should have ${it.par}${it.unit ? ` ${it.unit}` : ""}` : it.category === "asset" ? "Linens, dishes or equipment" : ""}</small></span>
+              {it.photo_path && <ItemPic client={client} path={it.photo_path} />}<span><strong>{it.name}</strong><small>{it.par ? `Should have ${it.par}${it.unit ? ` ${it.unit}` : ""}` : it.category === "asset" ? "Linens, dishes or equipment" : ""}</small></span>
               {st ? <b className={`tot-inv-state${st.startsWith("Reported") ? " warn" : ""}`}>{st}</b> : <span className="tot-inv-open">Update</span>}
             </button>
             {open === it.id && (

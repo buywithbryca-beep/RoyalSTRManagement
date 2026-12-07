@@ -1,13 +1,13 @@
 // TENouttaTEN master inventory (Dec 6, 2026). One place for stock by home, shortages, purchases and counts, built on
 // the existing supply records (supply_items, supply_counts, supply_runs, issues) plus supply_events, supply_run_lines
 // and inventory_audits (migration 0113). Unknown quantities stay unknown.
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CameraIcon, DownloadSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
 
 type Home = { id: string; name: string };
-type Item = { id: string; property_id: string; name: string; par: number | null; position: number; category: "consumable" | "asset"; unit: string | null; reorder_at: number | null; note: string | null; archived_at: string | null };
+type Item = { id: string; property_id: string; name: string; par: number | null; position: number; category: "consumable" | "asset"; unit: string | null; reorder_at: number | null; note: string | null; archived_at: string | null; photo_path?: string | null };
 type Event = { id: string; property_id: string; supply_item_id: string | null; item_name: string; job_id: string | null; audit_id: string | null; run_line_id: string | null; kind: string; quantity: number | null; expected: number | null; photo_path: string | null; note: string | null; created_at: string };
 type Legacy = { supply_item_id: string | null; count: number; counted_at: string };
 type Shortage = { id: string; property_id: string; supply_item_id: string | null; category: string; notes: string | null; status: string; created_at: string; resolved_at: string | null };
@@ -64,7 +64,7 @@ export function InventoryPage({ client, homeId }: { client: SupabaseClient; home
   const load = useCallback(async () => {
     const [h, i, e, c, s, r, l, a] = await Promise.all([
       client.from("properties").select("id,name").is("archived_at", null).order("name"),
-      client.from("supply_items").select("id,property_id,name,par,position,category,unit,reorder_at,note,archived_at").order("position"),
+      client.from("supply_items").select("id,property_id,name,par,position,category,unit,reorder_at,note,archived_at,photo_path").order("position"),
       client.from("supply_events").select("*").order("created_at", { ascending: false }).limit(2000),
       client.from("supply_counts").select("supply_item_id,count,counted_at").order("counted_at", { ascending: false }).limit(2000),
       client.from("issues").select("id,property_id,supply_item_id,category,notes,status,created_at,resolved_at").not("supply_item_id", "is", null).order("created_at", { ascending: false }),
@@ -114,13 +114,17 @@ type Act = { busy: boolean; run: (fn: () => Promise<unknown>, done?: string) => 
 
 function StockHome({ client, home, d, busy, run }: Act & { client: SupabaseClient; home: Home; d: Data }) {
   const items = d.items.filter((i) => i.property_id === home.id && !i.archived_at);
-  const [edit, setEdit] = useState<Partial<Item> | null>(null);
+  const [edit, setEditRaw] = useState<Partial<Item> | null>(null);
+  const [pic, setPic] = useState<File | null>(null);
+  const setEdit = (e: Partial<Item> | null) => { if (!e || e.id !== edit?.id) setPic(null); setEditRaw(e); };
+  const picUrl = useMemo(() => (pic ? URL.createObjectURL(pic) : ""), [pic]);
   const save = () => run(async () => {
-    const row = { name: (edit!.name ?? "").trim(), category: edit!.category ?? "consumable", unit: edit!.unit?.trim() || null, par: edit!.par ?? 0, reorder_at: edit!.reorder_at ?? null, note: edit!.note?.trim() || null };
+    const photo_path = pic ? await uploadPhoto(client, `items/${home.id}`, pic) : edit!.photo_path ?? null;
+    const row = { photo_path, name: (edit!.name ?? "").trim(), category: edit!.category ?? "consumable", unit: edit!.unit?.trim() || null, par: edit!.par ?? 0, reorder_at: edit!.reorder_at ?? null, note: edit!.note?.trim() || null };
     if (!row.name) throw new Error("Give the item a name.");
     const r = edit!.id ? await client.from("supply_items").update(row).eq("id", edit!.id) : await client.from("supply_items").insert({ ...row, property_id: home.id, position: (items.at(-1)?.position ?? 0) + 1 });
     if (r.error) throw new Error(r.error.message);
-    setEdit(null);
+    setEdit(null); setPic(null);
   }, "Saved.");
   const remove = (it: Item) => run(async () => {
     const used = d.events.some((e) => e.supply_item_id === it.id) || d.legacy.some((c) => c.supply_item_id === it.id) || d.lines.some((l) => l.supply_item_id === it.id);
@@ -145,6 +149,13 @@ function StockHome({ client, home, d, busy, run }: Act & { client: SupabaseClien
               <label>Expected quantity<input type="number" min="0" value={edit.par ?? ""} onChange={(e) => setEdit({ ...edit, par: num(e.target.value) ?? 0 })} /></label>
               <label>Reorder at<input type="number" min="0" value={edit.reorder_at ?? ""} onChange={(e) => setEdit({ ...edit, reorder_at: num(e.target.value) })} /></label>
             </div>
+            <div className="inv-pic">
+              {picUrl ? <img src={picUrl} alt="New product photo" /> : edit.photo_path ? <Thumb client={client} path={edit.photo_path} /> : <span className="inv-pic-empty"><CameraIcon size={26} weight="duotone" /></span>}
+              <div><strong>Product photo</strong><small>Show the brand or exact product to buy.</small>
+                <span className="inv-pic-acts"><label className="secondary-button inv-pic-btn"><CameraIcon size={18} />{edit.photo_path || pic ? "Change photo" : "Add photo"}<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setPic(f); }} /></label>
+                {(edit.photo_path || pic) && <button type="button" className="text-button" onClick={() => { setPic(null); setEditRaw({ ...edit, photo_path: null }); }}>Remove photo</button>}</span>
+              </div>
+            </div>
             <label>Note<input value={edit.note ?? ""} onChange={(e) => setEdit({ ...edit, note: e.target.value })} /></label>
           </fieldset>
           <div className="tot-actions"><button type="button" className="primary-button" disabled={busy} onClick={() => void save()}>Save item</button><button type="button" className="text-button" onClick={() => setEdit(null)}>Cancel</button></div>
@@ -158,7 +169,7 @@ function StockHome({ client, home, d, busy, run }: Act & { client: SupabaseClien
         <div className="inv-row inv-th"><span>Item</span><span>Expected</span><span>Last count</span><span>Status</span><span /></div>
         {items.map((it) => { const lv = lastLevel(it, d), st = statusOf(it, d); return (
           <Fragment key={it.id}><div className="inv-row">
-            <span><strong>{it.name}</strong><small>{it.category === "asset" ? "Asset" : "Consumable"}{it.unit ? ` · ${it.unit}` : ""}{it.reorder_at != null ? ` · reorder at ${it.reorder_at}` : ""}</small></span>
+            <span className="inv-name">{it.photo_path && <Thumb client={client} path={it.photo_path} />}<span><strong>{it.name}</strong><small>{it.category === "asset" ? "Asset" : "Consumable"}{it.unit ? ` · ${it.unit}` : ""}{it.reorder_at != null ? ` · reorder at ${it.reorder_at}` : ""}</small></span></span>
             <span>{it.par ?? "Not set"}</span>
             <span>{Q(lv.qty)}{lv.at ? <small>{day(lv.at)}</small> : null}</span>
             <span><b className={`ops-pill p-${st.tone}`}>{st.label}</b></span>

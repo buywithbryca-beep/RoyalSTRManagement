@@ -577,3 +577,68 @@
   :root .cx-glass .cx-glass-label { display: none; }
   :root .cx-hero h1 { font-size: 27px; }
 }
+:root .inv-pic { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; background: #fff; margin: 4px 0; }
+:root .inv-pic img, :root .inv-pic .tot-thumb, :root .inv-pic-empty { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; flex: none; }
+:root .inv-pic .tot-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+:root .inv-pic-empty { display: grid; place-items: center; background: #E6EBF0; color: #5B7288; }
+:root .inv-pic > div { display: grid; gap: 4px; min-width: 0; }
+:root .inv-pic small { color: #5B7288; font-size: 12.5px; }
+:root .inv-pic-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+:root .inv-pic-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; cursor: pointer; font-weight: 700; }
+:root .inv-name { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; min-width: 0; }
+:root .inv-name > .tot-thumb { width: 44px; height: 44px; flex: none; border-radius: 10px; overflow: hidden; }
+:root .inv-name > .tot-thumb img { width: 100%; height: 100%; object-fit: cover; }
+:root .inv-name > span { display: grid; gap: 2px; min-width: 0; }
+:root .inv-cl-pic { width: 52px; height: 52px; flex: none; border-radius: 12px; overflow: hidden; background: #E6EBF0; margin-right: 10px; }
+:root .inv-cl-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Calendar lanes (Dec 7, 2026): per home booking bars and clean badges in each date. */
+:root .cx-month { gap: 2px 0; }
+:root .cx-month .cx-date, :root .cx-strip .cx-date { align-content: start; gap: 4px; padding: 3px 0 5px; border-radius: 0; min-height: 0; overflow: visible; }
+:root .cx-month .cx-date:hover { background: none; }
+:root .cx-date b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+:root .cx-date:hover b { background: rgba(255,255,255,.14); }
+:root .cx-date.today { background: none; box-shadow: none; color: #fff; }
+:root .cx-date.today b { background: #fff; color: #1F4FD6; box-shadow: 0 6px 14px -6px rgba(20,33,61,.5); }
+:root .cx-date.sel { background: rgba(255,255,255,.12); box-shadow: none; border-radius: 12px; }
+:root .cx-date.sel b { box-shadow: inset 0 0 0 2px #7FD3DA; }
+:root .cx-date.today.sel b { box-shadow: inset 0 0 0 2px #7FD3DA, 0 6px 14px -6px rgba(20,33,61,.5); }
+:root .cx-date.out .cx-lanes { opacity: .7; }
+:root .cx-lanes { display: grid; gap: 3px; width: 100%; }
+:root .cx-lane { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 7px; }
+:root .cx-lane s { display: block; height: 100%; text-decoration: none; }
+:root .cx-lane s.on { background: var(--c); }
+:root .cx-lane s.l.on.end { border-radius: 0 6px 6px 0; margin-right: 2px; }
+:root .cx-lane s.r.on.start { border-radius: 6px 0 0 6px; margin-left: 2px; }
+:root .cx-lane-name { display: none; }
+:root .cx-cb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 0 0 1.5px #1F4FD6; z-index: 2; }
+:root .cx-cb.t-green { background: #22A06B; }
+:root .cx-cb.t-amber { background: #E3A008; }
+:root .cx-cb.t-red { background: #D64545; }
+:root .cx-cb.t-blue { background: #fff; color: #1F4FD6; }
+:root .cx-cb.t-grey { background: #8D9AAD; }
+:root .cx-key { display: grid; gap: 8px; margin: 14px 0 0; font-size: 12px; color: rgba(255,255,255,.88); }
+:root .cx-key-homes, :root .cx-key-clean { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+:root .cx-key-homes span, :root .cx-key-clean span { display: inline-flex; align-items: center; gap: 6px; }
+:root .cx-key-homes span { font-weight: 700; }
+:root .cx-key-bar { width: 18px; height: 7px; border-radius: 4px; display: inline-block; }
+:root .cx-key .cx-cb { position: static; transform: none; box-shadow: none; }
+:root .cx-strip .cx-date { padding: 8px 0; border-radius: 14px; }
+:root .cx-strip .cx-lanes { padding: 0 0; }
+@media (min-width: 700px) {
+  :root .cx-lane { height: 16px; }
+  :root .cx-lanes { gap: 4px; }
+  :root .cx-lane-name { display: block; position: absolute; left: calc(50% + 12px); top: 0; height: 16px; line-height: 16px; font-style: normal; font-size: 10.5px; font-weight: 750; color: #14213D; white-space: nowrap; z-index: 1; pointer-events: none; }
+  :root .cx-cb { width: 20px; height: 20px; }
+  :root .cx-cb svg { width: 11px; height: 11px; }
+  :root .cx-date b { width: 36px; height: 36px; }
+}
+:root .cx-key .cx-key-bar { width: 20px; height: 9px; border-radius: 5px; }
+:root .cx-key .cx-cb { width: 16px; height: 16px; border-radius: 50%; }
+:root .cx-lane { height: 10px; }
+:root .cx-lanes { gap: 4px; }
+:root .cx-lane s.l.on.end { border-radius: 0 7px 7px 0; }
+:root .cx-lane s.r.on.start { border-radius: 7px 0 0 7px; }
+:root .cx-cb { width: 17px; height: 17px; }
+:root .cx-cb svg { width: 10px; height: 10px; }
+@media (min-width: 700px) { :root .cx-lane { height: 18px; } :root .cx-lane-name { height: 18px; line-height: 18px; } :root .cx-cb { width: 22px; height: 22px; } :root .cx-cb svg { width: 12px; height: 12px; } }
+:root .cx-lane-name.cont { left: 6px; }

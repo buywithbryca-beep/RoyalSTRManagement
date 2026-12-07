@@ -17,6 +17,8 @@ type Tone = "red" | "amber" | "green" | "blue" | "grey";
 type Filters = { home: string; cleaner: string; company: string; status: "" | Tone };
 
 const TZ = "America/Edmonton";
+const HOME_COLORS = ["#7FD3DA", "#C7B8FF", "#FFB4A2", "#FFD166", "#8EE6B5", "#A9C8FF"];
+const short = (name: string) => name.replace(/^(the|chic)\s+/i, "").split(/\s+/)[0];
 const DAY = 86400000;
 const VIEW_KEY = "tot.calendar.view.v1";
 const STATUS: [Tone, string][] = [["red", "Needs attention"], ["amber", "Waiting"], ["green", "Confirmed or approved"], ["blue", "Cleaning now"], ["grey", "Completed"]];
@@ -174,6 +176,24 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
     if (tones.some((t) => t === "green" || t === "blue")) out.push("clean"); else if (tones.includes("grey")) out.push("grey");
     return out.slice(0, 3);
   };
+  // One lane per home in every date: the stay bar runs from midday check-in to midday checkout (Airbnb style),
+  // and a broom badge marks a clean, coloured by its status.
+  const laneHomes = shownHomes.slice(0, 6);
+  const colorOf = (id: string) => HOME_COLORS[Math.max(0, homes.findIndex((h) => h.id === id)) % HOME_COLORS.length];
+  const lanes = (key: string) => <span className="cx-lanes">{laneHomes.map((h) => {
+    const mine = shownStays.filter((x) => x.property_id === h.id);
+    const left = mine.some((x) => x.check_in < key && x.check_out >= key);
+    const right = mine.some((x) => x.check_in <= key && x.check_out > key);
+    const start = mine.find((x) => x.check_in === key);
+    const end = mine.some((x) => x.check_out === key);
+    const clean = jobsOn(key).find((j) => j.property_id === h.id);
+    const tone = clean ? status(clean, now).tone : null;
+    return <span key={h.id} className="cx-lane" style={{ ["--c" as string]: colorOf(h.id) }}>
+      <s className={`l${left ? " on" : ""}${end ? " end" : ""}`} /><s className={`r${right ? " on" : ""}${start ? " start" : ""}`} />
+      {(start || (right && noon(key).getDay() === 1)) && <em className={`cx-lane-name${start ? "" : " cont"}`}>{short(h.name)}</em>}
+      {tone && <i className={`cx-cb t-${tone}`}><BroomIcon size={9} weight="bold" /></i>}
+    </span>;
+  })}</span>;
   const monthGrid = useMemo(() => {
     const first = `${month}-01`, start = monday(first);
     const dim = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
@@ -196,18 +216,21 @@ export function OpsCalendar({ client, go }: { client: SupabaseClient; go: (p?: s
         {monthGrid.map((key) => {
           const out = key.slice(0, 7) !== month;
           return <button key={key} type="button" className={`cx-date${out ? " out" : ""}${key === today ? " today" : ""}${key === sel ? " sel" : ""}`} aria-pressed={key === sel} aria-label={nice(key, { weekday: "long", month: "long", day: "numeric" })} onClick={() => pick(key)}>
-            <b>{Number(key.slice(8))}</b><span className="cx-dots">{dots(key).map((d, i) => <i key={i} className={`d-${d}`} />)}</span>
+            <b>{Number(key.slice(8))}</b>{lanes(key)}
           </button>;
         })}
       </div>}
       {(view === "week" || view === "day") && <div className="cx-strip">
         {Array.from({ length: 7 }, (_, i) => addDays(monday(anchor), i)).map((key) => (
           <button key={key} type="button" className={`cx-date${key === today ? " today" : ""}${view === "day" && key === anchor ? " sel" : ""}`} onClick={() => { setAnchor(key); setView("day"); }}>
-            <small>{nice(key, { weekday: "short" })}</small><b>{Number(key.slice(8))}</b><span className="cx-dots">{dots(key).map((d, i) => <i key={i} className={`d-${d}`} />)}</span>
+            <small>{nice(key, { weekday: "short" })}</small><b>{Number(key.slice(8))}</b>{lanes(key)}
           </button>
         ))}
       </div>}
-      <p className="cx-key"><span><i className="d-stay" />Guest changeover</span><span><i className="d-clean" />Clean</span><span><i className="d-amber" />Waiting</span><span><i className="d-red" />Needs attention</span></p>
+      {view !== "timeline" && <div className="cx-key">
+        <span className="cx-key-homes">{laneHomes.map((h) => <span key={h.id}><i className="cx-key-bar" style={{ background: colorOf(h.id) }} />{h.name}</span>)}</span>
+        <span className="cx-key-clean"><span><i className="cx-cb t-green"><BroomIcon size={9} weight="bold" /></i>Clean confirmed</span><span><i className="cx-cb t-amber"><BroomIcon size={9} weight="bold" /></i>Waiting</span><span><i className="cx-cb t-red"><BroomIcon size={9} weight="bold" /></i>Needs attention</span><span><i className="cx-cb t-blue"><BroomIcon size={9} weight="bold" /></i>Cleaning now</span></span>
+      </div>}
     </section>
   );
 
