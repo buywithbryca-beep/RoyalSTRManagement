@@ -91,6 +91,11 @@ The current cleaning app can be called TenOuttaTen Clean; TenOuttaTen is the par
 
 ## 9. Decision record
 
+December 6, 2026 (owner's choice after comparing three palettes and four icon libraries on the design canvas): Palette C and Fluent UI Color icons.
+- Palette C: Electric Cobalt #2F6BFF (main actions, active navigation, links), Glacial Aqua #7FD3DA (tint #E2F6F7, text #1E7178), Blue Slate #5B7288 (tint #E6EBF0, text #43566A), Deep Navy #14213D (text, the KDABRA tile, dark surfaces). Pure White and Alpine Frost stay the backgrounds; status green, amber and red are unchanged. Tokens in src/theme.css (--color-navy, --color-aqua*, --color-slate*; --color-graphite now holds Deep Navy).
+- Icons: Fluent UI System Color icons (Microsoft, MIT), copied as needed into src/components/icons/FluentIcon.tsx (no runtime package; licence in docs/licenses). They keep their own colours. Phosphor stays for small utility icons until each screen is refined.
+- The six cleaning tiles and Finish clean use the owner supplied illustrations (originals in assets/source/tile-illustrations, cropped without the painted checkerboard into public/clean/assets/art).
+
 December 6, 2026: the owner supplied LogoIcon as the official TenOuttaTen Clean application icon (section 6). It replaces the earlier spray bottle concept on every icon, the manifest, favicons and the social preview.
 
 

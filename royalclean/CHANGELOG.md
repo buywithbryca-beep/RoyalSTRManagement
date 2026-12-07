@@ -2,6 +2,14 @@
 
 Owner explicitly rejects the Open testing banner/restart control and Cleaner-to-Manager redirect. Normal root/clean/Profile now show only Cleaner and Manager, both live and credential-free. Manager directly switches to Cleaner. Cleaner offers the existing shared cleaning jobs by property, assigned worker and saved status, selects an actual job and reuses the same native six-app/attendance/media/Analyzer workflow. No new identity/database/provider, assigned-worker impersonation, automatic clock-in, fabricated completion, booking/payment change or reset. The dedicated shared account display name is now TenOuttaTen; technical shared Auth identity/permission flags remain internal, not a separate testing workspace. Normal entry no longer advertises Practice or sandbox. Historical job test provenance is not erased. Existing independently hostable deployment instructions/environment dependencies remain unchanged.
 
+## 2026-12-06 Design refinement 1: Cleaner
+
+- Palette C (Cobalt, Glacial Aqua, Blue Slate, Deep Navy) and Fluent UI Color icons, chosen by the owner on the design canvas.
+- Six tiles show the owner's illustrations with a Fluent icon and label; KDABRA Analyzer tile in Deep Navy. Finish clean shows its illustration.
+- Phone: bottom navigation (Today, Analyzer, Manager), stacked greeting and clock, photo status chip (Cleaning now or Next clean), Previously worked on Alpine Frost.
+- No behaviour, data or workflow change. Checked at 375, 390 and 430 px: no sideways scroll, nothing under the bottom bar.
+- Live: 1638b2f. Not live yet (Netlify skipped the builds because the account's build credits are used up): spacing under Add room and three tiles across on wide screens (7bff18f and later).
+
 ## December 6, 12:38 UTC — plain records loading and return navigation
 
 Owner reports repeated “Loading OPS records / Reading existing OPS records with this authenticated admin session.” This is the no-snapshot data-fetch state, not a login prompt or activation requirement. Source and live read-only browser reproduction show ordinary list navigation/focus do not reset a healthy snapshot (zero repeated full-screen loaders), while opening native cleaning work unmounts the manager and formerly discarded its loaded view. Keep a last successful view only in its current live gateway memory, after the full authenticated operation completes; reuse on return and refresh in the background. Invalidate on logout, account change, denied active-admin recheck or disposal; new gateways have no retained data. No browser persistent/offline record cache, new provider, backend/assignment/data write or auth-policy change.
