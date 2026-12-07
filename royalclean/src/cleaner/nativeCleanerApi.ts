@@ -88,9 +88,36 @@ function ambiguous(error: unknown): boolean {
   return !(error && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && /^[0-9A-Z]{5}$/.test(error.code) && error.code !== 'XXXXX');
 }
 function message(error: unknown): string { return error && typeof error === 'object' && 'message' in error ? String(error.message) : 'OPS response could not be confirmed.'; }
+// iPhone Safari (Dec 7, 2026): saving a photo File straight from the camera or photo picker into IndexedDB can fail
+// ("Error preparing Blob/File data"), which stopped room photos before any upload. Photos are now copied into plain
+// bytes before the device save, and if the device save still fails the photo is kept in memory and sent anyway.
+async function plainBlob(blob: Blob | null): Promise<Blob | null> {
+  if (!blob) return blob;
+  try { return new Blob([await blob.arrayBuffer()], { type: blob.type }); } catch { return blob; }
+}
+function resilientMediaStore(inner: NativeLocalStore): NativeLocalStore {
+  const memory = new Map<string, NativeMedia>();
+  return {
+    readDraft: () => inner.readDraft(),
+    saveDraft: (d) => inner.saveDraft(d),
+    async listMedia() {
+      let saved: NativeMedia[] = [];
+      try { saved = await inner.listMedia(); } catch { saved = []; }
+      const byId = new Map(saved.map((m) => [m.id, m]));
+      for (const [id, m] of memory) byId.set(id, m);
+      return [...byId.values()];
+    },
+    async putMedia(media) {
+      const copy: NativeMedia = { ...media, original: (await plainBlob(media.original)) ?? media.original, upload: await plainBlob(media.upload) };
+      memory.set(media.id, copy);
+      try { await inner.putMedia(copy); memory.delete(media.id); }
+      catch (error) { console.warn('[TENouttaTEN] Photo kept in memory; device storage refused it.', error); }
+    },
+  };
+}
 export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, store, photoConverter = convertPhotoToJpeg, internalTesting = false }: { client: SupabaseClient; jobId: string; cleanerId: string; propertyId: string; store?: NativeLocalStore; photoConverter?: (blob: Blob) => Promise<Blob>; internalTesting?: boolean }) {
   if (!client?.auth || !client?.storage || !client?.rpc || !UUID.test(jobId) || !UUID.test(cleanerId) || !UUID.test(propertyId)) throw new NativeCleanerError('Pass the existing authenticated OPS SDK and actual actor, job and property UUIDs.');
-  const local = store ?? createIndexedDbNativeStore(cleanerId, jobId);
+  const local = resilientMediaStore(store ?? createIndexedDbNativeStore(cleanerId, jobId));
   let operation = false;
   async function localIdentity(): Promise<void> {
     // Device-only writes need the existing same-account session, not a working network.
