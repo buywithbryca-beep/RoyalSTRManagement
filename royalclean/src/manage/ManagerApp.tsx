@@ -15,7 +15,8 @@ import { BrandWordmark } from "../components/BrandWordmark";
 import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
 import "../clean/clean.css";
 import "./manage.css";
-import { OpsCalendar, OpsHome } from "./Operations";
+import { OpsHome } from "./Operations";
+import { OpsCalendar } from "./Calendar";
 import { OnboardingGate, openOnboarding } from "../components/Onboarding";
 import { FluentIcon, type FluentName } from "../components/icons/FluentIcon";
 

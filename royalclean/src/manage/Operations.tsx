@@ -11,7 +11,7 @@ export type OpsJob = {
 type Home = { id: string; name: string; photo_path: string | null };
 type Stay = { id: string; property_id: string; check_in: string; check_out: string; guests: number | null; platform: string | null; guest: string | null };
 
-const FIELDS = "id,property_id,status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,submitted_at,offer_status,cleaner_id,company_id,external_source,properties(name,timezone,photo_path),cleaner:profiles!jobs_cleaner_id_fkey(full_name),company:rs_contacts!jobs_company_id_fkey(full_name)";
+export const FIELDS = "id,property_id,status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,submitted_at,offer_status,cleaner_id,company_id,external_source,properties(name,timezone,photo_path),cleaner:profiles!jobs_cleaner_id_fkey(full_name),company:rs_contacts!jobs_company_id_fkey(full_name)";
 const GRACE = 15 * 60000;
 const time = (iso: string, tz?: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).replace(":00", "");
 const dayKey = (d: Date | string) => new Date(d).toLocaleDateString("en-CA");
@@ -35,7 +35,7 @@ export function stateOf(j: OpsJob, now = Date.now()): { label: string; tone: "re
   return { label: "Accepted", tone: "green" };
 }
 
-function usePhoto(client: SupabaseClient, path: string | null | undefined) {
+export function usePhoto(client: SupabaseClient, path: string | null | undefined) {
   const [url, setUrl] = useState("");
   useEffect(() => { let live = true; setUrl(""); if (path) void client.storage.from("reference-photos").createSignedUrl(path, 3600).then(({ data }) => { if (live && data?.signedUrl) setUrl(data.signedUrl); }); return () => { live = false; }; }, [client, path]);
   return url;
