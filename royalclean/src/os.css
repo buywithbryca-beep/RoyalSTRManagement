@@ -217,3 +217,8 @@
 :root .tot-cleaner .tot-brand { display: flex; align-items: center; gap: 8px; }
 :root .tot-cleaner .tot-brand::before { content: ""; width: 34px; height: 34px; border-radius: 9px; background: url(/clean/assets/icons/icon-192.png) center / cover; flex: none; }
 :root .os-manager .tot-brand::before { display: none; }
+:root .os-tile-art { width: 74%; right: -12%; bottom: -14%; }
+:root .os-tile-text { max-width: 70%; }
+:root .os-manager .tot-weeknav { align-items: center; }
+:root .os-manager .tot-weeknav .tot-new, :root .os-manager .tot-weeknav .secondary-button { min-height: 48px; margin: 0; border-radius: 14px; }
+:root .os-manager .tot-weeknav .secondary-button { background: #fff; border: 1px solid var(--os-line); color: var(--os-ink); box-shadow: var(--os-shadow); }

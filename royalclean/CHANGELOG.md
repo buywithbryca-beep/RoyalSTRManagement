@@ -2,6 +2,14 @@
 
 Owner explicitly rejects the Open testing banner/restart control and Cleaner-to-Manager redirect. Normal root/clean/Profile now show only Cleaner and Manager, both live and credential-free. Manager directly switches to Cleaner. Cleaner offers the existing shared cleaning jobs by property, assigned worker and saved status, selects an actual job and reuses the same native six-app/attendance/media/Analyzer workflow. No new identity/database/provider, assigned-worker impersonation, automatic clock-in, fabricated completion, booking/payment change or reset. The dedicated shared account display name is now TenOuttaTen; technical shared Auth identity/permission flags remain internal, not a separate testing workspace. Normal entry no longer advertises Practice or sandbox. Historical job test provenance is not erased. Existing independently hostable deployment instructions/environment dependencies remain unchanged.
 
+## 2026-12-06 Design overhaul (TENouttaTEN OS)
+
+- Checkpoint first: branch checkpoint-pre-design-overhaul at 59c9d79 (restore by deploying it).
+- Fonts: Fraunces 600 to 700, Google Sans Flex, Geist Mono 500; checked loaded in the browser (document.fonts).
+- Cleaner: 4:3 photo hero on Today and on the clean screen, six colour tiles with the owner's line art, subdued history.
+- Manager: sidebar on wide screens, bottom bar with More on phones, Operations photo cards, calendar rows with photos and stay bars, Homes photo grid, shadows instead of boxes on every page.
+- Landing page restyled. No behaviour or backend change.
+
 ## 2026-12-06 TENouttaTEN OS brand and onboarding
 
 - Brand: TENouttaTEN. with OS (wordmark, page title, manifest, Apple and Open Graph metadata, sharing image, visible copy). Icon unchanged.
