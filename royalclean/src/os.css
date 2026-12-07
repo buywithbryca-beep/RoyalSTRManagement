@@ -222,3 +222,4 @@
 :root .os-manager .tot-weeknav { align-items: center; }
 :root .os-manager .tot-weeknav .tot-new, :root .os-manager .tot-weeknav .secondary-button { min-height: 48px; margin: 0; border-radius: 14px; }
 :root .os-manager .tot-weeknav .secondary-button { background: #fff; border: 1px solid var(--os-line); color: var(--os-ink); box-shadow: var(--os-shadow); }
+:root .os-land-art { opacity: 0.6; right: -10%; }
