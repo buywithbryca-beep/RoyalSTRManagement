@@ -1,0 +1,41 @@
+/* TENouttaTEN OS onboarding, following the approved slide designs (Dec 6, 2026). */
+.onb { position: fixed; inset: 0; z-index: 1000; background: #FAF9FB; display: flex; justify-content: center; overflow-y: auto; font-family: var(--font-ui); color: var(--color-navy, #14213D); animation: onb-in .25s ease-out; }
+.onb-card { width: 100%; max-width: 520px; min-height: 100%; display: flex; flex-direction: column; padding: calc(18px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.onb-head { display: flex; align-items: center; gap: 14px; padding: 0 24px; }
+.onb-icon { width: 64px; height: 64px; border-radius: 15px; flex: none; }
+.onb-brand { display: flex; flex-direction: column; line-height: 1; flex: 1; min-width: 0; }
+.onb-word { font-weight: 800; font-size: 30px; letter-spacing: -0.04em; color: #14213D; white-space: nowrap; }
+.onb-dot { color: var(--color-cobalt, #2F6BFF); }
+.onb-sub { font-weight: 600; font-size: 19px; color: #5B6270; margin-top: 4px; }
+.onb-skip { align-self: flex-start; min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; font-weight: 600; font-size: 16px; color: var(--color-dark-cobalt, #1F4FD6); cursor: pointer; }
+.onb-track { flex: 1; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.onb-track::-webkit-scrollbar { display: none; }
+.onb-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; padding: 8px 24px 0; box-sizing: border-box; text-align: center; }
+.onb-art { width: 100%; max-width: 420px; height: auto; aspect-ratio: 760 / 690; display: block; user-select: none; -webkit-user-drag: none; }
+.onb-title { margin: 6px 0 12px; font-family: var(--font-editorial); font-weight: 400; font-synthesis: none; font-size: clamp(32px, 9vw, 44px); line-height: 1.08; letter-spacing: -0.035em; color: #14213D; max-width: 440px; }
+.onb-body { margin: 0; font-size: 17px; line-height: 1.5; color: #5B6270; max-width: 400px; }
+.onb-slide .onb-title, .onb-slide .onb-body { opacity: .35; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; }
+.onb-slide.on .onb-title, .onb-slide.on .onb-body { opacity: 1; transform: none; }
+.onb-progress { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 22px 24px 18px; }
+.onb-dots { display: flex; gap: 6px; }
+.onb-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.onb-dots button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #D9DDE6; transition: background .2s, transform .2s; }
+.onb-dots button.on::before { background: var(--color-cobalt, #2F6BFF); transform: scale(1.15); }
+.onb-count { font-family: var(--font-ui); font-size: 15px; color: #5B6270; font-variant-numeric: tabular-nums; }
+.onb-actions { display: flex; align-items: center; gap: 12px; padding: 0 24px; }
+.onb-back, .onb-back-space { flex: 0 0 84px; }
+.onb-back { min-height: 56px; border: 0; background: none; font: inherit; font-weight: 600; font-size: 17px; color: var(--color-dark-cobalt, #1F4FD6); cursor: pointer; text-align: left; }
+.onb-next { flex: 1; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; background: var(--color-dark-cobalt, #1F4FD6); color: #fff; font: inherit; font-weight: 700; font-size: 20px; cursor: pointer; box-shadow: 0 8px 20px rgba(31, 79, 214, 0.25); }
+.onb-next:hover { box-shadow: 0 0 0 3px var(--color-ice-blue, #DCE7FF), 0 8px 20px rgba(31, 79, 214, 0.25); }
+.onb button:focus-visible { outline: 3px solid var(--color-cobalt, #2F6BFF); outline-offset: 2px; }
+@media (min-width: 720px) {
+  .onb { align-items: center; padding: 24px; box-sizing: border-box; }
+  .onb-card { min-height: 0; max-height: 100%; background: #FAF9FB; }
+}
+@media (max-height: 700px) { .onb-art { max-width: 300px; } .onb-title { font-size: 30px; } .onb-body { font-size: 15.5px; } }
+@media (prefers-reduced-motion: reduce) { .onb, .onb-slide .onb-title, .onb-slide .onb-body { animation: none; transition: none; } }
+@keyframes onb-in { from { opacity: 0; } to { opacity: 1; } }
+.tot-help { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-silver, #E8EDF5); background: #fff; font: inherit; font-weight: 600; color: var(--color-navy, #14213D); cursor: pointer; gap: 6px; }
+/* Fade the illustration's own background into the page so no box edge shows. */
+.onb-art { -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 48%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 48%, #000 62%, transparent 100%); }
+.onb-actions:has(.onb-back-space) .onb-back-space { display: none; }

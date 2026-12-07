@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { getExplicitOpsClient } from "../manager/opsAuth";
 import { ensureAccess } from "./session";
 
-/** Opens the workspace with the signed-in account, or TenOuttaTen open access when nobody is signed in.
+/** Opens the workspace with the signed-in account, or TENouttaTEN open access when nobody is signed in.
  *  One check on open and again only when the account signs out or changes. */
 export function AccessGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{ ready: boolean; error: string; user: string | null }>({ ready: false, error: "", user: null });
@@ -18,7 +18,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
     const open = () => {
       ensureAccess(api)
         .then((who) => { if (alive) { user = who.id; setState({ ready: true, error: "", user: who.id }); } })
-        .catch((e) => { if (alive) setState({ ready: false, error: e instanceof Error ? e.message : "TenOuttaTen could not be opened. Please retry.", user: null }); });
+        .catch((e) => { if (alive) setState({ ready: false, error: e instanceof Error ? e.message : "TENouttaTEN could not be opened. Please retry.", user: null }); });
     };
     api.auth.startAutoRefresh();
     const sub = api.auth.onAuthStateChange((event, session) => {
@@ -38,7 +38,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
       {state.error ? <>
         <p role="alert">{state.error}</p>
         <button className="ops-signin" type="button" onClick={() => { setState({ ready: false, error: "", user: null }); setRetry((v) => v + 1); }}>Retry</button>
-      </> : <p role="status">Opening TenOuttaTen…</p>}
+      </> : <p role="status">Opening TENouttaTEN…</p>}
     </section>
   </main>;
 }

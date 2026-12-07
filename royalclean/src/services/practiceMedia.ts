@@ -145,7 +145,7 @@ function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof window === 'undefined' || !window.indexedDB) { reject(new Error('IndexedDB photo storage is unavailable in this browser.')); return; }
     let settled = false;
-    const timer = setTimeout(() => fail(new Error('Photo storage did not open in time. Close other TenOuttaTen Clean tabs and retry.')), 8000);
+    const timer = setTimeout(() => fail(new Error('Photo storage did not open in time. Close other TENouttaTEN OS tabs and retry.')), 8000);
     const fail = (error: unknown) => { if (!settled) { settled = true; clearTimeout(timer); reject(error); } };
     let request: IDBOpenDBRequest;
     try { request = window.indexedDB.open(DB_NAME, 1); } catch (error) { fail(error); return; }
@@ -154,7 +154,7 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' }).createIndex('jobId', 'jobId');
       if (!db.objectStoreNames.contains(BLOBS)) db.createObjectStore(BLOBS);
     };
-    request.onblocked = () => fail(new Error('Photo storage is waiting for another tab. Close other TenOuttaTen Clean tabs and retry.'));
+    request.onblocked = () => fail(new Error('Photo storage is waiting for another tab. Close other TENouttaTEN OS tabs and retry.'));
     request.onerror = () => fail(request.error ?? new Error('Photo storage could not be opened.'));
     request.onsuccess = () => {
       const db = request.result;

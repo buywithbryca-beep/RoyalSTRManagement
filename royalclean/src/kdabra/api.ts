@@ -59,7 +59,7 @@ export async function upload(file: Blob, kind: 'photo' | 'video' | 'voice', prop
 }
 
 /** Runs the diagnosis. Video frames are taken on the phone so Anthropic sees the video too. */
-/** TenOuttaTen (Dec 6, 2026): the cleaning session an assessment belongs to, checked again by kdabra-walk. */
+/** TENouttaTEN (Dec 6, 2026): the cleaning session an assessment belongs to, checked again by kdabra-walk. */
 export type CleanContext = { propertyId: string; propertyName?: string; jobId: string | null; sectionId: string | null; room?: string | null }
 export type TotData = { property_id?: string; property_name?: string; job_id?: string | null; job_section_id?: string | null; room?: string | null; note?: string | null }
 export async function diagnose(media: Media[], ids: string[], opts: { context: string; voiceId: string | null; propertyId: string | null; clean?: CleanContext | null }) {
@@ -79,7 +79,7 @@ export async function followUp(observationId: string, question: string) {
   return String(data?.answer ?? '')
 }
 
-/** Deletes a TenOuttaTen assessment with its photos, videos and voice recording. */
+/** Deletes a TENouttaTEN assessment with its photos, videos and voice recording. */
 export async function deleteAssessment(id: string) {
   const { data, error } = await supabase.rpc('tot_delete_assessment', { p_id: id })
   if (error) throw new Error(error.message)
@@ -87,13 +87,13 @@ export async function deleteAssessment(id: string) {
   if (paths.length) await supabase.storage.from(BUCKET).remove(paths)
 }
 
-/** Saves the assessment into a room of a clean (TenOuttaTen). */
+/** Saves the assessment into a room of a clean (TENouttaTEN). */
 export async function saveToRoom(id: string, jobId: string, sectionId: string) {
   const { error } = await supabase.rpc('tot_assessment_room', { p_id: id, p_job: jobId, p_section: sectionId })
   if (error) throw new Error(error.message)
 }
 
-/** The note on a TenOuttaTen assessment (the assessment itself stays as KDABRA wrote it). */
+/** The note on a TENouttaTEN assessment (the assessment itself stays as KDABRA wrote it). */
 export async function saveNote(id: string, note: string) {
   const { error } = await supabase.rpc('tot_assessment_note', { p_id: id, p_note: note })
   if (error) throw new Error(error.message)
@@ -119,7 +119,7 @@ export function useAssessment(id: string | undefined) {
   return { a, media, reload: load, setA }
 }
 
-/** Recent Analyzer assessments, newest first (TenOuttaTen: the ones made here, labelled with home and room). */
+/** Recent Analyzer assessments, newest first (TENouttaTEN: the ones made here, labelled with home and room). */
 export function useRecords(filter?: { jobId?: string | null }) {
   const [list, setList] = useState<(Assessment & { home?: string | null })[]>([])
   const jobId = filter?.jobId ?? null

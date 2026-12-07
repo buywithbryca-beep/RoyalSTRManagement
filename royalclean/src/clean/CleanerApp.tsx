@@ -1,4 +1,4 @@
-// TenOuttaTen Cleaner (Dec 6, 2026). Cobalt look from the first TenOuttaTen design; RoyalSTR Walkthrough simplicity.
+// TENouttaTEN OSer (Dec 6, 2026). Cobalt look from the first TENouttaTEN design; RoyalSTR Walkthrough simplicity.
 // Every clean is its own record: its own copy of the home's checklist, start and finish times, photos, counts and QC.
 // The data layer is createNativeCleanerApi (real tables and database functions); this file is only the screens.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +13,7 @@ import { whoami } from "../auth/session";
 import { BrandWordmark } from "../components/BrandWordmark";
 import { CleaningApplications } from "../components/CleaningApplications";
 import { FluentIcon } from "../components/icons/FluentIcon";
+import { OnboardingGate, openOnboarding } from "../components/Onboarding";
 import {
   createNativeCleanerApi, ISSUE_CATEGORIES, ISSUE_URGENCIES,
   type IssueCategory, type IssueUrgency, type NativeCleanerApi, type NativeSnapshot, type NativeSection, type Readiness,
@@ -70,14 +71,18 @@ function usePropertyPhoto(client: SupabaseClient | null, property: Property | nu
   return useSigned(client, "reference-photos", path);
 }
 
-function Shell({ navigate, children, home = true }: { navigate: Nav; children: ReactNode; home?: boolean }) {
+function Shell({ navigate, children, home = true, client }: { navigate: Nav; children: ReactNode; home?: boolean; client?: SupabaseClient | null }) {
   return (
     <div className="app-shell tot-cleaner">
       <header className="topbar">
         <a href="/clean" className="tot-brand" onClick={(e) => { e.preventDefault(); navigate("/clean"); }}><BrandWordmark /></a>
-        <button type="button" className="tot-switch" onClick={() => navigate("/clean/ops")}>Manager</button>
+        <span className="tot-top-actions">
+          <button type="button" className="tot-help" onClick={openOnboarding} aria-label="Help: how TENouttaTEN works">Help</button>
+          <button type="button" className="tot-switch" onClick={() => navigate("/clean/ops")}>Manager</button>
+        </span>
       </header>
       <main id="main-content" className="main-content job-content">{children}</main>
+      {client && <OnboardingGate client={client} />}
       {/* Phone navigation (Dec 6, 2026): only screens that work. Hidden on wider screens, where the top bar has Manager. */}
       <nav className="tot-bottom-nav" aria-label="Cleaner">
         <button type="button" className={home ? "active" : ""} aria-current={home ? "page" : undefined} onClick={() => navigate(BASE)}><span><FluentIcon name="home" size={24} /></span>Today</button>
@@ -99,9 +104,9 @@ export default function CleanerApp({ path, navigate }: { path: string; navigate:
   const client = useClient();
   const parts = path.slice(BASE.length).split("/").filter(Boolean);
   const [jobId, page = "", sectionId = ""] = parts;
-  if (!client) return <Shell navigate={navigate}><Problem text="TenOuttaTen could not connect. Refresh to try again." /></Shell>;
+  if (!client) return <Shell navigate={navigate}><Problem text="TENouttaTEN could not connect. Refresh to try again." /></Shell>;
   return (
-    <Shell navigate={navigate} home={!jobId}>
+    <Shell navigate={navigate} home={!jobId} client={client}>
       {jobId ? <CleanView key={jobId} client={client} jobId={jobId} page={page} sectionId={sectionId} navigate={navigate} /> : <Today client={client} navigate={navigate} />}
     </Shell>
   );
@@ -158,6 +163,7 @@ function Today({ client, navigate }: { client: SupabaseClient; navigate: Nav }) 
       <JobGroup title="Coming up" jobs={coming.filter((j) => j !== next)} client={client} navigate={navigate} />
       <JobGroup title="Previously worked" note="Submitted cleans, kept for review. Tap one to see what was recorded." jobs={done} client={client} navigate={navigate} past />
       <JobGroup title="Past, not started" jobs={missed} client={client} navigate={navigate} past />
+      <button type="button" className="text-button tot-howto" onClick={openOnboarding}>How TENouttaTEN works</button>
     </>
   );
 }
@@ -221,7 +227,7 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
     setError("");
     try {
       const who = await whoami(client);
-      if (!who) throw new Error("Please reopen TenOuttaTen.");
+      if (!who) throw new Error("Please reopen TENouttaTEN.");
       const { data: job, error } = await client.from("jobs").select("property_id,scheduled_start,scheduled_end,properties(id,name,address,timezone,photo_path)").eq("id", jobId).maybeSingle();
       if (error || !job) throw new Error("This clean could not be found. It may have been deleted.");
       const prop = (job as unknown as { properties: Property }).properties;

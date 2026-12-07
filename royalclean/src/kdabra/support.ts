@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getExplicitOpsClient } from '../manager/opsAuth'
 
-export const supabase: SupabaseClient = (() => { const r = getExplicitOpsClient(); if (!r.ok) throw new Error('TenOuttaTen could not connect.'); return r.value })()
+export const supabase: SupabaseClient = (() => { const r = getExplicitOpsClient(); if (!r.ok) throw new Error('TENouttaTEN could not connect.'); return r.value })()
 
 export const BUCKET = 'rs-media' as const
 

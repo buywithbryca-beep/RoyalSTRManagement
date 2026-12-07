@@ -1,6 +1,6 @@
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 
-/** Who is signed in, from one tot_whoami call (migration 0103). operator = an admin or TenOuttaTen open access. */
+/** Who is signed in, from one tot_whoami call (migration 0103). operator = an admin or TENouttaTEN open access. */
 export type Who = {
   id: string; name: string; role: "admin" | "cleaner"; active: boolean; must_change_password: boolean;
   is_test: boolean; open: boolean; admin: boolean; operator: boolean;
@@ -25,8 +25,8 @@ export function forgetIdentity() { cache.clear(); }
 
 const opening = new WeakMap<SupabaseClient, Promise<Who>>();
 
-/** Keeps any signed-in active account (cleaner or admin). With no account, opens TenOuttaTen open access
- *  (a non-admin identity scoped to TenOuttaTen, migration 0103). Login is optional until Bryan enforces it. */
+/** Keeps any signed-in active account (cleaner or admin). With no account, opens TENouttaTEN open access
+ *  (a non-admin identity scoped to TENouttaTEN, migration 0103). Login is optional until Bryan enforces it. */
 export function ensureAccess(api: SupabaseClient): Promise<Who> {
   const active = opening.get(api);
   if (active) return active;
@@ -34,11 +34,11 @@ export function ensureAccess(api: SupabaseClient): Promise<Who> {
     const existing = await whoami(api);
     if (existing?.active) return existing;
     const { data, error } = await api.functions.invoke("test-login", { body: { action: "tenouttaten_open" } });
-    if (error || data?.error || typeof data?.token_hash !== "string") throw new Error(data?.error || "TenOuttaTen could not be opened. Please retry.");
+    if (error || data?.error || typeof data?.token_hash !== "string") throw new Error(data?.error || "TENouttaTEN could not be opened. Please retry.");
     const verified = await api.auth.verifyOtp({ token_hash: data.token_hash, type: "magiclink" });
-    if (verified.error || !verified.data.session) throw new Error("TenOuttaTen could not be opened. Please retry.");
+    if (verified.error || !verified.data.session) throw new Error("TENouttaTEN could not be opened. Please retry.");
     const who = await whoami(api, verified.data.session);
-    if (!who?.active) throw new Error("TenOuttaTen could not be opened. Please retry.");
+    if (!who?.active) throw new Error("TENouttaTEN could not be opened. Please retry.");
     return who;
   })().finally(() => opening.delete(api));
   opening.set(api, attempt);

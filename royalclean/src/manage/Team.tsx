@@ -1,4 +1,4 @@
-// TenOuttaTen Team (Dec 6, 2026). People are the shared sign ins (profiles, through the manage-user function) with their
+// TENouttaTEN Team (Dec 6, 2026). People are the shared sign ins (profiles, through the manage-user function) with their
 // RoyalSTR Directory card (company, photo, nickname, management notes). Cleaning companies are Directory businesses.
 // What open access may change comes from app_settings.tot_team_policy (tot_team returns it as policy).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -182,7 +182,7 @@ function AddPerson({ client, team, onDone, onCancel, company, role = "cleaner" }
           {f.pay_type === "hourly_minimum" && <label>Minimum hours<input type="number" min="0" step="0.25" inputMode="decimal" value={f.minimum_hours} onChange={(e) => setF({ ...f, minimum_hours: e.target.value })} /></label>}</div>}
         </>}
       </fieldset>
-      <p className="section-description">{admin ? "An administrator can open TenOuttaTen and RoyalSTR. They sign in with this email; set their password with them in RoyalSTR." : "They get one RoyalSTR identity. With no email, a private placeholder is used and nothing is ever emailed."}</p>
+      <p className="section-description">{admin ? "An administrator can open TENouttaTEN and RoyalSTR. They sign in with this email; set their password with them in RoyalSTR." : "They get one RoyalSTR identity. With no email, a private placeholder is used and nothing is ever emailed."}</p>
       <Err text={error} />
       <div className="tot-actions"><button type="button" className="primary-button" disabled={busy || !f.full_name.trim() || (admin && !/^\S+@\S+\.\S+$/.test(f.email.trim()))} onClick={() => void save()}>{busy ? "Adding…" : admin ? "Add administrator" : "Add cleaner"}</button><button type="button" className="text-button" onClick={onCancel}>Cancel</button></div>
     </section>

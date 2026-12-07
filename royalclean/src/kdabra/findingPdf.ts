@@ -111,7 +111,7 @@ export function brandHeader(doc: jsPDF, lion: string | null, title: string) {
   const W = doc.internal.pageSize.getWidth()
   const M = 33
   doc.setFillColor(17, 18, 20); doc.rect(0, 0, W, 72, 'F')
-  // TenOuttaTen (Dec 6, 2026): same band, TenOuttaTen wordmark (graphite and white with the cobalt period), no lion.
+  // TENouttaTEN (Dec 6, 2026): same band, TENouttaTEN wordmark (graphite and white with the cobalt period), no lion.
   void lion
   doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setCharSpace(0); doc.setTextColor(255, 255, 255)
   doc.text('tenouttaten', M, 37)

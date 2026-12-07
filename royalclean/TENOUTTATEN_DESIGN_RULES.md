@@ -91,6 +91,10 @@ The current cleaning app can be called TenOuttaTen Clean; TenOuttaTen is the par
 
 ## 9. Decision record
 
+December 6, 2026: brand renamed TENouttaTEN OS, a property services operating system (not only cleaning). Wordmark `TENouttaTEN.` (TEN and TEN in capitals for the 10 out of 10 idea, Cobalt period) in Google Sans Flex Bold, with `OS` below in place of `Clean`. The spray bottle app icon stays. App name TENouttaTEN OS, short name TENouttaTEN, website tenouttaten.ca. This supersedes the lowercase `tenouttaten.` wordmark and the `Clean` module label in sections 1 and 7.
+
+December 6, 2026: approved onboarding (six slides by ChatGPT, originals in assets/source/onboarding). Built as real screens in src/components/Onboarding.tsx: illustrations cropped from the approved slides (public/clean/assets/onboarding, about 25 KB each, edges faded into the #FAF9FB page), Geist Serif titles, swipe between slides, dots, Back, Next, Skip, Get started. Shown once per person per device; Help reopens it. Copy on slide 1 states location honestly: location is shared only at start and finish when a manager turns it on, never in the background. Do not redesign the illustrations or layout.
+
 December 6, 2026 (owner's choice after comparing three palettes and four icon libraries on the design canvas): Palette C and Fluent UI Color icons.
 - Palette C: Electric Cobalt #2F6BFF (main actions, active navigation, links), Glacial Aqua #7FD3DA (tint #E2F6F7, text #1E7178), Blue Slate #5B7288 (tint #E6EBF0, text #43566A), Deep Navy #14213D (text, the KDABRA tile, dark surfaces). Pure White and Alpine Frost stay the backgrounds; status green, amber and red are unchanged. Tokens in src/theme.css (--color-navy, --color-aqua*, --color-slate*; --color-graphite now holds Deep Navy).
 - Icons: Fluent UI System Color icons (Microsoft, MIT), copied as needed into src/components/icons/FluentIcon.tsx (no runtime package; licence in docs/licenses). They keep their own colours. Phosphor stays for small utility icons until each screen is refined.

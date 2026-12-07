@@ -1,8 +1,8 @@
 {
   "id": "/clean/",
-  "name": "TenOuttaTen Clean",
-  "short_name": "TenOuttaTen",
-  "description": "Cleaning operations for short term rentals, room by room.",
+  "name": "TENouttaTEN OS",
+  "short_name": "TENouttaTEN",
+  "description": "TENouttaTEN OS: the property services operating system. Cleaning operations, room by room.",
   "start_url": "/clean/",
   "scope": "/clean/",
   "display": "standalone",

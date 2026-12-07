@@ -1,4 +1,4 @@
-// TenOuttaTen Reports (Dec 6, 2026). Six reports built only from recorded data (cleans, reviews, supplies, purchases,
+// TENouttaTEN Reports (Dec 6, 2026). Six reports built only from recorded data (cleans, reviews, supplies, purchases,
 // issues, KDABRA assessments): Cleaning and attendance, Quality, Inventory, Purchases, Maintenance, Owner. Pick a period
 // and filters, review and edit the preview (summary, section notes, rows to leave out), then save a PDF or Excel.
 // Owner reports never include pay, margins, cleaner names, management notes or internal review notes.
@@ -246,7 +246,7 @@ async function makePdf(client: SupabaseClient, r: Report, sections: Section[], n
   const doc = new jsPDF({ unit: "mm", format: "letter" });
   const W = 216, M = 14, CW = W - 2 * M, H = 279;
   let y = 0;
-  const header = () => { doc.setFillColor(17, 21, 27); doc.rect(0, 0, W, 16, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text("TenOuttaTen", M, 10.5); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(r.title, W - M, 10.5, { align: "right" }); doc.setTextColor(17, 21, 27); y = 24; };
+  const header = () => { doc.setFillColor(17, 21, 27); doc.rect(0, 0, W, 16, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text("TENouttaTEN", M, 10.5); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(r.title, W - M, 10.5, { align: "right" }); doc.setTextColor(17, 21, 27); y = 24; };
   const need = (h: number) => { if (y + h > H - 14) { doc.addPage(); header(); } };
   header();
   doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(doc.splitTextToSize(r.title, CW), M, y + 4); y += 11;
@@ -286,7 +286,7 @@ async function makePdf(client: SupabaseClient, r: Report, sections: Section[], n
     y += 5;
   }
   const pages = doc.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Prepared ${new Date().toLocaleDateString("en-CA")} from TenOuttaTen records · Page ${i} of ${pages}`, M, H - 7); }
+  for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Prepared ${new Date().toLocaleDateString("en-CA")} from TENouttaTEN records · Page ${i} of ${pages}`, M, H - 7); }
   return doc.output("blob");
 }
 

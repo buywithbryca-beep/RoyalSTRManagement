@@ -1,5 +1,5 @@
 // Fluent UI System Color icons (Microsoft, MIT licence, see /licenses/fluent-ui-system-icons.txt), chosen Dec 6, 2026.
-// Generated from @iconify-json/fluent-color 24 px icons; only the icons TenOuttaTen uses are copied here (no runtime package).
+// Generated from @iconify-json/fluent-color 24 px icons; only the icons TENouttaTEN uses are copied here (no runtime package).
 // Gradient ids are made unique per use, so one icon can appear many times on a page.
 import { useId } from "react";
 

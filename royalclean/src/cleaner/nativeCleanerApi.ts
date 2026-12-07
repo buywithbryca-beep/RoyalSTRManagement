@@ -100,11 +100,11 @@ export function createNativeCleanerApi({ client, jobId, cleanerId, propertyId, s
   }
   async function identity(): Promise<void> {
     const who = await whoami(client);
-    if (!who || who.id !== cleanerId) throw new NativeCleanerError('Your session changed. Open TenOuttaTen again; work on this device is kept.');
+    if (!who || who.id !== cleanerId) throw new NativeCleanerError('Your session changed. Open TENouttaTEN again; work on this device is kept.');
   }
   async function actorPermission(): Promise<boolean> {
     const who = await whoami(client);
-    if (!who || who.id !== cleanerId || !who.active) throw new NativeCleanerError('Your session changed. Open TenOuttaTen again; work on this device is kept.');
+    if (!who || who.id !== cleanerId || !who.active) throw new NativeCleanerError('Your session changed. Open TENouttaTEN again; work on this device is kept.');
     openAccess = who.open;
     return who.operator && !internalTesting;
   }

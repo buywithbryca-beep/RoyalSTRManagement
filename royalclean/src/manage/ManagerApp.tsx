@@ -1,4 +1,4 @@
-// TenOuttaTen Manager (Dec 6, 2026). Built around the cleaning workflow: make a clean, follow it, review it, delete it.
+// TENouttaTEN Manager (Dec 6, 2026). Built around the cleaning workflow: make a clean, follow it, review it, delete it.
 // Homes hold the permanent standards (rooms, checklist items, reference photos, instructions). A clean copies the
 // home's rooms when it starts, so changing a home never changes a past clean or its photos.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,6 +16,7 @@ import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
 import "../clean/clean.css";
 import "./manage.css";
 import { OpsCalendar, OpsHome } from "./Operations";
+import { OnboardingGate, openOnboarding } from "../components/Onboarding";
 
 type Nav = (path: string) => void;
 type Home = { id: string; name: string; address: string | null; timezone: string; photo_path: string | null; default_template_id: string | null };
@@ -84,7 +85,7 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
   const client = useClient();
   const parts = path.slice(BASE.length).split("/").filter(Boolean);
   const tab = parts[0] === "cleans" ? "" : parts[0] ?? "";
-  if (!client) return <p className="practice-error">TenOuttaTen could not connect. Refresh to try again.</p>;
+  if (!client) return <p className="practice-error">TENouttaTEN could not connect. Refresh to try again.</p>;
   const go = (p = "") => navigate(`${BASE}${p ? `/${p}` : ""}`);
   let body: ReactNode;
   if (parts[0] === "cleans" && parts[1] === "new") body = <NewClean client={client} go={go} homeId={new URLSearchParams(window.location.search).get("home") ?? ""} />;
@@ -107,9 +108,10 @@ export default function ManagerApp({ path, navigate }: { path: string; navigate:
       <header className="topbar">
         <a href="/clean" className="tot-brand" onClick={(e) => { e.preventDefault(); navigate("/clean"); }}><BrandWordmark /></a>
         <nav className="tot-tabs" aria-label="Manager">{TABS.map(([p, label]) => <button key={p} type="button" className={tab === p ? "active" : ""} onClick={() => go(p)}>{label}</button>)}</nav>
-        <button type="button" className="tot-switch" onClick={() => navigate("/clean/worker")}>Cleaner</button>
+        <span className="tot-top-actions"><button type="button" className="tot-help" onClick={openOnboarding}>Help</button><button type="button" className="tot-switch" onClick={() => navigate("/clean/worker")}>Cleaner</button></span>
       </header>
       <main className="main-content tot-manager-main">{body}</main>
+      <OnboardingGate client={client} auto={false} />
     </div>
   );
 }
@@ -387,7 +389,7 @@ function HomeView({ client, id, go, navigate }: { client: SupabaseClient; id: st
           ))}</div></section>}
           <List title="History" jobs={history} go={go} empty="No past cleans yet." />
           <QcHistory client={client} go={go} propertyId={id} />
-          <div className="tot-delete"><p className="section-description">Clear removes every clean made in TenOuttaTen for this home, with its photos and KDABRA assessments. Hospitable and paid cleans stay.</p><Confirm label="Clear TenOuttaTen cleans for this home" disabled={busy} onConfirm={() => void clear()} /></div>
+          <div className="tot-delete"><p className="section-description">Clear removes every clean made in TENouttaTEN for this home, with its photos and KDABRA assessments. Hospitable and paid cleans stay.</p><Confirm label="Clear TENouttaTEN cleans for this home" disabled={busy} onConfirm={() => void clear()} /></div>
         </>
       )}
       {view === "supplies" && <InventoryPage client={client} homeId={id} />}

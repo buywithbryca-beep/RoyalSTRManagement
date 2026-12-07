@@ -5,7 +5,7 @@ import { ProfileNavigation } from "./components/ProfileNavigation";
 import { registerPwa, applyPwaUpdate, PWA_UPDATE_EVENT } from "./pwa";
 import { hasOpsAccountEntryIntent } from "./auth/routeIntent";
 
-// Dec 6, 2026: TenOuttaTen's real app only. Manus's practice mode, local sandbox, Analyzer demos and internal
+// Dec 6, 2026: TENouttaTEN's real app only. Manus's practice mode, local sandbox, Analyzer demos and internal
 // testing portal were removed; every screen uses the real backend. Each workspace loads only when opened.
 const ManagerApp = lazy(() => import("./manage/ManagerApp"));
 const Analyzer = lazy(() => import("./kdabra/Analyzer"));

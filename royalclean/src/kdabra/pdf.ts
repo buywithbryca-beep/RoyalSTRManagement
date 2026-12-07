@@ -32,7 +32,7 @@ export async function assessmentContext(a: Assessment): Promise<AssessmentContex
   const task = ((t as { data: unknown[] | null }).data ?? [])[0] as { cost: number | null; cost_low: number | null; cost_high: number | null; cost_kind: string | null } | undefined
   const low = task ? task.cost_low ?? task.cost ?? task.cost_high : null
   const high = task ? task.cost_high ?? task.cost ?? task.cost_low : null
-  // TenOuttaTen (Dec 6, 2026): a standalone assessment made in a clean names its TenOuttaTen home and room.
+  // TENouttaTEN (Dec 6, 2026): a standalone assessment made in a clean names its TENouttaTEN home and room.
   const tc = a.data.tot
   return {
     home: (h.data as AssessmentContext['home']) ?? (tc?.property_name ? { name: tc.property_name, address: null } : null),

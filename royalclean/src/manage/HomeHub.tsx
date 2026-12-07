@@ -1,4 +1,4 @@
-// TenOuttaTen Homes hub (Dec 6, 2026): details and cover photo, add (new or from the RoyalSTR directory), archive,
+// TENouttaTEN Homes hub (Dec 6, 2026): details and cover photo, add (new or from the RoyalSTR directory), archive,
 // restore, delete, issues and KDABRA assessments, and a report for one home. Everything uses the existing records:
 // properties (linked to rs_properties), jobs, issues, rs_observations, supply records.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -127,7 +127,7 @@ export function HomeDetails({ client, home, onSaved, onGone }: { client: Supabas
           <><p className="section-description">Archived {fmtDay(home.archived_at)}. It is hidden from new cleans; its history stays.</p>
             <button type="button" className="primary-button hub-auto" disabled={busy} onClick={() => void act(() => client.rpc("tot_archive_home", { p_id: home.id, p_archive: false }), "Restored.")}>Restore this home</button></>
         ) : (
-          <><p className="section-description">Archiving hides the home from TenOuttaTen{home.hospitable_property_id ? " and stops new cleans from Hospitable bookings" : ""}. Everything already recorded stays, and you can restore it.</p>
+          <><p className="section-description">Archiving hides the home from TENouttaTEN{home.hospitable_property_id ? " and stops new cleans from Hospitable bookings" : ""}. Everything already recorded stays, and you can restore it.</p>
             <Armed label="Archive this home" armedLabel="Tap again to archive" danger={false} disabled={busy} onConfirm={() => void act(() => client.rpc("tot_archive_home", { p_id: home.id, p_archive: true }), "Archived.")} /></>
         )}
         <div className="hub-delete">

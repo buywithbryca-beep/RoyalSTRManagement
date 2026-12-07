@@ -27,11 +27,11 @@ export function getExplicitOpsClient(): ManagerResult<SupabaseClient> {
   });
   return { ok: true, value: client };
 }
-/** Manager access: an admin or TenOuttaTen open access, from the one cached identity check. */
+/** Manager access: an admin or TENouttaTEN open access, from the one cached identity check. */
 export async function readOpsManagerIdentity(api: SupabaseClient): Promise<ManagerResult<OpsManagerIdentity>> {
   try {
     const who = await whoami(api);
-    if (!who) return { ok: false, code: "auth", error: "Open TenOuttaTen again to continue." };
+    if (!who) return { ok: false, code: "auth", error: "Open TENouttaTEN again to continue." };
     if (!who.operator) return { ok: false, code: "auth", error: "This account does not have Manager access." };
     if (who.must_change_password) return { ok: false, code: "auth", error: "Choose a new password at /reset-password, then continue." };
     return { ok: true, value: { id: who.id, name: who.name, isTest: who.is_test } };

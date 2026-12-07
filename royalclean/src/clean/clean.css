@@ -146,3 +146,5 @@ button.tot-sum-row { cursor: pointer; grid-template-columns: minmax(0, 1fr) auto
 }
 .tot-clean-actions { margin: 16px 0 14px; }
 @media (min-width: 760px) { .tot-cleaner .section-tiles.tot-art-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tot-top-actions { display: inline-flex; gap: 8px; align-items: center; }
+.tot-howto { display: block; margin: 24px auto 0; font-size: 15px; }

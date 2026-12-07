@@ -1,4 +1,4 @@
-// TenOuttaTen master inventory (Dec 6, 2026). One place for stock by home, shortages, purchases and counts, built on
+// TENouttaTEN master inventory (Dec 6, 2026). One place for stock by home, shortages, purchases and counts, built on
 // the existing supply records (supply_items, supply_counts, supply_runs, issues) plus supply_events, supply_run_lines
 // and inventory_audits (migration 0113). Unknown quantities stay unknown.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -308,7 +308,7 @@ async function exportExcel(d: Data, home: string) {
   const byMonth = new Map<string, number>();
   for (const l of lines) { const r = d.runs.find((x) => x.id === l.run_id); if (!r || l.unit_price == null) continue; const k = `${r.created_at.slice(0, 7)}|${name(l.property_id)}`; byMonth.set(k, (byMonth.get(k) ?? 0) + l.unit_price * l.quantity); }
   const costs = [H(["Month", "Home", "Spent (CAD)"]), ...[...byMonth.entries()].sort().map(([k, v]) => [...k.split("|"), Math.round(v * 100) / 100].map((value) => ({ value })))];
-  const file = `TenOuttaTen inventory ${home === "all" ? "portfolio" : name(home)} ${new Date().toLocaleDateString("en-CA")}.xlsx`;
+  const file = `TENouttaTEN inventory ${home === "all" ? "portfolio" : name(home)} ${new Date().toLocaleDateString("en-CA")}.xlsx`;
   await writeXlsxFile([
     { sheet: "Stock", data: stock }, { sheet: "Shortages", data: shortages }, { sheet: "Replenishment", data: history },
     { sheet: "Purchases", data: purchases }, { sheet: "Counts", data: counts }, { sheet: "Costs by month", data: costs },

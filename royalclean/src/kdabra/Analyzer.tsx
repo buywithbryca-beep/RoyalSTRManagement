@@ -12,8 +12,8 @@ import { saveAssessmentPdf } from './pdf'
 import { nextStepOf } from './findingPdf'
 import './analyzer.css'
 
-// The RoyalSTR KDABRA Analyzer in TenOuttaTen (Dec 6, 2026). Same screens, engine and report as royalstr.ca
-// (src/royalstr/analyzer). TenOuttaTen differences only: no router (path and navigate come from the app), the
+// The RoyalSTR KDABRA Analyzer in TENouttaTEN (Dec 6, 2026). Same screens, engine and report as royalstr.ca
+// (src/royalstr/analyzer). TENouttaTEN differences only: no router (path and navigate come from the app), the
 // cleaning session (home, room, clean) travels with the assessment instead of a RoyalSTR home, and the RoyalSTR only
 // actions (attach to a RoyalSTR home, repair task, reminder, home report, Email me) are replaced by a note and Delete.
 
@@ -346,7 +346,7 @@ function Evidence({ path, kind }: { path: string; kind: string }) {
   return kind === 'video' ? <video className="kz-ev" src={url} controls playsInline preload="metadata" /> : <a href={url} target="_blank" rel="noreferrer"><img className="kz-ev" src={url} alt="" /></a>
 }
 
-// TenOuttaTen actions: Save PDF, a note, Delete. (RoyalSTR's attach, repair task, reminder, home report and Email me
+// TENouttaTEN actions: Save PDF, a note, Delete. (RoyalSTR's attach, repair task, reminder, home report and Email me
 // belong to RoyalSTR homes and admins.)
 function Actions({ a, onChanged, navigate }: { a: Assessment; onChanged: () => void; navigate: Nav }) {
   const t = a.data.tot

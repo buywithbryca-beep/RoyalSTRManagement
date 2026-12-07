@@ -32,7 +32,7 @@ export default function SignIn({ onChange, startOpen = false, note }: { onChange
         {error && <p role="alert" className="time-clock-error">{error}</p>}
         <div className="signin-actions"><button type="submit" className="ops-signin" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button><button type="button" className="text-button" onClick={() => setOpen(false)}>Cancel</button></div>
       </form>
-      : <p className="page-description">{note ?? "You can use TenOuttaTen without an account for now."} <button type="button" className="text-button" onClick={() => setOpen(true)}>Sign in with email</button></p>}
+      : <p className="page-description">{note ?? "You can use TENouttaTEN without an account for now."} <button type="button" className="text-button" onClick={() => setOpen(true)}>Sign in with email</button></p>}
   </section>;
 }
 

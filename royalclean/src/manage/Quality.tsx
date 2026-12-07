@@ -1,4 +1,4 @@
-// TenOuttaTen photo first Quality Control (Dec 6, 2026). One scrolling page per clean: each room shows How it should
+// TENouttaTEN photo first Quality Control (Dec 6, 2026). One scrolling page per clean: each room shows How it should
 // look beside what the cleaner sent (original and correction photos kept apart), its checklist, issues and KDABRA
 // assessments, and a result. Standalone inspections walk a home's rooms without a clean. History lives in qc_reviews.
 import { useCallback, useEffect, useRef, useState } from "react";
