@@ -120,7 +120,7 @@ function Capture({ navigate }: { navigate: Nav }) {
         <Link to={back ?? '/clean/worker'} navigate={navigate} className="ib press" aria-label={back ? 'Back to the clean' : 'Back to Today'}><CaretLeft size={22} /></Link>
         <div>
           <h1 className="serif" style={{ margin: 0, fontSize: 28, lineHeight: 1.1 }}>KDABRA Analyzer</h1>
-          <p className="mut" style={{ fontSize: 13.5, margin: '4px 0 0' }}>{clean ? `For ${clean.room ? `${clean.room}, ` : ''}${clean.propertyName ?? 'this home'}. Saved with this clean.` : 'Repairs, maintenance and anything you do not recognize.'}</p>
+          <p className="mut" style={{ fontSize: 13.5, margin: '4px 0 0' }}>{clean ? `For ${clean.room ? `${clean.room}, ` : ''}${clean.propertyName ?? 'this home'}. After the assessment you choose to save it to the room, retake it or discard it.` : 'Repairs, maintenance and anything you do not recognize.'}</p>
         </div>
       </section>
 
@@ -223,10 +223,10 @@ function Result({ id, navigate }: { id: string; navigate: Nav }) {
       </div>
       {tab === 'outcome' ? <Outcome a={a} /> : <Report a={a} media={media} />}
       <SaveToRoom a={a} navigate={navigate} onSaved={reload} />
-      <Actions a={a} onChanged={reload} navigate={navigate} />
+      {!(t?.job_id && !t.saved_to_room) && <Actions a={a} onChanged={reload} navigate={navigate} />}
       <FollowUp a={a} onAnswer={(q, ans) => setA({ ...a, data: { ...d, followups: [...(d.followups ?? []), { q, a: ans, at: new Date().toISOString() }] } })} />
-      {backTo && <Link to={backTo} navigate={navigate} className="kz-back press">Back to the clean</Link>}
-      <NewAssessmentBar navigate={navigate} />
+      {backTo && !(t?.job_id && !t.saved_to_room) && <Link to={backTo} navigate={navigate} className="kz-back press">Back to the clean</Link>}
+      {!(t?.job_id && !t.saved_to_room) && <NewAssessmentBar navigate={navigate} />}
     </>
   )
 }
@@ -417,30 +417,49 @@ function FollowUp({ a, onAnswer }: { a: Assessment; onAnswer: (q: string, ans: s
   )
 }
 
-/** Save the assessment into a room of the clean it came from, then go back to that room (Dec 6, 2026). */
+/** An assessment made during a clean is a draft until someone decides (Dec 6, 2026): Save to Room makes it part of the
+ * room and the cleaning record; Retake or reassess and Discard remove the draft, its photos and videos. */
 function SaveToRoom({ a, navigate, onSaved }: { a: Assessment; navigate: Nav; onSaved: () => void }) {
   const { clean } = useClean()
   const t = a.data.tot
   const job = clean?.jobId ?? t?.job_id ?? null
   const [rooms, setRooms] = useState<{ id: string; title: string }[]>([])
   const [room, setRoom] = useState<string>(clean?.sectionId ?? t?.job_section_id ?? '')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'' | 'save' | 'retake' | 'discard'>('')
+  const [armed, setArmed] = useState(false)
   const [err, setErr] = useState('')
   useEffect(() => { setRoom(clean?.sectionId ?? t?.job_section_id ?? '') }, [clean?.sectionId, t?.job_section_id])
+  useEffect(() => { if (!armed) return; const x = window.setTimeout(() => setArmed(false), 4000); return () => window.clearTimeout(x) }, [armed])
   useEffect(() => {
     if (!job) return
     void supabase.from('job_sections').select('id, title').eq('job_id', job).order('position').then(({ data }) => setRooms((data ?? []) as { id: string; title: string }[]))
   }, [job])
   if (!job) return null
   const name = rooms.find((r) => r.id === room)?.title ?? 'the room'
-  const saved = !!t?.saved_to_room && t?.job_section_id === room
+  const saved = !!t?.saved_to_room
+  const roomPath = (id: string | null | undefined) => `/clean/worker/${job}${id ? `/rooms/${id}` : ''}`
   async function save() {
-    setBusy(true); setErr('')
-    try { await saveToRoom(a.id, job!, room); onSaved(); navigate(`/clean/worker/${job}/rooms/${room}`) }
-    catch (e) { setErr((e as Error).message); setBusy(false) }
+    setBusy('save'); setErr('')
+    try { await saveToRoom(a.id, job!, room); onSaved(); navigate(roomPath(room)) }
+    catch (e) { setErr((e as Error).message); setBusy('') }
   }
+  async function drop(then: 'retake' | 'discard') {
+    if (then === 'discard' && !armed) { setArmed(true); return }
+    setBusy(then); setErr('')
+    try {
+      await deleteAssessment(a.id)
+      const from = clean?.sectionId ?? t?.job_section_id ?? null
+      navigate(then === 'retake' ? `${BASE}?job=${job}${from ? `&room=${from}` : ''}` : roomPath(from))
+    } catch (e) { setErr((e as Error).message); setBusy('') }
+  }
+  if (saved) return (
+    <section className="kz-actions" style={{ marginTop: 18 }}>
+      <button className="w-primary press" onClick={() => navigate(roomPath(t?.job_section_id))}>Saved to {t?.room ?? name}. Back to {t?.room ?? name}</button>
+    </section>
+  )
   return (
     <section className="kz-actions" style={{ marginTop: 18 }}>
+      <p className="kz-saved" style={{ color: '#A15C07' }}><WarningCircle size={15} weight="fill" />Not saved yet. Only a saved assessment goes into the cleaning record.</p>
       {!clean?.sectionId && rooms.length > 0 && <>
         <p className="w-label">Room</p>
         <select className="w-input" value={room} onChange={(e) => setRoom(e.target.value)}>
@@ -448,9 +467,11 @@ function SaveToRoom({ a, navigate, onSaved }: { a: Assessment; navigate: Nav; on
           {rooms.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
         </select>
       </>}
-      {saved
-        ? <button className="w-primary press" style={{ marginTop: 10 }} onClick={() => navigate(`/clean/worker/${job}/rooms/${room}`)}>Saved to {name}. Back to {name}</button>
-        : <button className="w-primary press" style={{ marginTop: 10 }} disabled={busy || !room} onClick={() => void save()}>{busy ? 'Saving' : `Save to ${name}`}</button>}
+      <button className="w-primary press" style={{ marginTop: 10 }} disabled={!!busy || !room} onClick={() => void save()}>{busy === 'save' ? 'Saving' : `Save to ${name}`}</button>
+      <div className="kz-grid2" style={{ marginTop: 10, gridTemplateColumns: '1fr 1fr' }}>
+        <button className="kz-act press" disabled={!!busy} onClick={() => void drop('retake')}><Camera size={20} />{busy === 'retake' ? 'Clearing' : 'Retake or reassess'}</button>
+        <button className="kz-act press" disabled={!!busy} onClick={() => void drop('discard')} style={armed ? { borderColor: 'var(--os-bad)', color: 'var(--os-bad)' } : undefined}><Trash size={20} />{busy === 'discard' ? 'Discarding' : armed ? 'Tap again to discard' : 'Discard assessment'}</button>
+      </div>
       {err && <p style={{ color: 'var(--os-bad)', fontSize: 13 }}>{err}</p>}
     </section>
   )

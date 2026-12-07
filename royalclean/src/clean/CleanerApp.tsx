@@ -107,10 +107,10 @@ function Today({ client, navigate }: { client: SupabaseClient; navigate: Nav }) 
   const [error, setError] = useState("");
   const load = useCallback(async () => {
     setError("");
-    const from = new Date(Date.now() - 3 * 86400000).toISOString();
+    const from = new Date(Date.now() - 45 * 86400000).toISOString();
     const { data, error } = await client.from("jobs")
       .select("id,status,scheduled_start,scheduled_end,checked_in_at,submitted_at,property_id,properties(id,name,address,timezone,photo_path)")
-      .neq("status", "cancelled").gte("scheduled_end", from).order("scheduled_start", { ascending: true }).limit(100);
+      .neq("status", "cancelled").gte("scheduled_end", from).order("scheduled_start", { ascending: true }).limit(200);
     if (error) { setError("Your cleans could not be loaded."); return; }
     setJobs((data ?? []) as unknown as ListJob[]);
   }, [client]);
@@ -149,8 +149,8 @@ function Today({ client, navigate }: { client: SupabaseClient; navigate: Nav }) 
       <button type="button" className="secondary-button tot-photo-button tot-analyzer-link" onClick={() => navigate("/clean/analyzer")}><ScanIcon size={20} weight="duotone" />KDABRA Analyzer: assess something without a clean</button>
       <JobGroup title="In progress" jobs={active.slice(next === active[0] ? 1 : 0)} client={client} navigate={navigate} />
       <JobGroup title="Coming up" jobs={coming.filter((j) => j !== next)} client={client} navigate={navigate} />
-      <JobGroup title="Submitted" jobs={done} client={client} navigate={navigate} />
-      <JobGroup title="Past, not started" jobs={missed} client={client} navigate={navigate} />
+      <JobGroup title="Previously worked" note="Submitted cleans, kept for review. Tap one to see what was recorded." jobs={done} client={client} navigate={navigate} past />
+      <JobGroup title="Past, not started" jobs={missed} client={client} navigate={navigate} past />
     </>
   );
 }
@@ -172,11 +172,12 @@ function NextClean({ client, job, navigate, now }: { client: SupabaseClient; job
     </section>
   );
 }
-function JobGroup({ title, jobs, client, navigate }: { title: string; jobs: ListJob[]; client: SupabaseClient; navigate: Nav }) {
+function JobGroup({ title, note, jobs, client, navigate, past }: { title: string; note?: string; jobs: ListJob[]; client: SupabaseClient; navigate: Nav; past?: boolean }) {
   if (!jobs.length) return null;
   return (
-    <section className="up-next tot-group">
+    <section className={`up-next tot-group${past ? " tot-past" : ""}`}>
       <div className="section-heading"><h2>{title}</h2></div>
+      {note && <p className="section-description">{note}</p>}
       <div className="upcoming-list">{jobs.map((j) => <JobCard key={j.id} job={j} client={client} navigate={navigate} />)}</div>
     </section>
   );
@@ -270,11 +271,11 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
   }
   if (page && page !== "") {
     const body =
-      page === "rooms" ? <Rooms rooms={rooms} open={(id) => go(`rooms/${id}`)} editable={editable} onAdd={async (title, items) => { let id = ""; const ok = await run(async () => { const { data, error } = await client.rpc("tot_add_room", { p_job: jobId, p_title: title, p_items: items }); if (error) throw new Error(error.message); id = data as string; }, "Room added."); if (ok && id) go(`rooms/${id}`); }} /> :
+      page === "rooms" ? <Rooms rooms={rooms} open={(id) => go(`rooms/${id}`)} editable={editable} startAdding={new URLSearchParams(window.location.search).get("add") === "1"} onAdd={async (title, items) => { let id = ""; const ok = await run(async () => { const { data, error } = await client.rpc("tot_add_room", { p_job: jobId, p_title: title, p_items: items }); if (error) throw new Error(error.message); id = data as string; }, "Room added."); if (ok && id) go(`rooms/${id}`); }} /> :
       page === "inventory" ? <Inventory client={client} api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
       page === "issues" ? <Issues api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
       page === "purchases" ? <Purchases api={api} snap={snap} editable={editable} busy={busy} run={run} /> :
-      page === "before-you-leave" ? <Finish api={api} snap={snap} editable={editable} busy={busy} run={run} openRoom={(id) => go(`rooms/${id}`)} /> :
+      page === "before-you-leave" || page === "finish" ? <Finish client={client} api={api} snap={snap} slot={slot} tz={tz} now={now} editable={editable} busy={busy} run={run} openRoom={(id) => go(`rooms/${id}`)} go={go} navigate={navigate} /> :
       <Problem text="This page does not exist." />;
     return <><Back onClick={() => go()}>Back to your clean</Back>{header}{body}{status}{ok}</>;
   }
@@ -297,8 +298,19 @@ function CleanView({ client, jobId, page, sectionId, navigate }: { client: Supab
           <div className="progress-block"><div><span>Rooms done</span><strong>{doneRooms} of {rooms.length}</strong></div></div>
         </div>
       )}
-      {editable && <CleaningApplications navigate={() => undefined} production={{ analyzerAvailable: true, onAnalyzer: () => navigate(`/clean/analyzer?job=${jobId}`), onSection: (p) => go(p), message: "KDABRA Analyzer: photograph or film something that looks wrong. The assessment is saved with this clean." }} />}
-      {!open && !editable && <Submitted snap={snap} tz={tz} />}
+      {editable && (
+        <div className="tot-clean-actions">
+          <button type="button" className="secondary-button tot-photo-button" onClick={() => navigate(`${BASE}/${jobId}/rooms?add=1`)}><PlusIcon size={20} weight="bold" />Add room</button>
+        </div>
+      )}
+      {editable && <CleaningApplications navigate={() => undefined} production={{ analyzerAvailable: true, onAnalyzer: () => navigate(`/clean/analyzer?job=${jobId}`), onSection: (p) => go(p), message: "KDABRA Analyzer: photograph or film something that looks wrong. You choose whether to save the assessment to a room." }} />}
+      {editable && (
+        <div className="tot-finish-cta">
+          <button type="button" className="primary-button" onClick={() => go("finish")}><CheckCircleIcon size={22} weight="duotone" />Finish clean<ArrowRightIcon size={20} /></button>
+          <p className="section-description">See everything recorded for this clean in one summary, then submit it once for review.</p>
+        </div>
+      )}
+      {!open && !editable && <><Submitted snap={snap} tz={tz} /><CleanSummary client={client} snap={snap} slot={slot} tz={tz} now={now} openRoom={(id) => go(`rooms/${id}`)} navigate={navigate} /></>}
       {status}{ok}
     </>
   );
@@ -318,9 +330,9 @@ function Submitted({ snap, tz }: { snap: NativeSnapshot; tz?: string }) {
   );
 }
 
-function Rooms({ rooms, open, editable, onAdd }: { rooms: NativeSection[]; open: (id: string) => void; editable: boolean; onAdd: (title: string, items: string[]) => void }) {
+function Rooms({ rooms, open, editable, onAdd, startAdding = false }: { rooms: NativeSection[]; open: (id: string) => void; editable: boolean; onAdd: (title: string, items: string[]) => void; startAdding?: boolean }) {
   const done = rooms.filter((r) => r.status === "completed").length;
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding && editable);
   const [title, setTitle] = useState("");
   const [items, setItems] = useState("");
   return (
@@ -344,7 +356,7 @@ function Rooms({ rooms, open, editable, onAdd }: { rooms: NativeSection[]; open:
             <label>Checklist (optional, one per line)<textarea rows={3} value={items} onChange={(e) => setItems(e.target.value)} placeholder={"Vacuum the floor\nWipe the shelves"} /></label>
           </fieldset>
           <div className="tot-actions"><button type="button" className="primary-button" disabled={!title.trim()} onClick={() => { onAdd(title.trim(), items.split("\n").map((x) => x.trim()).filter(Boolean)); setAdding(false); setTitle(""); setItems(""); }}>Add room</button><button type="button" className="text-button" onClick={() => setAdding(false)}>Cancel</button></div>
-          <p className="section-description">The room is added to this clean. Manager can keep it for future cleans.</p>
+          <p className="section-description">The room is added to this clean. Next you can take photos, write notes and tick the checklist in it. Manager can keep it for future cleans.</p>
         </div>
       )}
     </section>
@@ -580,55 +592,134 @@ function Purchases({ api, snap, editable, busy, run }: PageProps) {
   );
 }
 
-function Finish({ api, snap, editable, busy, run, openRoom }: PageProps & { openRoom: (id: string) => void }) {
+type Asmt = { id: string; data: { condition?: string; urgency?: string; tot?: { job_section_id?: string | null; room?: string | null; saved_to_room?: boolean } } };
+type Mark = { supply_item_id: string | null; kind: string; quantity: number | null; note: string | null; supply_items: { name: string } | null };
+const mins = (m: number) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+/** Everything recorded for one clean, in one place (Dec 6, 2026): rooms, Before you leave, supplies, issues, purchases,
+ * KDABRA assessments, time and attendance. Used before submitting and, read only, on a submitted clean. */
+function CleanSummary({ client, snap, slot, tz, now, openRoom, navigate, onDrafts }: { client: SupabaseClient; snap: NativeSnapshot; slot: { scheduled_start: string; scheduled_end: string }; tz?: string; now: number; openRoom: (id: string) => void; navigate: Nav; onDrafts?: (n: number) => void }) {
+  const job = snap.job;
+  const [asmts, setAsmts] = useState<Asmt[] | null>(null);
+  const [marks, setMarks] = useState<Mark[] | null>(null);
+  const load = useCallback(async () => {
+    const [a, m] = await Promise.all([
+      client.from("rs_observations").select("id,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_id", job.id).order("created_at"),
+      client.from("supply_events").select("supply_item_id,kind,quantity,note,supply_items(name)").eq("job_id", job.id).order("created_at"),
+    ]);
+    setAsmts((a.data ?? []) as Asmt[]); setMarks((m.data ?? []) as unknown as Mark[]);
+  }, [client, job.id]);
+  useEffect(() => { void load(); }, [load, snap]);
+  const saved = (asmts ?? []).filter((x) => x.data.tot?.saved_to_room);
+  const drafts = (asmts ?? []).filter((x) => !x.data.tot?.saved_to_room);
+  useEffect(() => { onDrafts?.(drafts.length); }, [drafts.length, onDrafts]);
+  const leave = snap.sections.filter((s) => /before you leave/i.test(s.title));
+  const rooms = snap.sections.filter((s) => !/before you leave/i.test(s.title));
+  const roomLine = (s: NativeSection) => {
+    const items = snap.items.filter((i) => i.job_section_id === s.id && i.kind === "check");
+    const photos = snap.photos.filter((p) => p.job_section_id === s.id).length;
+    const state = s.status === "completed" ? (s.not_applicable ? "Not needed" : "Done") : s.status === "in_progress" ? "In progress" : "Not started";
+    return `${state} · ${items.filter((i) => i.checked).length} of ${items.length} checks · ${photos} photo${photos === 1 ? "" : "s"}${s.notes ? " · note" : ""}`;
+  };
+  // Latest mark per supply item.
+  const latest = new Map<string, Mark>();
+  for (const m of marks ?? []) if (m.supply_item_id) latest.set(m.supply_item_id, m);
+  const supplyText = (m: Mark) => (m.kind === "restock" ? "Restocked" : m.note === "Out of stock" ? "Reported out" : m.note === "Running low" ? "Reported low" : m.quantity == null ? "Checked" : `Counted ${m.quantity}`);
+  const end = job.checked_out_at ? Date.parse(job.checked_out_at) : now;
+  const worked = job.checked_in_at ? Math.max(0, Math.round((end - Date.parse(job.checked_in_at)) / 60000)) : 0;
+  const late = job.checked_in_at ? Math.round((Date.parse(job.checked_in_at) - Date.parse(slot.scheduled_start)) / 60000) : null;
+  const plannedMin = Math.round((Date.parse(slot.scheduled_end) - Date.parse(slot.scheduled_start)) / 60000);
+  const attendance = late == null ? "Not started" : late > 5 ? `Started ${mins(late)} after the planned start` : late < -5 ? `Started ${mins(-late)} before the planned start` : "Started on time";
+  const row = (label: string, value: ReactNode, onClick?: () => void) => onClick
+    ? <button type="button" className="tot-sum-row" onClick={onClick}><span>{label}</span><small>{value}</small><CaretRightIcon size={16} /></button>
+    : <div className="tot-sum-row"><span>{label}</span><small>{value}</small></div>;
+  return (
+    <div className="tot-summary">
+      <section className="section-preview flow-section"><h2>Time and attendance</h2>
+        {row("Planned", `${day(slot.scheduled_start, tz)}, ${time(slot.scheduled_start, tz)} to ${time(slot.scheduled_end, tz)} (${mins(plannedMin)})`)}
+        {row("Started", job.checked_in_at ? `${day(job.checked_in_at, tz)} at ${time(job.checked_in_at, tz)}` : "Not started")}
+        {row(job.checked_out_at ? "Finished" : "Time so far", job.checked_out_at ? `${time(job.checked_out_at, tz)}, worked ${mins(worked)}` : mins(worked))}
+        {row("Attendance", attendance)}
+      </section>
+      <section className="section-preview flow-section"><h2>Rooms ({rooms.filter((r) => r.status === "completed").length} of {rooms.length} done)</h2>
+        {rooms.map((s) => <div key={s.id}>{row(s.title, roomLine(s), () => openRoom(s.id))}</div>)}
+      </section>
+      <section className="section-preview flow-section"><h2>Before you leave</h2>
+        {leave.length ? leave.map((s) => <div key={s.id}>{row(s.title, roomLine(s), () => openRoom(s.id))}</div>) : <p className="section-description">No Before you leave checks on this clean.</p>}
+      </section>
+      <section className="section-preview flow-section"><h2>Supplies</h2>
+        {marks === null ? <p className="section-description">Loading…</p> : latest.size ? [...latest.values()].map((m) => <div key={m.supply_item_id}>{row(m.supply_items?.name ?? "Item", supplyText(m))}</div>) : <p className="section-description">No supplies updated on this clean.</p>}
+      </section>
+      <section className="section-preview flow-section"><h2>Issues reported ({snap.issues.length})</h2>
+        {snap.issues.length ? snap.issues.map((i) => <div key={i.id}>{row(`${words(i.category)} · ${words(i.urgency)}`, `${i.section_label ? `${i.section_label}: ` : ""}${i.notes ?? ""}`)}</div>) : <p className="section-description">None.</p>}
+      </section>
+      <section className="section-preview flow-section"><h2>Purchases and receipts ({snap.purchases.length})</h2>
+        {snap.purchases.length ? snap.purchases.map((p) => <div key={p.id}>{row(`$${Number(p.amount).toFixed(2)}${p.store ? ` at ${p.store}` : ""}`, `Item and receipt photos · ${words(p.status)}`)}</div>) : <p className="section-description">None.</p>}
+      </section>
+      <section className="section-preview flow-section"><h2>KDABRA assessments ({saved.length} saved)</h2>
+        {saved.map((a) => <div key={a.id}>{row(a.data.condition ?? "Assessment", `${a.data.tot?.room ?? "Room"}${a.data.urgency ? ` · ${a.data.urgency} urgency` : ""}`, () => navigate(`/clean/analyzer/${a.id}?job=${job.id}${a.data.tot?.job_section_id ? `&room=${a.data.tot.job_section_id}` : ""}`))}</div>)}
+        {!saved.length && !drafts.length && <p className="section-description">None.</p>}
+        {drafts.length > 0 && <>
+          <p className="room-guidance">{drafts.length} assessment{drafts.length === 1 ? " is" : "s are"} not saved yet. Open {drafts.length === 1 ? "it" : "each"} and choose Save to Room or Discard. Unsaved assessments are not part of this clean.</p>
+          {drafts.map((a) => <div key={a.id}>{row(a.data.condition ?? "Assessment", "Not saved yet", () => navigate(`/clean/analyzer/${a.id}?job=${job.id}${a.data.tot?.job_section_id ? `&room=${a.data.tot.job_section_id}` : ""}`))}</div>)}
+        </>}
+      </section>
+    </div>
+  );
+}
+
+function Finish({ client, api, snap, slot, tz, now, editable, busy, run, openRoom, go, navigate }: PageProps & { client: SupabaseClient; slot: { scheduled_start: string; scheduled_end: string }; tz?: string; now: number; openRoom: (id: string) => void; go: (sub?: string) => void; navigate: Nav }) {
   const [readiness, setReadiness] = useState<Readiness | "">("");
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
   const [consent, setConsent] = useState(false);
   const [pending, setPending] = useState(0);
-  const leave = snap.sections.filter((s) => /before you leave/i.test(s.title));
+  const [drafts, setDrafts] = useState(0);
   const openRooms = snap.sections.filter((s) => s.mandatory && s.status !== "completed");
   const critical = snap.issues.some((i) => i.urgency === "critical" && i.status !== "resolved");
   useEffect(() => { void api.listMedia().then((m) => setPending(m.filter((x) => x.bucket === "job-photos" && !["registered", "retained"].includes(x.status)).length)).catch(() => setPending(0)); }, [api, snap]);
   const retry = () => void run(async () => { for (const m of await api.listMedia()) if (m.bucket === "job-photos" && !["registered", "retained"].includes(m.status)) await api.uploadMedia(m.id); }, "Photos sent.");
-  const finish = (kind: "normal" | "incomplete") => void run(() => api.finish({ readiness: kind === "normal" ? readiness : "not_guest_ready", note: note.trim(), reason: reason.trim(), consent, phase: "editing", kind, previousSubmittedAt: snap.job.submitted_at }, null), "Clean submitted. Thank you.");
-  if (!editable) return <Submitted snap={snap} />;
+  const finish = (kind: "normal" | "incomplete") => void run(() => api.finish({ readiness: kind === "normal" ? readiness : "not_guest_ready", note: note.trim(), reason: reason.trim(), consent, phase: "editing", kind, previousSubmittedAt: snap.job.submitted_at }, null), "Clean submitted for review. Thank you.");
+  if (!editable) return <><Submitted snap={snap} tz={tz} /><CleanSummary client={client} snap={snap} slot={slot} tz={tz} now={now} openRoom={openRoom} navigate={navigate} /></>;
+  const blockers = [
+    ...(openRooms.length ? [`Finish these rooms first: ${openRooms.map((s) => s.title).join(", ")}.`] : []),
+    ...(pending ? [`${pending} photo${pending === 1 ? " has" : "s have"} not been sent yet.`] : []),
+    ...(drafts ? [`Decide on ${drafts === 1 ? "the unsaved KDABRA assessment" : `${drafts} unsaved KDABRA assessments`}: Save to Room or Discard.`] : []),
+  ];
   return (
-    <section className="section-preview flow-section">
-      <h2>Before you leave</h2>
-      {leave.map((s) => (
-        <button type="button" key={s.id} className="section-tile tot-leave" onClick={() => openRoom(s.id)}>
-          <span><strong>{s.title}</strong><small>{s.status === "completed" ? "Done" : "Quick checks at every home"}</small></span>
-          {s.status === "completed" ? <CheckCircleIcon size={20} weight="fill" /> : <CaretRightIcon size={17} />}
-        </button>
-      ))}
-      {openRooms.length > 0 && <p className="room-guidance">Still to do: {openRooms.map((s) => s.title).join(", ")}.</p>}
-      {pending > 0 && <div className="practice-error"><p>{pending} photo{pending === 1 ? " has" : "s have"} not been sent yet.</p><button type="button" className="secondary-button" disabled={busy} onClick={retry}>Send photos now</button></div>}
-      <fieldset className="flow-form" disabled={busy}>
-        <label>How is the home?<select value={readiness} onChange={(e) => setReadiness(e.target.value as Readiness | "")}>
-          <option value="">Choose one</option>
-          <option value="guest_ready" disabled={critical}>Guest ready</option>
-          <option value="guest_ready_minor">Guest ready with minor issues</option>
-          <option value="not_guest_ready">Not guest ready</option>
-        </select></label>
-        <label>Final notes{readiness && readiness !== "guest_ready" ? "" : " (optional)"}<textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      </fieldset>
-      <button type="button" className="primary-button" disabled={busy || !!openRooms.length || pending > 0 || !readiness || (readiness !== "guest_ready" && !note.trim())} onClick={() => finish("normal")}>{busy ? "Submitting…" : "Submit clean"}<ArrowRightIcon size={20} /></button>
-      <details className="tot-incomplete">
-        <summary>Can't finish this clean?</summary>
-        <p>The clean is submitted as not finished and marked Not guest ready, with your reason.</p>
-        <label>Why<textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="At least 10 characters" /></label>
-        <label className="room-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>I understand this submits an unfinished clean.</span></label>
-        <button type="button" className="secondary-button" disabled={busy || !consent || reason.trim().length < 10 || pending > 0} onClick={() => finish("incomplete")}>Submit as not finished</button>
-      </details>
-    </section>
+    <>
+      <section className="section-preview flow-section"><h2>Finish clean</h2><p className="section-description">Check the summary, choose how the home is, then submit once. Everything below goes to Manager as one cleaning record.</p></section>
+      <CleanSummary client={client} snap={snap} slot={slot} tz={tz} now={now} openRoom={openRoom} navigate={navigate} onDrafts={setDrafts} />
+      <section className="section-preview flow-section">
+        <h2>Submit</h2>
+        {blockers.length > 0 && <div className="room-guidance">{blockers.map((b) => <p key={b}>{b}</p>)}</div>}
+        {pending > 0 && <button type="button" className="secondary-button" disabled={busy} onClick={retry}>Send photos now</button>}
+        {openRooms.length > 0 && <button type="button" className="secondary-button" onClick={() => go("rooms")}>Go to rooms</button>}
+        <fieldset className="flow-form" disabled={busy}>
+          <label>How is the home?<select value={readiness} onChange={(e) => setReadiness(e.target.value as Readiness | "")}>
+            <option value="">Choose one</option>
+            <option value="guest_ready" disabled={critical}>Guest ready</option>
+            <option value="guest_ready_minor">Guest ready with minor issues</option>
+            <option value="not_guest_ready">Not guest ready</option>
+          </select></label>
+          <label>Final notes{readiness && readiness !== "guest_ready" ? "" : " (optional)"}<textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        </fieldset>
+        <button type="button" className="primary-button" disabled={busy || blockers.length > 0 || !readiness || (readiness !== "guest_ready" && !note.trim())} onClick={() => finish("normal")}>{busy ? "Submitting…" : "Submit clean for review"}<ArrowRightIcon size={20} /></button>
+        <details className="tot-incomplete">
+          <summary>Can't finish this clean?</summary>
+          <p>The clean is submitted as not finished and marked Not guest ready, with your reason.</p>
+          <label>Why<textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="At least 10 characters" /></label>
+          <label className="room-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>I understand this submits an unfinished clean.</span></label>
+          <button type="button" className="secondary-button" disabled={busy || !consent || reason.trim().length < 10 || pending > 0 || drafts > 0} onClick={() => finish("incomplete")}>Submit as not finished</button>
+        </details>
+      </section>
+    </>
   );
 }
 
 // KDABRA assessments saved into this room (Dec 6, 2026).
 function RoomAssessments({ client, sectionId, jobId }: { client: SupabaseClient; sectionId: string; jobId: string }) {
   const [list, setList] = useState<{ id: string; data: { condition?: string; urgency?: string } }[]>([]);
-  useEffect(() => { void client.from("rs_observations").select("id,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_section_id", sectionId).order("created_at").then(({ data }) => setList((data ?? []) as typeof list)); }, [client, sectionId]);
+  useEffect(() => { void client.from("rs_observations").select("id,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_section_id", sectionId).eq("data->tot->>saved_to_room", "true").order("created_at").then(({ data }) => setList((data ?? []) as typeof list)); }, [client, sectionId]);
   if (!list.length) return null;
   return (
     <div className="tot-photo-item">

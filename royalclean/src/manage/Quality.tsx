@@ -174,7 +174,7 @@ export function QcClean({ client, jobId, go, navigate }: { client: SupabaseClien
       client.from("issues").select("id,category,urgency,notes,section_label,job_section_id,status").eq("job_id", jobId).order("created_at"),
       client.from("supply_events").select("id,item_name,kind,quantity,note,photo_path,created_at").eq("job_id", jobId).order("created_at"),
       client.from("supply_runs").select("id,amount,store,note,item_photo_path,receipt_photo_path").eq("job_id", jobId),
-      client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_id", jobId).order("created_at"),
+      client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_id", jobId).eq("data->tot->>saved_to_room", "true").order("created_at"),
       client.from("qc_reviews").select("id,decision,cleaner_note,internal_note,created_at,qc_review_rooms(job_section_id,title,result,note)").eq("job_id", jobId).order("created_at"),
     ]);
     if (!j.data) { setError("This clean was not found."); return; }

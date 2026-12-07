@@ -239,3 +239,11 @@
 .rep-table td { padding: 8px; border-bottom: 1px solid #F1F3F6; vertical-align: top; }
 .rep-x { border: 0; background: none; color: #9AA3B0; min-width: 32px; min-height: 32px; cursor: pointer; }
 .rep-actions { position: sticky; bottom: 0; background: #fff; padding: 10px 0; }
+
+/* Acceptance fixes (Dec 6, 2026): every Manager tab visible on a phone, no hidden sideways scroll. */
+@media (max-width: 720px) {
+  .tot-cleaner.tot-manager .tot-tabs { flex-wrap: wrap; overflow: visible; gap: 4px 2px; }
+  .tot-cleaner.tot-manager .tot-tabs button { flex: 0 0 auto; padding: 0 12px; min-height: 40px; }
+}
+.tot-pagehead > .primary-button { justify-content: center; }
+.team-admin-gate { margin-top: 12px; }

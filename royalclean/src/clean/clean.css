@@ -52,3 +52,21 @@
 .tot-inv-acts input, .tot-inv-note input { min-height: 48px; border-radius: 12px; border: 1px solid var(--color-silver, #E8EDF5); padding: 0 12px; font: inherit; }
 .tot-inv-note { display: grid; gap: 4px; font-size: 14px; }
 .tot-fix-note { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid #E7A93B; background: #fff; }
+
+/* Acceptance fixes (Dec 6, 2026) */
+.tot-past .upcoming-card { opacity: .55; filter: grayscale(1); background: #F3F4F6; }
+.tot-past .upcoming-card:hover, .tot-past .upcoming-card:focus-visible { opacity: .85; }
+.tot-past .section-heading h2 { color: #6B7280; }
+.tot-clean-actions { margin: 14px 0 4px; }
+.tot-clean-actions .secondary-button { width: 100%; justify-content: center; }
+.tot-finish-cta { margin: 18px 0 8px; }
+.tot-finish-cta .primary-button { width: 100%; justify-content: center; gap: 10px; }
+.tot-summary { display: grid; gap: 12px; margin: 12px 0; }
+.tot-summary .section-preview { margin: 0; }
+.tot-sum-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; width: 100%; min-height: 48px; padding: 10px 0; border: 0; border-top: 1px solid #E6E8EC; background: none; font: inherit; text-align: left; color: inherit; }
+.tot-sum-row:first-of-type { border-top: 0; }
+button.tot-sum-row { cursor: pointer; grid-template-columns: minmax(0, 1fr) auto; }
+.tot-sum-row span { font-weight: 600; grid-column: 1; }
+.tot-sum-row small { grid-column: 1; color: #5B6270; font-size: 13.5px; line-height: 1.35; }
+.tot-sum-row svg { grid-column: 2; grid-row: 1 / span 2; color: #8A909C; }
+.tot-summary .room-guidance p { margin: 0 0 6px; }

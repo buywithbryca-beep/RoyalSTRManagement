@@ -519,7 +519,7 @@ function ItemRow({ item, first, last, busy, onSave, onMove, onDelete }: { item: 
 // KDABRA Analyzer assessments made during this clean (Dec 6, 2026).
 function Assessments({ client, jobId, navigate }: { client: SupabaseClient; jobId: string; navigate: Nav }) {
   const [list, setList] = useState<{ id: string; created_at: string; data: { condition?: string; urgency?: string; system?: string; tot?: { room?: string | null } } }[]>([]);
-  useEffect(() => { void client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_id", jobId).order("created_at").then(({ data }) => setList((data ?? []) as typeof list)); }, [client, jobId]);
+  useEffect(() => { void client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>job_id", jobId).eq("data->tot->>saved_to_room", "true").order("created_at").then(({ data }) => setList((data ?? []) as typeof list)); }, [client, jobId]);
   if (!list.length) return null;
   return (
     <section className="section-preview flow-section"><h2>KDABRA assessments</h2>

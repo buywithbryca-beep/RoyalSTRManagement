@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, compressImage, videoExt, BUCKET, videoFrames, type Observation } from './support'
 import { prepareVideo } from './video'
 import { cleanDiagnosis } from './clean'
+import { SAVED_ASSESSMENTS } from './saved'
 
 // KDABRA Analyzer: repair and maintenance diagnostics on the existing walkthrough tables (rs_captures, rs_observations,
 // rs_tasks). An assessment can stand alone (files under analyzer/<user id>/) and be attached to a home later.
@@ -124,7 +125,7 @@ export function useRecords(filter?: { jobId?: string | null }) {
   const jobId = filter?.jobId ?? null
   useEffect(() => {
     void (async () => {
-      let q = supabase.from('rs_observations').select('*').eq('kind', 'assessment').is('property_id', null).not('data->tot', 'is', null)
+      let q = supabase.from('rs_observations').select('*').eq('kind', 'assessment').is('property_id', null).not('data->tot', 'is', null).or(SAVED_ASSESSMENTS)
       if (jobId) q = q.eq('data->tot->>job_id', jobId)
       const { data } = await q.order('created_at', { ascending: false }).limit(60)
       const mine = ((data ?? []) as Observation[]).filter(isDiagnosis).slice(0, 25).map(tidy)

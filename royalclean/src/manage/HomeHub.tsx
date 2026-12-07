@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CameraIcon, CaretRightIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
+import { SAVED_ASSESSMENTS } from "../kdabra/saved";
 
 export type HomeRow = {
   id: string; name: string; address: string | null; timezone: string; photo_path: string | null; default_template_id: string | null;
@@ -155,7 +156,7 @@ export function HomeIssues({ client, home, openClean, openAssessment }: { client
   const load = useCallback(async () => {
     const [i, a] = await Promise.all([
       client.from("issues").select("id,category,urgency,notes,status,section_label,created_at,resolved_at,job_id,supply_item_id").eq("property_id", home.id).order("created_at", { ascending: false }).limit(300),
-      client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>property_id", home.id).order("created_at", { ascending: false }).limit(100),
+      client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).eq("data->tot->>property_id", home.id).or(SAVED_ASSESSMENTS).order("created_at", { ascending: false }).limit(100),
     ]);
     setIssues((i.data ?? []) as Issue[]); setAssess((a.data ?? []) as Assessment[]);
   }, [client, home.id]);
@@ -210,7 +211,7 @@ export function HomeReport({ client, home }: { client: SupabaseClient; home: Hom
       client.from("jobs").select("id,status,scheduled_start,scheduled_end,checked_in_at,checked_out_at,submitted_at,readiness,qc_note,qc_at,cleaner:profiles!jobs_cleaner_id_fkey(full_name)").eq("property_id", home.id).neq("status", "cancelled").gte("scheduled_start", a).lte("scheduled_start", b).order("scheduled_start"),
       client.from("issues").select("id,category,urgency,notes,status,section_label,created_at,resolved_at,job_id,supply_item_id").eq("property_id", home.id).gte("created_at", a).lte("created_at", b),
       client.from("supply_run_lines").select("name,quantity,unit_price,created_at,delivered_qty").eq("property_id", home.id).gte("created_at", a).lte("created_at", b),
-      client.from("rs_observations").select("id", { count: "exact", head: true }).eq("kind", "assessment").is("property_id", null).eq("data->tot->>property_id", home.id).gte("created_at", a).lte("created_at", b),
+      client.from("rs_observations").select("id", { count: "exact", head: true }).eq("kind", "assessment").is("property_id", null).eq("data->tot->>property_id", home.id).or(SAVED_ASSESSMENTS).gte("created_at", a).lte("created_at", b),
     ]).then(([j, i, l, s]) => { if (live) setD({ jobs: (j.data ?? []) as unknown as RJob[], issues: (i.data ?? []) as Issue[], lines: (l.data ?? []) as never, assess: s.count ?? 0 }); });
     return () => { live = false; };
   }, [client, home.id, from, to]);

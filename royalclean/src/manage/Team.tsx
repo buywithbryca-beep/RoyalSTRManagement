@@ -6,8 +6,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { CameraIcon, CaretRightIcon, PlusIcon, UserIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { convertPhotoToJpeg } from "../analyzer/mediaProcessing";
 import { QcHistory } from "./Quality";
+import SignIn from "../auth/SignIn";
 
-type Policy = { manage_cleaners: boolean; manage_companies: boolean; manage_admins: boolean; record_payments: boolean; signed_in_admin: boolean };
+type Policy = { manage_cleaners: boolean; manage_companies: boolean; manage_admins: boolean; record_payments: boolean; signed_in_admin: boolean; me?: string | null; owner?: string | null };
+/** Signed in admins can change everyone; open access only what tot_team_policy allows. Admins can open every private
+ * RoyalSTR record, so changing them always needs a signed in admin (Dec 6, 2026). */
+const canAdmins = (p: Policy) => p.manage_admins || p.signed_in_admin;
+const canCleaners = (p: Policy) => p.manage_cleaners || p.signed_in_admin;
 export type Person = {
   id: string; role: "admin" | "cleaner"; full_name: string | null; active: boolean; is_test: boolean; email: string | null; phone: string | null;
   pay_type: "flat" | "hourly" | "hourly_minimum" | null; hourly_rate: number | null; minimum_hours: number | null;
@@ -85,11 +90,23 @@ async function manageUser(client: SupabaseClient, body: Record<string, unknown>)
   return data as Record<string, unknown>;
 }
 
+/** Shown where an admin change needs an admin to sign in first. Signing in here keeps you on this page. */
+function AdminGate({ onSignedIn, what }: { onSignedIn: () => void; what: string }) {
+  return (
+    <div className="section-preview flow-section team-admin-gate">
+      <h2>Sign in as an admin to {what}</h2>
+      <p className="section-description">Admins can open every private RoyalSTR record, so adding, changing, turning off or deleting an admin needs a signed in admin. Cleaners and companies stay open to manage without a sign in.</p>
+      <SignIn startOpen onChange={onSignedIn} note="Use your RoyalSTR email and password." />
+    </div>
+  );
+}
+
 // ---------- List ----------
 export function TeamPage({ client, go }: { client: SupabaseClient; go: (p?: string) => void }) {
-  const { team, error } = useTeam(client);
+  const { team, error, load } = useTeam(client);
   const [view, setView] = useState<"people" | "companies">(() => (new URLSearchParams(window.location.search).get("view") === "companies" ? "companies" : "people"));
-  const [adding, setAdding] = useState<"" | "person" | "company">("");
+  const [adding, setAdding] = useState<"" | "person" | "admin" | "company">("");
+  const [gate, setGate] = useState(false);
   const [showOff, setShowOff] = useState(false);
   if (!team) return error ? <p className="practice-error">{error}</p> : <p className="section-description">Loading…</p>;
   const co = (id: string | null) => team.companies.find((c) => c.id === id)?.name;
@@ -109,11 +126,15 @@ export function TeamPage({ client, go }: { client: SupabaseClient; go: (p?: stri
       <div className="tot-seg"><button type="button" className={view === "people" ? "active" : ""} onClick={() => setView("people")}>People</button><button type="button" className={view === "companies" ? "active" : ""} onClick={() => setView("companies")}>Companies</button></div>
       {view === "people" ? (
         <>
-          {team.policy.manage_cleaners && !adding && <button type="button" className="primary-button tot-new" onClick={() => setAdding("person")}><PlusIcon size={18} />Add a cleaner</button>}
+          {canCleaners(team.policy) && !adding && <button type="button" className="primary-button tot-new" onClick={() => setAdding("person")}><PlusIcon size={18} />Add a cleaner</button>}
           {adding === "person" && <AddPerson client={client} team={team} onCancel={() => setAdding("")} onDone={(id) => go(`team/${id}`)} />}
           <section className="tot-section"><h2>Cleaners</h2>{cleaners.length ? <div className="team-list">{cleaners.map(row)}</div> : <p className="section-description">No cleaners yet.</p>}</section>
-          <section className="tot-section"><h2>Admins</h2><div className="team-list">{admins.map(row)}</div>
-            {!team.policy.manage_admins && <p className="section-description">Admins are added and changed in RoyalSTR. This keeps the owner account safe while TenOuttaTen is open without a sign in.</p>}</section>
+          <section className="tot-section"><h2>Admins</h2>
+            {adding !== "admin" && <button type="button" className="secondary-button tot-new" onClick={() => (canAdmins(team.policy) ? setAdding("admin") : setGate(!gate))}><PlusIcon size={18} />Add an administrator</button>}
+            {adding === "admin" && <AddPerson client={client} team={team} role="admin" onCancel={() => setAdding("")} onDone={(id) => go(`team/${id}`)} />}
+            {gate && !canAdmins(team.policy) && <AdminGate what="manage administrators" onSignedIn={() => { setGate(false); void load(); }} />}
+            <div className="team-list">{admins.map(row)}</div>
+            <p className="section-description">Open an admin to edit, turn off or delete them. The owner account is always kept.</p></section>
           {off > 0 && <button type="button" className="text-button" onClick={() => setShowOff(!showOff)}>{showOff ? "Hide" : "Show"} people who are turned off ({off})</button>}
         </>
       ) : (
@@ -134,14 +155,15 @@ export function TeamPage({ client, go }: { client: SupabaseClient; go: (p?: stri
   );
 }
 
-function AddPerson({ client, team, onDone, onCancel, company }: { client: SupabaseClient; team: TeamData; onDone: (id: string) => void; onCancel: () => void; company?: string }) {
+function AddPerson({ client, team, onDone, onCancel, company, role = "cleaner" }: { client: SupabaseClient; team: TeamData; onDone: (id: string) => void; onCancel: () => void; company?: string; role?: "admin" | "cleaner" }) {
+  const admin = role === "admin";
   const [f, setF] = useState({ full_name: "", phone: "", email: "", company_id: company ?? "", pay_type: "flat", hourly_rate: "", minimum_hours: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const save = async () => {
     setBusy(true); setError("");
     try {
-      const r = await manageUser(client, { action: "create", role: "cleaner", full_name: f.full_name, phone: f.phone, email: f.email, pay_type: f.pay_type, hourly_rate: f.hourly_rate, minimum_hours: f.minimum_hours });
+      const r = await manageUser(client, admin ? { action: "create", role: "admin", full_name: f.full_name, phone: f.phone, email: f.email } : { action: "create", role: "cleaner", full_name: f.full_name, phone: f.phone, email: f.email, pay_type: f.pay_type, hourly_rate: f.hourly_rate, minimum_hours: f.minimum_hours });
       const id = r.id as string;
       if (f.company_id) { const c = await client.rpc("tot_save_member_card", { p_profile: id, p_details: { company_id: f.company_id } }); if (c.error) throw new Error(c.error.message); }
       onDone(id);
@@ -149,18 +171,20 @@ function AddPerson({ client, team, onDone, onCancel, company }: { client: Supaba
   };
   return (
     <section className="section-preview flow-section">
-      <h2>Add a cleaner</h2>
+      <h2>{admin ? "Add an administrator" : "Add a cleaner"}</h2>
       <fieldset className="flow-form" disabled={busy}>
         <label>Full name<input value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></label>
-        <div className="tot-two"><label>Phone<input type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label><label>Email (optional)<input type="email" inputMode="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label></div>
+        <div className="tot-two"><label>Phone<input type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label><label>{admin ? "Email (their sign in)" : "Email (optional)"}<input type="email" inputMode="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label></div>
+        {!admin && <>
         <label>Company<select value={f.company_id} onChange={(e) => setF({ ...f, company_id: e.target.value })}><option value="">Independent cleaner</option>{team.companies.filter((c) => !c.archived_at).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Pay<select value={f.pay_type} onChange={(e) => setF({ ...f, pay_type: e.target.value })}>{Object.entries(PAY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         {f.pay_type !== "flat" && <div className="tot-two"><label>Hourly rate (CAD)<input type="number" min="0" step="0.01" inputMode="decimal" value={f.hourly_rate} onChange={(e) => setF({ ...f, hourly_rate: e.target.value })} /></label>
           {f.pay_type === "hourly_minimum" && <label>Minimum hours<input type="number" min="0" step="0.25" inputMode="decimal" value={f.minimum_hours} onChange={(e) => setF({ ...f, minimum_hours: e.target.value })} /></label>}</div>}
+        </>}
       </fieldset>
-      <p className="section-description">They get one RoyalSTR identity. With no email, a private placeholder is used and nothing is ever emailed.</p>
+      <p className="section-description">{admin ? "An administrator can open TenOuttaTen and RoyalSTR. They sign in with this email; set their password with them in RoyalSTR." : "They get one RoyalSTR identity. With no email, a private placeholder is used and nothing is ever emailed."}</p>
       <Err text={error} />
-      <div className="tot-actions"><button type="button" className="primary-button" disabled={busy || !f.full_name.trim()} onClick={() => void save()}>{busy ? "Adding…" : "Add cleaner"}</button><button type="button" className="text-button" onClick={onCancel}>Cancel</button></div>
+      <div className="tot-actions"><button type="button" className="primary-button" disabled={busy || !f.full_name.trim() || (admin && !/^\S+@\S+\.\S+$/.test(f.email.trim()))} onClick={() => void save()}>{busy ? "Adding…" : admin ? "Add administrator" : "Add cleaner"}</button><button type="button" className="text-button" onClick={onCancel}>Cancel</button></div>
     </section>
   );
 }
@@ -286,12 +310,13 @@ export function PersonPage({ client, id, go }: { client: SupabaseClient; id: str
   if (!team) return <p className="section-description">Loading…</p>;
   if (!person) return <><button type="button" className="text-button" onClick={() => go("team")}>All of the team</button><p className="practice-error">This person was not found.</p></>;
   const company = team.companies.find((c) => c.id === person.company_id);
-  const can = person.role === "admin" ? team.policy.manage_admins : team.policy.manage_cleaners;
+  const can = person.role === "admin" ? canAdmins(team.policy) : canCleaners(team.policy);
   return (
     <>
       <button type="button" className="text-button tot-back" onClick={() => go("team")}>All of the team</button>
       <article className="team-head"><Avatar client={client} path={person.photo_path} /><div><p className="eyebrow">{person.role === "admin" ? "ADMIN" : company ? `CLEANER · ${company.name.toUpperCase()}` : "INDEPENDENT CLEANER"}</p><h1>{displayName(person)}</h1><p>{[person.phone, person.email].filter(Boolean).join(" · ")}{!person.active ? " · Turned off" : ""}</p></div></article>
       <div className="tot-seg hub-tabs">{PTABS.map(([k, label]) => <button key={k} type="button" className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>)}</div>
+      {tab === "profile" && !can && <AdminGate what="change this administrator" onSignedIn={() => void load()} />}
       {tab === "profile" && <PersonProfile client={client} team={team} person={person} can={can} onChanged={() => void load()} onGone={() => go("team")} go={go} />}
       {tab === "work" && (jobs ? <Work jobs={jobs} go={go} /> : <p className="section-description">Loading…</p>)}
       {tab === "performance" && (jobs ? <><Performance jobs={jobs} go={go} /><QcHistory client={client} go={go} cleanerId={id} /></> : <p className="section-description">Loading…</p>)}
@@ -323,6 +348,7 @@ function PersonProfile({ client, team, person, can, onChanged, onGone, go }: { c
   const rpc = async (name: string, args: Record<string, unknown>) => { const { error } = await client.rpc(name, args); if (error) throw new Error(error.message); };
   const save = () => act(async () => {
     if (person.role === "cleaner") await manageUser(client, { action: "update", id: person.id, full_name: f.full_name, phone: f.phone, email: f.email, pay_type: f.pay_type, hourly_rate: f.hourly_rate, minimum_hours: f.minimum_hours });
+    else await manageUser(client, { action: "update", id: person.id, full_name: f.full_name, phone: f.phone, email: f.email });
     await rpc("tot_save_member_card", { p_profile: person.id, p_details: { nickname: f.nickname, notes: f.notes, ...(person.role === "cleaner" ? { company_id: f.company_id } : {}) } });
     if (person.role === "cleaner") await rpc("tot_set_member_homes", { p_profile: person.id, p_homes: picked });
   }, "Saved.");
@@ -359,14 +385,19 @@ function PersonProfile({ client, team, person, can, onChanged, onGone, go }: { c
             <fieldset className="team-homes"><legend>Homes they usually clean</legend>{homes.map((h) => (
               <label key={h.id} className="team-check"><input type="checkbox" checked={picked.includes(h.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, h.id] : picked.filter((x) => x !== h.id))} />{h.name}</label>
             ))}</fieldset>
-          </> : <p className="section-description">Name, sign in and role are changed in RoyalSTR.</p>}
+          </> : <>
+            {field("full_name", "Full name")}
+            <div className="tot-two">{field("phone", "Phone", "tel")}{field("email", "Email (their sign in)", "email")}</div>
+            {field("nickname", "Goes by")}
+          </>}
           <label>Management notes<textarea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
         </fieldset>
         <Err text={error} />{notice && <p className="room-save-state">{notice}</p>}
         {can && <button type="button" className="primary-button" disabled={busy || (person.role === "cleaner" && !String(f.full_name).trim())} onClick={() => void save()}>{busy ? "Saving…" : "Save"}</button>}
-        {!can && <p className="section-description">Changing admins needs a signed in admin in RoyalSTR.</p>}
+        {!can && <p className="section-description">Sign in as an admin above to change this administrator.</p>}
       </section>
-      {can && person.role === "cleaner" && (
+      {can && (person.id === team.policy.owner || person.id === team.policy.me) && person.role === "admin" && <p className="section-description">{person.id === team.policy.owner ? "This is the owner account. It cannot be turned off or deleted." : "This is you. Another admin can turn off or delete your account."}</p>}
+      {can && person.id !== team.policy.owner && person.id !== team.policy.me && (
         <section className="section-preview flow-section">
           <h2>Turn off or delete</h2>
           <p className="section-description">{person.active ? "Turning someone off stops them signing in and being offered cleans. Their cleans, hours, reviews and pay stay." : "This person is turned off. Their history is kept."}</p>

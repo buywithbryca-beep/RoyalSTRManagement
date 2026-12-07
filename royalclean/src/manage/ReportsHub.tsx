@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DownloadSimpleIcon, FilePdfIcon, ShareNetworkIcon, XIcon } from "@phosphor-icons/react";
+import { SAVED_ASSESSMENTS } from "../kdabra/saved";
 
 type Kind = "cleaning" | "quality" | "inventory" | "purchases" | "maintenance" | "owner";
 const KINDS: [Kind, string, string][] = [
@@ -177,7 +178,7 @@ async function build(client: SupabaseClient, kind: Kind, from: string, to: strin
   if (kind === "maintenance") {
     let iq = client.from("issues").select("category,urgency,notes,status,created_at,resolved_at,property_id,section_label,supply_item_id").is("supply_item_id", null).gte("created_at", a).lte("created_at", b).order("created_at");
     if (f.home) iq = iq.eq("property_id", f.home);
-    let oq = client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).not("data->tot", "is", null).gte("created_at", a).lte("created_at", b).order("created_at");
+    let oq = client.from("rs_observations").select("id,created_at,data").eq("kind", "assessment").is("property_id", null).not("data->tot", "is", null).or(SAVED_ASSESSMENTS).gte("created_at", a).lte("created_at", b).order("created_at");
     if (f.home) oq = oq.eq("data->tot->>property_id", f.home);
     const [i, o] = await Promise.all([iq, oq]);
     const issues = (i.data ?? []) as { category: string; urgency: string; notes: string | null; status: string; created_at: string; resolved_at: string | null; property_id: string; section_label: string | null }[];
